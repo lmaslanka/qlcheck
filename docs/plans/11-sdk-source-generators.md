@@ -1,6 +1,37 @@
 # Plan 11: compilations run the SDK's source generators
 
-Status: Agreed 2026-11-03 · Depends on: 00 · ADR: 0015
+Status: Done 2026-11-04 (agreed 2026-11-03) · Depends on: 00 · ADR: 0015
+
+## Progress
+
+- **Done** (2026-11-04, branch `sdk-source-generators`): steps 1-5. The `src/Qlcheck` compilation has no errors (33
+  before), with 174 trees including the generated ones.
+- **Changes from the design:**
+  - The load context is not collectible: generators load once per process and are never unloaded. The loader
+    registers every dll in the pack folder through `AddDependencyLocation` and resolves dependencies by name from that
+    list. Everything else, Roslyn included, comes from qlcheck's own context.
+  - `ProjectSettings` keeps every unconditioned property in `Properties`, by case-insensitive name. The opt-in rule
+    and the generator-to-property table live in `SdkGenerators`.
+  - `CSharpCompilations.IsGenerated(tree)` marks the trees the driver added, and `CompilationContext.SourceTrees`
+    leaves them out. Only `magic-literal-shared` walked every tree. `duplicate-code` and `identical-method` read the
+    loaded files (`SourceSetContext`) and never saw generated trees. `ConstantUsage` keeps reading every tree on
+    purpose: a const that generated code uses in a case label or attribute must stay const.
+  - Every compilation row already reported through `ctx.Includes`. The guard test runs every Check over a project
+    using `[GeneratedRegex]` and requires each Finding to be in the scanned file.
+  - The package-generator test emits a real generator into a package's `analyzers/dotnet/cs/` folder listed in
+    `project.assets.json`. It asserts that the type the generator would declare stays unresolved (CS0246) and that
+    the assembly is never loaded, rather than inspecting the driver's generator list.
+  - Tests use `FixedSourceGenerator`, an `IIncrementalGenerator` that adds one file, with the now-public
+    `CSharpCompilations.RunGenerators`.
+- **Cost** (`timing.sh`, median of 3, release build, `main` against this branch): full self-scan 13.45 s → 13.53 s
+  (+0.6%), taint+flow rows 4.15 s → 4.57 s (+10%), within the 15% budget. A one-check run (`--check no-goto`) went
+  from 0.56 s to 1.38 s: loading and running the generators is a fixed cost of about 0.8 s, which a full scan hides
+  behind its other work. Accepted. A run whose selected rows never bind could skip the generators, but a row's
+  class does not say whether it reads the semantic model (`test-has-assertion` is a syntax row that does), so this
+  is left as a candidate. The unit tests take 2 s → 5 s.
+- **Self-scan:** 392 → 392. The four files that had errors (`SecretFormats.cs`, `SecretValues.cs`,
+  `ConnectionStrings.cs`, `Suppressions.cs`) are now seen by the error-sensitive rows, and none reports there.
+  Nothing is handed to plan 13.
 
 ## Goal
 
