@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis;
 using Qlcheck.Languages.CSharp.Catalog;
 
 namespace Qlcheck.Tests;
@@ -5,6 +6,8 @@ namespace Qlcheck.Tests;
 public class MagicLiteralSharedPatternTests
 {
     private const string Id = "magic-literal-shared";
+
+    private const string CompilationName = "fixture";
 
     private const string FileA = "A.cs";
 
@@ -37,11 +40,18 @@ public class MagicLiteralSharedPatternTests
         IEnumerable<string> included,
         params (string Path, string Source)[] files)
     {
-        var trees = files.Select(file => CSharpTrees.Parse(new SourceFile(file.Path, file.Source))).ToList();
-        var compilation = CSharpCompilations.Create("fixture", trees);
-        var messages = new Dictionary<string, string>(StringComparer.Ordinal) { [Id] = "message" };
+        var trees = Parse(files);
         var reported = included.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var ctx = new CompilationContext(compilation, trees.Where(tree => reported.Contains(tree.FilePath)).ToHashSet(), messages);
+        return Apply(CSharpCompilations.Create(CompilationName, trees), trees.Where(tree => reported.Contains(tree.FilePath)));
+    }
+
+    private static List<SyntaxTree> Parse((string Path, string Source)[] files) =>
+        files.Select(file => CSharpTrees.Parse(new SourceFile(file.Path, file.Source))).ToList();
+
+    private static List<Finding> Apply(Compilation compilation, IEnumerable<SyntaxTree> reportable)
+    {
+        var messages = new Dictionary<string, string>(StringComparer.Ordinal) { [Id] = "message" };
+        var ctx = new CompilationContext(compilation, reportable.ToHashSet(), messages);
         MagicLiteralSharedPattern.Apply(ctx, Id);
         return ctx.Findings;
     }
@@ -364,6 +374,33 @@ public class MagicLiteralSharedPatternTests
             """;
 
         Assert.Empty(Run(("Check.cs", same), (FileA, a), (FileB, b)));
+    }
+
+    [Fact]
+    public void Ignores_literals_and_consts_in_generated_code()
+    {
+        const string a = """
+            namespace Sample
+            {
+                class A { void M(Order o) => o.Status = "open"; }
+            }
+            """;
+        const string generated = """
+            namespace Sample
+            {
+                static class GeneratedStatus { public const string Open = "open"; }
+                class G { bool M(Order o) { o.Status = "open"; return o.Status == GeneratedStatus.Open; } }
+            }
+            """;
+        var trees = Parse([("Order.cs", Order), (FileA, a)]);
+        var compilation = CSharpCompilations.RunGenerators(
+            CSharpCompilations.Create(CompilationName, trees),
+            [new FixedSourceGenerator("G.g.cs", generated).AsSourceGenerator()]);
+
+        var findings = Apply(compilation, trees);
+
+        Assert.Contains(compilation.SyntaxTrees, CSharpCompilations.IsGenerated);
+        Assert.Empty(findings);
     }
 
     // Check.Equal's `expected` gets "shared" in two files plus distinct values up to `values` in all.

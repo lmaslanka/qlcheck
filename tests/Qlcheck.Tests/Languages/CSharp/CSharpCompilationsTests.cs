@@ -365,6 +365,28 @@ public class CSharpCompilationsTests
         }
     }
 
+    [Fact]
+    public void No_check_reports_in_a_generated_tree()
+    {
+        var dir = Directory.CreateTempSubdirectory(TempPrefix);
+        try
+        {
+            var csproj = WriteProject(dir, Sdk(ImplicitUsingsOn), null, default);
+            var repoPath = Path.Combine(dir.FullName, "Repo.cs");
+            var file = new SourceFile("Repo.cs", UsesGeneratedRegex);
+            var trees = new Dictionary<string, SyntaxTree> { [repoPath] = CSharpTrees.Parse(file) };
+
+            var findings = CatalogRun.Execute([new SourceScan.LoadedSource(repoPath, file)], csproj, trees, Catalog.Checks);
+
+            Assert.NotEmpty(findings);
+            Assert.All(findings, finding => Assert.Equal("Repo.cs", finding.File));
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
+    }
+
     private static string Sdk(string body) => $"<Project Sdk=\"Microsoft.NET.Sdk\">{body}</Project>";
 
     private static List<string> Errors(

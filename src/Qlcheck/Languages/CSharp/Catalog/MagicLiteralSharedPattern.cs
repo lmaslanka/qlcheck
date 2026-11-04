@@ -18,7 +18,7 @@ internal static class MagicLiteralSharedPattern
     {
         var constants = new Dictionary<(string Target, object Value), IFieldSymbol>();
         var uses = new List<Use>();
-        foreach (var tree in ctx.Compilation.SyntaxTrees)
+        foreach (var tree in ctx.SourceTrees)
         {
             var model = ctx.Compilation.GetSemanticModel(tree);
             var root = tree.GetRoot();

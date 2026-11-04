@@ -75,15 +75,14 @@ internal static class CSharpCompilations
                 {
                     [UnusedUsingDiagnostic] = ReportDiagnostic.Warn,
                 });
-        var source = trees.ToList();
-        var compilation = CSharpCompilation.Create(assemblyName, source, references, options);
-        return generators.Count == 0 ? compilation : RunGenerators(compilation, source, generators);
+        var compilation = CSharpCompilation.Create(assemblyName, trees, references, options);
+        return generators.Count == 0 ? compilation : RunGenerators(compilation, generators);
     }
 
     // A generator that throws only loses its own output; the others' trees still join.
-    private static Compilation RunGenerators(Compilation compilation, List<SyntaxTree> source, IReadOnlyList<ISourceGenerator> generators)
+    public static Compilation RunGenerators(Compilation compilation, IReadOnlyList<ISourceGenerator> generators)
     {
-        var parseOptions = source.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
+        var parseOptions = compilation.SyntaxTrees.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
         var driver = CSharpGeneratorDriver.Create(generators, parseOptions: parseOptions)
             .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
         foreach (var tree in driver.GetRunResult().GeneratedTrees)

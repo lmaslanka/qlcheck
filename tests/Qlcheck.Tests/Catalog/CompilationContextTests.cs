@@ -5,6 +5,8 @@ namespace Qlcheck.Tests;
 
 public class CompilationContextTests
 {
+    private const string AssemblyName = "context";
+
     [Fact]
     public void ErrorTrees_hold_every_tree_with_an_error_diagnostic()
     {
@@ -25,8 +27,21 @@ public class CompilationContextTests
         Assert.Equal(ctx.Diagnostics, ctx.Diagnostics);
     }
 
+    [Fact]
+    public void SourceTrees_leave_out_generated_trees()
+    {
+        var scanned = Tree("A.cs", "class A { }");
+        var compilation = CSharpCompilations.RunGenerators(
+            CSharpCompilations.Create(AssemblyName, [scanned]),
+            [new FixedSourceGenerator("G.g.cs", "class G { }").AsSourceGenerator()]);
+        var ctx = new CompilationContext(compilation, new HashSet<SyntaxTree> { scanned }, new Dictionary<string, string>());
+
+        Assert.Equal(2, compilation.SyntaxTrees.Count());
+        Assert.Equal([scanned], ctx.SourceTrees);
+    }
+
     private static SyntaxTree Tree(string path, string source) => CSharpTrees.Parse(new SourceFile(path, source));
 
     private static CompilationContext Context(params SyntaxTree[] trees) =>
-        new(CSharpCompilations.Create("context", trees), trees.ToHashSet(), new Dictionary<string, string>());
+        new(CSharpCompilations.Create(AssemblyName, trees), trees.ToHashSet(), new Dictionary<string, string>());
 }

@@ -36,6 +36,10 @@ internal sealed class CompilationContext
     // context: they are bound against but never reported on.
     public IReadOnlySet<SyntaxTree> ReportableTrees { get; }
 
+    // The trees qlcheck read from disk, reportable or not, without those the SDK's source generators
+    // added (ADR 0015). Compilation-wide indexes read these, never Compilation.SyntaxTrees.
+    public IEnumerable<SyntaxTree> SourceTrees => Compilation.SyntaxTrees.Where(tree => !CSharpCompilations.IsGenerated(tree));
+
     // False for a project whose targets all lack framework nullable annotations (ProjectSettings).
     public bool HasNullableAnnotatedTarget { get; }
 

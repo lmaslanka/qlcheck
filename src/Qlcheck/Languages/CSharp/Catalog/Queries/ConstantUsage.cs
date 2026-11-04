@@ -24,6 +24,8 @@ internal static class ConstantUsage
         return false;
     }
 
+    // Every tree, generated ones included (ADR 0015): a const that generated code uses in a case
+    // label or attribute argument must stay const just the same.
     private static HashSet<ISymbol> BuildIndex(Compilation compilation)
     {
         var symbols = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
