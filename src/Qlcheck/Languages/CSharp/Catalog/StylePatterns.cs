@@ -18,8 +18,6 @@ internal static class StylePatterns
 
     private const string ObjectName = "object";
 
-    private const string AddName = "Add";
-
     private const string FloatName = "float";
 
     private const string DoubleName = "double";
@@ -209,9 +207,6 @@ internal static class StylePatterns
 
     public static void ReplaceElement(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.SimpleAssignmentExpression, AssignsElement);
-
-    public static void ForeachAdd(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ForEachStatement, OnlyAdds);
 
     public static void UninvokedEvent(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.EventFieldDeclaration, EventNotInvoked);
@@ -790,32 +785,6 @@ internal static class StylePatterns
         }
 
         return false;
-    }
-
-    private static bool OnlyAdds(SyntaxNode node)
-    {
-        if (node is not ForEachStatementSyntax statement || statement.Statement is not BlockSyntax block)
-        {
-            return false;
-        }
-
-        if (block.Statements.Count != 1)
-        {
-            return false;
-        }
-
-        var only = block.Statements[0];
-
-        // An `await` inside the loop body means the LINQ-shaped rewrite would need
-        // `Task.WhenAll`/`Select`, which runs each iteration concurrently instead of
-        // sequentially -- a behaviour change, not a simplification.
-        if (only.DescendantNodesAndSelf().Any(descendant => descendant.IsKind(SyntaxKind.AwaitExpression)))
-        {
-            return false;
-        }
-
-        // The statement itself is the `Add` call: not an `if` around one, nor a declaration using its result.
-        return only is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: AddName } } };
     }
 
     private static bool EventNotInvoked(SyntaxNode node)

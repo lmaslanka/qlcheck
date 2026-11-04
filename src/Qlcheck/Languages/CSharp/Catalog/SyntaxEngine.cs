@@ -138,7 +138,7 @@ internal static class SyntaxEngine
         Row.Handle("prefer-exists", CheckClass.Syntax, StylePatterns.AnyEquals),
         Row.Handle("prefer-format-provider", CheckClass.Syntax, StylePatterns.StringToString),
         Row.Handle("prefer-isnullorempty", CheckClass.Syntax, StylePatterns.EqualsWithoutComparison),
-        Row.Handle("prefer-linq", CheckClass.Syntax, StylePatterns.ForeachAdd),
+        Row.Handle("prefer-linq", CheckClass.Syntax, PreferLinqPattern.Apply),
         Row.Handle("prefer-nameof", CheckClass.Syntax, Patterns.PreferNameof),
         Row.Handle("prefer-property", CheckClass.Syntax, Patterns.ParameterlessGetInvocation),
         Row.Handle("prefer-string-comparison", CheckClass.Syntax, StylePatterns.EqualsWithoutComparison),

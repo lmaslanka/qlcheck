@@ -21,31 +21,6 @@ public class StylePatternsTests
     }
 
     [Fact]
-    public void ForeachAdd_ignores_a_loop_body_that_awaits_before_adding()
-    {
-        var ctx = MatchFixtures.Context(
-            """
-            class Holder
-            {
-                async System.Threading.Tasks.Task M(int[] source, System.Collections.Generic.List<int> items)
-                {
-                    foreach (var item in source)
-                    {
-                        if (await Check(item))
-                        {
-                            items.Add(item);
-                        }
-                    }
-                }
-
-                System.Threading.Tasks.Task<bool> Check(int item) => System.Threading.Tasks.Task.FromResult(true);
-            }
-            """);
-        StylePatterns.ForeachAdd(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
-    [Fact]
     public void AbstractMixed_ignores_abstract_class_with_no_methods()
     {
         var ctx = MatchFixtures.Context("abstract class C { public abstract int P { get; } }");
@@ -219,15 +194,6 @@ public class StylePatternsTests
     }
 
     [Fact]
-    public void ForeachAdd_ignores_braceless_foreach_body()
-    {
-        var ctx = MatchFixtures.Context(
-            "class C { void M(System.Collections.Generic.List<int> list, int[] xs) { foreach (var x in xs) list.Add(x); } }");
-        StylePatterns.ForeachAdd(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
-    [Fact]
     public void EqualsWithoutComparison_ignores_unqualified_equals_call()
     {
         var ctx = MatchFixtures.Context("class C { void M(object x) { Equals(x); } }");
@@ -344,18 +310,6 @@ public class StylePatternsTests
     {
         var ctx = MatchFixtures.Context(source);
         StylePatterns.UnsealedAttribute(ctx, MatchFixtures.Id);
-        Assert.Equal(count, ctx.Findings.Count);
-    }
-
-    [Theory]
-    [InlineData("foreach (var x in xs) { set.Add(x); }", 1)]
-    [InlineData("foreach (var x in xs) { if (x > 0) { set.Add(x); } else { set.Remove(x); } }", 0)]
-    [InlineData("foreach (var x in xs) { var added = set.Add(x); }", 0)]
-    [InlineData("foreach (var x in xs) { Log(\".Add(\"); }", 0)]
-    public void ForeachAdd_counts_only_a_loop_whose_statement_is_an_Add_call(string loop, int count)
-    {
-        var ctx = MatchFixtures.Context($"class C {{ void M(int[] xs, System.Collections.Generic.HashSet<int> set) {{ {loop} }} void Log(string s) {{ }} }}");
-        StylePatterns.ForeachAdd(ctx, MatchFixtures.Id);
         Assert.Equal(count, ctx.Findings.Count);
     }
 

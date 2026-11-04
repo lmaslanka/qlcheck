@@ -1,0 +1,93 @@
+using Qlcheck.Languages.CSharp.Catalog;
+
+namespace Qlcheck.Tests;
+
+public sealed class PreferLinqPatternTests
+{
+    [Theory]
+    [InlineData("foreach (var x in xs) { list.Add(x); }", "Use `list.AddRange(xs)`.")]
+    [InlineData("foreach (var x in xs) { set.Add(x); }", "Use `set.UnionWith(xs)`.")]
+    [InlineData("foreach (var x in xs) { list.Add(x * 2); }", "Use `list.AddRange(xs.Select(x => x * 2))`.")]
+    [InlineData("foreach (var x in xs) { list.Add(x\n * 2); }", "Use `list.AddRange(xs.Select(...))`.")]
+    [InlineData("foreach (var x in xs) { list.Add(x + x + x + x + x + x + x + x + x + x + x + x); }", "Use `list.AddRange(xs.Select(...))`.")]
+    public void A_target_with_a_bulk_add_is_told_to_use_it(string loop, string detail)
+    {
+        var finding = Assert.Single(Findings(loop));
+
+        Assert.EndsWith(detail, finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("var fresh = new System.Collections.Generic.List<int>(); foreach (var x in xs) { fresh.Add(x); }")]
+    [InlineData("System.Collections.Generic.ICollection<int> fresh = new System.Collections.Generic.List<int>(); foreach (var x in xs) { fresh.Add(x); }")]
+    [InlineData("var fresh = new System.Collections.ObjectModel.Collection<int>(); foreach (var x in xs) { fresh.Add(x); }")]
+    [InlineData("System.Collections.ObjectModel.Collection<int> fresh = []; foreach (var x in xs) { fresh.Add(x); }")]
+    public void A_fresh_empty_local_is_built_from_the_source(string loop)
+    {
+        var finding = Assert.Single(Findings(loop));
+
+        Assert.EndsWith(
+            "Build `fresh` from `xs` (`ToList()`, `ToHashSet()` or `[.. xs]`) instead of adding in a loop.",
+            finding.Message,
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("foreach (var x in xs) { args.Add(x.ToString()); }")]
+    [InlineData("foreach (var x in xs) list.Add(x);")]
+    [InlineData("var fresh = new System.Collections.Generic.Queue<int>(); foreach (var x in xs) { fresh.Enqueue(x); }")]
+    [InlineData("foreach (var x in xs) { if (x > 0) { set.Add(x); } else { set.Remove(x); } }")]
+    [InlineData("foreach (var x in xs) { var added = set.Add(x); }")]
+    [InlineData("foreach (var x in xs) { Log(\".Add(\"); }")]
+    [InlineData("var fresh = new System.Collections.ObjectModel.Collection<int> { 1 }; foreach (var x in xs) { fresh.Add(x); }")]
+    [InlineData("var fresh = new System.Collections.ObjectModel.Collection<int>(); Log(\"\"); foreach (var x in xs) { fresh.Add(x); }")]
+    public void Other_loops_are_not_reported(string loop)
+    {
+        Assert.Empty(Findings(loop));
+    }
+
+    [Fact]
+    public void A_loop_that_awaits_before_adding_is_not_reported()
+    {
+        var ctx = MatchFixtures.Context(
+            """
+            class Holder
+            {
+                async System.Threading.Tasks.Task M(int[] source, System.Collections.Generic.List<int> items)
+                {
+                    foreach (var item in source)
+                    {
+                        items.Add(await Check(item));
+                    }
+                }
+
+                System.Threading.Tasks.Task<int> Check(int item) => System.Threading.Tasks.Task.FromResult(item);
+            }
+            """);
+        PreferLinqPattern.Apply(ctx, MatchFixtures.Id);
+        Assert.Empty(ctx.Findings);
+    }
+
+    private static List<Finding> Findings(string loop)
+    {
+        var ctx = MatchFixtures.Context($$"""
+            using System.Linq;
+
+            class C
+            {
+                void M(
+                    int[] xs,
+                    System.Collections.Generic.List<int> list,
+                    System.Collections.Generic.HashSet<int> set,
+                    System.Collections.ObjectModel.Collection<string> args)
+                {
+                    {{loop}}
+                }
+
+                void Log(string s) { }
+            }
+            """);
+        PreferLinqPattern.Apply(ctx, MatchFixtures.Id);
+        return ctx.Findings;
+    }
+}

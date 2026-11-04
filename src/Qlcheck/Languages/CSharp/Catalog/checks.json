@@ -1001,7 +1001,7 @@
   },
   {
     "id": "prefer-linq",
-    "message": "Loops should be simplified with `LINQ` expressions."
+    "message": "A loop that only adds items should be one bulk add or a collection built from its source."
   },
   {
     "id": "prefer-nameof",
