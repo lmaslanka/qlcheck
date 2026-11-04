@@ -1509,22 +1509,6 @@ public class PatternsTests
     }
 
     [Fact]
-    public void TestAssert_ignores_method_without_a_test_attribute()
-    {
-        var ctx = MatchFixtures.Context("class C { void M() { } }");
-        Patterns.TestAssert(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
-    [Fact]
-    public void TestAssert_ignores_method_with_an_unrelated_attribute()
-    {
-        var ctx = MatchFixtures.Context("class C { [System.Obsolete] void M() { } }");
-        Patterns.TestAssert(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
-    [Fact]
     public void TestCase_ignores_class_without_a_test_suffix()
     {
         var ctx = MatchFixtures.Context("class Foo { }");

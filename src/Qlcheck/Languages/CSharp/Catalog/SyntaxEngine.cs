@@ -165,7 +165,7 @@ internal static class SyntaxEngine
         Row.Handle("switch-at-least-three", CheckClass.Syntax, Patterns.SwitchFew),
         Row.Handle("switch-default", CheckClass.Syntax, Patterns.SwitchDefault),
         Row.Handle("switch-pattern", CheckClass.Syntax, SwitchPatternCandidate.Apply),
-        Row.Test("test-has-assertion", CheckClass.Syntax, Patterns.TestAssert),
+        Row.Test("test-has-assertion", CheckClass.Syntax, TestAssertionPattern.Apply),
         Row.Test("test-has-case", CheckClass.Syntax, Patterns.TestCase),
         Row.Test("test-signature", CheckClass.Syntax, Patterns.TestSignature),
         Row.Handle("throw-created-exception", CheckClass.Syntax, Patterns.ThrowCreatedException),

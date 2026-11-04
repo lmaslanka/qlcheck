@@ -42,8 +42,6 @@ internal static class Patterns
 
     private const string SkipName = "Skip";
 
-    private const string AssertName = "Assert";
-
     private const string SleepName = "Sleep";
 
     private const string VoidName = "void";
@@ -61,8 +59,6 @@ internal static class Patterns
     private const string TheoryName = "Theory";
 
     private const string TaskTypeName = "Task";
-
-    private const string VerifyMethodName = "Verify";
 
     private const string ListTypeName = "List";
 
@@ -524,9 +520,6 @@ internal static class Patterns
 
     public static void FinalizerThrow(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.DestructorDeclaration, BodyThrows);
-
-    public static void TestAssert(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, MissingAssert);
 
     public static void TestIgnored(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.Attribute, IsIgnore);
@@ -1033,24 +1026,6 @@ internal static class Patterns
     {
         var body = Shapes.Body(node);
         return body is not null && body.DescendantNodes().Any(child => child.IsKind(SyntaxKind.ThrowStatement));
-    }
-
-    private static bool MissingAssert(SyntaxNode node)
-    {
-        if (!HasAttribute(node, FactName) && !HasAttribute(node, TestName))
-        {
-            return false;
-        }
-
-        var body = Shapes.Body(node);
-        if (body is null)
-        {
-            return false;
-        }
-
-        var text = body.ToString();
-        return !text.Contains(AssertName, StringComparison.Ordinal)
-            && !text.Contains(VerifyMethodName, StringComparison.Ordinal);
     }
 
     private static bool IsIgnore(SyntaxNode node)
