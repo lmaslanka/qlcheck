@@ -1,0 +1,151 @@
+# Plan 13: self-scan cleanup
+
+Status: Agreed 2026-11-03 · Depends on: 10, 11, 12
+
+## Goal
+
+The `output.txt` review (plan 09) found 14 valid and 5 weak Findings in qlcheck's own code, and plan 09 kept others as
+deliberate. None has been fixed. Plans 10–12 change the checker, so this plan runs last, on the checker as it will be:
+
+1. Fix the valid Findings in qlcheck's own code.
+2. Suppress the deliberate ones with a dated suppression comment and a reason, so the self-scan stops repeating them.
+3. Move the coverage cache out of the shared temp folder.
+4. Triage the four large groups that nobody has reviewed: `magic-literal` (131), `unchanged-is-const` (95),
+   `dispose-created` (68) and `string-concat` (36), all of them in `tests/`. Fix the real ones, and write the checker
+   bugs found there up as plan 14 candidates.
+
+Counts below are from the 447-Finding self-scan of 2026-11-02; plans 10–12 will change them, so step 1 re-takes the
+baseline.
+
+Acceptance:
+- Every Finding listed under "Fix" below is gone, by a code change rather than a suppression.
+- Every Finding listed under "Suppress" has a `// qlcheck-ignore: <id> checked-on:<date>` comment (ADR 0008) with the
+  reason in a comment beside it.
+- The coverage cache and coverlet's output live under the per-user cache folder; `no-public-temp-file` gives nothing
+  in `src`.
+- Each of the four large groups has a written verdict in Progress: how many were real and fixed, and how many were
+  checker bugs, each bug written up as a plan 14 candidate.
+- The self-scan count after the plan is recorded in Progress and README.
+
+## Current state
+
+### Fix (valid)
+
+| Finding | Where | Fix |
+|---|---|---|
+| `unused-using` ×3 | `FlowEngine.cs:2`, `TaintEngine.cs:3`, `MetricEngine.cs:2` | Remove. Plan 09's review confirmed the build passes without them. |
+| `unused-using` ×6 | `SuppressionsTests.cs:1-2`, `SymbolsTests.cs:2,4`, `CSharpLanguageTests.cs:3`, `GlobalUsings.cs:1` | Most repeat a `global using`. Confirm each by building, then remove. |
+| `method-complexity`/`cognitive-complexity` | `SsrfPatterns.cs:63` `UrlSinks` (18/17) | Split into one method per kind of sink. |
+| `method-complexity` | `Patterns.cs:263`, `:868`, `QuietPatterns.cs:570` (11–12), `CheckDiscoveryTests.cs:9` (15) | Extract a guard or a helper each. |
+| `file-length` | `Patterns.cs` (1,176), `SymbolPatterns.cs` (1,085), `PatternsTests.cs` (1,996) | Split by theme into separate classes (for example `TestPatterns`, `NamingPatterns`), with tests split to match. |
+| `function-length` | `CatalogTests.cs:420` (90 lines) | Split the test. |
+| `no-nested-ternary` | `StylePatterns.cs:747` | A switch expression or an `if`. |
+| `switch-pattern` | `SymbolPatterns.cs:893` | A switch expression. |
+| `duplicate-code` | `MetricMatch.cs:196`/`213` (`ReportTypeArity`, `ReportMethodArity`); `ReportTests.cs:86`/`110`; `DisableFilesTests.cs:40`/`56` | Extract a shared method each. |
+| `identical-method` | `InvokeMatch.Report`/`MemberMatch.Report`; 4× `MetricMatch`; `SymbolPatterns.cs:782`/`973`; `CatalogTests.RepoRoot`/`RepoPaths.Root` | Exact copies: one calls the other. Renamed copies: one shared method that takes the differences. |
+| `prefer-linq` | `MetricScores.cs:103`, `:116`, and any others plan 10 still reports | Follow plan 10's advice (`UnionWith`/`AddRange`). |
+| `one-type-per-file` | `ArchitectureTests/Support/Sources.cs:54` | Move `CSharpFile` to its own file. |
+| `no-public-const`/`no-public-field`/`member-not-more-visible` | `Baseline.cs:26`, `MatchFixtures.cs:7` | Make the members internal or private where nothing outside needs them. |
+| `magic-literal-shared` | Whatever plan 10 leaves | Use or extract the const. |
+
+### Suppress (deliberate)
+
+| Finding | Where | Reason to record |
+|---|---|---|
+| `no-path-resolution` | `GitChanges.cs:115`, `CoverageRunner.cs:266`, `Support/TestGit.cs:36` | qlcheck is a CLI that runs the user's own `git`/`dotnet` from `PATH`, as the user's shell would. |
+| `no-blocking-async` ×2 | `CoverageRunner.cs:276-277` | Both streams are read after `WaitForExit` in a synchronous CLI; there is no caller to unblock. |
+| `else-required` | `ProjectReferences.cs:107` | The final `else` would be empty; or restructure if a clearer form exists. |
+
+### Move (design)
+
+- `no-public-temp-file`: `CoverageCache.cs:43` and `CoverageRunner.cs:110` put the cache and coverlet's output under
+  `Path.GetTempPath()`.
+- `no-public-temp-file` in tests: `CoverageMapTests.cs:24`, `:51`, `:66` only build paths. Use fixed fake paths that
+  never touch the temp folder.
+
+### Large groups (all in `tests/`)
+
+`magic-literal` 131, `unchanged-is-const` 95, `dispose-created` 68, `string-concat` 36. They have not been reviewed. A
+quick look suggests test-specific patterns, such as expected values in `Assert.Equal` and `StringWriter`s left for the
+GC, where the rows may be too strict for tests, or simply right.
+
+## Design
+
+### 1. The per-user cache folder
+
+`CoverageCache` and `CoverageRunner` use one helper, `UserCache.Directory("coverage")`:
+
+- Linux: `$XDG_CACHE_HOME/qlcheck`, else `~/.cache/qlcheck`.
+- macOS: `~/Library/Caches/qlcheck`.
+- Windows: `%LOCALAPPDATA%\qlcheck\cache`.
+
+The folder is created with user-only permissions where the platform allows it (`UnixFileMode` 0700). Coverlet's output
+is written there under a unique name and deleted after it is read, as today. The cache key does not change.
+
+### 2. Suppressions
+
+Use the existing dated comment, `// qlcheck-ignore: <id> checked-on:<YYYY-MM-DD>` (ADR 0008), on the flagged line or the
+line above, with the reason in a plain comment beside it. No new mechanism. Each suppression expires after a year, so the
+choice is reviewed again, as ADR 0008 intends.
+
+### 3. Triage of the large groups
+
+For each group, read every Finding (or, for `magic-literal`, a stratified sample of at least 40), and sort them into:
+
+- **Real:** fix it in this plan.
+- **Checker bug:** the row is wrong for this code. Write it up in a "Plan 14 candidates" section of this plan: the
+  shape, a minimal example and a proposed rule. Do not change the checker here.
+- **Test-only judgement:** the row is right in production code but arguably not in tests (for example
+  `dispose-created` on a `StringWriter`). Write it up as a plan 14 candidate for a test-aware rule, and leave the
+  Finding.
+
+## Implementation steps (one commit each; test-first where behaviour changes)
+
+1. **Baseline.** Run `./run .` after plans 10–12 and save the scan. Re-map this plan's tables to the new lines, and drop
+   rows that the earlier plans already removed.
+2. **Unused usings, ternary, switch, one type per file, visibility.** Mechanical fixes; the build and tests stay green.
+3. **Complexity and function length.** `UrlSinks` split, the four methods over 10, the long test.
+4. **Duplication.** `duplicate-code` and `identical-method` pairs.
+5. **File length.** Split `Patterns.cs`, `SymbolPatterns.cs` and `PatternsTests.cs`. Rows move with their handlers;
+   `SyntaxEngine.cs` references change, and catalog guards stay green. One commit per file.
+6. **User cache folder.** Red, `UserCacheTests`: the folder follows `XDG_CACHE_HOME`, falls back to `~/.cache`, and is
+   created 0700 on Unix. `CoverageCache.PathFor` returns a path under it. Green: `UserCache`, then use it in both
+   places. Replace the test temp paths.
+7. **Suppressions** with reasons for the "Suppress" table.
+8. **`prefer-linq` and `magic-literal-shared` leftovers.**
+9. **Triage the large groups.** Fix the real Findings (one commit per group), and write the plan 14 candidates.
+10. **Self-scan and docs.** Record the final count in Progress and README; mark the plan done.
+
+## Files touched
+
+- `src/Qlcheck`: `FlowEngine.cs`, `TaintEngine.cs`, `MetricEngine.cs`, `SsrfPatterns.cs`, `Patterns.cs` (split),
+  `SymbolPatterns.cs` (split), `QuietPatterns.cs`, `StylePatterns.cs`, `Match/MetricMatch.cs`, `Match/InvokeMatch.cs`,
+  `Match/MemberMatch.cs`, `Match/MetricScores.cs`, `ProjectReferences.cs`, `Scan/GitChanges.cs`,
+  `Checks/Coverage/CoverageCache.cs`, `Checks/Coverage/CoverageRunner.cs`, new `UserCache.cs`, `SyntaxEngine.cs`/
+  `SymbolEngine.cs` (references after splits)
+- `tests/`: the test files named in the tables, `PatternsTests.cs` (split), `UserCacheTests.cs` (new), the
+  architecture test support files
+- Docs: this plan, `docs/plans/README.md`
+
+## ADR needed?
+
+No. Moving the cache is a small, reversible implementation choice; suppressions follow ADR 0008.
+
+## Risks
+
+- **File splits touch many lines** and conflict with any open work. Do them last within the plan, one file per commit.
+- **Triage finds many checker bugs.** They go to plan 14 rather than growing this plan.
+- **The user cache folder** differs between machines and CI. Tests set `XDG_CACHE_HOME` to a temp folder rather than
+  writing to the real one.
+
+## Effort
+
+About 3 days: fixes and suppressions 1 day, file splits 1 day, cache folder ½ day, triage ½–1 day.
+
+## Decisions (resolved)
+
+- **D1. Scope:** the review's Findings plus a triage of the four large groups. Checker bugs found there become plan 14
+  candidates, not fixes here.
+- **D2. The coverage cache moves to the per-user cache folder** (`XDG_CACHE_HOME`/`~/.cache`, `~/Library/Caches`,
+  `%LOCALAPPDATA%`), rather than a folder in the repo or a suppression.
+- **D3. Deliberate Findings are suppressed in code** with ADR 0008's dated comment and a reason beside it.

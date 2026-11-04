@@ -210,6 +210,9 @@ About 2 days: guard ½ day, the three matchers 1 day, the precision fixes, advic
 
 ## Noticed in passing (not in this plan)
 
+Taken up on 2026-11-03: plan 10 covers the row bugs, plan 11 the generator errors, plan 12 the 21 baselined groups, and
+plan 13 the deliberate Findings (`no-path-resolution` and others).
+
 - `commented-code` reports prose comments containing `;` and a parenthesis as commented-out code (two of this plan's
   comments were reworded to avoid it).
 - `disposable-pattern` asks a sealed class with no finalizer to call `GC.SuppressFinalize`, and skips expression-bodied

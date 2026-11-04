@@ -14,5 +14,9 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 07 | [Redundant null checks](07-redundant-null-check.md): `redundant-null-check` on never-null method results | 02 | none |
 | 08 | [Public API visibility](08-public-api-visibility.md): `no-list-in-public-api`, `no-public-const` and `exception-public` judge reachability like the compiler | none | none |
 | 09 | [Output review fixes](09-output-review-fixes.md): one handler per row, precise matchers, honest `identical-method` advice, case-sensitive built-in ignores, runtime-only references | 08 | none |
+| 10 | [Checker precision, round 2](10-checker-precision.md): `commented-code` parses comments, `disposable-pattern` exemptions, `magic-literal-shared` usable consts and sinks, `test-has-assertion` follows helpers, `no-nested-generic-signature` visibility, `prefer-linq` advice | 09 | none |
+| 11 | [SDK source generators](11-sdk-source-generators.md): compilations run the installed SDK's generators (`[GeneratedRegex]` and others), never a package's | 00 | 0015 |
+| 12 | [Shared handlers](12-shared-handlers.md): the 21 baselined groups get one handler per row; 37 rows get real code, 9 are removed or merged (335 → 326) | 09 | none |
+| 13 | [Self-scan cleanup](13-self-scan-cleanup.md): fix the review's valid Findings, suppress deliberate ones, coverage cache in the user cache folder, triage the four large groups | 10, 11, 12 | none |
 
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.
