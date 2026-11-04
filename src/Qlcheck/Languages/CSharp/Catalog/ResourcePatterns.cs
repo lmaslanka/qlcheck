@@ -178,22 +178,16 @@ internal static class ResourcePatterns
 
     private const string SuppressFinalizeMethodName = "SuppressFinalize";
 
-    private static bool IsDisposeMethodOnDisposableType(WalkContext ctx, MethodDeclarationSyntax method) =>
-        method.Identifier.Text == DisposeMethodName
-        && method.Body is not null
-        && Shapes.Enclosing(method, SyntaxKind.ClassDeclaration) is ClassDeclarationSyntax type
-        && ImplementsDisposable(ctx, type);
-
     public static void DisposablePattern(WalkContext ctx, string id)
     {
         foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
         {
-            if (node is not MethodDeclarationSyntax method || !IsDisposeMethodOnDisposableType(ctx, method))
+            if (node is not MethodDeclarationSyntax method || !NeedsSuppressFinalize(ctx, method))
             {
                 continue;
             }
 
-            var callsSuppressFinalize = method.Body!.DescendantNodes()
+            var callsSuppressFinalize = method.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
                 .Any(invocation => Names.Invocation(invocation) == SuppressFinalizeMethodName);
             if (!callsSuppressFinalize)
@@ -201,6 +195,23 @@ internal static class ResourcePatterns
                 ctx.Report(id, method);
             }
         }
+    }
+
+    // The method that implements IDisposable.Dispose, in a class that may have a finalizer: unsealed,
+    // or declaring one. A sealed class without a finalizer has nothing to suppress (S3881, CA1816).
+    private static bool NeedsSuppressFinalize(WalkContext ctx, MethodDeclarationSyntax method)
+    {
+        if (method.Identifier.Text != DisposeMethodName
+            || method.ParameterList.Parameters.Count != 0
+            || ctx.Model.GetDeclaredSymbol(method) is not { ContainingType: { TypeKind: TypeKind.Class } type } symbol)
+        {
+            return false;
+        }
+
+        var dispose = ctx.Model.Compilation.GetSpecialType(SpecialType.System_IDisposable).GetMembers(DisposeMethodName).FirstOrDefault();
+        return dispose is not null
+            && SymbolEqualityComparer.Default.Equals(type.FindImplementationForInterfaceMember(dispose), symbol)
+            && (!type.IsSealed || type.GetMembers(WellKnownMemberNames.DestructorName).Any());
     }
 
     private const string IntPtrTypeName = "IntPtr";

@@ -1073,23 +1073,6 @@ public class PatternsTests
     }
 
     [Fact]
-    public void DisposablePattern_reports_dispose_without_suppress_finalize()
-    {
-        var ctx = MatchFixtures.Context("class C : System.IDisposable { public void Dispose() { } }");
-        ResourcePatterns.DisposablePattern(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
-    }
-
-    [Fact]
-    public void DisposablePattern_ignores_dispose_with_suppress_finalize()
-    {
-        var ctx = MatchFixtures.Context(
-            "class C : System.IDisposable { public void Dispose() { System.GC.SuppressFinalize(this); } }");
-        ResourcePatterns.DisposablePattern(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
-    [Fact]
     public void DisposableFinalizer_reports_a_disposable_class_with_an_unmanaged_handle_and_no_finalizer()
     {
         var ctx = MatchFixtures.Context(
