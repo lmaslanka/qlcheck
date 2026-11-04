@@ -24,6 +24,22 @@ public class CSharpCompilationsTests
 
     private const string TempPrefix = "qlcheck_globals_";
 
+    private const string UsesGeneratedRegex = """
+        partial class C
+        {
+            [System.Text.RegularExpressions.GeneratedRegex("^[a-z]+$")]
+            private static partial System.Text.RegularExpressions.Regex Word();
+
+            bool IsWord(string text) => Word().IsMatch(text);
+        }
+        """;
+
+    private const string ObjDir = "obj";
+
+    private const string PackageGenerator = "Gen";
+
+    private const string UsesPackageGenerator = "class C { PackageMarker? Marker; }";
+
     private static readonly DateTime Earlier = new(2019, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     private static readonly DateTime Later = new(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -41,6 +57,86 @@ public class CSharpCompilationsTests
         Assert.Contains(files, file => Path.GetFileName(file) == "System.Runtime.dll");
         Assert.All(files, file => Assert.Equal(runtime, Path.GetDirectoryName(file)));
         Assert.DoesNotContain(files, file => Path.GetFileName(file) is "qlcheck.dll" or "Microsoft.CodeAnalysis.dll" or "xunit.core.dll");
+    }
+
+    [Fact]
+    public void A_loose_file_runs_the_regex_generator()
+    {
+        var tree = CSharpSyntaxTree.ParseText(UsesGeneratedRegex, path: "C.cs");
+
+        var compilation = CSharpCompilations.Create(AssemblyName, [tree]);
+
+        Assert.DoesNotContain(compilation.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+        Assert.Contains(compilation.SyntaxTrees, CSharpCompilations.IsGenerated);
+        Assert.False(CSharpCompilations.IsGenerated(tree));
+    }
+
+    [Fact]
+    public void A_project_runs_the_json_and_regex_generators()
+    {
+        const string source = """
+            partial class C
+            {
+                [System.Text.RegularExpressions.GeneratedRegex("^[a-z]+$")]
+                private static partial System.Text.RegularExpressions.Regex Word();
+
+                string Save(Item item) => System.Text.Json.JsonSerializer.Serialize(item, Context.Default.Item);
+            }
+
+            sealed class Item { public string Name { get; set; } = ""; }
+
+            [System.Text.Json.Serialization.JsonSerializable(typeof(Item))]
+            partial class Context : System.Text.Json.Serialization.JsonSerializerContext { }
+            """;
+
+        Assert.Empty(Errors(Sdk(string.Empty), source));
+    }
+
+    [AspNetPackFact]
+    public void An_aspnetcore_project_runs_the_logging_generator()
+    {
+        const string source = """
+            using Microsoft.Extensions.Logging;
+
+            static partial class Log
+            {
+                [LoggerMessage(Level = LogLevel.Information, Message = "Saved {Name}")]
+                public static partial void Saved(ILogger logger, string name);
+            }
+            """;
+
+        Assert.Empty(Errors("<Project Sdk=\"Microsoft.NET.Sdk.Web\"></Project>", source));
+    }
+
+    [Fact]
+    public void A_package_generator_is_never_loaded()
+    {
+        var dir = Directory.CreateTempSubdirectory(TempPrefix);
+        try
+        {
+            var packages = Path.Combine(dir.FullName, "packages");
+            var analyzers = Directory.CreateDirectory(Path.Combine(packages, "gen", "1.0.0", "analyzers", "dotnet", "cs"));
+            EmitPackageGenerator(Path.Combine(analyzers.FullName, "Gen.dll"));
+            var obj = Directory.CreateDirectory(Path.Combine(dir.FullName, ObjDir));
+            File.WriteAllText(Path.Combine(obj.FullName, "project.assets.json"), $$"""
+                {
+                  "packageFolders": { "{{packages}}/": {} },
+                  "libraries": { "Gen/1.0.0": { "type": "package", "path": "gen/1.0.0", "files": [ "analyzers/dotnet/cs/Gen.dll" ] } },
+                  "targets": { "net10.0": { "Gen/1.0.0": { "type": "package" } } }
+                }
+                """);
+            var csproj = WriteProject(dir, Sdk(string.Empty), null, default);
+            var tree = CSharpSyntaxTree.ParseText(UsesPackageGenerator, path: Path.Combine(dir.FullName, "Repo.cs"));
+
+            var compilation = CSharpCompilations.CreateForProject(AssemblyName, csproj, [tree]);
+
+            Assert.Contains(compilation.GetDiagnostics(), d => d.Id == Unresolved);
+            Assert.DoesNotContain(AppDomain.CurrentDomain.GetAssemblies(), assembly => assembly.GetName().Name == PackageGenerator);
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
     }
 
     [Fact]
@@ -311,13 +407,39 @@ public class CSharpCompilationsTests
         File.SetLastWriteTimeUtc(csproj, ProjectTime);
         if (generated is not null)
         {
-            var obj = Directory.CreateDirectory(Path.Combine(dir.FullName, "obj", "Debug", "net10.0"));
+            var obj = Directory.CreateDirectory(Path.Combine(dir.FullName, ObjDir, "Debug", "net10.0"));
             var path = Path.Combine(obj.FullName, "Sample.GlobalUsings.g.cs");
             File.WriteAllText(path, generated);
             File.SetLastWriteTimeUtc(path, generatedTime);
         }
 
         return csproj;
+    }
+
+    // A real generator that would declare PackageMarker if it ran.
+    private static void EmitPackageGenerator(string path)
+    {
+        const string source = """
+            [Microsoft.CodeAnalysis.Generator]
+            public sealed class MarkerGenerator : Microsoft.CodeAnalysis.ISourceGenerator
+            {
+                public void Initialize(Microsoft.CodeAnalysis.GeneratorInitializationContext context) { }
+
+                public void Execute(Microsoft.CodeAnalysis.GeneratorExecutionContext context) =>
+                    context.AddSource("Marker.g.cs", "public sealed class PackageMarker { }");
+            }
+            """;
+        var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+        var references = Directory.GetFiles(runtime, "*.dll")
+            .Where(file => !file.Contains("Native", StringComparison.Ordinal))
+            .Append(typeof(ISourceGenerator).Assembly.Location)
+            .Select(file => (MetadataReference)MetadataReference.CreateFromFile(file));
+        var compilation = CSharpCompilation.Create(
+            PackageGenerator,
+            [CSharpSyntaxTree.ParseText(source)],
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        Assert.True(compilation.Emit(path).Success);
     }
 
     private static void EmitLoggingAbstractions(string path)

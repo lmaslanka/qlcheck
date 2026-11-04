@@ -1,4 +1,5 @@
 // Copyright (c) qlcheck contributors.
+using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -14,6 +15,9 @@ internal static class CSharpCompilations
 
     private static readonly Lazy<MetadataReference[]> PlatformReferences = new(LoadPlatform);
 
+    // Trees the SDK's source generators added (ADR 0015): context trees, never reported or indexed.
+    private static readonly ConditionalWeakTable<SyntaxTree, object> Generated = [];
+
     // Files outside any csproj compile as a nullable-enabled library (Plan 02 D2).
     public static Compilation Create(string assemblyName, IEnumerable<SyntaxTree> trees) =>
         CreateWith(
@@ -21,7 +25,8 @@ internal static class CSharpCompilations
             trees,
             PlatformReferences.Value,
             NullableContextOptions.Enable,
-            OutputKind.DynamicallyLinkedLibrary);
+            OutputKind.DynamicallyLinkedLibrary,
+            SdkGenerators.For(null));
 
     // The project's global usings join the scanned trees as a context tree: bound against, never reported.
     public static Compilation CreateForProject(string assemblyName, string csproj, IEnumerable<SyntaxTree> trees)
@@ -30,8 +35,10 @@ internal static class CSharpCompilations
         var globalUsings = ImplicitUsingsTree.For(csproj, settings);
         var all = globalUsings is null ? trees : trees.Append(globalUsings);
         var references = Merge(PlatformReferences.Value, ProjectReferences.Load(csproj), SharedFrameworks.For(settings));
-        return CreateWith(assemblyName, all, references, settings.Nullable, settings.OutputKind);
+        return CreateWith(assemblyName, all, references, settings.Nullable, settings.OutputKind, SdkGenerators.For(settings));
     }
+
+    public static bool IsGenerated(SyntaxTree tree) => Generated.TryGetValue(tree, out _);
 
     public static string? FindCsproj(string filePath)
     {
@@ -55,7 +62,8 @@ internal static class CSharpCompilations
         IEnumerable<SyntaxTree> trees,
         IEnumerable<MetadataReference> references,
         NullableContextOptions nullable,
-        OutputKind outputKind)
+        OutputKind outputKind,
+        IReadOnlyList<ISourceGenerator> generators)
     {
         // Unsafe code is always allowed: a project that has it sets AllowUnsafeBlocks for its own
         // build, and CS0227 says nothing about the code a Check inspects.
@@ -67,7 +75,23 @@ internal static class CSharpCompilations
                 {
                     [UnusedUsingDiagnostic] = ReportDiagnostic.Warn,
                 });
-        return CSharpCompilation.Create(assemblyName, trees, references, options);
+        var source = trees.ToList();
+        var compilation = CSharpCompilation.Create(assemblyName, source, references, options);
+        return generators.Count == 0 ? compilation : RunGenerators(compilation, source, generators);
+    }
+
+    // A generator that throws only loses its own output; the others' trees still join.
+    private static Compilation RunGenerators(Compilation compilation, List<SyntaxTree> source, IReadOnlyList<ISourceGenerator> generators)
+    {
+        var parseOptions = source.FirstOrDefault()?.Options as CSharpParseOptions ?? CSharpParseOptions.Default;
+        var driver = CSharpGeneratorDriver.Create(generators, parseOptions: parseOptions)
+            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
+        foreach (var tree in driver.GetRunResult().GeneratedTrees)
+        {
+            Generated.TryAdd(tree, tree);
+        }
+
+        return output;
     }
 
     // Deduped by assembly file name, earlier sources first: a package's Microsoft.Extensions.* must
