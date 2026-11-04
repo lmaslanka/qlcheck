@@ -855,8 +855,8 @@
     "path": "Repo.cs"
   },
   "no-nested-generic-signature": {
-    "bad": "class C\n{\n    public System.Collections.Generic.List<System.Collections.Generic.List<int>> M() => null;\n}\n",
-    "good": "class C\n{\n    public System.Collections.Generic.List<int> M() => null;\n}\n",
+    "bad": "public class C\n{\n    public System.Collections.Generic.List<System.Collections.Generic.List<int>> M() => null;\n}\n",
+    "good": "public class C\n{\n    public System.Collections.Generic.List<int> M() => null;\n}\n",
     "path": "Repo.cs"
   },
   "no-nested-switch": {

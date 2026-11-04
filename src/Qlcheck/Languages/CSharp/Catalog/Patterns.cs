@@ -296,7 +296,7 @@ internal static class Patterns
                 .Select(parameter => parameter.Type)
                 .Append(method.ReturnType)
                 .OfType<TypeSyntax>();
-            if (types.Any(HasNestedGeneric))
+            if (types.Any(HasNestedGeneric) && Symbols.IsVisibleOutsideAssembly(ctx, method))
             {
                 ctx.Report(id, method);
             }
