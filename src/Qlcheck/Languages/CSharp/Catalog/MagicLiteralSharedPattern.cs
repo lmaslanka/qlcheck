@@ -26,25 +26,19 @@ internal static class MagicLiteralSharedPattern
             CollectLiterals(tree, model, root, uses);
         }
 
+        uses = WithoutSinks(uses);
         var files = uses
             .GroupBy(use => use.Key)
             .ToDictionary(group => group.Key, group => group.Select(use => use.Path).Distinct().ToList());
 
-        foreach (var use in uses)
+        foreach (var use in uses.Where(use => ctx.Includes(use.Tree)))
         {
-            if (!ctx.Includes(use.Tree))
-            {
-                continue;
-            }
-
             var label = LiteralContext.Label(use.Literal);
             var location = use.Value.GetLocation();
-            if (constants.TryGetValue(use.Key, out var constant))
+            var position = use.Value.SpanStart;
+            if (constants.TryGetValue(use.Key, out var constant) && use.Model.IsAccessible(position, constant))
             {
-                var position = use.Value.SpanStart;
-                var replacement = use.Model.IsAccessible(position, constant)
-                    ? constant.ToMinimalDisplayString(use.Model, position, ConstantFormat)
-                    : null;
+                var replacement = constant.ToMinimalDisplayString(use.Model, position, ConstantFormat);
                 ctx.ReportCustom(id, use.Path, location, ExistingMessage(label, Name(constant), use.Target.Display), replacement);
                 continue;
             }
@@ -58,6 +52,17 @@ internal static class MagicLiteralSharedPattern
                 ctx.ReportCustom(id, use.Path, location, SharedMessage(label, use.Target.Display, paths.Count, others));
             }
         }
+    }
+
+    // Drops the uses of targets fed many distinct values: such a target is a generic sink, not one concept.
+    private static List<Use> WithoutSinks(List<Use> uses)
+    {
+        var sinks = uses
+            .GroupBy(use => use.Key.Target)
+            .Where(group => group.Select(use => use.Key.Value).Distinct().Count() > Thresholds.SharedLiteralSinkValues)
+            .Select(group => group.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        return uses.Where(use => !sinks.Contains(use.Key.Target)).ToList();
     }
 
     public static string ExistingMessage(string label, string constant, string target) =>

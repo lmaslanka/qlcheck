@@ -33,6 +33,9 @@ internal static class Thresholds
 
     internal const int SharedLiteralFiles = 2;
 
+    // A target fed more distinct literals than this is a generic sink (Assert.Equal's `expected`), not one concept.
+    internal const int SharedLiteralSinkValues = 5;
+
     internal const int ExpressionComplexity = 3;
 
     internal const int SwitchCases = 30;

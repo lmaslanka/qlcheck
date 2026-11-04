@@ -12,6 +12,15 @@ public class MagicLiteralSharedPatternTests
 
     private const int Two = 2;
 
+    private const string FileC = "C.cs";
+
+    private const string Checker = """
+        namespace Sample
+        {
+            static class Check { public static void Equal(string expected, string actual) { } }
+        }
+        """;
+
     private const string Order = """
         namespace Sample
         {
@@ -286,5 +295,93 @@ public class MagicLiteralSharedPatternTests
             """;
 
         Assert.Empty(Run(("Options.cs", options), (FileA, a), (FileB, b)));
+    }
+
+    [Fact]
+    public void Never_names_a_const_that_is_not_accessible_at_the_use()
+    {
+        const string a = """
+            namespace Sample
+            {
+                class A { private const string Open = "open"; void M(Order o) => o.Status = Open; }
+            }
+            """;
+        const string b = """
+            namespace Sample
+            {
+                class B { void M(Order o) => o.Status = "open"; }
+            }
+            """;
+        const string c = """
+            namespace Sample
+            {
+                class C { void M(Order o) => o.Status = "open"; }
+            }
+            """;
+
+        Assert.Empty(Run(("Order.cs", Order), (FileA, a), (FileB, b)));
+        var findings = Run(("Order.cs", Order), (FileA, a), (FileB, b), (FileC, c));
+        Assert.Equal(Two, findings.Count);
+        Assert.All(findings, finding => Assert.DoesNotContain("A.Open", finding.Message, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Skips_a_target_fed_many_different_values()
+    {
+        var findings = Run(Feeding(Thresholds.SharedLiteralSinkValues + 1));
+
+        Assert.Empty(findings);
+    }
+
+    [Fact]
+    public void Reports_a_target_fed_up_to_the_sink_threshold()
+    {
+        var findings = Run(Feeding(Thresholds.SharedLiteralSinkValues));
+
+        Assert.Equal(Two, findings.Count);
+    }
+
+    [Fact]
+    public void Ignores_a_parameter_typed_by_a_type_parameter()
+    {
+        const string same = """
+            namespace Sample
+            {
+                static class Check { public static void Same<T>(T expected, T actual) { } }
+            }
+            """;
+        const string a = """
+            namespace Sample
+            {
+                class A { void M(int n) => Check.Same(7, n); }
+            }
+            """;
+        const string b = """
+            namespace Sample
+            {
+                class B { void M(int n) => Check.Same(7, n); }
+            }
+            """;
+
+        Assert.Empty(Run(("Check.cs", same), (FileA, a), (FileB, b)));
+    }
+
+    // Check.Equal's `expected` gets "shared" in two files plus distinct values up to `values` in all.
+    private static (string Path, string Source)[] Feeding(int values)
+    {
+        var others = string.Join(" ", Enumerable.Range(1, values - 1).Select(n => $"Check.Equal(\"v{n}\", s);"));
+        var a = $$"""
+            namespace Sample
+            {
+                class A { void M(string s) { Check.Equal("shared", s); {{others}} } }
+            }
+            """;
+        const string b = """
+            namespace Sample
+            {
+                class B { void M(string s) => Check.Equal("shared", s); }
+            }
+            """;
+        return [("Check.cs", Checker), (FileA, a), (FileB, b)];
     }
 }

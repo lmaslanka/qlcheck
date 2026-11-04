@@ -149,8 +149,12 @@ internal static class LiteralContext
         return parameters.Length > 0 && parameters[^1].IsParams ? parameters[^1] : null;
     }
 
+    // A parameter typed by a type parameter (`Assert.Equal<T>(T expected, T actual)`) takes any value of
+    // any type, so it is no target (plan 10).
     private static LiteralTarget? ParameterTarget(IMethodSymbol method, IParameterSymbol? parameter) =>
-        parameter is null ? null : LiteralTarget.Of(method.OriginalDefinition, parameter.Name);
+        parameter is null || method.OriginalDefinition.Parameters[parameter.Ordinal].Type is ITypeParameterSymbol
+            ? null
+            : LiteralTarget.Of(method.OriginalDefinition, parameter.Name);
 
     private static LiteralTarget? MemberTarget(SemanticModel model, ExpressionSyntax? expression)
     {
