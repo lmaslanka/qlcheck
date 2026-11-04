@@ -8,7 +8,9 @@ namespace Qlcheck.Languages.CSharp;
 // next to the running runtime (ADR 0011).
 internal static class SharedFrameworks
 {
-    private const string AspNetCoreApp = "Microsoft.AspNetCore.App";
+    internal const string AspNetCoreApp = "Microsoft.AspNetCore.App";
+
+    internal const string NetCoreApp = "Microsoft.NETCore.App";
 
     private const string RefPackSuffix = ".Ref";
 
@@ -36,9 +38,17 @@ internal static class SharedFrameworks
 
     public static IReadOnlyList<MetadataReference> AspNetCore() => AspNetCoreReferences.Value;
 
-    private static bool UsesAspNetCore(ProjectSettings settings) =>
+    public static bool UsesAspNetCore(ProjectSettings settings) =>
         WebSdks.Contains(settings.Sdk, StringComparer.OrdinalIgnoreCase)
         || settings.FrameworkReferences.Contains(AspNetCoreApp, StringComparer.OrdinalIgnoreCase);
+
+    // The folder of a framework's reference pack for the running major version, for example
+    // <dotnet root>/packs/Microsoft.NETCore.App.Ref/10.0.8; null when it is not installed.
+    public static string? RefPack(string framework)
+    {
+        var root = DotnetRoot();
+        return root is null ? null : HighestVersion(Path.Combine(root, PacksDir, framework + RefPackSuffix), Environment.Version.Major);
+    }
 
     // The reference pack is preferred; the runtime copy is the fallback. With neither, web types stay
     // unresolved and the trees that use them are skipped, which is the safe direction.
@@ -51,7 +61,7 @@ internal static class SharedFrameworks
         }
 
         var major = Environment.Version.Major;
-        var pack = HighestVersion(Path.Combine(root, PacksDir, AspNetCoreApp + RefPackSuffix), major);
+        var pack = RefPack(AspNetCoreApp);
         var dir = pack is null ? null : Path.Combine(pack, RefDir, $"net{major}.0");
         if (dir is null || !Directory.Exists(dir))
         {

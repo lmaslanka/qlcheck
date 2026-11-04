@@ -227,6 +227,22 @@ public class ProjectSettingsTests
         Assert.Equal(OutputKind.ConsoleApplication, Load(csproj).OutputKind);
     }
 
+    [Fact]
+    public void Load_keeps_every_unconditioned_property()
+    {
+        const string props = "<Project><PropertyGroup><PublishAot>true</PublishAot></PropertyGroup></Project>";
+        const string groups = """
+            <PropertyGroup><EnableRequestDelegateGenerator> true </EnableRequestDelegateGenerator></PropertyGroup>
+            <PropertyGroup Condition="'$(Configuration)' == 'Release'"><PublishTrimmed>true</PublishTrimmed></PropertyGroup>
+            """;
+
+        var settings = Load(Project(groups), props);
+
+        Assert.Equal(bool.TrueString, settings.Properties["enablerequestdelegategenerator"], ignoreCase: true);
+        Assert.Equal(bool.TrueString, settings.Properties["PublishAot"], ignoreCase: true);
+        Assert.False(settings.Properties.ContainsKey("PublishTrimmed"));
+    }
+
     private static string Project(string body) => $"<Project Sdk=\"Microsoft.NET.Sdk\">{body}</Project>";
 
     private static ProjectSettings Load(string csprojXml, string? directoryBuildProps = null)

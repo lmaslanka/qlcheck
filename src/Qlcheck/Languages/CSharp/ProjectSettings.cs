@@ -80,12 +80,16 @@ internal sealed record ProjectSettings(
     // The <AssemblyName> property, or null when the project keeps the default (the csproj file name).
     public string? AssemblyName { get; init; }
 
+    // Every unconditioned property, by case-insensitive name, for settings read by name elsewhere
+    // (the opt-in SDK generators, ADR 0015).
+    public IReadOnlyDictionary<string, string> Properties { get; init; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
     public static ProjectSettings Load(string csproj)
     {
         var project = XDocument.Load(csproj);
         var props = FindDirectoryBuildProps(csproj);
         var documents = props is null ? [project] : new[] { XDocument.Load(props), project };
-        var properties = Properties(documents);
+        var properties = ReadProperties(documents);
         return new ProjectSettings(
             SdkOf(project),
             NullableOf(properties.GetValueOrDefault(NullableName)),
@@ -96,6 +100,7 @@ internal sealed record ProjectSettings(
             FrameworkReferencesOf(Items(documents, FrameworkReferenceName)))
         {
             AssemblyName = properties.GetValueOrDefault(AssemblyNameName) is { Length: > 0 } name ? name : null,
+            Properties = properties,
         };
     }
 
@@ -116,7 +121,7 @@ internal sealed record ProjectSettings(
         return null;
     }
 
-    private static Dictionary<string, string> Properties(IEnumerable<XDocument> documents)
+    private static Dictionary<string, string> ReadProperties(IEnumerable<XDocument> documents)
     {
         var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var property in Unconditioned(documents, PropertyGroupName))
