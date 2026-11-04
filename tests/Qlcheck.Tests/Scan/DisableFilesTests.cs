@@ -1,6 +1,6 @@
 namespace Qlcheck.Tests;
 
-public class DisableFilesTests : IDisposable
+public sealed class DisableFilesTests : IDisposable
 {
     private const string DisableFile = ".qlcheck_disable";
 

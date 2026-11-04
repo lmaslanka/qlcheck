@@ -1,6 +1,6 @@
 namespace Qlcheck.Tests;
 
-public class QlcheckAppTests : IDisposable
+public sealed class QlcheckAppTests : IDisposable
 {
     private const string TempPrefix = "qlcheck_";
 

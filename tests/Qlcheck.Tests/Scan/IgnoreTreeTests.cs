@@ -1,6 +1,6 @@
 namespace Qlcheck.Tests;
 
-public class IgnoreTreeTests : IDisposable
+public sealed class IgnoreTreeTests : IDisposable
 {
     private const string IgnoreFile = ".qlcheck_ignore";
 

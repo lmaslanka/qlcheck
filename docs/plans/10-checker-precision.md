@@ -1,6 +1,32 @@
 # Plan 10: checker precision, round 2
 
-Status: Agreed 2026-11-03 · Depends on: 09
+Status: Done 2026-11-03 (agreed 2026-11-03) · Depends on: 09
+
+## Progress
+
+- **Done** (2026-11-03, branch `checker-precision`): steps 1-7. Catalog counts unchanged.
+- **Changes from the design:**
+  - The new code lives in its own files, `CommentedCodePattern.cs`, `TestAssertionPattern.cs` and
+    `PreferLinqPattern.cs`, rather than growing `Patterns.cs` and `StylePatterns.cs`, which are already over the file
+    length limit. `FileFacts.IsCodeComment`, `Patterns.TestAssert` and `StylePatterns.ForeachAdd` are gone.
+  - `magic-literal-shared`: measuring the self-scan showed distinct-value counts alone cannot separate sinks from
+    concepts: `Assert.Equal<T>`'s `expected` received only 4 distinct values (2, 3, 4, ...) and `Diagnostic.Id` 3. So a
+    parameter typed by a type parameter is no target at all, and the threshold is 5, not 8. Above 5 sat
+    `Assert.Equal(string, string)` (23), `Directory.CreateTempSubdirectory` (18), `Path.Combine` (13) and
+    `JsonElement.GetProperty` (6); at or below it, `ConfigText.PositionOf` (4) and `Diagnostic.Id` (3).
+  - `test-has-assertion`: the architecture tests assert through `Baseline.Check`, which fails by
+    `throw new XunitException(...)`, not by calling `Assert`. Throwing an exception from `Xunit.Sdk`, `NUnit.Framework`
+    or MSTest's namespace now counts. A call that binds *outside* the compilation also counts when named like an
+    assertion, as an unresolved call does.
+  - `prefer-linq`: a fresh empty local comes before a bulk add (`ToList()` beats `AddRange` into an empty list). A long
+    or multi-line element is shown as `Select(...)`. The message now reads "A loop that only adds items should be one
+    bulk add or a collection built from its source."
+  - `disposable-pattern`: 3 of the 5 self-scan Findings were on *unsealed* test classes, which the rule rightly
+    reports; step 7 sealed `QlcheckAppTests`, `IgnoreTreeTests` and `DisableFilesTests`.
+- **Self-scan:** 447 → 392. Removed: 5 `disposable-pattern`, 9 `test-has-assertion`, 38 `magic-literal-shared`,
+  `no-nested-generic-signature` `MetricScores.cs:140`, and `prefer-linq` on `CoverageRunner.cs:258` and
+  `TestGit.cs:31`. Changed: the other 3 `prefer-linq` now give `UnionWith`/`AddRange` advice. Left for plan 13: those
+  3 `prefer-linq` and 6 `magic-literal-shared` Findings, all valid.
 
 ## Goal
 
