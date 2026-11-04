@@ -14,7 +14,7 @@ internal static class SyntaxEngine
         Row.Handle("catch-only-rethrow", CheckClass.Syntax, Patterns.CatchOnlyRethrow),
         Row.Handle("check-model-state", CheckClass.Syntax, Patterns.ModelStateChecked),
         Row.Handle("collection-self-argument", CheckClass.Syntax, StylePatterns.SelfArg),
-        Row.Handle("commented-code", CheckClass.Syntax, Patterns.Commented),
+        Row.Handle("commented-code", CheckClass.Syntax, CommentedCodePattern.Apply),
         Row.Handle("conditional-on-new-line", CheckClass.Syntax, StylePatterns.ConditionalOnNewLine),
         Row.Handle("const-not-static-readonly", CheckClass.Syntax, QuietPatterns.StaticReadonlyLiteral),
         Row.Handle("controller-base", CheckClass.Syntax, Patterns.BaseController),

@@ -129,8 +129,6 @@ internal static class Patterns
         }
     }
 
-    public static void Commented(WalkContext ctx, string id) => ReportComments(ctx, id, FileFacts.IsCodeComment);
-
     public static void EmptyComment(WalkContext ctx, string id) => ReportComments(ctx, id, FileFacts.IsEmptyComment);
 
     public static void PascalType(WalkContext ctx, string id) =>
