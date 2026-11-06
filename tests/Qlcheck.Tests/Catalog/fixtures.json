@@ -760,8 +760,8 @@
     "path": "Repo.cs"
   },
   "no-hardcoded-date-format": {
-    "bad": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\".ToString();\n    }\n}\n",
-    "good": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\";\n    }\n}\n",
+    "bad": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        string M(DateTime date)\n        {\n            return date.ToString(\"dd/MM/yyyy\");\n        }\n    }\n}\n",
+    "good": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        string M(DateTime date)\n        {\n            return date.ToString(\"d\");\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-hardcoded-jwt-secret": {
@@ -1485,8 +1485,8 @@
     "path": "Repo.cs"
   },
   "tostring-not-null": {
-    "bad": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\".ToString();\n    }\n}\n",
-    "good": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\";\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class Tag\n    {\n        public string? Name { get; init; }\n\n        public override string ToString()\n        {\n            if (Name is null)\n            {\n                return null!;\n            }\n\n            return Name;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class Tag\n    {\n        public string? Name { get; init; }\n\n        public override string ToString()\n        {\n            if (Name is null)\n            {\n                return string.Empty;\n            }\n\n            return Name;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "type-name-suffix": {
@@ -1560,8 +1560,8 @@
     "path": "Repo.cs"
   },
   "use-created-object": {
-    "bad": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\".ToString();\n    }\n}\n",
-    "good": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\";\n    }\n}\n",
+    "bad": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            new List<int>();\n        }\n    }\n}\n",
+    "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        int M()\n        {\n            var items = new List<int>();\n            return items.Count;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "use-equals-not-operator": {

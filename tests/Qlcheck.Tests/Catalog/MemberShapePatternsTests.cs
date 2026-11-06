@@ -38,7 +38,7 @@ public sealed class MemberShapePatternsTests
     {
         var finding = Assert.Single(Run(MemberShapePatterns.PreferProperty, "public int GetId() => 1;\n} interface IHasId {\nint GetId();", ": IHasId"));
 
-        Assert.Equal(8, finding.Line);
+        Assert.Equal(9, finding.Line);
     }
 
     [Fact]
@@ -57,9 +57,28 @@ public sealed class MemberShapePatternsTests
         Assert.Empty(Run(MemberShapePatterns.PropertyNotGetMethod, members));
     }
 
+    [Theory]
+    [InlineData("public override string ToString() => null!;")]
+    [InlineData("public override string ToString() { if (flag) { return \"a\"; } return null!; }")]
+    [InlineData("public override string ToString() => default!;")]
+    public void ToStringNotNull_reports_a_null_return(string member)
+    {
+        Assert.Single(Run(MemberShapePatterns.ToStringNotNull, "bool flag; " + member));
+    }
+
+    [Theory]
+    [InlineData("public override string ToString() => \"a\";")]
+    [InlineData("public override string ToString() { Func<string?> f = () => null; return f() ?? \"\"; }")]
+    [InlineData("public string? Describe() => null;")]
+    public void ToStringNotNull_skips_other_returns_and_methods(string member)
+    {
+        Assert.Empty(Run(MemberShapePatterns.ToStringNotNull, member));
+    }
+
     private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string members, string bases = "")
     {
         var ctx = MatchFixtures.Context($$"""
+            using System;
             using System.Collections.Generic;
             using System.Threading.Tasks;
 

@@ -13,6 +13,19 @@ Status: Agreed 2026-11-03 · Depends on: 09
   own code. `prefer-contains` only reports operands whose `==` agrees with `Equals` (enums, strings, primitives other
   than float and double); `prefer-exists` skips that shape so one call gets one Finding. `prefer-trueforall` also
   covers arrays (`Array.TrueForAll`), like `prefer-exists`.
+- **Step 3 done:** one commit per group. New code lives in themed files (`BranchPatterns`, `MemberShapePatterns`,
+  `OperatorPatterns`, `ApiDesignPatterns`, `OverridePatterns`, `EqualityPatterns`, `FormatProviderPatterns`,
+  `DiscardedValuePatterns`, `AzureFunctionPattern`, `InvertedBooleanPattern`), since `Patterns.cs` and
+  `StylePatterns.cs` are over the file length limit. Changes from the design:
+  - `operators-consistent` reports arithmetic operators without `==` (the third part of Sonar's S4050). The design's
+    "`==` without `Equals`/`GetHashCode`" is what CS0660 and CS0661 already warn about, the reason
+    `equals-and-hashcode` was removed. Its message says so now.
+  - `no-duplicate-condition` (kept handler) now skips `else if` conditions, which are `identical-if-condition`'s, so
+    one repeat gets one Finding. `identical-branch` likewise leaves a single `if`/`else` pair to `identical-branches`.
+  - `no-nested-block` skips empty blocks (`no-empty-block`'s); `prefer-exists` skips `prefer-contains`' shape.
+  - `no-hardcoded-date-format` skips calls that pass an IFormatProvider: the format is then chosen for that culture.
+  - Self-scan hits for step 7: `format-provider-on-parse` 1 (`Suppressions.cs`), `no-hardcoded-date-format` 11
+    (`SuppressionsTests.cs`); the other new rows find nothing.
 
 ## Goal
 

@@ -19,10 +19,7 @@ no-static-write-from-instance
 static-if-no-instance
 
 # StylePatterns.StringToString
-no-hardcoded-date-format
 prefer-format-provider
 redundant-tostring
-tostring-not-null
 unused-return
-use-created-object
 use-return-value

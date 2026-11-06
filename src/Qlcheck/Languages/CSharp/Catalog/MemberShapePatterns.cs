@@ -62,6 +62,41 @@ internal static class MemberShapePatterns
         }
     }
 
+    // Like Sonar's S2225: a `ToString()` override that returns null, which callers that format or concatenate it do
+    // not expect.
+    public static void ToStringNotNull(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
+        {
+            var method = (MethodDeclarationSyntax)node;
+            if (method is not { Identifier.Text: "ToString", ParameterList.Parameters.Count: 0 } || !method.Modifiers.Any(SyntaxKind.OverrideKeyword))
+            {
+                continue;
+            }
+
+            var returned = method.ExpressionBody is { } arrow
+                ? [arrow.Expression]
+                : method.Body?.DescendantNodes(child => child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax))
+                    .OfType<ReturnStatementSyntax>()
+                    .Select(statement => statement.Expression)
+                    .OfType<ExpressionSyntax>() ?? [];
+            foreach (var expression in returned.Where(IsNull))
+            {
+                ctx.Report(id, expression, "Return `string.Empty` or a description instead.");
+            }
+        }
+    }
+
+    // `null`, `default` or `default(string)`, also behind `!` or parentheses.
+    private static bool IsNull(ExpressionSyntax expression) =>
+        expression switch
+        {
+            PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed => IsNull(suppressed.Operand),
+            ParenthesizedExpressionSyntax parenthesized => IsNull(parenthesized.Expression),
+            DefaultExpressionSyntax => true,
+            _ => expression.IsKind(SyntaxKind.NullLiteralExpression) || expression.IsKind(SyntaxKind.DefaultLiteralExpression),
+        };
+
     // `GetName` gives `Name`; `Get`, `Getter` and `get_Name` give null.
     private static string? PropertyName(string method) =>
         method.Length > GetPrefix.Length && method.StartsWith(GetPrefix, StringComparison.Ordinal) && char.IsUpper(method[GetPrefix.Length])
