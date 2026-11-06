@@ -10,10 +10,6 @@ unused-parameter
 unread-private-field
 unused-private-member
 
-# StylePatterns.BoolCompare
-no-inverted-boolean
-redundant-boolean
-
 # StylePatterns.DefaultMiddle
 default-first-or-last
 no-empty-default
