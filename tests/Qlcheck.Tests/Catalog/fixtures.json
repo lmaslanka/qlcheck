@@ -1550,8 +1550,8 @@
     "path": "Repo.cs"
   },
   "unused-return": {
-    "bad": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\".ToString();\n    }\n}\n",
-    "good": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\";\n    }\n}\n",
+    "bad": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class Inbox\n    {\n        private readonly List<string> messages = [];\n\n        public void Receive(string message)\n        {\n            Store(message);\n        }\n\n        public int Count() => messages.Count;\n\n        private bool Store(string message)\n        {\n            messages.Add(message);\n            return true;\n        }\n    }\n}\n",
+    "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class Inbox\n    {\n        private readonly List<string> messages = [];\n\n        public void Receive(string message)\n        {\n            Store(message);\n        }\n\n        public int Count() => messages.Count;\n\n        private void Store(string message)\n        {\n            messages.Add(message);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "unused-using": {

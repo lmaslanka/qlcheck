@@ -4,7 +4,3 @@
 # Patterns.UnusedLocal
 unused-assignment
 unused-local
-
-# StylePatterns.StringToString
-redundant-tostring
-unused-return

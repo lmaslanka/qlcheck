@@ -44,6 +44,43 @@ public sealed class DiscardedValuePatternsTests
         Assert.Empty(Run(DiscardedValuePatterns.UseReturnValue, statement));
     }
 
+    [Theory]
+    [InlineData("private int Count() => 1; void A() { Count(); } void B() { this.Count(); }")]
+    [InlineData("private bool Save(int value) { return value > 0; } void A() { Save(1); }")]
+    public void UnusedReturn_reports_a_private_result_every_caller_ignores(string members)
+    {
+        var finding = Assert.Single(RunMembers(DiscardedValuePatterns.UnusedReturn, members));
+
+        Assert.EndsWith("Every caller ignores the result; make it return nothing.", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("private int Count() => 1; void A() { Count(); } int B() => Count();")]
+    [InlineData("private int Count() => 1;")]
+    [InlineData("public int Count() => 1; void A() { Count(); }")]
+    [InlineData("private Task<int> Count() => Task.FromResult(1); void A() { Count(); }")]
+    [InlineData("private int Count() => 1; void A() { Count(); Func<int> f = Count; }")]
+    [InlineData("private void Count() { } void A() { Count(); }")]
+    public void UnusedReturn_skips_used_public_task_delegate_and_void_methods(string members)
+    {
+        Assert.Empty(RunMembers(DiscardedValuePatterns.UnusedReturn, members));
+    }
+
+    private static IReadOnlyList<Finding> RunMembers(Action<WalkContext, string> apply, string members)
+    {
+        var ctx = MatchFixtures.Context($$"""
+            using System;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                {{members}}
+            }
+            """);
+        apply(ctx, MatchFixtures.Id);
+        return ctx.Findings;
+    }
+
     private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string statement)
     {
         var ctx = MatchFixtures.Context($$"""
