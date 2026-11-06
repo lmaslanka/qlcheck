@@ -14,10 +14,6 @@ internal static class QuietPatterns
 
     private const string ThisCall = "(this)";
 
-    private const string EqualsOp = "==";
-
-    private const string NotEqualsOp = "!=";
-
     private const string ListName = "List";
 
     private const string HashSetName = "HashSet";
@@ -126,9 +122,6 @@ internal static class QuietPatterns
 
     public static void OperatorNoName(WalkContext ctx, string id) =>
         Flag(ctx, id, SyntaxKind.OperatorDeclaration, static _ => true);
-
-    public static void EqualsNoNotEquals(WalkContext ctx, string id) =>
-        Flag(ctx, id, SyntaxKind.ClassDeclaration, EqualsWithoutNot);
 
     public static void OptionalNotPassed(WalkContext ctx, string id) =>
         Flag(ctx, id, SyntaxKind.ConstructorDeclaration, BaseSkipsOptional);
@@ -437,12 +430,6 @@ internal static class QuietPatterns
 
     private static bool ManyVariables(SyntaxNode node) =>
         node is VariableDeclarationSyntax declaration && declaration.Variables.Count > 1;
-
-    private static bool EqualsWithoutNot(SyntaxNode node)
-    {
-        var ops = node.ChildNodes().OfType<OperatorDeclarationSyntax>().Select(op => op.OperatorToken.Text).ToList();
-        return ops.Contains(EqualsOp) && !ops.Contains(NotEqualsOp);
-    }
 
     private static bool BaseSkipsOptional(SyntaxNode node)
     {

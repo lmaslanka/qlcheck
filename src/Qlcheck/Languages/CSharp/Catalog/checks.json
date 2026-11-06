@@ -909,7 +909,7 @@
   },
   {
     "id": "operators-consistent",
-    "message": "Operators should be overloaded consistently."
+    "message": "A type that overloads arithmetic operators should also overload `==` and `!=` and override `Equals` and `GetHashCode`."
   },
   {
     "id": "override-does-more",

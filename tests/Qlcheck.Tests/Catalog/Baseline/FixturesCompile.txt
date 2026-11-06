@@ -23,7 +23,6 @@ move-method-to-inner-class
 no-catch-exception
 no-catch-null-reference
 no-console-log
-no-equality-on-reference
 no-explicit-rethrow
 no-general-exception
 no-ignored-test
@@ -35,7 +34,6 @@ no-not-implemented
 no-self-assignment
 no-sleep-in-test
 no-virtual-field-event
-operators-consistent
 override-does-more
 override-keeps-defaults
 params-on-override

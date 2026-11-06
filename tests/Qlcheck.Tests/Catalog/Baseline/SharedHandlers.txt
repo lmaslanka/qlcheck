@@ -10,10 +10,6 @@ unused-parameter
 unread-private-field
 unused-private-member
 
-# QuietPatterns.EqualsNoNotEquals
-no-equality-on-reference
-operators-consistent
-
 # StylePatterns.BoolCompare
 no-inverted-boolean
 redundant-boolean

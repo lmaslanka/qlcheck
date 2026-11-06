@@ -705,8 +705,8 @@
     "path": "Repo.cs"
   },
   "no-equality-on-reference": {
-    "bad": "class Holder\n{\n    public static bool operator ==(Holder left, Holder right) => true;\n}\n",
-    "good": "class Holder\n{\n    public static bool operator ==(Holder left, Holder right) => true;\n    public static bool operator !=(Holder left, Holder right) => false;\n}\n",
+    "bad": "namespace Sample\n{\n    sealed class Money\n    {\n        public decimal Amount { get; init; }\n\n        public static bool operator ==(Money? left, Money? right) => left?.Amount == right?.Amount;\n\n        public static bool operator !=(Money? left, Money? right) => !(left == right);\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount;\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
+    "good": "namespace Sample\n{\n    sealed class Money\n    {\n        public decimal Amount { get; init; }\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount;\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-exit": {
@@ -1120,8 +1120,8 @@
     "path": "Repo.cs"
   },
   "operators-consistent": {
-    "bad": "class Holder\n{\n    public static bool operator ==(Holder left, Holder right) => true;\n}\n",
-    "good": "class Holder\n{\n    public static bool operator ==(Holder left, Holder right) => true;\n    public static bool operator !=(Holder left, Holder right) => false;\n}\n",
+    "bad": "namespace Sample\n{\n    readonly struct Money\n    {\n        public decimal Amount { get; init; }\n\n        public static Money operator +(Money left, Money right) => new() { Amount = left.Amount + right.Amount };\n    }\n}\n",
+    "good": "namespace Sample\n{\n    readonly struct Money\n    {\n        public decimal Amount { get; init; }\n\n        public static Money operator +(Money left, Money right) => new() { Amount = left.Amount + right.Amount };\n\n        public static bool operator ==(Money left, Money right) => left.Amount == right.Amount;\n\n        public static bool operator !=(Money left, Money right) => !(left == right);\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount;\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
     "path": "Repo.cs"
   },
   "override-does-more": {
