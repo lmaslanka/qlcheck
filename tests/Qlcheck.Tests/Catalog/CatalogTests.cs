@@ -33,8 +33,6 @@ public class CatalogTests
 
     private const string GoodFixtureTemplateBaseline = "GoodFixtureTemplate.txt";
 
-    private const string SharedHandlersBaseline = "SharedHandlers.txt";
-
     private const string EnginePattern = "*Engine.cs";
 
     private const string RowClassName = "Row";
@@ -229,7 +227,7 @@ public class CatalogTests
     }
 
     // A row that runs another row's handler reports under a message that handler was not written for,
-    // and reports every site twice (plan 09). Rows sharing a handler must be listed in the baseline.
+    // and reports every site twice (plans 09 and 12). No two rows may share one.
     [Fact]
     public void Rows_do_not_share_a_handler()
     {
@@ -244,9 +242,7 @@ public class CatalogTests
             .OfType<LiteralExpressionSyntax>()
             .Select(literal => literal.Token.ValueText);
 
-        var problems = FixtureBaseline.Compare(
-            nameof(Rows_do_not_share_a_handler), BaselinePath(SharedHandlersBaseline), shared);
-        Assert.True(problems.Length == 0, problems);
+        Assert.Empty(shared);
     }
 
     // G3: a good fixture whose only statement is a bare return never touches the API the check is
