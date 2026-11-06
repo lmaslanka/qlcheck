@@ -42,6 +42,35 @@ internal static class BranchPatterns
         }
     }
 
+    // Like Sonar's S3532: a `default:` section of its own that holds only `break;`, with no comment saying why.
+    public static void EmptyDefault(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.SwitchSection))
+        {
+            if (node is SwitchSectionSyntax { Labels: [DefaultSwitchLabelSyntax label], Statements: [BreakStatementSyntax] } section
+                && !section.DescendantTrivia().Any(IsComment))
+            {
+                ctx.Report(id, label);
+            }
+        }
+    }
+
+    // Like Sonar's S3458: a `case` label in the same section as `default:`, which runs that section anyway.
+    public static void FallthroughToDefault(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.SwitchSection))
+        {
+            var labels = ((SwitchSectionSyntax)node).Labels;
+            if (labels.Any(label => label.IsKind(SyntaxKind.DefaultSwitchLabel)))
+            {
+                foreach (var label in labels.Where(label => !label.IsKind(SyntaxKind.DefaultSwitchLabel)))
+                {
+                    ctx.Report(id, label);
+                }
+            }
+        }
+    }
+
     private static List<Branch> Chain(IfStatementSyntax first)
     {
         var branches = new List<Branch>();
@@ -81,6 +110,9 @@ internal static class BranchPatterns
             }
         }
     }
+
+    private static bool IsComment(SyntaxTrivia trivia) =>
+        trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia);
 
     private static IReadOnlyList<StatementSyntax> Statements(StatementSyntax statement) =>
         statement is BlockSyntax block ? block.Statements : [statement];

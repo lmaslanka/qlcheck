@@ -69,6 +69,33 @@ public sealed class BranchPatternsTests
         Assert.Empty(Run(BranchPatterns.IdenticalBranch, statements));
     }
 
+    [Fact]
+    public void EmptyDefault_reports_a_default_holding_only_break()
+    {
+        Assert.Single(Run(BranchPatterns.EmptyDefault, "switch (value) { case 1: Work(1); break; default: break; }"));
+    }
+
+    [Theory]
+    [InlineData("switch (value) { case 1: Work(1); break; default: Work(2); break; }")]
+    [InlineData("switch (value) { case 1: Work(1); break; default: // nothing else to do\n break; }")]
+    [InlineData("switch (value) { case 1: default: break; }")]
+    public void EmptyDefault_skips_defaults_that_do_or_say_something(string statements)
+    {
+        Assert.Empty(Run(BranchPatterns.EmptyDefault, statements));
+    }
+
+    [Fact]
+    public void FallthroughToDefault_reports_each_case_beside_default()
+    {
+        Assert.Equal(2, Run(BranchPatterns.FallthroughToDefault, "switch (value) { case 1: Work(1); break; case 2: case 3: default: Work(2); break; }").Count);
+    }
+
+    [Fact]
+    public void FallthroughToDefault_skips_cases_in_other_sections()
+    {
+        Assert.Empty(Run(BranchPatterns.FallthroughToDefault, "switch (value) { case 1: case 2: Work(1); break; default: Work(2); break; }"));
+    }
+
     private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string statements)
     {
         var ctx = MatchFixtures.Context($$"""

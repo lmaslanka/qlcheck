@@ -675,13 +675,13 @@
     "path": "Repo.cs"
   },
   "no-empty-default": {
-    "bad": "class Holder\n{\n    void M(int value)\n    {\n        switch (value)\n        {\n            case 1:\n                break;\n            default:\n                break;\n            case 2:\n                break;\n        }\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(int value)\n    {\n        switch (value)\n        {\n            case 1:\n                break;\n            case 2:\n                break;\n            default:\n                break;\n        }\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        int M(int value)\n        {\n            var result = 0;\n            switch (value)\n            {\n                case 1:\n                    result = 10;\n                    break;\n                default:\n                    break;\n            }\n\n            return result;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class C\n    {\n        int M(int value)\n        {\n            var result = 0;\n            switch (value)\n            {\n                case 1:\n                    result = 10;\n                    break;\n                default:\n                    result = -1;\n                    break;\n            }\n\n            return result;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-empty-fallthrough-case": {
-    "bad": "class Holder\n{\n    void M(int value)\n    {\n        switch (value)\n        {\n            case 1:\n                break;\n            default:\n                break;\n            case 2:\n                break;\n        }\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(int value)\n    {\n        switch (value)\n        {\n            case 1:\n                break;\n            case 2:\n                break;\n            default:\n                break;\n        }\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        int M(int value)\n        {\n            switch (value)\n            {\n                case 1:\n                    return 10;\n                case 2:\n                default:\n                    return 0;\n            }\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class C\n    {\n        int M(int value)\n        {\n            switch (value)\n            {\n                case 1:\n                    return 10;\n                default:\n                    return 0;\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-empty-finalizer": {

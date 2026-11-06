@@ -10,11 +10,6 @@ unused-parameter
 unread-private-field
 unused-private-member
 
-# StylePatterns.DefaultMiddle
-default-first-or-last
-no-empty-default
-no-empty-fallthrough-case
-
 # StylePatterns.EqualsWithoutComparison
 float-equality
 format-provider-on-parse
