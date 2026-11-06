@@ -1570,8 +1570,8 @@
     "path": "Repo.cs"
   },
   "use-return-value": {
-    "bad": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\".ToString();\n    }\n}\n",
-    "good": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\";\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        string M(string name)\n        {\n            name.Trim();\n            return name;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class C\n    {\n        string M(string name)\n        {\n            return name.Trim();\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "use-stringbuilder": {

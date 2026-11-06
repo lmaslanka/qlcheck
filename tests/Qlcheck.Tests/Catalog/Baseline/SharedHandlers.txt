@@ -8,4 +8,3 @@ unused-local
 # StylePatterns.StringToString
 redundant-tostring
 unused-return
-use-return-value

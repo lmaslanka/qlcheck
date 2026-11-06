@@ -106,7 +106,7 @@ internal static class SymbolEngine
         Row.Handle("unused-private-member", CheckClass.Symbol, Patterns.UnusedPrivate),
         Row.Handle("unused-return", CheckClass.Symbol, StylePatterns.StringToString),
         Row.Handle("use-equals-not-operator", CheckClass.Symbol, EqualityPatterns.UseEqualsNotOperator),
-        Row.Handle("use-return-value", CheckClass.Symbol, StylePatterns.StringToString),
+        Row.Handle("use-return-value", CheckClass.Symbol, DiscardedValuePatterns.UseReturnValue),
     ];
 
     public static void Apply(WalkContext ctx, IReadOnlySet<string> selected)

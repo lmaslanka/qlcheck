@@ -1,12 +1,25 @@
 // Copyright (c) qlcheck contributors.
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
 // Rows about values that are made and then dropped (plan 12).
 internal static class DiscardedValuePatterns
 {
+    private const string PureName = "System.Diagnostics.Contracts.PureAttribute";
+
+    // Types whose methods only compute a result: immutable values, LINQ's deferred queries and math.
+    private static readonly HashSet<string> PureTypes = new(StringComparer.Ordinal)
+    {
+        "System.String", "System.Linq.Enumerable", "System.Linq.Queryable", "System.Math", "System.MathF",
+        "System.DateTime", "System.DateTimeOffset", "System.TimeSpan", "System.DateOnly", "System.TimeOnly",
+    };
+
+    private const string ImmutableNamespace = "System.Collections.Immutable";
+
     // Like Sonar's S1848: `new Foo(...);` as a statement. Work done only for its side effects belongs in a method.
     public static void UseCreatedObject(WalkContext ctx, string id)
     {
@@ -18,4 +31,24 @@ internal static class DiscardedValuePatterns
             }
         }
     }
+
+    // Like Sonar's S2201: a call, used as a statement, to a method that only computes its result: `text.Trim();`,
+    // `items.Where(p);`, `list.Add(x)` on an immutable list, or a `[Pure]` method. The call does nothing.
+    public static void UseReturnValue(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.ExpressionStatement))
+        {
+            if (node is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax invocation }
+                && ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol { ReturnsVoid: false } method
+                && IsPure(method))
+            {
+                ctx.Report(id, invocation, $"Use the result of `{method.Name}`; the call changes nothing on its own.");
+            }
+        }
+    }
+
+    private static bool IsPure(IMethodSymbol method) =>
+        PureTypes.Contains(Symbols.QualifiedName(method.ContainingType))
+        || method.ContainingNamespace?.ToDisplayString() == ImmutableNamespace
+        || method.GetAttributes().Any(attribute => attribute.AttributeClass is { } type && Symbols.QualifiedName(type) == PureName);
 }
