@@ -33,7 +33,7 @@ internal static class SyntaxEngine
         Row.Handle("exception-public", CheckClass.Syntax, Patterns.ExceptionPublic),
         Row.Handle("exception-standard-constructors", CheckClass.Syntax, Patterns.ExceptionStandardConstructors),
         Row.Handle("explicit-whitespace", CheckClass.Syntax, Patterns.ExplicitWhitespace),
-        Row.Handle("extension-own-namespace", CheckClass.Syntax, StylePatterns.ExtensionObject),
+        Row.Handle("extension-own-namespace", CheckClass.Syntax, ApiDesignPatterns.ExtensionOwnNamespace),
         Row.Handle("field-private", CheckClass.Syntax, Patterns.FieldPrivate),
         Row.Handle("field-readonly", CheckClass.Syntax, StylePatterns.AssignedNotReadonly),
         Row.Handle("finalizer-no-throw", CheckClass.Syntax, Patterns.FinalizerThrow),

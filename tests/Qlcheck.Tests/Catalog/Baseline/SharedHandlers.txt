@@ -19,10 +19,6 @@ prefer-string-comparison
 typed-equals-interface
 use-equals-not-operator
 
-# StylePatterns.ExtensionObject
-extension-own-namespace
-no-extend-object
-
 # StylePatterns.NarrowOverride
 no-narrow-visibility
 override-does-more

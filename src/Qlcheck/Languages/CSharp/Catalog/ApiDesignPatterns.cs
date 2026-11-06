@@ -31,6 +31,24 @@ internal static class ApiDesignPatterns
         }
     }
 
+    // Like Sonar's S4226: an extension method on a class or struct declared in this source, in the same namespace as
+    // the extension. The method can be a member of the type instead. Interfaces and enums cannot take it as a member.
+    public static void ExtensionOwnNamespace(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
+        {
+            if (ctx.Model.GetDeclaredSymbol(node) is not IMethodSymbol { IsExtensionMethod: true, Parameters: [var receiver, ..] } method
+                || receiver.Type.OriginalDefinition is not INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct } type
+                || !type.Locations.Any(location => location.IsInSource)
+                || !SymbolEqualityComparer.Default.Equals(type.ContainingNamespace, method.ContainingNamespace))
+            {
+                continue;
+            }
+
+            ctx.Report(id, ((MethodDeclarationSyntax)node).Identifier, $"Make it a member of `{type.Name}`, or move it to another namespace.");
+        }
+    }
+
     private static bool HasCallableAlternative(INamedTypeSymbol type, string name)
     {
         for (var current = type; current is not null; current = current.BaseType)

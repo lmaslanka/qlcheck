@@ -25,6 +25,36 @@ public sealed class ApiDesignPatternsTests
         Assert.Empty(Run(ApiDesignPatterns.InterfaceMethodCallable, types));
     }
 
+    [Fact]
+    public void ExtensionOwnNamespace_reports_an_extension_of_a_class_in_its_namespace()
+    {
+        const string Source = """
+            namespace Shop
+            {
+                public class Cart { }
+
+                public static class CartExtensions
+                {
+                    public static int Size(this Cart cart) => 0;
+                }
+            }
+            """;
+
+        var finding = Assert.Single(Run(ApiDesignPatterns.ExtensionOwnNamespace, Source));
+
+        Assert.EndsWith("Make it a member of `Cart`, or move it to another namespace.", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("namespace Shop { public class Cart { } } namespace Shop.Extensions { public static class X { public static int Size(this Shop.Cart cart) => 0; } }")]
+    [InlineData("namespace Shop { public interface ICart { } public static class X { public static int Size(this ICart cart) => 0; } }")]
+    [InlineData("namespace Shop { public enum Kind { A } public static class X { public static int Size(this Kind kind) => 0; } }")]
+    [InlineData("namespace Shop { public static class X { public static int Size(this List<int> items) => 0; } }")]
+    public void ExtensionOwnNamespace_skips_other_namespaces_interfaces_enums_and_library_types(string source)
+    {
+        Assert.Empty(Run(ApiDesignPatterns.ExtensionOwnNamespace, source));
+    }
+
     private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string types)
     {
         var ctx = MatchFixtures.Context($$"""
