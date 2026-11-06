@@ -5,10 +5,6 @@
 unused-assignment
 unused-local
 
-# Patterns.UnusedPrivate
-unread-private-field
-unused-private-member
-
 # StylePatterns.EqualsWithoutComparison
 prefer-string-comparison
 use-equals-not-operator

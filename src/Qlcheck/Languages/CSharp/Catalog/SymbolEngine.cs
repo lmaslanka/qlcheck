@@ -99,7 +99,7 @@ internal static class SymbolEngine
         Row.Handle("typed-equals-interface", CheckClass.Symbol, EqualityPatterns.TypedEqualsInterface),
         Row.Handle("unique-log-placeholder", CheckClass.Symbol, SymbolPatterns.UniqueLogPlaceholder),
         Row.Handle("unpredictable-random", CheckClass.Symbol, SymbolPatterns.UnpredictableRandom),
-        Row.Handle("unread-private-field", CheckClass.Symbol, Patterns.UnusedPrivate),
+        Row.Handle("unread-private-field", CheckClass.Symbol, UnreadPrivateFieldPattern.Apply),
         Row.Handle("unused-assignment", CheckClass.Symbol, Patterns.UnusedLocal),
         Row.Handle("unused-local", CheckClass.Symbol, Patterns.UnusedLocal),
         Row.Handle("unused-parameter", CheckClass.Symbol, UnusedParameterPattern.Apply),

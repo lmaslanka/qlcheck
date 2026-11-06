@@ -1515,8 +1515,8 @@
     "path": "Repo.cs"
   },
   "unread-private-field": {
-    "bad": "namespace Sample\n{\n    class C\n    {\n        private void Hidden()\n        {\n            return;\n        }\n\n        void M()\n        {\n            return;\n        }\n    }\n}\n",
-    "good": "namespace Sample\n{\n    class C\n    {\n        private void Hidden()\n        {\n            return;\n        }\n\n        void M()\n        {\n            Hidden();\n        }\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class Counter\n    {\n        private int last;\n\n        public int Add(int total, int value)\n        {\n            last = value;\n            return total + value;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class Counter\n    {\n        private int last;\n\n        public int Add(int total, int value)\n        {\n            last = value;\n            return total + value;\n        }\n\n        public int Last() => last;\n    }\n}\n",
     "path": "Repo.cs"
   },
   "untrusted-environment-variable": {
