@@ -62,8 +62,6 @@ internal static class Patterns
 
     private const string ListTypeName = "List";
 
-    private const string GetMethodName = "Get";
-
     public static void EmptyMethod(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.MethodDeclaration, Shapes.IsEmptyMethod);
 
@@ -329,19 +327,6 @@ internal static class Patterns
             QualifiedNameSyntax qualified => AsGenericName(qualified.Right),
             _ => null,
         };
-
-    public static void ParameterlessGetInvocation(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
-        {
-            if (node is InvocationExpressionSyntax invocation
-                && Names.Invocation(invocation) == GetMethodName
-                && invocation.ArgumentList.Arguments.Count == 0)
-            {
-                ctx.Report(id, invocation);
-            }
-        }
-    }
 
     public static void TaskReturnsNull(WalkContext ctx, string id)
     {

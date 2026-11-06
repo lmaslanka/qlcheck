@@ -1205,8 +1205,8 @@
     "path": "Repo.cs"
   },
   "prefer-property": {
-    "bad": "class C\n{\n    int Get() => 1;\n\n    void M()\n    {\n        Get();\n    }\n}\n",
-    "good": "class Parameters\n{\n    public T Get<T>(string name) => default;\n}\n\nclass C\n{\n    void M(Parameters parameters)\n    {\n        parameters.Get<int>(\"x\");\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    public class Counter\n    {\n        private int count;\n\n        public int GetCount()\n        {\n            return count;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    public class Counter\n    {\n        private int count;\n\n        public int Count => count;\n\n        public int GetCount(int scale)\n        {\n            return count * scale;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "prefer-set-min-max": {
@@ -1235,8 +1235,8 @@
     "path": "Repo.cs"
   },
   "property-not-get-method": {
-    "bad": "class C\n{\n    int Get() => 1;\n\n    void M()\n    {\n        Get();\n    }\n}\n",
-    "good": "class Parameters\n{\n    public T Get<T>(string name) => default;\n}\n\nclass C\n{\n    void M(Parameters parameters)\n    {\n        parameters.Get<int>(\"x\");\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    public class Counter\n    {\n        private int count;\n\n        public int Count => count;\n\n        public int GetCount(int scale)\n        {\n            return count * scale;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    public class Counter\n    {\n        private int count;\n\n        public int Count => count;\n\n        public int ScaledCount(int scale)\n        {\n            return count * scale;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "reachable-branch": {

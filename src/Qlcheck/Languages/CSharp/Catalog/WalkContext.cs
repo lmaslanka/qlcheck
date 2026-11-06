@@ -76,6 +76,12 @@ internal sealed class WalkContext
         Findings.Add(Finding.At(id, Path, node, message));
     }
 
+    public void Report(string id, SyntaxToken token, string detail)
+    {
+        var message = $"{_messages[id]} {detail}";
+        Findings.Add(Finding.At(id, Path, token, message));
+    }
+
     public void ReportWith(string id, SyntaxNode node, string? replacement) =>
         Findings.Add(Finding.At(id, Path, node, _messages[id], replacement));
 
