@@ -12,7 +12,6 @@ no-async-identifier
 no-empty-block
 no-goto
 no-hide-base-method
-no-nested-block
 no-not-implemented
 no-overflow
 no-redundant-jump
