@@ -421,10 +421,12 @@ internal static class StylePatterns
     private static bool IsIncrementOrDecrement(SyntaxToken operatorToken) =>
         operatorToken.IsKind(SyntaxKind.PlusPlusToken) || operatorToken.IsKind(SyntaxKind.MinusMinusToken);
 
+    // Separate `if` statements with the same condition. A repeat within one else-if chain is identical-if-condition's.
     private static bool DuplicateIf(SyntaxNode node)
     {
         var conditions = node.DescendantNodes()
             .OfType<IfStatementSyntax>()
+            .Where(statement => statement.Parent is not ElseClauseSyntax)
             .Select(statement => statement.Condition.ToString())
             .ToList();
         return conditions.Count != conditions.Distinct(StringComparer.Ordinal).Count();

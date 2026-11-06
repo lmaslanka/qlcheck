@@ -42,6 +42,31 @@ internal static class BranchPatterns
         }
     }
 
+    // Like Sonar's S1862: a condition repeated in one if/else-if chain, whose later branch never runs.
+    public static void IdenticalCondition(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.IfStatement))
+        {
+            if (node.Parent is ElseClauseSyntax)
+            {
+                continue;
+            }
+
+            var seen = new List<ExpressionSyntax>();
+            for (var current = (IfStatementSyntax?)node; current is not null; current = current.Else?.Statement as IfStatementSyntax)
+            {
+                var earlier = seen.FirstOrDefault(condition => SyntaxFactory.AreEquivalent(condition, current.Condition));
+                if (earlier is not null)
+                {
+                    var line = earlier.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                    ctx.Report(id, current.Condition, $"Line {line} tests it already.");
+                }
+
+                seen.Add(current.Condition);
+            }
+        }
+    }
+
     // Like Sonar's S3532: a `default:` section of its own that holds only `break;`, with no comment saying why.
     public static void EmptyDefault(WalkContext ctx, string id)
     {

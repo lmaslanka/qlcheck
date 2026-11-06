@@ -70,6 +70,23 @@ public sealed class BranchPatternsTests
     }
 
     [Fact]
+    public void IdenticalCondition_reports_a_repeated_condition_in_a_chain()
+    {
+        var finding = Assert.Single(Run(BranchPatterns.IdenticalCondition, "if (value == 1) { Work(1); }\nelse if (flag) { Work(2); }\nelse if (value == 1) { Work(3); }"));
+
+        Assert.EndsWith("Line 5 tests it already.", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("if (value == 1) { Work(1); } if (value == 1) { Work(2); }")]
+    [InlineData("if (value == 1) { Work(1); } else if (value == 2) { Work(2); }")]
+    [InlineData("if (value == 1) { if (value == 1) { Work(1); } }")]
+    public void IdenticalCondition_skips_conditions_outside_one_chain(string statements)
+    {
+        Assert.Empty(Run(BranchPatterns.IdenticalCondition, statements));
+    }
+
+    [Fact]
     public void EmptyDefault_reports_a_default_holding_only_break()
     {
         Assert.Single(Run(BranchPatterns.EmptyDefault, "switch (value) { case 1: Work(1); break; default: break; }"));

@@ -42,7 +42,7 @@ internal static class SyntaxEngine
         Row.Handle("format-string-valid", CheckClass.Syntax, Patterns.FormatStringCall),
         Row.Handle("identical-branch", CheckClass.Syntax, BranchPatterns.IdenticalBranch),
         Row.Handle("identical-branches", CheckClass.Syntax, Patterns.IdenticalBranch),
-        Row.Handle("identical-if-condition", CheckClass.Syntax, StylePatterns.SameIf),
+        Row.Handle("identical-if-condition", CheckClass.Syntax, BranchPatterns.IdenticalCondition),
         Row.Handle("identical-operands", CheckClass.Syntax, Patterns.IdenticalOps),
         Row.Handle("indent-conditional", CheckClass.Syntax, StylePatterns.IndentConditional),
         Row.Handle("indexer-string-or-int", CheckClass.Syntax, StylePatterns.BadIndexer),

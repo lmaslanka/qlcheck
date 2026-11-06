@@ -32,10 +32,6 @@ override-keeps-defaults
 no-public-static-field
 no-public-static-mutable
 
-# StylePatterns.SameIf
-identical-if-condition
-no-duplicate-condition
-
 # StylePatterns.StaticWriteInstance
 no-static-write-from-instance
 static-if-no-instance

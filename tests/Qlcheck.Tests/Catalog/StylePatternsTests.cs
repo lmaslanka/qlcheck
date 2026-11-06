@@ -37,6 +37,14 @@ public class StylePatternsTests
     }
 
     [Fact]
+    public void SameIf_ignores_a_repeat_within_one_else_if_chain()
+    {
+        var ctx = MatchFixtures.Context("class C { void M(int v) { if (v == 1) { } else if (v == 2) { } else if (v == 1) { } } }");
+        StylePatterns.SameIf(ctx, MatchFixtures.Id);
+        Assert.Empty(ctx.Findings);
+    }
+
+    [Fact]
     public void DefaultMiddle_ignores_switch_with_few_sections()
     {
         var ctx = MatchFixtures.Context(

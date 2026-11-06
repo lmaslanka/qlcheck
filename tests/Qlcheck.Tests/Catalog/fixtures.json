@@ -375,8 +375,8 @@
     "path": "Repo.cs"
   },
   "identical-if-condition": {
-    "bad": "class Holder\n{\n    void M(bool flag)\n    {\n        if (flag)\n        {\n            return;\n        }\n\n        if (flag)\n        {\n            return;\n        }\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(bool flag, bool other)\n    {\n        if (flag)\n        {\n            return;\n        }\n\n        if (other)\n        {\n            return;\n        }\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        string M(int value)\n        {\n            if (value == 1)\n            {\n                return \"one\";\n            }\n            else if (value == 2)\n            {\n                return \"two\";\n            }\n            else if (value == 1)\n            {\n                return \"uno\";\n            }\n\n            return \"many\";\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class C\n    {\n        string M(int value)\n        {\n            if (value == 1)\n            {\n                return \"one\";\n            }\n            else if (value == 2)\n            {\n                return \"two\";\n            }\n            else if (value == 3)\n            {\n                return \"three\";\n            }\n\n            return \"many\";\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "identical-method": {
