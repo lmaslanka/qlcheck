@@ -24,10 +24,6 @@ no-narrow-visibility
 override-does-more
 override-keeps-defaults
 
-# StylePatterns.PublicStaticField
-no-public-static-field
-no-public-static-mutable
-
 # StylePatterns.StaticWriteInstance
 no-static-write-from-instance
 static-if-no-instance

@@ -9,6 +9,12 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // Rows about the shape of a type's API as other code sees it (plan 12).
 internal static class ApiDesignPatterns
 {
+    private const string CollectionName = "System.Collections.Generic.ICollection`1";
+
+    private const string ReadOnlyPrefix = "ReadOnly";
+
+    private static readonly string[] ImmutableNamespaces = ["System.Collections.Immutable", "System.Collections.Frozen"];
+
     // Like Sonar's S4039: an unsealed type other assemblies can derive from implements a public interface method
     // explicitly and has no public or protected method of the same name, so a derived type that reimplements the
     // interface cannot call the base implementation.
@@ -48,6 +54,35 @@ internal static class ApiDesignPatterns
             ctx.Report(id, ((MethodDeclarationSyntax)node).Identifier, $"Make it a member of `{type.Name}`, or move it to another namespace.");
         }
     }
+
+    // Like Sonar's S2386: a `static readonly` field other assemblies can see whose array or collection is still
+    // mutable, so `readonly` protects only the reference. A plain `public static` field is no-public-static-field's.
+    public static void PublicStaticMutable(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.FieldDeclaration))
+        {
+            var field = (FieldDeclarationSyntax)node;
+            if (!field.Modifiers.Any(SyntaxKind.StaticKeyword)
+                || !field.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)
+                || !Symbols.IsVisibleOutsideAssembly(ctx, field)
+                || !IsMutableCollection(ctx.Model.GetTypeInfo(field.Declaration.Type).Type))
+            {
+                continue;
+            }
+
+            foreach (var variable in field.Declaration.Variables)
+            {
+                ctx.Report(id, variable.Identifier, "Expose a read-only or immutable collection instead.");
+            }
+        }
+    }
+
+    private static bool IsMutableCollection(ITypeSymbol? type) =>
+        type is IArrayTypeSymbol
+        || (type is not null
+            && Symbols.Is(type, CollectionName)
+            && !type.Name.StartsWith(ReadOnlyPrefix, StringComparison.Ordinal)
+            && !ImmutableNamespaces.Contains(type.ContainingNamespace?.ToDisplayString(), StringComparer.Ordinal));
 
     private static bool HasCallableAlternative(INamedTypeSymbol type, string name)
     {

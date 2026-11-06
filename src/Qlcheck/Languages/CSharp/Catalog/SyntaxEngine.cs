@@ -102,7 +102,7 @@ internal static class SyntaxEngine
         Row.Handle("no-public-const", CheckClass.Syntax, StylePatterns.PublicConst),
         Row.Handle("no-public-field", CheckClass.Syntax, Patterns.PublicField),
         Row.Handle("no-public-static-field", CheckClass.Syntax, StylePatterns.PublicStaticField),
-        Row.Handle("no-public-static-mutable", CheckClass.Syntax, StylePatterns.PublicStaticField),
+        Row.Handle("no-public-static-mutable", CheckClass.Syntax, ApiDesignPatterns.PublicStaticMutable),
         Row.Handle("no-redundant-base", CheckClass.Syntax, QuietPatterns.ExtendsObject),
         Row.Handle("no-redundant-constructor", CheckClass.Syntax, QuietPatterns.EmptyCtor),
         Row.Handle("no-redundant-jump", CheckClass.Syntax, QuietPatterns.ConsecutiveReturn),

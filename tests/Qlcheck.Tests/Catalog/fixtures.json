@@ -895,8 +895,8 @@
     "path": "Repo.cs"
   },
   "no-public-static-mutable": {
-    "bad": "class Holder\n{\n    public static int Value;\n}\n",
-    "good": "class Holder\n{\n    private static readonly int Value = 1;\n}\n",
+    "bad": "namespace Sample\n{\n    public static class Limits\n    {\n        public static readonly int[] Sizes = [1, 2, 4];\n    }\n}\n",
+    "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    public static class Limits\n    {\n        public static readonly IReadOnlyList<int> Sizes = [1, 2, 4];\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-public-temp-file": {
