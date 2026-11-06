@@ -4,7 +4,6 @@
 # Patterns.UnusedLocal
 unused-assignment
 unused-local
-unused-parameter
 
 # Patterns.UnusedPrivate
 unread-private-field
