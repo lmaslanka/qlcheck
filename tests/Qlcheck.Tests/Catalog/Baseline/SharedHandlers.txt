@@ -1,6 +1,2 @@
 # Rows that share a handler (plan 09). Shrink-only: give a row its own handler, or remove it, then
 # delete its line. Never add one.
-
-# Patterns.UnusedLocal
-unused-assignment
-unused-local

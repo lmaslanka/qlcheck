@@ -100,7 +100,7 @@ internal static class SymbolEngine
         Row.Handle("unique-log-placeholder", CheckClass.Symbol, SymbolPatterns.UniqueLogPlaceholder),
         Row.Handle("unpredictable-random", CheckClass.Symbol, SymbolPatterns.UnpredictableRandom),
         Row.Handle("unread-private-field", CheckClass.Symbol, UnreadPrivateFieldPattern.Apply),
-        Row.Handle("unused-assignment", CheckClass.Symbol, Patterns.UnusedLocal),
+        Row.Handle("unused-assignment", CheckClass.Symbol, UnusedAssignmentPattern.Apply),
         Row.Handle("unused-local", CheckClass.Symbol, Patterns.UnusedLocal),
         Row.Handle("unused-parameter", CheckClass.Symbol, UnusedParameterPattern.Apply),
         Row.Handle("unused-private-member", CheckClass.Symbol, Patterns.UnusedPrivate),
