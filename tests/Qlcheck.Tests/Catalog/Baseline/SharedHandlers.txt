@@ -19,11 +19,6 @@ prefer-string-comparison
 typed-equals-interface
 use-equals-not-operator
 
-# StylePatterns.NarrowOverride
-no-narrow-visibility
-override-does-more
-override-keeps-defaults
-
 # StylePatterns.StaticWriteInstance
 no-static-write-from-instance
 static-if-no-instance

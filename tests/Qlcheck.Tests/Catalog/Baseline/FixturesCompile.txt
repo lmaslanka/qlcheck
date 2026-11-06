@@ -33,8 +33,6 @@ no-not-implemented
 no-self-assignment
 no-sleep-in-test
 no-virtual-field-event
-override-does-more
-override-keeps-defaults
 part-creation-policy
 prefer-set-min-max
 readonly-not-mutable
