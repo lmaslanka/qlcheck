@@ -5,10 +5,6 @@
 unused-assignment
 unused-local
 
-# StylePatterns.StaticWriteInstance
-no-static-write-from-instance
-static-if-no-instance
-
 # StylePatterns.StringToString
 prefer-format-provider
 redundant-tostring

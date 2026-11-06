@@ -91,7 +91,7 @@ internal static class SymbolEngine
         Row.Handle("simplify-type-check", CheckClass.Symbol, SymbolPatterns.SimplifyTypeCheck),
         Row.Handle("stateless-azure-function", CheckClass.Symbol, QuietPatterns.AzureState),
         Row.Handle("static-field-inline-init", CheckClass.Symbol, StylePatterns.StaticNoInline),
-        Row.Handle("static-if-no-instance", CheckClass.Symbol, StylePatterns.StaticWriteInstance),
+        Row.Handle("static-if-no-instance", CheckClass.Symbol, StaticCandidatePattern.Apply),
         Row.Handle("static-init-order", CheckClass.Symbol, QuietPatterns.StaticOrder),
         Row.Handle("string-culture", CheckClass.Symbol, SymbolPatterns.StringCulture),
         Row.Handle("sum-overflow-check", CheckClass.Symbol, SymbolPatterns.SumOverflowCheck),
