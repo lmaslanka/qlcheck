@@ -30,11 +30,6 @@ stateless-azure-function
 no-equality-on-reference
 operators-consistent
 
-# StylePatterns.AnyEquals
-prefer-contains
-prefer-exists
-prefer-trueforall
-
 # StylePatterns.BoolCompare
 no-inverted-boolean
 redundant-boolean

@@ -9,6 +9,10 @@ Status: Agreed 2026-11-03 · Depends on: 09
   Groups left with one row (`FormatStringCall`, `ZeroInit`, `ExplicitInterface`, `ParamsAndOverride`) no longer
   appear in the baseline, but `format-string-valid`, `interface-method-callable` and `params-on-override` still need
   their own code.
+- **Step 2 done:** `CollectionMethodPattern` gives `prefer-contains`, `prefer-exists` and `prefer-trueforall` their
+  own code. `prefer-contains` only reports operands whose `==` agrees with `Equals` (enums, strings, primitives other
+  than float and double); `prefer-exists` skips that shape so one call gets one Finding. `prefer-trueforall` also
+  covers arrays (`Array.TrueForAll`), like `prefer-exists`.
 
 ## Goal
 

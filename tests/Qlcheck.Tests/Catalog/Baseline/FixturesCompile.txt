@@ -43,10 +43,7 @@ override-does-more
 override-keeps-defaults
 params-on-override
 part-creation-policy
-prefer-contains
-prefer-exists
 prefer-set-min-max
-prefer-trueforall
 readonly-not-mutable
 reuse-client
 robust-cipher

@@ -38,12 +38,6 @@ internal static class StylePatterns
 
     private const string Rc2Name = "RC2";
 
-    private const string AnyName = "Any";
-
-    private const string ItemsName = "items";
-
-    private const string EqualsOp = "==";
-
     private const int MinSwitchSections = 3;
 
     private const int MinEqualsArgs = 3;
@@ -219,9 +213,6 @@ internal static class StylePatterns
 
     public static void CipherCreate(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.InvocationExpression, CreatesWeakCipher);
-
-    public static void AnyEquals(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.InvocationExpression, AnySimpleEquals);
 
     private static void Report(WalkContext ctx, string id, SyntaxKind kind, Func<SyntaxNode, bool> match)
     {
@@ -824,18 +815,6 @@ internal static class StylePatterns
 
     private static bool CreatesWeakCipher(SyntaxNode node) =>
         Names.Invocation(node) == CreateName && Names.InvocationType(node) is DesName or Md5Name or Rc2Name;
-
-    private static bool AnySimpleEquals(SyntaxNode node)
-    {
-        if (Names.Invocation(node) != AnyName || node is not InvocationExpressionSyntax invocation)
-        {
-            return false;
-        }
-
-        return invocation.ArgumentList.Arguments.Count == 1
-            && invocation.ArgumentList.Arguments[0].ToString().Contains(EqualsOp, StringComparison.Ordinal)
-            && Names.InvocationType(node) == ItemsName;
-    }
 
     private static string LineText(SyntaxToken token)
     {

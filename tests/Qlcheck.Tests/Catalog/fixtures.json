@@ -1175,13 +1175,13 @@
     "path": "Repo.cs"
   },
   "prefer-contains": {
-    "bad": "class Holder\n{\n    void M(int[] items, int value)\n    {\n        var found = items.Any(x => x == value);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(int[] items)\n    {\n        var found = items.Any();\n    }\n}\n",
+    "bad": "using System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(int[] items, int value)\n        {\n            return items.Any(x => x == value);\n        }\n    }\n}\n",
+    "good": "using System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(int[] items, int value)\n        {\n            return items.Contains(value) || items.Any(x => x > value);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "prefer-exists": {
-    "bad": "class Holder\n{\n    void M(int[] items, int value)\n    {\n        var found = items.Any(x => x == value);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(int[] items)\n    {\n        var found = items.Any();\n    }\n}\n",
+    "bad": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(List<int> items, int value)\n        {\n            return items.Any(x => x > value);\n        }\n    }\n}\n",
+    "good": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(List<int> items, IEnumerable<int> values, int value)\n        {\n            return items.Exists(x => x > value) || values.Any(x => x > value);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "prefer-format-provider": {
@@ -1220,8 +1220,8 @@
     "path": "Repo.cs"
   },
   "prefer-trueforall": {
-    "bad": "class Holder\n{\n    void M(int[] items, int value)\n    {\n        var found = items.Any(x => x == value);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(int[] items)\n    {\n        var found = items.Any();\n    }\n}\n",
+    "bad": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(List<int> items, int value)\n        {\n            return items.All(x => x > value);\n        }\n    }\n}\n",
+    "good": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(List<int> items, IEnumerable<int> values, int value)\n        {\n            return items.TrueForAll(x => x > value) || values.All(x => x > value);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "prefer-while": {
