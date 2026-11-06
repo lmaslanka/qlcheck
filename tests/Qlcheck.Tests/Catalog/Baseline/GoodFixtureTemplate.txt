@@ -9,7 +9,6 @@ file-length
 function-length
 interface-method-callable
 no-async-identifier
-no-colliding-interface-inherit
 no-empty-block
 no-goto
 no-hide-base-method

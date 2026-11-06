@@ -13,7 +13,6 @@ controller-base
 datetime-kind
 dispose-created
 else-required
-equals-and-hashcode
 exception-name-extends
 exception-standard-constructors
 export-implements-contract
@@ -24,10 +23,8 @@ interface-method-callable
 loop-must-change-counter
 merge-identical-catch
 move-method-to-inner-class
-no-ambiguous-params
 no-catch-exception
 no-catch-null-reference
-no-colliding-interface-inherit
 no-console-log
 no-equality-on-reference
 no-explicit-rethrow
@@ -38,7 +35,6 @@ no-nested-switch
 no-nested-ternary
 no-new-shared-part
 no-not-implemented
-no-params-on-override
 no-self-assignment
 no-sleep-in-test
 no-virtual-field-event

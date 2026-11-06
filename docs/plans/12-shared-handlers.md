@@ -2,6 +2,14 @@
 
 Status: Agreed 2026-11-03 · Depends on: 09
 
+## Progress
+
+- **Step 1 done** (2026-11-05, branch `shared-handlers`): 9 rows removed or merged, catalog 335 → 326 (325 enabled,
+  329 checks run). The merged rows' handlers are still the old shared ones; their new code lands in steps 3 and 4.
+  Groups left with one row (`FormatStringCall`, `ZeroInit`, `ExplicitInterface`, `ParamsAndOverride`) no longer
+  appear in the baseline, but `format-string-valid`, `interface-method-callable` and `params-on-override` still need
+  their own code.
+
 ## Goal
 
 Plan 09 gave three rows their own code and baselined the other 21 groups of rows that share a handler

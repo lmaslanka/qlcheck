@@ -224,10 +224,6 @@
     "message": "Enumeration type names should not have `Flags` or `Enum` suffixes."
   },
   {
-    "id": "equals-and-hashcode",
-    "message": "`Equals(Object)` and `GetHashCode()` should be overridden in pairs."
-  },
-  {
     "id": "exception-name-extends",
     "message": "Classes named like `Exception` should extend `Exception` or a subclass."
   },
@@ -284,12 +280,8 @@
     "message": "Use a format provider when parsing date and time."
   },
   {
-    "id": "format-string-args",
-    "message": "Composite format strings should not lead to unexpected behavior at runtime."
-  },
-  {
     "id": "format-string-valid",
-    "message": "Composite format strings should be used correctly."
+    "message": "Composite format strings should be valid: balanced braces, an argument for every placeholder, and a placeholder for every argument."
   },
   {
     "id": "function-length",
@@ -484,10 +476,6 @@
     "message": "Files should end with a newline."
   },
   {
-    "id": "no-ambiguous-params",
-    "message": "Method calls should not resolve ambiguously to overloads with `params`."
-  },
-  {
     "id": "no-assignment-in-expression",
     "message": "Assignments should not be made from within sub-expressions."
   },
@@ -497,11 +485,7 @@
   },
   {
     "id": "no-base-equals",
-    "message": "Classes directly extending `object` should not call `base` in `GetHashCode` or `Equals`."
-  },
-  {
-    "id": "no-base-equals-for-reference",
-    "message": "`base.Equals` should not be used to check for reference equality in `Equals` if `base` is not `object`."
+    "message": "`Equals` and `GetHashCode` should not call `base.Equals` or `base.GetHashCode` when the base uses reference equality."
   },
   {
     "id": "no-blocking-async",
@@ -522,10 +506,6 @@
   {
     "id": "no-catch-null-reference",
     "message": "NullReferenceException should not be caught."
-  },
-  {
-    "id": "no-colliding-interface-inherit",
-    "message": "Interfaces should not simply inherit from base interfaces with colliding members."
   },
   {
     "id": "no-compare-before-assign",
@@ -640,10 +620,6 @@
     "message": "`goto` statement should not be used."
   },
   {
-    "id": "no-gratuitous-boolean",
-    "message": "Boolean expressions should not be gratuitous."
-  },
-  {
     "id": "no-hardcoded-date-format",
     "message": "Don't hardcode the format when turning dates and times to strings."
   },
@@ -728,10 +704,6 @@
     "message": "Calculations should not overflow."
   },
   {
-    "id": "no-params-on-override",
-    "message": "`params` should not be introduced on overrides."
-  },
-  {
     "id": "no-path-resolution",
     "message": "OS commands should not rely on PATH resolution."
   },
@@ -770,10 +742,6 @@
   {
     "id": "no-redundant-constructor",
     "message": "Constructor and destructor declarations should not be redundant."
-  },
-  {
-    "id": "no-redundant-initializer",
-    "message": "Member initializer values should not be redundant."
   },
   {
     "id": "no-redundant-jump",
@@ -953,7 +921,7 @@
   },
   {
     "id": "params-on-override",
-    "message": "`params` should be used on overrides."
+    "message": "An override should use `params` on the same parameter as the method it overrides."
   },
   {
     "id": "part-creation-policy",
@@ -1134,10 +1102,6 @@
   {
     "id": "short-circuit",
     "message": "Short-circuit logic should be used in boolean contexts."
-  },
-  {
-    "id": "simplest-condition",
-    "message": "The simplest possible condition syntax should be used."
   },
   {
     "id": "simplify-linq",

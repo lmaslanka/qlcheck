@@ -5,10 +5,6 @@
 no-empty-block
 no-nested-block
 
-# Patterns.FormatStringCall
-format-string-args
-format-string-valid
-
 # Patterns.IdenticalBranch
 identical-branch
 identical-branches
@@ -31,13 +27,8 @@ azure-function-error-handling
 stateless-azure-function
 
 # QuietPatterns.EqualsNoNotEquals
-equals-and-hashcode
 no-equality-on-reference
 operators-consistent
-
-# QuietPatterns.ZeroInit
-no-default-initializer
-no-redundant-initializer
 
 # StylePatterns.AnyEquals
 prefer-contains
@@ -45,10 +36,8 @@ prefer-exists
 prefer-trueforall
 
 # StylePatterns.BoolCompare
-no-gratuitous-boolean
 no-inverted-boolean
 redundant-boolean
-simplest-condition
 
 # StylePatterns.DefaultMiddle
 default-first-or-last
@@ -59,15 +48,10 @@ no-empty-fallthrough-case
 float-equality
 format-provider-on-parse
 no-base-equals
-no-base-equals-for-reference
 prefer-isnullorempty
 prefer-string-comparison
 typed-equals-interface
 use-equals-not-operator
-
-# StylePatterns.ExplicitInterface
-interface-method-callable
-no-colliding-interface-inherit
 
 # StylePatterns.ExtensionObject
 extension-own-namespace
@@ -77,11 +61,6 @@ no-extend-object
 no-narrow-visibility
 override-does-more
 override-keeps-defaults
-
-# StylePatterns.ParamsAndOverride
-no-ambiguous-params
-no-params-on-override
-params-on-override
 
 # StylePatterns.PublicStaticField
 no-public-static-field

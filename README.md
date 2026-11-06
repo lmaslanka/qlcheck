@@ -14,7 +14,7 @@ compiler model), not regex guesses, so they catch real bugs and skip the obvious
 │ Scan                                         │
 │   Files checked                            1 │
 │   Lines checked                           29 │
-│   Checks run                             338 │
+│   Checks run                             329 │
 │                                              │
 │ Results                                      │
 │   Findings                                 7 │
