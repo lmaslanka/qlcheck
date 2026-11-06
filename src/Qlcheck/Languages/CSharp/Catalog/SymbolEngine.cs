@@ -10,7 +10,7 @@ internal static class SymbolEngine
         Row.Handle("assert-no-side-effect", CheckClass.Symbol, SymbolPatterns.AssertNoSideEffect),
         Row.Handle("async-name-suffix", CheckClass.Symbol, Patterns.AsyncSuffix),
         Row.Handle("async-not-void", CheckClass.Symbol, Patterns.AsyncVoid),
-        Row.Handle("azure-function-error-handling", CheckClass.Symbol, QuietPatterns.AzureState),
+        Row.Handle("azure-function-error-handling", CheckClass.Symbol, AzureFunctionPattern.ErrorHandling),
         Row.Handle("azure-function-logs-failure", CheckClass.Symbol, SymbolPatterns.AzureFunctionLogsFailure),
         Row.Handle("cartesian-explosion", CheckClass.Symbol, ResourcePatterns.CartesianExplosion),
         Row.Handle("check-stream-read", CheckClass.Symbol, SymbolPatterns.CheckStreamRead),

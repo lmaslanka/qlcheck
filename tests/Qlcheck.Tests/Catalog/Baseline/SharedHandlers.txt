@@ -10,10 +10,6 @@ unused-parameter
 unread-private-field
 unused-private-member
 
-# QuietPatterns.AzureState
-azure-function-error-handling
-stateless-azure-function
-
 # QuietPatterns.EqualsNoNotEquals
 no-equality-on-reference
 operators-consistent
