@@ -410,8 +410,8 @@
     "path": "Repo.cs"
   },
   "interface-method-callable": {
-    "bad": "class Holder\n{\n    void IHolder.M()\n    {\n        return;\n    }\n}\n",
-    "good": "class Holder\n{\n    void M()\n    {\n        return;\n    }\n}\n",
+    "bad": "using System;\n\nnamespace Sample\n{\n    public class Resource : IDisposable\n    {\n        void IDisposable.Dispose()\n        {\n            GC.SuppressFinalize(this);\n        }\n    }\n}\n",
+    "good": "using System;\n\nnamespace Sample\n{\n    public class Resource : IDisposable\n    {\n        void IDisposable.Dispose()\n        {\n            Dispose();\n        }\n\n        protected void Dispose()\n        {\n            GC.SuppressFinalize(this);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "invariant-loop-bound": {

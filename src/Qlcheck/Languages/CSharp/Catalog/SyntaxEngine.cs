@@ -47,7 +47,7 @@ internal static class SyntaxEngine
         Row.Handle("indent-conditional", CheckClass.Syntax, StylePatterns.IndentConditional),
         Row.Handle("indexer-string-or-int", CheckClass.Syntax, StylePatterns.BadIndexer),
         Row.Handle("integer-division-to-float", CheckClass.Syntax, StylePatterns.IntDivToFloat),
-        Row.Handle("interface-method-callable", CheckClass.Syntax, StylePatterns.ExplicitInterface),
+        Row.Handle("interface-method-callable", CheckClass.Syntax, ApiDesignPatterns.InterfaceMethodCallable),
         Row.Handle("literal-suffix-upper", CheckClass.Syntax, Patterns.LiteralSuffix),
         Row.Handle("magic-literal", CheckClass.Syntax, MagicLiteralPattern.Apply),
         Row.Handle("member-not-more-visible", CheckClass.Syntax, StylePatterns.PublicOnInternal),

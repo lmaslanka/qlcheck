@@ -16,7 +16,6 @@ exception-name-extends
 exception-standard-constructors
 export-implements-contract
 identical-operands
-interface-method-callable
 loop-must-change-counter
 merge-identical-catch
 move-method-to-inner-class

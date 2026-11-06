@@ -91,9 +91,6 @@ internal static class StylePatterns
     public static void IntDivToFloat(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.VariableDeclarator, IntDivisionToFloat);
 
-    public static void ExplicitInterface(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, IsExplicitInterface);
-
     public static void ForNeverTrue(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.ForStatement, ForConditionNever);
 
@@ -470,9 +467,6 @@ internal static class StylePatterns
         return declarator.Initializer.Value is BinaryExpressionSyntax binary
             && binary.IsKind(SyntaxKind.DivideExpression);
     }
-
-    private static bool IsExplicitInterface(SyntaxNode node) =>
-        node is MethodDeclarationSyntax method && method.ExplicitInterfaceSpecifier is not null;
 
     private static bool ForConditionNever(SyntaxNode node) =>
         node is ForStatementSyntax statement && statement.Condition is BinaryExpressionSyntax binary

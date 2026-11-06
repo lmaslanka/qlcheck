@@ -7,7 +7,6 @@ empty-method
 empty-statement
 file-length
 function-length
-interface-method-callable
 no-async-identifier
 no-empty-block
 no-goto
