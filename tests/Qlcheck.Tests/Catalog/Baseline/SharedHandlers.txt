@@ -6,7 +6,6 @@ unused-assignment
 unused-local
 
 # StylePatterns.StringToString
-prefer-format-provider
 redundant-tostring
 unused-return
 use-return-value

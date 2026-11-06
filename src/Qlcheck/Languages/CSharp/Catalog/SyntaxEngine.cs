@@ -130,7 +130,7 @@ internal static class SyntaxEngine
         Row.Handle("pass-optional-to-base", CheckClass.Syntax, QuietPatterns.OptionalNotPassed),
         Row.Handle("prefer-contains", CheckClass.Syntax, CollectionMethodPattern.Contains),
         Row.Handle("prefer-exists", CheckClass.Syntax, CollectionMethodPattern.Exists),
-        Row.Handle("prefer-format-provider", CheckClass.Syntax, StylePatterns.StringToString),
+        Row.Handle("prefer-format-provider", CheckClass.Syntax, FormatProviderPatterns.PreferProvider),
         Row.Handle("prefer-isnullorempty", CheckClass.Syntax, EqualityPatterns.PreferIsNullOrEmpty),
         Row.Handle("prefer-linq", CheckClass.Syntax, PreferLinqPattern.Apply),
         Row.Handle("prefer-nameof", CheckClass.Syntax, Patterns.PreferNameof),
