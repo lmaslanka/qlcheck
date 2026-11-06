@@ -48,8 +48,6 @@ internal static class Patterns
 
     private const string LongName = "long";
 
-    private const string FormatMethodName = "Format";
-
     private const string WriteLineMethodName = "WriteLine";
 
     private const string ConsoleTypeName = "Console";
@@ -383,17 +381,6 @@ internal static class Patterns
         foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
         {
             if (LocalFacts.PrivateUnused(node, ctx.Model))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
-    public static void FormatStringCall(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
-        {
-            if (Names.Invocation(node) == FormatMethodName && IsStringFormatCall(ctx, node))
             {
                 ctx.Report(id, node);
             }
@@ -773,9 +760,6 @@ internal static class Patterns
 
     private static bool IsCreatedDisposable(WalkContext ctx, SyntaxNode node) =>
         Symbols.IsDisposable(ctx, node) || Names.Creation(node) == MemoryStreamName;
-
-    private static bool IsStringFormatCall(WalkContext ctx, SyntaxNode node) =>
-        Symbols.SymbolOf(ctx, node) is IMethodSymbol { ContainingType.SpecialType: SpecialType.System_String };
 
     private static bool IsStringTyped(WalkContext ctx, SyntaxNode node) =>
         Symbols.TypeOf(ctx, node)?.SpecialType == SpecialType.System_String;

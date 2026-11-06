@@ -39,7 +39,7 @@ internal static class SyntaxEngine
         Row.Handle("finalizer-no-throw", CheckClass.Syntax, Patterns.FinalizerThrow),
         Row.Handle("float-equality", CheckClass.Syntax, EqualityPatterns.FloatEquality),
         Row.Handle("format-provider-on-parse", CheckClass.Syntax, FormatProviderPatterns.ParseProvider),
-        Row.Handle("format-string-valid", CheckClass.Syntax, Patterns.FormatStringCall),
+        Row.Handle("format-string-valid", CheckClass.Syntax, FormatStringPattern.Apply),
         Row.Handle("identical-branch", CheckClass.Syntax, BranchPatterns.IdenticalBranch),
         Row.Handle("identical-branches", CheckClass.Syntax, Patterns.IdenticalBranch),
         Row.Handle("identical-if-condition", CheckClass.Syntax, BranchPatterns.IdenticalCondition),
