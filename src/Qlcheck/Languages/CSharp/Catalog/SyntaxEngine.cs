@@ -126,7 +126,7 @@ internal static class SyntaxEngine
         Row.Handle("one-variable-per-line", CheckClass.Syntax, QuietPatterns.TwoVars),
         Row.Handle("operator-named-alternative", CheckClass.Syntax, QuietPatterns.OperatorNoName),
         Row.Handle("operators-consistent", CheckClass.Syntax, OperatorPatterns.OperatorsConsistent),
-        Row.Handle("params-on-override", CheckClass.Syntax, StylePatterns.ParamsAndOverride),
+        Row.Handle("params-on-override", CheckClass.Syntax, OverridePatterns.ParamsOnOverride),
         Row.Handle("pass-optional-to-base", CheckClass.Syntax, QuietPatterns.OptionalNotPassed),
         Row.Handle("prefer-contains", CheckClass.Syntax, CollectionMethodPattern.Contains),
         Row.Handle("prefer-exists", CheckClass.Syntax, CollectionMethodPattern.Exists),

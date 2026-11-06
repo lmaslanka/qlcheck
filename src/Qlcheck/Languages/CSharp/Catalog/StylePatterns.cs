@@ -127,9 +127,6 @@ internal static class StylePatterns
     public static void MoveToInner(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.MethodDeclaration, PrivateOnlyUsedInNested);
 
-    public static void ParamsAndOverride(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, ParamsOverride);
-
     public static void PublicStaticField(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.FieldDeclaration, PublicStaticMutable);
 
@@ -623,11 +620,6 @@ internal static class StylePatterns
         var nestedUses = nested.SelectMany(child => child.DescendantTokens()).Count(token => token.Text == name);
         return uses > 1 && nestedUses == uses - 1;
     }
-
-    private static bool ParamsOverride(SyntaxNode node) =>
-        Shapes.HasModifier(node, SyntaxKind.OverrideKeyword)
-        && node is MethodDeclarationSyntax method
-        && method.ParameterList.Parameters.Any(parameter => parameter.Modifiers.Any(SyntaxKind.ParamsKeyword));
 
     private static bool PublicStaticMutable(SyntaxNode node) =>
         Shapes.HasModifier(node, SyntaxKind.PublicKeyword)

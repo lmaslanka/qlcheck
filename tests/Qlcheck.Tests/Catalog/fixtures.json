@@ -1135,8 +1135,8 @@
     "path": "Repo.cs"
   },
   "params-on-override": {
-    "bad": "class Holder\n{\n    override void M(params int[] items)\n    {\n        return;\n    }\n}\n",
-    "good": "class Holder\n{\n    override void M(int[] items)\n    {\n        return;\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class Logger\n    {\n        public virtual int Log(params string[] lines) => lines.Length;\n    }\n\n    class FileLogger : Logger\n    {\n        public override int Log(string[] lines) => lines.Length + 1;\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class Logger\n    {\n        public virtual int Log(params string[] lines) => lines.Length;\n    }\n\n    class FileLogger : Logger\n    {\n        public override int Log(params string[] lines) => lines.Length + 1;\n    }\n}\n",
     "path": "Repo.cs"
   },
   "part-creation-policy": {

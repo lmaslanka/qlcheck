@@ -35,7 +35,6 @@ no-sleep-in-test
 no-virtual-field-event
 override-does-more
 override-keeps-defaults
-params-on-override
 part-creation-policy
 prefer-set-min-max
 readonly-not-mutable
