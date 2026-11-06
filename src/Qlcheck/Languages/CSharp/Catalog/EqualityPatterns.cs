@@ -86,6 +86,42 @@ internal static class EqualityPatterns
         }
     }
 
+    // Like Sonar's S1698: `==` or `!=` that compares references, on a class that overrides `Equals` and so has a
+    // value equality the operator skips. A comparison with null is fine.
+    public static void UseEqualsNotOperator(WalkContext ctx, string id)
+    {
+        foreach (var kind in new[] { SyntaxKind.EqualsExpression, SyntaxKind.NotEqualsExpression })
+        {
+            foreach (var node in ctx.Nodes(kind))
+            {
+                var binary = (BinaryExpressionSyntax)node;
+                if (ctx.Model.GetSymbolInfo(binary).Symbol is IMethodSymbol { MethodKind: MethodKind.BuiltinOperator, Parameters: [{ Type.SpecialType: SpecialType.System_Object }, _] }
+                    && !IsNullLiteral(binary.Left) && !IsNullLiteral(binary.Right)
+                    && (OverridesEquals(ctx.Model.GetTypeInfo(binary.Left).Type) ?? OverridesEquals(ctx.Model.GetTypeInfo(binary.Right).Type)) is { } type)
+                {
+                    ctx.Report(id, node, $"`{type.Name}` overrides `Equals`; call it, or `ReferenceEquals` if identity is meant.");
+                }
+            }
+        }
+    }
+
+    private static bool IsNullLiteral(ExpressionSyntax expression) =>
+        expression.IsKind(SyntaxKind.NullLiteralExpression) || expression.IsKind(SyntaxKind.DefaultLiteralExpression);
+
+    // The class itself, when it or a base other than object overrides `Equals(object)`.
+    private static ITypeSymbol? OverridesEquals(ITypeSymbol? type)
+    {
+        for (var current = type as INamedTypeSymbol; current is { TypeKind: TypeKind.Class, SpecialType: not SpecialType.System_Object }; current = current.BaseType)
+        {
+            if (current.GetMembers(EqualsName).OfType<IMethodSymbol>().Any(method => method is { IsOverride: true, Parameters: [{ Type.SpecialType: SpecialType.System_Object }] }))
+            {
+                return type;
+            }
+        }
+
+        return null;
+    }
+
     // `x == null` or `x is null`; negated, `x != null` or `x is not null`.
     private static ExpressionSyntax? NullCheck(ExpressionSyntax expression, bool negated) =>
         expression switch

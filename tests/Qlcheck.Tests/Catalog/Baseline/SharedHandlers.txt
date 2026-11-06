@@ -5,10 +5,6 @@
 unused-assignment
 unused-local
 
-# StylePatterns.EqualsWithoutComparison
-prefer-string-comparison
-use-equals-not-operator
-
 # StylePatterns.StaticWriteInstance
 no-static-write-from-instance
 static-if-no-instance

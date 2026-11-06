@@ -1565,8 +1565,8 @@
     "path": "Repo.cs"
   },
   "use-equals-not-operator": {
-    "bad": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    sealed class Money\n    {\n        public decimal Amount { get; init; }\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount;\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n\n    class C\n    {\n        bool Same(Money left, Money right) => left == right;\n    }\n}\n",
+    "good": "namespace Sample\n{\n    sealed class Money\n    {\n        public decimal Amount { get; init; }\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount;\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n\n    class C\n    {\n        bool Same(Money left, Money right) => left.Equals(right);\n    }\n}\n",
     "path": "Repo.cs"
   },
   "use-return-value": {

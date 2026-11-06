@@ -83,6 +83,29 @@ public sealed class EqualityPatternsTests
         Assert.Empty(RunMembers(EqualityPatterns.TypedEqualsInterface, type, member));
     }
 
+    [Theory]
+    [InlineData("bool M(Valued a, Valued b) => a == b;")]
+    [InlineData("bool M(Derived a, object b) => a != b;")]
+    [InlineData("bool M(object a, Valued b) => a == b;")]
+    public void UseEqualsNotOperator_reports_reference_equality_on_a_type_with_equals(string member)
+    {
+        var finding = Assert.Single(RunMembers(EqualityPatterns.UseEqualsNotOperator, "class Box", member));
+
+        Assert.Contains("overrides `Equals`", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("bool M(Valued a) => a == null;")]
+    [InlineData("bool M(Box a, Box b) => a == b;")]
+    [InlineData("bool M(string a, string b) => a == b;")]
+    [InlineData("bool M(Type a, Type b) => a == b;")]
+    [InlineData("bool M(object a, object b) => a == b;")]
+    [InlineData("bool M(int a, int b) => a == b;")]
+    public void UseEqualsNotOperator_skips_null_identity_types_and_operators(string member)
+    {
+        Assert.Empty(RunMembers(EqualityPatterns.UseEqualsNotOperator, "class Box", member));
+    }
+
     private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string statement) =>
         RunMembers(apply, "class C", $$"""
             void M(double ratio, double other, float single, int count, decimal amount, string? name, int[]? items)
@@ -101,6 +124,10 @@ public sealed class EqualityPatternsTests
                 public override bool Equals(object? obj) => obj is Valued;
 
                 public override int GetHashCode() => 1;
+            }
+
+            class Derived : Valued
+            {
             }
 
             {{type}}

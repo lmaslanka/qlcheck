@@ -105,7 +105,7 @@ internal static class SymbolEngine
         Row.Handle("unused-parameter", CheckClass.Symbol, UnusedParameterPattern.Apply),
         Row.Handle("unused-private-member", CheckClass.Symbol, Patterns.UnusedPrivate),
         Row.Handle("unused-return", CheckClass.Symbol, StylePatterns.StringToString),
-        Row.Handle("use-equals-not-operator", CheckClass.Symbol, StylePatterns.EqualsWithoutComparison),
+        Row.Handle("use-equals-not-operator", CheckClass.Symbol, EqualityPatterns.UseEqualsNotOperator),
         Row.Handle("use-return-value", CheckClass.Symbol, StylePatterns.StringToString),
     ];
 
