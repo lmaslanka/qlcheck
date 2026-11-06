@@ -25,7 +25,6 @@ no-console-log
 no-explicit-rethrow
 no-general-exception
 no-ignored-test
-no-narrow-visibility
 no-nested-switch
 no-nested-ternary
 no-new-shared-part

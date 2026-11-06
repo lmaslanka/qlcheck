@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
-// Rows about overrides and the method they override (plan 12).
+// Rows about overrides and hiding, and the base member involved (plan 12).
 internal static class OverridePatterns
 {
     // Overrides the compiler asks for in pairs (CS0659, CS0661), where calling the base is how one of the pair is kept.
@@ -71,6 +71,64 @@ internal static class OverridePatterns
             }
         }
     }
+
+    // Like Sonar's S4015: a method or property that hides a base member with narrower visibility. Callers through the
+    // derived type at the narrower level get the new member; everyone else still gets the base one.
+    public static void NoNarrowVisibility(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Tree.GetRoot().DescendantNodes().Where(node => node is MethodDeclarationSyntax or PropertyDeclarationSyntax))
+        {
+            if (ctx.Model.GetDeclaredSymbol(node) is not { IsOverride: false } symbol
+                || symbol is IMethodSymbol { ExplicitInterfaceImplementations.IsEmpty: false }
+                || symbol is IPropertySymbol { ExplicitInterfaceImplementations.IsEmpty: false }
+                || Hidden(symbol) is not { } hidden
+                || !Narrower(symbol.DeclaredAccessibility, hidden.DeclaredAccessibility))
+            {
+                continue;
+            }
+
+            var name = node is MethodDeclarationSyntax method ? method.Identifier : ((PropertyDeclarationSyntax)node).Identifier;
+            var access = SyntaxFacts.GetText(hidden.DeclaredAccessibility);
+            ctx.Report(id, name, $"It hides the {access} `{hidden.ContainingType.Name}.{hidden.Name}`, which callers through the base type still reach.");
+        }
+    }
+
+    // The nearest base member, visible to the derived type, with the same name and parameters.
+    private static ISymbol? Hidden(ISymbol member)
+    {
+        for (var type = member.ContainingType.BaseType; type is not null; type = type.BaseType)
+        {
+            var match = type.GetMembers(member.Name).FirstOrDefault(other =>
+                other.DeclaredAccessibility != Accessibility.Private && other.Kind == member.Kind && SameParameters(member, other));
+            if (match is not null)
+            {
+                return match;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool SameParameters(ISymbol left, ISymbol right) =>
+        (left, right) switch
+        {
+            (IMethodSymbol a, IMethodSymbol b) => a.TypeParameters.Length == b.TypeParameters.Length
+                && a.Parameters.Length == b.Parameters.Length
+                && a.Parameters.Zip(b.Parameters).All(pair => pair.First.RefKind == pair.Second.RefKind
+                    && SymbolEqualityComparer.Default.Equals(pair.First.Type, pair.Second.Type)),
+            (IPropertySymbol a, IPropertySymbol b) => a.Parameters.Length == b.Parameters.Length,
+            _ => false,
+        };
+
+    // Protected and internal reach different callers, so neither is narrower than the other.
+    private static bool Narrower(Accessibility member, Accessibility hidden) =>
+        hidden switch
+        {
+            Accessibility.Public => member != Accessibility.Public,
+            Accessibility.ProtectedOrInternal => member is not (Accessibility.Public or Accessibility.ProtectedOrInternal),
+            Accessibility.Protected or Accessibility.Internal => member is Accessibility.Private or Accessibility.ProtectedAndInternal,
+            _ => member == Accessibility.Private,
+        };
 
     private static bool ChangesDefaults(IMethodSymbol method, IMethodSymbol overridden) =>
         method.Parameters.Zip(overridden.Parameters).Any(pair => !SameDefault(pair.First, pair.Second));

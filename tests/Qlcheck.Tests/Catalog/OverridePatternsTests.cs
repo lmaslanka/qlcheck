@@ -68,6 +68,28 @@ public sealed class OverridePatternsTests
         Assert.Empty(Run(OverridePatterns.OverrideKeepsDefaults, baseMember, member));
     }
 
+    [Theory]
+    [InlineData("public int Size(int scale) => scale;", "private new int Size(int scale) => scale;", "public `Base.Size`")]
+    [InlineData("protected int Size(int scale) => scale;", "private new int Size(int scale) => scale;", "protected `Base.Size`")]
+    [InlineData("public int Count => 1;", "internal new int Count => 2;", "public `Base.Count`")]
+    public void NoNarrowVisibility_reports_a_narrower_hiding_member(string baseMember, string member, string detail)
+    {
+        var finding = Assert.Single(Run(OverridePatterns.NoNarrowVisibility, baseMember, member));
+
+        Assert.Contains(detail, finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("public int Size(int scale) => scale;", "public new int Size(int scale) => scale;")]
+    [InlineData("public int Size(int scale) => scale;", "private int Size(string scale) => 1;")]
+    [InlineData("private int Size(int scale) => scale;", "private int Size(int scale) => scale;")]
+    [InlineData("protected int Size(int scale) => scale;", "internal new int Size(int scale) => scale;")]
+    [InlineData("public virtual int Size(int scale) => scale;", "public override int Size(int scale) => scale;")]
+    public void NoNarrowVisibility_skips_same_or_wider_and_unrelated_members(string baseMember, string member)
+    {
+        Assert.Empty(Run(OverridePatterns.NoNarrowVisibility, baseMember, member));
+    }
+
     private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string baseMember, string member)
     {
         var ctx = MatchFixtures.Context($$"""

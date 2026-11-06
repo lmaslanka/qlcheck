@@ -89,7 +89,7 @@ internal static class SyntaxEngine
         Row.Handle("no-increment-in-expression", CheckClass.Syntax, QuietPatterns.IncrementArg),
         Row.Handle("no-inverted-boolean", CheckClass.Syntax, InvertedBooleanPattern.Apply),
         Row.Handle("no-list-in-public-api", CheckClass.Syntax, Patterns.ListInPublicApi),
-        Row.Handle("no-narrow-visibility", CheckClass.Syntax, StylePatterns.NarrowOverride),
+        Row.Handle("no-narrow-visibility", CheckClass.Syntax, OverridePatterns.NoNarrowVisibility),
         Row.Handle("no-nested-block", CheckClass.Syntax, BranchPatterns.NestedBlock),
         Row.Handle("no-nested-generic-signature", CheckClass.Syntax, Patterns.NestedGenericSignature),
         Row.Handle("no-nested-switch", CheckClass.Syntax, Patterns.NestedSwitch),

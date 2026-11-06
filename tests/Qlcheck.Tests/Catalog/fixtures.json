@@ -815,8 +815,8 @@
     "path": "Repo.cs"
   },
   "no-narrow-visibility": {
-    "bad": "class Holder\n{\n    private override void M()\n    {\n        return;\n    }\n}\n",
-    "good": "class Holder\n{\n    public override void M()\n    {\n        return;\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    public class Shape\n    {\n        public double Area(double scale) => scale;\n    }\n\n    public class Square : Shape\n    {\n        private new double Area(double scale) => scale * scale;\n\n        public double Doubled(double scale) => Area(scale) * 2;\n    }\n}\n",
+    "good": "namespace Sample\n{\n    public class Shape\n    {\n        public double Area(double scale) => scale;\n    }\n\n    public class Square : Shape\n    {\n        private double SquareArea(double scale) => scale * scale;\n\n        public double Doubled(double scale) => SquareArea(scale) * 2;\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-nested-block": {

@@ -121,9 +121,6 @@ internal static class StylePatterns
     public static void PrivateOnlyCtor(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.ClassDeclaration, OnlyPrivateCtors);
 
-    public static void NarrowOverride(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, PrivateOverride);
-
     public static void MoveToInner(WalkContext ctx, string id) =>
         Report(ctx, id, SyntaxKind.MethodDeclaration, PrivateOnlyUsedInNested);
 
@@ -597,9 +594,6 @@ internal static class StylePatterns
         return node.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
             .Any(creation => Names.Creation(creation) == name);
     }
-
-    private static bool PrivateOverride(SyntaxNode node) =>
-        Shapes.HasModifier(node, SyntaxKind.PrivateKeyword) && Shapes.HasModifier(node, SyntaxKind.OverrideKeyword);
 
     private static bool PrivateOnlyUsedInNested(SyntaxNode node)
     {
