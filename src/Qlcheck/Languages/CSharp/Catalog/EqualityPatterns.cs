@@ -1,0 +1,125 @@
+// Copyright (c) qlcheck contributors.
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Qlcheck.Languages.CSharp.Catalog.Queries;
+
+namespace Qlcheck.Languages.CSharp.Catalog;
+
+// Rows about equality: how values are compared and how types define it (plan 12).
+internal static class EqualityPatterns
+{
+    private const string EqualsName = "Equals";
+
+    private const string GetHashCodeName = "GetHashCode";
+
+    private const string EquatableName = "System.IEquatable`1";
+
+    // Like Sonar's S1244: `==` or `!=` on float or double operands, which rounding makes unreliable.
+    public static void FloatEquality(WalkContext ctx, string id)
+    {
+        foreach (var kind in new[] { SyntaxKind.EqualsExpression, SyntaxKind.NotEqualsExpression })
+        {
+            foreach (var node in ctx.Nodes(kind))
+            {
+                if (ctx.Model.GetSymbolInfo(node).Symbol is IMethodSymbol { Parameters: [var left, _] }
+                    && left.Type.SpecialType is SpecialType.System_Single or SpecialType.System_Double)
+                {
+                    ctx.Report(id, node, "Compare the difference with a tolerance instead.");
+                }
+            }
+        }
+    }
+
+    // `base.Equals(...)` or `base.GetHashCode()` inside an Equals or GetHashCode override, where the base method is
+    // object's: reference equality, which the override exists to replace.
+    public static void NoBaseEquals(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
+        {
+            if (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax, Name.Identifier.Text: EqualsName or GetHashCodeName } } invocation
+                && invocation.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { Identifier.Text: EqualsName or GetHashCodeName } method
+                && method.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                && ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol { ContainingType.SpecialType: SpecialType.System_Object })
+            {
+                ctx.Report(id, invocation);
+            }
+        }
+    }
+
+    // A null check and an empty check of the same string, joined: `s == null || s.Length == 0`, or the negation
+    // `s != null && s != ""`.
+    public static void PreferIsNullOrEmpty(WalkContext ctx, string id)
+    {
+        foreach (var (kind, negated) in new[] { (SyntaxKind.LogicalOrExpression, false), (SyntaxKind.LogicalAndExpression, true) })
+        {
+            foreach (var node in ctx.Nodes(kind))
+            {
+                var binary = (BinaryExpressionSyntax)node;
+                if (NullCheck(binary.Left, negated) is { } text
+                    && EmptyCheck(binary.Right, negated) is { } checkedText
+                    && SyntaxFactory.AreEquivalent(text, checkedText)
+                    && ctx.Model.GetTypeInfo(text).Type?.SpecialType == SpecialType.System_String)
+                {
+                    var call = $"string.IsNullOrEmpty({text})";
+                    ctx.Report(id, node, $"Use `{(negated ? "!" : string.Empty)}{call}`.");
+                }
+            }
+        }
+    }
+
+    // Like Sonar's S3897: a public `Equals(T)` on a class or struct `T` that does not implement `IEquatable<T>`, so
+    // generic collections never call it.
+    public static void TypedEqualsInterface(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
+        {
+            if (ctx.Model.GetDeclaredSymbol(node) is IMethodSymbol { Name: EqualsName, IsStatic: false, DeclaredAccessibility: Accessibility.Public, Parameters: [var other] } method
+                && method.ReturnType.SpecialType == SpecialType.System_Boolean
+                && method.ContainingType is { IsRecord: false } type
+                && SymbolEqualityComparer.Default.Equals(other.Type.OriginalDefinition, type.OriginalDefinition)
+                && !type.AllInterfaces.Any(item => Symbols.QualifiedName(item) == EquatableName
+                    && SymbolEqualityComparer.Default.Equals(item.TypeArguments[0], type)))
+            {
+                ctx.Report(id, ((MethodDeclarationSyntax)node).Identifier, $"Implement `IEquatable<{type.Name}>`.");
+            }
+        }
+    }
+
+    // `x == null` or `x is null`; negated, `x != null` or `x is not null`.
+    private static ExpressionSyntax? NullCheck(ExpressionSyntax expression, bool negated) =>
+        expression switch
+        {
+            BinaryExpressionSyntax binary when binary.IsKind(negated ? SyntaxKind.NotEqualsExpression : SyntaxKind.EqualsExpression)
+                && binary.Right.IsKind(SyntaxKind.NullLiteralExpression) => binary.Left,
+            IsPatternExpressionSyntax { Pattern: ConstantPatternSyntax { Expression.RawKind: (int)SyntaxKind.NullLiteralExpression } } pattern when !negated => pattern.Expression,
+            IsPatternExpressionSyntax { Pattern: UnaryPatternSyntax { Pattern: ConstantPatternSyntax { Expression.RawKind: (int)SyntaxKind.NullLiteralExpression } } } pattern when negated => pattern.Expression,
+            _ => null,
+        };
+
+    // `x == ""`, `x == string.Empty` or `x.Length == 0`; negated, `!=` (or `x.Length > 0`). Gives `x`.
+    private static ExpressionSyntax? EmptyCheck(ExpressionSyntax expression, bool negated)
+    {
+        if (expression is not BinaryExpressionSyntax binary)
+        {
+            return null;
+        }
+
+        var equality = binary.IsKind(negated ? SyntaxKind.NotEqualsExpression : SyntaxKind.EqualsExpression);
+        if (equality && IsEmptyString(binary.Right))
+        {
+            return binary.Left;
+        }
+
+        var lengthTest = equality || (negated && binary.IsKind(SyntaxKind.GreaterThanExpression));
+        return lengthTest
+            && binary.Left is MemberAccessExpressionSyntax { Name.Identifier.Text: "Length" } length
+            && binary.Right is LiteralExpressionSyntax { Token.ValueText: "0" }
+            ? length.Expression
+            : null;
+    }
+
+    private static bool IsEmptyString(ExpressionSyntax expression) =>
+        expression is LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression, Token.ValueText.Length: 0 }
+            or MemberAccessExpressionSyntax { Expression: PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.StringKeyword }, Name.Identifier.Text: "Empty" };
+}

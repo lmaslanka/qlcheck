@@ -1,0 +1,114 @@
+using Qlcheck.Languages.CSharp.Catalog;
+
+namespace Qlcheck.Tests;
+
+public sealed class EqualityPatternsTests
+{
+    [Theory]
+    [InlineData("var r = ratio == 0.5;")]
+    [InlineData("var r = ratio != other;")]
+    [InlineData("var r = single == 1f;")]
+    [InlineData("var r = count == ratio;")]
+    public void FloatEquality_reports_equality_on_floating_point(string statement)
+    {
+        Assert.Single(Run(EqualityPatterns.FloatEquality, statement));
+    }
+
+    [Theory]
+    [InlineData("var r = count == 1;")]
+    [InlineData("var r = ratio < 0.5;")]
+    [InlineData("var r = amount == 1m;")]
+    public void FloatEquality_skips_other_types_and_operators(string statement)
+    {
+        Assert.Empty(Run(EqualityPatterns.FloatEquality, statement));
+    }
+
+    [Theory]
+    [InlineData("var r = name == null || name.Length == 0;", "Use `string.IsNullOrEmpty(name)`.")]
+    [InlineData("var r = name is null || name == \"\";", "Use `string.IsNullOrEmpty(name)`.")]
+    [InlineData("var r = name == null || name == string.Empty;", "Use `string.IsNullOrEmpty(name)`.")]
+    [InlineData("var r = name != null && name.Length > 0;", "Use `!string.IsNullOrEmpty(name)`.")]
+    [InlineData("var r = name is not null && name != \"\";", "Use `!string.IsNullOrEmpty(name)`.")]
+    public void PreferIsNullOrEmpty_reports_a_null_and_empty_check(string statement, string advice)
+    {
+        var finding = Assert.Single(Run(EqualityPatterns.PreferIsNullOrEmpty, statement));
+
+        Assert.EndsWith(advice, finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("var r = name == null || other.Length == 0;")]
+    [InlineData("var r = name == null && name.Length == 0;")]
+    [InlineData("var r = items == null || items.Length == 0;")]
+    [InlineData("var r = name == null || name.Length == 1;")]
+    public void PreferIsNullOrEmpty_skips_other_checks(string statement)
+    {
+        Assert.Empty(Run(EqualityPatterns.PreferIsNullOrEmpty, statement));
+    }
+
+    [Theory]
+    [InlineData("public override bool Equals(object? obj) => base.Equals(obj);")]
+    [InlineData("public override int GetHashCode() => base.GetHashCode() ^ 1;")]
+    public void NoBaseEquals_reports_object_equality_called_from_an_override(string member)
+    {
+        Assert.Single(RunMembers(EqualityPatterns.NoBaseEquals, "class Box", member));
+    }
+
+    [Theory]
+    [InlineData("class Box : Valued", "public override bool Equals(object? obj) => base.Equals(obj);")]
+    [InlineData("class Box", "public bool Same(object? obj) => base.Equals(obj);")]
+    [InlineData("class Box", "public override bool Equals(object? obj) => ReferenceEquals(this, obj);")]
+    public void NoBaseEquals_skips_value_bases_and_other_methods(string type, string member)
+    {
+        Assert.Empty(RunMembers(EqualityPatterns.NoBaseEquals, type, member));
+    }
+
+    [Theory]
+    [InlineData("class Box", "public bool Equals(Box? other) => true;")]
+    [InlineData("struct Box", "public bool Equals(Box other) => true;")]
+    public void TypedEqualsInterface_reports_equals_without_iequatable(string type, string member)
+    {
+        var finding = Assert.Single(RunMembers(EqualityPatterns.TypedEqualsInterface, type, member));
+
+        Assert.EndsWith("Implement `IEquatable<Box>`.", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("class Box : IEquatable<Box>", "public bool Equals(Box? other) => true;")]
+    [InlineData("class Box", "public bool Equals(string? other) => true;")]
+    [InlineData("class Box", "private bool Equals(Box? other) => true;")]
+    [InlineData("record Box", "public virtual bool Equals(Box? other) => true;")]
+    public void TypedEqualsInterface_skips_equatable_records_and_other_overloads(string type, string member)
+    {
+        Assert.Empty(RunMembers(EqualityPatterns.TypedEqualsInterface, type, member));
+    }
+
+    private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string statement) =>
+        RunMembers(apply, "class C", $$"""
+            void M(double ratio, double other, float single, int count, decimal amount, string? name, int[]? items)
+            {
+                {{statement}}
+            }
+            """);
+
+    private static IReadOnlyList<Finding> RunMembers(Action<WalkContext, string> apply, string type, string members)
+    {
+        var ctx = MatchFixtures.Context($$"""
+            using System;
+
+            class Valued
+            {
+                public override bool Equals(object? obj) => obj is Valued;
+
+                public override int GetHashCode() => 1;
+            }
+
+            {{type}}
+            {
+                {{members}}
+            }
+            """);
+        apply(ctx, MatchFixtures.Id);
+        return ctx.Findings;
+    }
+}

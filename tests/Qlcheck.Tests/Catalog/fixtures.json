@@ -325,13 +325,13 @@
     "path": "Repo.cs"
   },
   "float-equality": {
-    "bad": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        bool M(double total)\n        {\n            return total == 0.3;\n        }\n    }\n}\n",
+    "good": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(double total)\n        {\n            return Math.Abs(total - 0.3) < 1e-9;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "format-provider-on-parse": {
-    "bad": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",
+    "bad": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        DateTime M(string text)\n        {\n            return DateTime.Parse(text);\n        }\n    }\n}\n",
+    "good": "using System;\nusing System.Globalization;\n\nnamespace Sample\n{\n    class C\n    {\n        DateTime M(string text)\n        {\n            return DateTime.Parse(text, CultureInfo.InvariantCulture);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "format-string-valid": {
@@ -590,8 +590,8 @@
     "path": "Repo.cs"
   },
   "no-base-equals": {
-    "bad": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class Money\n    {\n        public decimal Amount { get; init; }\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount && base.Equals(obj);\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class Money\n    {\n        public decimal Amount { get; init; }\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount;\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-blocking-async": {
@@ -1190,8 +1190,8 @@
     "path": "Repo.cs"
   },
   "prefer-isnullorempty": {
-    "bad": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        bool M(string? name)\n        {\n            return name == null || name.Length == 0;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class C\n    {\n        bool M(string? name)\n        {\n            return string.IsNullOrEmpty(name);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "prefer-linq": {
@@ -1495,8 +1495,8 @@
     "path": "Repo.cs"
   },
   "typed-equals-interface": {
-    "bad": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right);\n    }\n}\n",
-    "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    sealed class Money\n    {\n        public decimal Amount { get; init; }\n\n        public bool Equals(Money? other) => other is not null && other.Amount == Amount;\n\n        public override bool Equals(object? obj) => Equals(obj as Money);\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
+    "good": "using System;\n\nnamespace Sample\n{\n    sealed class Money : IEquatable<Money>\n    {\n        public decimal Amount { get; init; }\n\n        public bool Equals(Money? other) => other is not null && other.Amount == Amount;\n\n        public override bool Equals(object? obj) => Equals(obj as Money);\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
     "path": "Repo.cs"
   },
   "unchanged-is-const": {
