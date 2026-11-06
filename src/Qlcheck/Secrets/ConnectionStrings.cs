@@ -50,8 +50,8 @@ internal static partial class ConnectionStrings
         }
 
         return pairs.Count >= MinPairs
-            && pairs.Any(pair => TargetKeys.Contains(pair.Key))
-            && pairs.Any(pair => PasswordKeys.Contains(pair.Key) && IsRealPassword(pair.Value));
+            && pairs.Exists(pair => TargetKeys.Contains(pair.Key))
+            && pairs.Exists(pair => PasswordKeys.Contains(pair.Key) && IsRealPassword(pair.Value));
     }
 
     private static bool HasUriPassword(string value)

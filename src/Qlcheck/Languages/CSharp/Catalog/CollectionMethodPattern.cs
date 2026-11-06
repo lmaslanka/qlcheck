@@ -46,14 +46,15 @@ internal static class CollectionMethodPattern
                 continue;
             }
 
-            var type = ctx.Model.GetTypeInfo(((MemberAccessExpressionSyntax)invocation.Expression).Expression).Type;
-            if (type is IArrayTypeSymbol { IsSZArray: true })
+            var replacement = ctx.Model.GetTypeInfo(((MemberAccessExpressionSyntax)invocation.Expression).Expression).Type switch
             {
-                ctx.Report(id, invocation, $"Use `Array.{method}({receiver}, {predicate})`.");
-            }
-            else if (type is not null && Symbols.QualifiedName(type) == ListName)
+                IArrayTypeSymbol { IsSZArray: true } => $"Array.{method}({receiver}, {predicate})",
+                INamedTypeSymbol type when Symbols.QualifiedName(type) == ListName => $"{receiver}.{method}({predicate})",
+                _ => null,
+            };
+            if (replacement is not null)
             {
-                ctx.Report(id, invocation, $"Use `{receiver}.{method}({predicate})`.");
+                ctx.Report(id, invocation, $"Use `{replacement}`.");
             }
         }
     }
@@ -66,13 +67,15 @@ internal static class CollectionMethodPattern
             if (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member } invocation
                 && member.Name.Identifier.Text == name
                 && ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method
-                && Symbols.QualifiedName(method.ContainingType) is var type
-                && (type == EnumerableName || type == extraType))
+                && IsLinq(method, extraType))
             {
                 yield return (invocation, member.Expression.ToString());
             }
         }
     }
+
+    private static bool IsLinq(IMethodSymbol method, string? extraType) =>
+        Symbols.QualifiedName(method.ContainingType) is var type && (type == EnumerableName || type == extraType);
 
     // The `v` of `Any(x => x == v)` or `Any(x => v == x)`, when `v` does not use `x` and `==` compares values.
     private static string? ContainsArgument(WalkContext ctx, InvocationExpressionSyntax invocation)
@@ -93,9 +96,12 @@ internal static class CollectionMethodPattern
             return null;
         }
 
-        var value = IsParameter(equals.Left, parameter) ? equals.Right
-            : IsParameter(equals.Right, parameter) ? equals.Left
-            : null;
+        var value = (IsParameter(equals.Left, parameter), IsParameter(equals.Right, parameter)) switch
+        {
+            (true, _) => equals.Right,
+            (_, true) => equals.Left,
+            _ => null,
+        };
         if (value is null || Uses(value, parameter) || !ComparesValues(ctx.Model.GetTypeInfo(equals.Left).Type))
         {
             return null;

@@ -8,6 +8,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // Rows about overrides and hiding, and the base member involved (plan 12).
 internal static class OverridePatterns
 {
+    private const string NullText = "null";
+
     // Overrides the compiler asks for in pairs (CS0659, CS0661), where calling the base is how one of the pair is kept.
     private static readonly HashSet<string> PairedOverrides = new(StringComparer.Ordinal) { "Equals", "GetHashCode" };
 
@@ -17,10 +19,7 @@ internal static class OverridePatterns
     {
         foreach (var (method, symbol, overridden) in Overrides(ctx))
         {
-            if (!method.Modifiers.Any(SyntaxKind.SealedKeyword)
-                && method.AttributeLists.Count == 0
-                && !PairedOverrides.Contains(symbol.Name)
-                && !ChangesDefaults(symbol, overridden)
+            if (AddsNothing(method, symbol, overridden)
                 && OnlyCall(method) is { } call
                 && CallsBaseWithParameters(call, method))
             {
@@ -78,20 +77,20 @@ internal static class OverridePatterns
     {
         foreach (var node in ctx.Tree.GetRoot().DescendantNodes().Where(node => node is MethodDeclarationSyntax or PropertyDeclarationSyntax))
         {
-            if (ctx.Model.GetDeclaredSymbol(node) is not { IsOverride: false } symbol
-                || symbol is IMethodSymbol { ExplicitInterfaceImplementations.IsEmpty: false }
-                || symbol is IPropertySymbol { ExplicitInterfaceImplementations.IsEmpty: false }
-                || Hidden(symbol) is not { } hidden
-                || !Narrower(symbol.DeclaredAccessibility, hidden.DeclaredAccessibility))
+            if (ctx.Model.GetDeclaredSymbol(node) is { IsOverride: false } symbol
+                && !IsExplicitImplementation(symbol)
+                && Hidden(symbol) is { } hidden
+                && Narrower(symbol.DeclaredAccessibility, hidden.DeclaredAccessibility))
             {
-                continue;
+                var name = node is MethodDeclarationSyntax method ? method.Identifier : ((PropertyDeclarationSyntax)node).Identifier;
+                var access = SyntaxFacts.GetText(hidden.DeclaredAccessibility);
+                ctx.Report(id, name, $"It hides the {access} `{hidden.ContainingType.Name}.{hidden.Name}`, which callers through the base type still reach.");
             }
-
-            var name = node is MethodDeclarationSyntax method ? method.Identifier : ((PropertyDeclarationSyntax)node).Identifier;
-            var access = SyntaxFacts.GetText(hidden.DeclaredAccessibility);
-            ctx.Report(id, name, $"It hides the {access} `{hidden.ContainingType.Name}.{hidden.Name}`, which callers through the base type still reach.");
         }
     }
+
+    private static bool IsExplicitImplementation(ISymbol symbol) =>
+        symbol is IMethodSymbol { ExplicitInterfaceImplementations.IsEmpty: false } or IPropertySymbol { ExplicitInterfaceImplementations.IsEmpty: false };
 
     // The nearest base member, visible to the derived type, with the same name and parameters.
     private static ISymbol? Hidden(ISymbol member)
@@ -130,6 +129,12 @@ internal static class OverridePatterns
             _ => member == Accessibility.Private,
         };
 
+    private static bool AddsNothing(MethodDeclarationSyntax method, IMethodSymbol symbol, IMethodSymbol overridden) =>
+        method is { AttributeLists.Count: 0 }
+        && !method.Modifiers.Any(SyntaxKind.SealedKeyword)
+        && !PairedOverrides.Contains(symbol.Name)
+        && !ChangesDefaults(symbol, overridden);
+
     private static bool ChangesDefaults(IMethodSymbol method, IMethodSymbol overridden) =>
         method.Parameters.Zip(overridden.Parameters).Any(pair => !SameDefault(pair.First, pair.Second));
 
@@ -140,10 +145,10 @@ internal static class OverridePatterns
     private static string DefaultText(IParameterSymbol parameter) =>
         parameter.ExplicitDefaultValue switch
         {
-            null => "null",
+            null => NullText,
             string text => $"\"{text}\"",
             bool flag => flag ? "true" : "false",
-            var value => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "null",
+            var value => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? NullText,
         };
 
     // The one call an override's body makes: `=> call`, `{ call; }` or `{ return call; }`.

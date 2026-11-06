@@ -1,4 +1,5 @@
 // Copyright (c) qlcheck contributors.
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
@@ -389,7 +390,7 @@ internal static class SymbolPatterns
             }
 
             var numeric = call.Placeholders
-                .Where(placeholder => int.TryParse(placeholder, out _))
+                .Where(placeholder => int.TryParse(placeholder, CultureInfo.InvariantCulture, out _))
                 .Select(int.Parse)
                 .ToList();
             if (numeric.Count > 1 && !IsAscending(numeric))
@@ -421,7 +422,7 @@ internal static class SymbolPatterns
                 continue;
             }
 
-            var hasBadCasing = call.Placeholders.Any(name => !int.TryParse(name, out _) && !TypeFacts.IsPascal(name));
+            var hasBadCasing = call.Placeholders.Exists(name => !int.TryParse(name, CultureInfo.InvariantCulture, out _) && !TypeFacts.IsPascal(name));
             if (hasBadCasing)
             {
                 ctx.Report(id, call.Invocation);

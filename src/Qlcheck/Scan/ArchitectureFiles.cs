@@ -105,7 +105,7 @@ internal sealed class ArchitectureFiles
         }
 
         var keyword = Array.FindIndex(words, word => word is MustNotUse or OnlyUsedBy);
-        if (keyword <= 0 || keyword == words.Length - 1 || words.Any(word => word is not (MustNotUse or OnlyUsedBy) && !DottedNames.IsValid(word)))
+        if (keyword <= 0 || keyword == words.Length - 1 || Array.Exists(words, word => word is not (MustNotUse or OnlyUsedBy) && !DottedNames.IsValid(word)))
         {
             return null;
         }

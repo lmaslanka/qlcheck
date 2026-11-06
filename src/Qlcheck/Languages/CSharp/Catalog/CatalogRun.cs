@@ -48,7 +48,7 @@ internal static class CatalogRun
         IReadOnlyList<CatalogCheck> checks)
     {
         var selected = checks.Select(check => check.Id).ToHashSet(StringComparer.Ordinal);
-        if (!SourceSetEngine.Rows.Any(row => selected.Contains(row.Id)))
+        if (!Array.Exists(SourceSetEngine.Rows, row => selected.Contains(row.Id)))
         {
             return [];
         }

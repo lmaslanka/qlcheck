@@ -17,7 +17,7 @@ public sealed class ConfigCliTests : IDisposable
     private readonly string _dir = Directory.CreateTempSubdirectory("qlcheck_configcli_").FullName;
 
     private static string Ignore(string id) =>
-        $"qlcheck-ignore: {id} checked-on:{DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+        $"qlcheck-ignore: {id} checked-on:{DateTime.UtcNow.ToString(Suppressions.DateFormat, CultureInfo.InvariantCulture)}";
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
@@ -76,7 +76,7 @@ public sealed class ConfigCliTests : IDisposable
         Assert.Matches(@"Files checked\s+2", stdout.ToString());
     }
 
-    private ExitCode Run(params string[] args)
+    private static ExitCode Run(params string[] args)
     {
         using var stdout = new StringWriter();
         return Run(stdout, args);

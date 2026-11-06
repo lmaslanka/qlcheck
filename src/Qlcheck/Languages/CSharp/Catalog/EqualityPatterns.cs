@@ -74,12 +74,10 @@ internal static class EqualityPatterns
     {
         foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
         {
-            if (ctx.Model.GetDeclaredSymbol(node) is IMethodSymbol { Name: EqualsName, IsStatic: false, DeclaredAccessibility: Accessibility.Public, Parameters: [var other] } method
-                && method.ReturnType.SpecialType == SpecialType.System_Boolean
+            if (ctx.Model.GetDeclaredSymbol(node) is IMethodSymbol { Name: EqualsName, IsStatic: false, DeclaredAccessibility: Accessibility.Public, ReturnType.SpecialType: SpecialType.System_Boolean, Parameters: [var other] } method
                 && method.ContainingType is { IsRecord: false } type
                 && SymbolEqualityComparer.Default.Equals(other.Type.OriginalDefinition, type.OriginalDefinition)
-                && !type.AllInterfaces.Any(item => Symbols.QualifiedName(item) == EquatableName
-                    && SymbolEqualityComparer.Default.Equals(item.TypeArguments[0], type)))
+                && !IsEquatable(type))
             {
                 ctx.Report(id, ((MethodDeclarationSyntax)node).Identifier, $"Implement `IEquatable<{type.Name}>`.");
             }
@@ -121,6 +119,9 @@ internal static class EqualityPatterns
 
         return null;
     }
+
+    private static bool IsEquatable(INamedTypeSymbol type) =>
+        type.AllInterfaces.Any(item => Symbols.QualifiedName(item) == EquatableName && SymbolEqualityComparer.Default.Equals(item.TypeArguments[0], type));
 
     // `x == null` or `x is null`; negated, `x != null` or `x is not null`.
     private static ExpressionSyntax? NullCheck(ExpressionSyntax expression, bool negated) =>

@@ -23,7 +23,7 @@ internal static class ArchitectureEngine
         },
     ];
 
-    public static bool Selects(IReadOnlySet<string> selected) => Rows.Any(row => selected.Contains(row.Id));
+    public static bool Selects(IReadOnlySet<string> selected) => Array.Exists(Rows, row => selected.Contains(row.Id));
 
     public static IReadOnlyList<Finding> Apply(
         IReadOnlyList<GovernedDependency> dependencies,

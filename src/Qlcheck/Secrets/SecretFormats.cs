@@ -32,7 +32,7 @@ internal static partial class SecretFormats
     {
         foreach (var (provider, pattern) in Formats)
         {
-            if (Tokens(pattern(), value).Any(token => !SecretValues.HasExampleMarker(token)))
+            if (Tokens(pattern(), value).Exists(token => !SecretValues.HasExampleMarker(token)))
             {
                 return provider;
             }

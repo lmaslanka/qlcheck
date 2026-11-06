@@ -218,7 +218,7 @@ internal static class ResourcePatterns
 
     private const string UIntPtrTypeName = "UIntPtr";
 
-    private static bool HasUnmanagedHandleField(WalkContext ctx, ClassDeclarationSyntax type) =>
+    private static bool HasUnmanagedHandleField(ClassDeclarationSyntax type) =>
         type.Members.OfType<FieldDeclarationSyntax>().Any(field =>
         {
             var name = Names.TypeText(field.Declaration.Type);
@@ -231,7 +231,7 @@ internal static class ResourcePatterns
         {
             if (node is not ClassDeclarationSyntax type
                 || !ImplementsDisposable(ctx, type)
-                || !HasUnmanagedHandleField(ctx, type))
+                || !HasUnmanagedHandleField(type))
             {
                 continue;
             }
@@ -290,7 +290,7 @@ internal static class ResourcePatterns
                 .OfType<string>()
                 .ToHashSet(StringComparer.Ordinal);
 
-            if (disposableFieldNames.Any(name => !disposedNames.Contains(name)))
+            if (disposableFieldNames.Exists(name => !disposedNames.Contains(name)))
             {
                 ctx.Report(id, disposeMethod);
             }

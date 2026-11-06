@@ -120,7 +120,7 @@ internal sealed class NeverNull(SemanticModel model)
         }
 
         var returns = Arrow(declaration) is { } arrow ? [arrow] : own.OfType<ReturnStatementSyntax>().Select(statement => statement.Expression).ToList();
-        return returns.Count > 0 && returns.All(value => value is not null && IsNeverNull(value, at, declaration, depth + 1))
+        return returns.Count > 0 && returns.TrueForAll(value => value is not null && IsNeverNull(value, at, declaration, depth + 1))
             ? new NeverNullReason(NeverNullKind.ReturnsNewOrEmpty, method, type)
             : null;
     }
@@ -175,6 +175,6 @@ internal sealed class NeverNull(SemanticModel model)
             .Select(declarator => declarator.Initializer?.Value)
             .Concat(own.OfType<AssignmentExpressionSyntax>().Where(assignment => IsLocal(assignment.Left)).Select(assignment => (ExpressionSyntax?)assignment.Right))
             .ToList();
-        return values.Count > 0 && values.All(value => value is not null && IsNeverNull(value, at, body, depth));
+        return values.Count > 0 && values.TrueForAll(value => value is not null && IsNeverNull(value, at, body, depth));
     }
 }

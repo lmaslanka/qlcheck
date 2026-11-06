@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
@@ -26,19 +27,13 @@ internal static class MemberShapePatterns
         {
             var method = (MethodDeclarationSyntax)node;
             var name = method.Identifier.Text;
-            if (PropertyName(name) is not { } property
-                || PatternMethods.Contains(name)
-                || method.ParameterList.Parameters.Count > 0
-                || method.TypeParameterList is not null
-                || method.DescendantNodes().Any(child => child.IsKind(SyntaxKind.YieldReturnStatement))
-                || ctx.Model.GetDeclaredSymbol(method) is not { } symbol
-                || !IsPlainGetter(symbol)
-                || symbol.ContainingType.GetMembers(property).Length > 0)
+            if (PropertyName(name) is { } property
+                && LooksLikeGetter(method)
+                && ctx.Model.GetDeclaredSymbol(method) is { } symbol
+                && IsPlainGetter(symbol, property))
             {
-                continue;
+                ctx.Report(id, method.Identifier, $"Make `{name}()` a property `{property}`.");
             }
-
-            ctx.Report(id, method.Identifier, $"Make `{name}()` a property `{property}`.");
         }
     }
 
@@ -103,17 +98,17 @@ internal static class MemberShapePatterns
             ? method[GetPrefix.Length..]
             : null;
 
-    private static bool IsPlainGetter(IMethodSymbol method) =>
-        method.DeclaredAccessibility != Accessibility.Private
+    private static bool LooksLikeGetter(MethodDeclarationSyntax method) =>
+        !PatternMethods.Contains(method.Identifier.Text)
+        && method is { ParameterList.Parameters.Count: 0, TypeParameterList: null }
+        && !method.DescendantNodes().Any(child => child.IsKind(SyntaxKind.YieldReturnStatement));
+
+    private static bool IsPlainGetter(IMethodSymbol method, string property) =>
+        method.ContainingType.GetMembers(property).Length == 0
+        && method.DeclaredAccessibility != Accessibility.Private
         && !method.ReturnsVoid
         && !method.IsOverride
-        && method.ExplicitInterfaceImplementations.IsEmpty
-        && !ImplementsInterface(method)
+        && !Symbols.ImplementsInterface(method)
         && method.ReturnType is not IArrayTypeSymbol
         && method.ReturnType.ContainingNamespace?.ToDisplayString() != TasksNamespace;
-
-    private static bool ImplementsInterface(IMethodSymbol method) =>
-        method.ContainingType.AllInterfaces
-            .SelectMany(item => item.GetMembers(method.Name))
-            .Any(member => SymbolEqualityComparer.Default.Equals(method.ContainingType.FindImplementationForInterfaceMember(member), method));
 }

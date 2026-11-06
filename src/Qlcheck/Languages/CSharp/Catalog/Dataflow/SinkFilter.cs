@@ -91,7 +91,7 @@ internal sealed class SinkFilter
         var resolved = symbols.ToList();
 
         // D2: a sink's name that binds to nothing (an unrestored package) may still be the sink.
-        return resolved.Count == 0 || resolved.Any(candidate => reachable.Any(sink => sink.Targets(candidate)));
+        return resolved.Count == 0 || resolved.Exists(candidate => reachable.Exists(sink => sink.Targets(candidate)));
     }
 
     // A constructor sink is reached only by `new T(...)` with an argument: the type's name alone
@@ -111,7 +111,7 @@ internal sealed class SinkFilter
     // DbCommand).
     private bool IsUnresolvedSinkType(SemanticModel model, SyntaxNode name, string text) =>
         CreatesWithArguments(name)
-        && _unresolvedTypes.Any(suffix => text.EndsWith(suffix, StringComparison.Ordinal))
+        && _unresolvedTypes.Exists(suffix => text.EndsWith(suffix, StringComparison.Ordinal))
         && model.GetSymbolInfo(name).Symbol is null or ITypeSymbol { TypeKind: TypeKind.Error };
 
     // An entry point or a row-scoped source can reach this body: console or request input, an

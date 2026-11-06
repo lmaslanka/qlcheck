@@ -29,7 +29,7 @@ internal static class UnreadPrivateFieldPattern
             {
                 if (ctx.Model.GetDeclaredSymbol(variable) is IFieldSymbol { DeclaredAccessibility: Accessibility.Private } symbol
                     && !Symbols.Is(symbol.Type, DisposableName)
-                    && !symbol.ContainingType.GetAttributes().Any(attribute => attribute.AttributeClass is { } type && Symbols.QualifiedName(type) == StructLayoutName)
+                    && !HasExplicitLayout(symbol.ContainingType)
                     && !IsRead(ctx, symbol))
                 {
                     ctx.Report(id, variable.Identifier, "Nothing reads it; remove it and its assignments.");
@@ -37,6 +37,9 @@ internal static class UnreadPrivateFieldPattern
             }
         }
     }
+
+    private static bool HasExplicitLayout(INamedTypeSymbol type) =>
+        type.GetAttributes().Any(attribute => attribute.AttributeClass is { } layout && Symbols.QualifiedName(layout) == StructLayoutName);
 
     private static bool IsRead(WalkContext ctx, IFieldSymbol field)
     {

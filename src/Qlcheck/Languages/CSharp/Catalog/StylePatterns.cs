@@ -575,7 +575,7 @@ internal static class StylePatterns
     private static bool OnlyPrivateCtors(SyntaxNode node)
     {
         var ctors = node.ChildNodes().Where(child => child.IsKind(SyntaxKind.ConstructorDeclaration)).ToList();
-        if (ctors.Count == 0 || !ctors.All(ctor => Shapes.HasModifier(ctor, SyntaxKind.PrivateKeyword)))
+        if (ctors.Count == 0 || !ctors.TrueForAll(ctor => Shapes.HasModifier(ctor, SyntaxKind.PrivateKeyword)))
         {
             return false;
         }
@@ -672,7 +672,7 @@ internal static class StylePatterns
     private static bool StaticMembersPublicCtor(SyntaxNode node)
     {
         var methods = node.ChildNodes().OfType<MethodDeclarationSyntax>().ToList();
-        if (methods.Count == 0 || methods.Any(method => !Shapes.HasModifier(method, SyntaxKind.StaticKeyword)))
+        if (methods.Count == 0 || methods.Exists(method => !Shapes.HasModifier(method, SyntaxKind.StaticKeyword)))
         {
             return false;
         }

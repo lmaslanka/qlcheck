@@ -638,11 +638,11 @@ internal static class Patterns
     private static bool MissingStandardConstructors(SyntaxNode node)
     {
         var constructors = node.ChildNodes().OfType<ConstructorDeclarationSyntax>().ToList();
-        var hasParameterless = constructors.Any(ctor => ctor.ParameterList.Parameters.Count == 0);
-        var hasMessage = constructors.Any(ctor =>
+        var hasParameterless = constructors.Exists(ctor => ctor.ParameterList.Parameters.Count == 0);
+        var hasMessage = constructors.Exists(ctor =>
             ctor.ParameterList.Parameters.Count == 1
             && IsStringParameter(ctor.ParameterList.Parameters[0]));
-        var hasMessageAndInner = constructors.Any(ctor =>
+        var hasMessageAndInner = constructors.Exists(ctor =>
             ctor.ParameterList.Parameters.Count == 2
             && IsStringParameter(ctor.ParameterList.Parameters[0])
             && IsExceptionParameter(ctor.ParameterList.Parameters[1]));

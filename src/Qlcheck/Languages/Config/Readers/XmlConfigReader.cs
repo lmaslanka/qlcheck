@@ -58,6 +58,7 @@ internal static class XmlConfigReader
                         entries.Add(ConfigEntry.At(elements.Peek(), reader.Value.Trim(), info.LineNumber, info.LinePosition));
                         break;
                     default:
+                        // Comments, declarations and whitespace hold no settings.
                         break;
                 }
             }

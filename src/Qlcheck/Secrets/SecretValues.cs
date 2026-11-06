@@ -42,7 +42,7 @@ internal static partial class SecretValues
     }
 
     public static bool HasExampleMarker(string value) =>
-        ExampleMarkers.Any(marker => value.Contains(marker, StringComparison.OrdinalIgnoreCase));
+        Array.Exists(ExampleMarkers, marker => value.Contains(marker, StringComparison.OrdinalIgnoreCase));
 
     // One Pascal, camel, snake or kebab word without digits, or the name itself
     // (`"JwtSecurityTokenHandler"`, `"config-hardcoded-credential"`, `const string Password = "Password"`).

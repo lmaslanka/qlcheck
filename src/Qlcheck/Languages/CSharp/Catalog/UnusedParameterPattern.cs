@@ -20,21 +20,12 @@ internal static class UnusedParameterPattern
     {
         foreach (var node in ctx.Tree.GetRoot().DescendantNodes())
         {
-            var (parameters, body) = node switch
-            {
-                BaseMethodDeclarationSyntax declared when declared.AttributeLists.Count == 0 => (declared.ParameterList, (SyntaxNode?)declared.Body ?? declared.ExpressionBody),
-                LocalFunctionStatementSyntax local when local.AttributeLists.Count == 0 => (local.ParameterList, (SyntaxNode?)local.Body ?? local.ExpressionBody),
-                _ => (null, null),
-            };
-            if (parameters is null || body is null || DoesNothing(body))
+            if (Signature(node) is not { } signature || DoesNothing(signature.Body))
             {
                 continue;
             }
 
-            // The whole declaration, so a constructor's `: base(x)` counts as a use.
-            var unused = parameters.Parameters
-                .Where(parameter => IsCandidate(parameter) && ctx.Model.GetDeclaredSymbol(parameter) is { } symbol && !IsUsed(ctx, node, symbol))
-                .ToList();
+            var unused = Unused(ctx, node, signature.Parameters);
             if (unused.Count > 0 && ctx.Model.GetDeclaredSymbol(node) is IMethodSymbol method && !SignatureIsDictated(ctx, method))
             {
                 foreach (var parameter in unused)
@@ -45,25 +36,42 @@ internal static class UnusedParameterPattern
         }
     }
 
+    // A method, constructor, operator or local function with a body and no attributes.
+    private static (ParameterListSyntax Parameters, SyntaxNode Body)? Signature(SyntaxNode node) =>
+        node switch
+        {
+            BaseMethodDeclarationSyntax { AttributeLists.Count: 0 } declared when ((SyntaxNode?)declared.Body ?? declared.ExpressionBody) is { } body =>
+                (declared.ParameterList, body),
+            LocalFunctionStatementSyntax { AttributeLists.Count: 0 } local when ((SyntaxNode?)local.Body ?? local.ExpressionBody) is { } body =>
+                (local.ParameterList, body),
+            _ => null,
+        };
+
+    // Searched in the whole declaration, so a constructor's `: base(x)` counts as a use.
+    private static List<ParameterSyntax> Unused(WalkContext ctx, SyntaxNode declaration, ParameterListSyntax parameters) =>
+        parameters.Parameters
+            .Where(parameter => IsCandidate(parameter) && ctx.Model.GetDeclaredSymbol(parameter) is { } symbol && !IsUsed(ctx, declaration, symbol))
+            .ToList();
+
     private static bool IsCandidate(ParameterSyntax parameter) =>
         parameter.AttributeLists.Count == 0
         && !parameter.Modifiers.Any(SyntaxKind.ThisKeyword)
         && !parameter.Identifier.Text.StartsWith('_');
 
     private static bool SignatureIsDictated(WalkContext ctx, IMethodSymbol method) =>
-        method.IsVirtual || method.IsAbstract || method.IsOverride || method.IsExtern || method.IsPartialDefinition
-        || method.PartialImplementationPart is not null || method.PartialDefinitionPart is not null
-        || method.Name == MainName
-        || (method.MethodKind != MethodKind.LocalFunction && Symbols.IsVisibleOutsideAssembly(method))
-        || !method.ExplicitInterfaceImplementations.IsEmpty
-        || ImplementsInterface(method)
+        IsPolymorphicOrPartial(method)
+        || IsEntryPointOrApi(method)
+        || Symbols.ImplementsInterface(method)
         || IsEventHandler(method)
         || IsPassedAsDelegate(ctx, method);
 
-    private static bool ImplementsInterface(IMethodSymbol method) =>
-        method.ContainingType.AllInterfaces
-            .SelectMany(item => item.GetMembers(method.Name))
-            .Any(member => SymbolEqualityComparer.Default.Equals(method.ContainingType.FindImplementationForInterfaceMember(member), method));
+    private static bool IsPolymorphicOrPartial(IMethodSymbol method) =>
+        method is { IsVirtual: true } or { IsAbstract: true } or { IsOverride: true } or { IsExtern: true } or { IsPartialDefinition: true }
+        || method.PartialImplementationPart is not null
+        || method.PartialDefinitionPart is not null;
+
+    private static bool IsEntryPointOrApi(IMethodSymbol method) =>
+        method.Name == MainName || (method.MethodKind != MethodKind.LocalFunction && Symbols.IsVisibleOutsideAssembly(method));
 
     private static bool IsEventHandler(IMethodSymbol method) =>
         method.Parameters is [{ Type.SpecialType: SpecialType.System_Object }, var args] && Symbols.Is(args.Type, EventArgsName);

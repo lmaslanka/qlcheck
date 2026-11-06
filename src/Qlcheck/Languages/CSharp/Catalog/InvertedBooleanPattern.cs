@@ -25,13 +25,15 @@ internal static class InvertedBooleanPattern
         {
             if (node is PrefixUnaryExpressionSyntax { Operand: ParenthesizedExpressionSyntax { Expression: BinaryExpressionSyntax binary } }
                 && Inverse.TryGetValue(binary.Kind(), out var inverse)
-                && (binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression)
-                    || (Ordered(ctx, binary.Left) && Ordered(ctx, binary.Right))))
+                && Invertible(ctx, binary))
             {
                 ctx.Report(id, node, $"Use `{binary.Left} {inverse} {binary.Right}`.");
             }
         }
     }
+
+    private static bool Invertible(WalkContext ctx, BinaryExpressionSyntax binary) =>
+        binary.Kind() is SyntaxKind.EqualsExpression or SyntaxKind.NotEqualsExpression || (Ordered(ctx, binary.Left) && Ordered(ctx, binary.Right));
 
     private static bool Ordered(WalkContext ctx, ExpressionSyntax operand) =>
         ctx.Model.GetTypeInfo(operand).Type is { } type

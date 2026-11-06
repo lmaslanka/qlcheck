@@ -11,6 +11,8 @@ internal static class FormatProviderPatterns
 {
     private const string FormatProviderName = "System.IFormatProvider";
 
+    private const string ToStringName = "ToString";
+
     private static readonly HashSet<string> DateTypes = new(StringComparer.Ordinal)
     {
         "System.DateTime", "System.DateTimeOffset", "System.TimeSpan", "System.DateOnly", "System.TimeOnly",
@@ -37,10 +39,7 @@ internal static class FormatProviderPatterns
     {
         foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
         {
-            if (ctx.Model.GetSymbolInfo(node).Symbol is IMethodSymbol method
-                && ParseMethods.Contains(method.Name)
-                && DateTypes.Contains(Symbols.QualifiedName(method.ContainingType))
-                && !method.Parameters.Any(parameter => Symbols.QualifiedName(parameter.Type) == FormatProviderName))
+            if (ctx.Model.GetSymbolInfo(node).Symbol is IMethodSymbol method && IsDateParse(method) && !method.Parameters.Any(IsProvider))
             {
                 ctx.Report(id, node, "Pass `CultureInfo.InvariantCulture`, or the culture the text is written in.");
             }
@@ -64,7 +63,7 @@ internal static class FormatProviderPatterns
     private static LiteralExpressionSyntax? HardcodedDateFormat(WalkContext ctx, SyntaxNode node) =>
         node is InvocationExpressionSyntax { ArgumentList.Arguments: [{ Expression: LiteralExpressionSyntax { RawKind: (int)SyntaxKind.StringLiteralExpression } format }] }
         && format.Token.ValueText.Length > 1
-        && ctx.Model.GetSymbolInfo(node).Symbol is IMethodSymbol { Name: "ToString" } method
+        && ctx.Model.GetSymbolInfo(node).Symbol is IMethodSymbol { Name: ToStringName } method
         && FormattedDateTypes.Contains(Symbols.QualifiedName(method.ContainingType))
             ? format
             : null;
@@ -76,20 +75,27 @@ internal static class FormatProviderPatterns
     {
         foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
         {
-            if (ctx.Model.GetSymbolInfo(node).Symbol is not IMethodSymbol method
-                || method.Parameters.Any(IsProvider)
-                || (method.Name == "ToString" && CultureFreeTypes.Contains(Symbols.QualifiedName(method.ContainingType)))
-                || (ParseMethods.Contains(method.Name) && DateTypes.Contains(Symbols.QualifiedName(method.ContainingType)))
-                || HardcodedDateFormat(ctx, node) is not null
-                || !InterpolationNeedsCulture(ctx, (InvocationExpressionSyntax)node)
-                || !HasProviderOverload(method))
+            if (ctx.Model.GetSymbolInfo(node).Symbol is IMethodSymbol method
+                && CouldTakeProvider(method)
+                && !ProviderIsMoot(ctx, node, method)
+                && InterpolationNeedsCulture(ctx, (InvocationExpressionSyntax)node))
             {
-                continue;
+                ctx.Report(id, node, "Pass `CultureInfo.InvariantCulture` for text machines read, or `CultureInfo.CurrentCulture` for text people read.");
             }
-
-            ctx.Report(id, node, "Pass `CultureInfo.InvariantCulture` for text machines read, or `CultureInfo.CurrentCulture` for text people read.");
         }
     }
+
+    private static bool CouldTakeProvider(IMethodSymbol method) => !method.Parameters.Any(IsProvider) && HasProviderOverload(method);
+
+    // Calls whose provider changes nothing, or that another row reports.
+    private static bool ProviderIsMoot(WalkContext ctx, SyntaxNode node, IMethodSymbol method) =>
+        IsCultureFreeToString(method) || IsDateParse(method) || HardcodedDateFormat(ctx, node) is not null;
+
+    private static bool IsCultureFreeToString(IMethodSymbol method) =>
+        method.Name == ToStringName && CultureFreeTypes.Contains(Symbols.QualifiedName(method.ContainingType));
+
+    private static bool IsDateParse(IMethodSymbol method) =>
+        ParseMethods.Contains(method.Name) && DateTypes.Contains(Symbols.QualifiedName(method.ContainingType));
 
     // An interpolated string argument needs a culture only when a hole holds a formattable value, such as a number.
     private static bool InterpolationNeedsCulture(WalkContext ctx, InvocationExpressionSyntax invocation)

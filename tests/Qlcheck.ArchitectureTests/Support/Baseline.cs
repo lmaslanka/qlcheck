@@ -2,6 +2,7 @@ namespace Qlcheck.ArchitectureTests.Support;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -53,7 +54,7 @@ public static class Baseline
         if (added.Count > 0)
         {
             message.AppendLine();
-            message.AppendLine($"{added.Count} new violation(s):");
+            message.AppendLine(CultureInfo.InvariantCulture, $"{added.Count} new violation(s):");
             foreach (var violation in added)
             {
                 message.AppendLine($"  - {violation}");
@@ -67,7 +68,7 @@ public static class Baseline
         if (fixedEntries.Count > 0)
         {
             message.AppendLine();
-            message.AppendLine($"{fixedEntries.Count} baseline entr{(fixedEntries.Count == 1 ? "y is" : "ies are")} no longer violated. Delete these lines from {RepoRoot.RelativePath(path)}:");
+            message.AppendLine(CultureInfo.InvariantCulture, $"{fixedEntries.Count} baseline entr{(fixedEntries.Count == 1 ? "y is" : "ies are")} no longer violated. Delete these lines from {RepoRoot.RelativePath(path)}:");
             foreach (var entry in fixedEntries)
             {
                 message.AppendLine($"  - {entry}");

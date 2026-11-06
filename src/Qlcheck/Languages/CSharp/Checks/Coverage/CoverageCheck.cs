@@ -2,7 +2,7 @@ using Qlcheck.Scan;
 
 namespace Qlcheck.Languages.CSharp.Checks.Coverage;
 
-internal sealed class CoverageCheck
+internal static class CoverageCheck
 {
     internal const string CheckId = "coverage";
 
@@ -12,7 +12,7 @@ internal sealed class CoverageCheck
 
     internal const string NoProductMessage = "No product source to cover.";
 
-    public CoverageAnalysis Analyze(IReadOnlyList<SourceScan.LoadedSource> files)
+    public static CoverageAnalysis Analyze(IReadOnlyList<SourceScan.LoadedSource> files)
     {
         var product = ProductFiles(files);
         var hits = new LcovMap.Document();

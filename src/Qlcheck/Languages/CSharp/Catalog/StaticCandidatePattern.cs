@@ -27,15 +27,13 @@ internal static class StaticCandidatePattern
                 PropertyDeclarationSyntax property when property.AttributeLists.Count == 0 => (property.Identifier, PropertyBodies(property)),
                 _ => (default, []),
             };
-            if (bodies.Count == 0 || bodies.All(DoesNothing)
-                || ctx.Model.GetDeclaredSymbol(node) is not { IsStatic: false } symbol
-                || IsDictated(symbol)
-                || bodies.Any(body => UsesInstance(ctx, body)))
+            if (bodies.Count > 0
+                && !bodies.TrueForAll(DoesNothing)
+                && ctx.Model.GetDeclaredSymbol(node) is { IsStatic: false } symbol
+                && CanBeStatic(ctx, symbol, bodies))
             {
-                continue;
+                ctx.Report(id, name, "Make it `static`.");
             }
-
-            ctx.Report(id, name, "Make it `static`.");
         }
     }
 
@@ -55,16 +53,17 @@ internal static class StaticCandidatePattern
         return bodies.Count == accessors.Count ? bodies : [];
     }
 
-    private static bool IsDictated(ISymbol symbol) =>
-        symbol.IsVirtual || symbol.IsAbstract || symbol.IsOverride || symbol.IsExtern
-        || symbol.ContainingType.TypeKind == TypeKind.Interface
-        || Symbols.IsVisibleOutsideAssembly(symbol)
-        || (symbol.DeclaredAccessibility == Accessibility.Public && symbol.ContainingType.Name.EndsWith(ControllerSuffix, StringComparison.Ordinal))
-        || symbol is IMethodSymbol { ExplicitInterfaceImplementations.IsEmpty: false }
-        || symbol is IPropertySymbol { ExplicitInterfaceImplementations.IsEmpty: false }
-        || symbol.ContainingType.AllInterfaces
-            .SelectMany(item => item.GetMembers(symbol.Name))
-            .Any(member => SymbolEqualityComparer.Default.Equals(symbol.ContainingType.FindImplementationForInterfaceMember(member), symbol));
+    private static bool CanBeStatic(WalkContext ctx, ISymbol symbol, List<SyntaxNode> bodies) =>
+        !IsPolymorphic(symbol) && !IsCalledFromOutside(symbol) && !bodies.Exists(body => UsesInstance(ctx, body));
+
+    private static bool IsPolymorphic(ISymbol symbol) =>
+        symbol is { IsVirtual: true } or { IsAbstract: true } or { IsOverride: true } or { IsExtern: true } or { ContainingType.TypeKind: TypeKind.Interface }
+        || Symbols.ImplementsInterface(symbol);
+
+    // Other assemblies, or the framework for a controller's public actions.
+    private static bool IsCalledFromOutside(ISymbol symbol) =>
+        Symbols.IsVisibleOutsideAssembly(symbol)
+        || (symbol.DeclaredAccessibility == Accessibility.Public && symbol.ContainingType.Name.EndsWith(ControllerSuffix, StringComparison.Ordinal));
 
     private static bool DoesNothing(SyntaxNode body) =>
         body switch

@@ -4,6 +4,8 @@ namespace Qlcheck.Tests;
 
 public sealed class BranchPatternsTests
 {
+    private const int TwoFindings = 2;
+
     [Fact]
     public void NestedBlock_reports_a_bare_block_with_statements()
     {
@@ -55,7 +57,7 @@ public sealed class BranchPatternsTests
     {
         const string Chain = "if (value == 1) { Work(1); } else if (value == 2) { Work(1); } else { Work(1); }";
 
-        Assert.Equal(2, Run(BranchPatterns.IdenticalBranch, Chain).Count);
+        Assert.Equal(TwoFindings, Run(BranchPatterns.IdenticalBranch, Chain).Count);
     }
 
     [Theory]
@@ -104,7 +106,7 @@ public sealed class BranchPatternsTests
     [Fact]
     public void FallthroughToDefault_reports_each_case_beside_default()
     {
-        Assert.Equal(2, Run(BranchPatterns.FallthroughToDefault, "switch (value) { case 1: Work(1); break; case 2: case 3: default: Work(2); break; }").Count);
+        Assert.Equal(TwoFindings, Run(BranchPatterns.FallthroughToDefault, "switch (value) { case 1: Work(1); break; case 2: case 3: default: Work(2); break; }").Count);
     }
 
     [Fact]

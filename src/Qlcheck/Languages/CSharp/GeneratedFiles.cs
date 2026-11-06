@@ -12,6 +12,6 @@ internal static class GeneratedFiles
     private static readonly string[] Suffixes = [".g.cs", ".g.i.cs", ".Designer.cs", ".generated.cs"];
 
     public static bool IsGenerated(string path, string text) =>
-        Suffixes.Any(suffix => path.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+        Array.Exists(Suffixes, suffix => path.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
         || text.Split('\n', HeaderLines + 1).Take(HeaderLines).Any(line => line.Contains(Marker, StringComparison.OrdinalIgnoreCase));
 }

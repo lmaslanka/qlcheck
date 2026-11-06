@@ -15,6 +15,11 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // compound assignments, increments and `ref`/`out` arguments, which count as reads.
 internal static class UnusedAssignmentPattern
 {
+    private static readonly HashSet<string> TrivialValues = new(StringComparer.Ordinal)
+    {
+        "null", "default", "0", "1", "-1", "true", "false", "\"\"", "string.Empty", "String.Empty",
+    };
+
     public static void Apply(WalkContext ctx, string id)
     {
         var relevant = ctx.Dataflow.Graphs.Where((_, tokens) => tokens.Any(token => token.IsKind(SyntaxKind.EqualsToken)));
@@ -35,13 +40,13 @@ internal static class UnusedAssignmentPattern
         for (var changed = true; changed;)
         {
             changed = false;
-            for (var index = blocks.Length - 1; index >= 0; index--)
+            foreach (var block in blocks.Reverse())
             {
-                var live = LiveOut(blocks[index], liveIn);
-                Transfer(blocks[index], live, excluded, dead: null);
-                if (!live.SetEquals(liveIn[index]))
+                var live = LiveOut(block, liveIn);
+                Transfer(block, live, excluded, dead: null);
+                if (!live.SetEquals(liveIn[block.Ordinal]))
                 {
-                    liveIn[index] = live;
+                    liveIn[block.Ordinal] = live;
                     changed = true;
                 }
             }
@@ -74,26 +79,29 @@ internal static class UnusedAssignmentPattern
     private static void Transfer(BasicBlock block, HashSet<ILocalSymbol> live, HashSet<ILocalSymbol> excluded, List<ISimpleAssignmentOperation>? dead)
     {
         var operations = block.BranchValue is null ? block.Operations : block.Operations.Add(block.BranchValue);
-        for (var index = operations.Length - 1; index >= 0; index--)
+        foreach (var operation in operations.Reverse())
         {
             var events = new List<(ILocalSymbol Local, ISimpleAssignmentOperation? Store)>();
-            Events(operations[index], events);
-            for (var at = events.Count - 1; at >= 0; at--)
+            Events(operation, events);
+            foreach (var (local, store) in Enumerable.Reverse(events))
             {
-                var (local, store) = events[at];
-                if (store is null)
-                {
-                    live.Add(local);
-                }
-                else if (live.Remove(local) || excluded.Contains(local))
-                {
-                    continue;
-                }
-                else if (!IsTrivialInitializer(store))
-                {
-                    dead?.Add(store);
-                }
+                Step(local, store, live, excluded, dead);
             }
+        }
+    }
+
+    // A read makes its local live; a store kills it, and is dead when the local was not live.
+    private static void Step(ILocalSymbol local, ISimpleAssignmentOperation? store, HashSet<ILocalSymbol> live, HashSet<ILocalSymbol> excluded, List<ISimpleAssignmentOperation>? dead)
+    {
+        if (store is null)
+        {
+            live.Add(local);
+            return;
+        }
+
+        if (!live.Remove(local) && !excluded.Contains(local) && !IsTrivialInitializer(store))
+        {
+            dead?.Add(store);
         }
     }
 
@@ -119,14 +127,10 @@ internal static class UnusedAssignmentPattern
         }
     }
 
-    // `var x = null;`, `0`, `-1`, `1`, `true`, `false`, `""`, `string.Empty` or `default` when declared.
+    // A declaration's `= null`, `default`, `0`, `1`, `-1`, `true`, `false`, `""` or `string.Empty`.
     private static bool IsTrivialInitializer(ISimpleAssignmentOperation store) =>
         store.Target is ILocalReferenceOperation { IsDeclaration: true }
-        && store.Value.Syntax is var value
-        && (value is LiteralExpressionSyntax { Token.ValueText: "" or "0" or "1" or "true" or "false" } or LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression or (int)SyntaxKind.DefaultLiteralExpression }
-            || value is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression, Operand: LiteralExpressionSyntax { Token.ValueText: "1" } }
-            || value is MemberAccessExpressionSyntax { Expression: PredefinedTypeSyntax, Name.Identifier.Text: "Empty" }
-            || value is DefaultExpressionSyntax);
+        && (store.Value.Syntax is DefaultExpressionSyntax || TrivialValues.Contains(store.Value.Syntax.ToString()));
 
     // Locals whose liveness the graph cannot show, `foreach` variables, and locals never named after their
     // declaration, which are unused-local's.
@@ -139,7 +143,7 @@ internal static class UnusedAssignmentPattern
             if (ctx.Model.GetSymbolInfo(name).Symbol is ILocalSymbol local)
             {
                 named.Add(local);
-                if (local.IsRef || local.IsUsing || local.IsConst || IsOpaque(name))
+                if (local is { IsRef: true } or { IsUsing: true } or { IsConst: true } || IsOpaque(name))
                 {
                     excluded.Add(local);
                 }

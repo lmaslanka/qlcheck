@@ -117,7 +117,7 @@ internal static class Shapes
         }
 
         var members = classNode.ChildNodes().Where(child => IsMemberKind(child.Kind())).ToList();
-        return members.Count > 0 && members.All(IsConstOrStaticDataMember);
+        return members.Count > 0 && members.TrueForAll(IsConstOrStaticDataMember);
     }
 
     private static bool IsConstOrStaticDataMember(SyntaxNode member) =>

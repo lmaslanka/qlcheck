@@ -21,7 +21,7 @@ public class NoCommittedSecretsTests
         var root = RepoPaths.Root();
         var offenders = Roots
             .SelectMany(dir => Directory.EnumerateFiles(Path.Combine(root, dir), "*", SearchOption.AllDirectories))
-            .Where(path => !Path.GetRelativePath(root, path).Split(Path.DirectorySeparatorChar).Any(BuildDirs.Contains))
+            .Where(path => !Array.Exists(Path.GetRelativePath(root, path).Split(Path.DirectorySeparatorChar), BuildDirs.Contains))
             .Where(path => HoldsToken(File.ReadAllText(path)))
             .Select(path => Path.GetRelativePath(root, path))
             .ToList();

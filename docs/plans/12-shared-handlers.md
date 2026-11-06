@@ -1,31 +1,47 @@
 # Plan 12: one handler per row, for the 21 baselined groups
 
-Status: Agreed 2026-11-03 · Depends on: 09
+Status: Done 2026-11-05 (agreed 2026-11-03) · Depends on: 09
 
 ## Progress
 
-- **Step 1 done** (2026-11-05, branch `shared-handlers`): 9 rows removed or merged, catalog 335 → 326 (325 enabled,
-  329 checks run). The merged rows' handlers are still the old shared ones; their new code lands in steps 3 and 4.
-  Groups left with one row (`FormatStringCall`, `ZeroInit`, `ExplicitInterface`, `ParamsAndOverride`) no longer
-  appear in the baseline, but `format-string-valid`, `interface-method-callable` and `params-on-override` still need
-  their own code.
-- **Step 2 done:** `CollectionMethodPattern` gives `prefer-contains`, `prefer-exists` and `prefer-trueforall` their
-  own code. `prefer-contains` only reports operands whose `==` agrees with `Equals` (enums, strings, primitives other
-  than float and double); `prefer-exists` skips that shape so one call gets one Finding. `prefer-trueforall` also
-  covers arrays (`Array.TrueForAll`), like `prefer-exists`.
-- **Step 3 done:** one commit per group. New code lives in themed files (`BranchPatterns`, `MemberShapePatterns`,
-  `OperatorPatterns`, `ApiDesignPatterns`, `OverridePatterns`, `EqualityPatterns`, `FormatProviderPatterns`,
-  `DiscardedValuePatterns`, `AzureFunctionPattern`, `InvertedBooleanPattern`), since `Patterns.cs` and
-  `StylePatterns.cs` are over the file length limit. Changes from the design:
+- **Done** (2026-11-05, branch `shared-handlers`): steps 1-7. Catalog 335 → 326 (325 enabled, 329 checks run),
+  `SharedHandlers.txt` deleted, and `Rows_do_not_share_a_handler` allows no sharing.
+- **Self-scan:** 392 → 381. The new rows found 61 sites in qlcheck's own code, all fixed in step 7: `prefer-exists`
+  24 and `prefer-trueforall` 7 (scripted from each Finding's suggested replacement), `no-hardcoded-date-format` 11
+  and `format-provider-on-parse` 1 (suppression dates now parse and print with the invariant culture, through one
+  `Suppressions.DateFormat`), `prefer-format-provider` 4, `static-if-no-instance` 2, `unused-parameter` 1 and
+  `no-empty-default` 1 (a comment says why the `default` is empty, which `switch-default` wants kept). Fixing the date
+  format also cleared 11 `magic-literal` Findings (131 → 120), which plan 13's triage counts.
+- **Cost** (release build, median of 3, both binaries on this tree): full self-scan 13.95 s → 14.36 s.
+- **Where the code lives:** themed files (`BranchPatterns`, `MemberShapePatterns`, `OperatorPatterns`,
+  `ApiDesignPatterns`, `OverridePatterns`, `EqualityPatterns`, `FormatProviderPatterns`, `DiscardedValuePatterns`) and
+  one file per larger row (`CollectionMethodPattern`, `FormatStringPattern`, `UnusedParameterPattern`,
+  `UnreadPrivateFieldPattern`, `StaticCandidatePattern`, `UnusedAssignmentPattern`, `AzureFunctionPattern`,
+  `InvertedBooleanPattern`), since `Patterns.cs` and `StylePatterns.cs` are over the file length limit.
+  `Symbols.ImplementsInterface` is shared by the rows that skip interface members.
+- **Changes from the design:**
   - `operators-consistent` reports arithmetic operators without `==` (the third part of Sonar's S4050). The design's
     "`==` without `Equals`/`GetHashCode`" is what CS0660 and CS0661 already warn about, the reason
     `equals-and-hashcode` was removed. Its message says so now.
-  - `no-duplicate-condition` (kept handler) now skips `else if` conditions, which are `identical-if-condition`'s, so
-    one repeat gets one Finding. `identical-branch` likewise leaves a single `if`/`else` pair to `identical-branches`.
-  - `no-nested-block` skips empty blocks (`no-empty-block`'s); `prefer-exists` skips `prefer-contains`' shape.
+  - One site, one Finding: `no-duplicate-condition` (kept handler) now skips `else if` conditions, which are
+    `identical-if-condition`'s; `identical-branch` leaves a lone `if`/`else` pair to `identical-branches`;
+    `no-nested-block` skips empty blocks (`no-empty-block`'s); `prefer-exists` skips `prefer-contains`' shape;
+    `prefer-format-provider` skips the calls `format-provider-on-parse` and `no-hardcoded-date-format` report;
+    `unused-assignment` skips locals never named again (`unused-local`'s).
+  - `prefer-trueforall` covers arrays (`Array.TrueForAll`) as well as `List<T>`, like `prefer-exists`.
+  - `unused-parameter` and `static-if-no-instance` also skip members other assemblies can call: changing their
+    signature breaks callers. Both stay on by default (1 and 2 self-scan Findings, all real).
+  - `static-if-no-instance` counts a primary constructor parameter as instance data; without that it reported
+    `BodyGraphs.Owner` and `JsonSettingsReader.Position`.
+  - `prefer-format-provider` stays on by default, narrowed instead: `ToString` of string, char, bool, Guid and enums,
+    and interpolated strings without a formattable hole, take no culture.
   - `no-hardcoded-date-format` skips calls that pass an IFormatProvider: the format is then chosen for that culture.
-  - Self-scan hits for step 7: `format-provider-on-parse` 1 (`Suppressions.cs`), `no-hardcoded-date-format` 11
-    (`SuppressionsTests.cs`); the other new rows find nothing.
+  - `unread-private-field` skips fields of disposable types (often kept only to stay alive, like a timer).
+  - `unused-assignment` exempts declarations initialized to a trivial default (`null`, `0`, `""`...), like Sonar's
+    S1854, and treats query expressions like lambdas.
+- **Checker bug for plan 13 (candidate plan 14):** `loop-more-than-once` (`StylePatterns.ForAtMostOne`) reports any
+  `for` whose condition compares with the literal `0`, so every countdown loop (`i >= 0; i--`) is reported. The
+  liveness pass first hit it; its loops now use `Reverse()` instead.
 
 ## Goal
 

@@ -111,6 +111,13 @@ internal static class Symbols
         return node is not null && ctx.Model.GetDeclaredSymbol(node) is { } symbol && IsVisibleOutsideAssembly(symbol);
     }
 
+    // The member implements an interface member, explicitly or implicitly, so the interface fixes its signature.
+    public static bool ImplementsInterface(ISymbol member) =>
+        member is IMethodSymbol { ExplicitInterfaceImplementations.IsEmpty: false } or IPropertySymbol { ExplicitInterfaceImplementations.IsEmpty: false }
+        || member.ContainingType.AllInterfaces
+            .SelectMany(item => item.GetMembers(member.Name))
+            .Any(item => SymbolEqualityComparer.Default.Equals(member.ContainingType.FindImplementationForInterfaceMember(item), member));
+
     public static int InheritanceDepth(WalkContext ctx, SyntaxNode node)
     {
         var symbol = Declared(ctx, node) as INamedTypeSymbol;

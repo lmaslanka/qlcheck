@@ -1,4 +1,5 @@
 // Copyright (c) qlcheck contributors.
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Qlcheck.Scan;
 
@@ -15,6 +16,9 @@ internal static partial class Suppressions
     private const string RuleGroup = "rule";
 
     private const string DateGroup = "date";
+
+    // The `checked-on:` date, as written in a suppression comment.
+    internal const string DateFormat = "yyyy-MM-dd";
 
     public static IReadOnlyList<Finding> Filter(
         IReadOnlyList<Finding> findings,
@@ -55,7 +59,7 @@ internal static partial class Suppressions
         var match = Pattern().Match(lines[index]);
         if (!match.Success
             || !ContainsRule(match.Groups[RuleGroup].Value, checkId)
-            || !DateOnly.TryParse(match.Groups[DateGroup].Value, out var checkedOn))
+            || !DateOnly.TryParseExact(match.Groups[DateGroup].Value, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var checkedOn))
         {
             return false;
         }

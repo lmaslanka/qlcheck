@@ -155,7 +155,7 @@ internal static class MetricScores
                 continue;
             }
 
-            if (values.Any(value => value.DescendantNodesAndSelf().Any(d => Structures.Contains(d.Kind()))))
+            if (values.Exists(value => value.DescendantNodesAndSelf().Any(d => Structures.Contains(d.Kind()))))
             {
                 continue;
             }

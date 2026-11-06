@@ -38,7 +38,7 @@ internal static class PublicArgumentPattern
                     && SymbolEqualityComparer.Default.Equals(ctx.Model.GetSymbolInfo(name).Symbol, parameter))
                 .ToList();
             var dereference = references.FirstOrDefault(name => IsDereference(ctx, name));
-            if (dereference is not null && !references.Any(name => name.SpanStart < dereference.SpanStart && IsValidation(ctx, name)))
+            if (dereference is not null && !references.Exists(name => name.SpanStart < dereference.SpanStart && IsValidation(ctx, name)))
             {
                 ctx.Report(id, dereference);
             }

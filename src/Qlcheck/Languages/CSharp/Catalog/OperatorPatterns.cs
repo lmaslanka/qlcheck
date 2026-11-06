@@ -33,9 +33,9 @@ internal static class OperatorPatterns
         foreach (var node in ctx.Tree.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
         {
             var operators = Operators(node).ToList();
-            var arithmetic = operators.FirstOrDefault(op => op.ParameterList.Parameters.Count == 2 && ArithmeticOperators.Contains(op.OperatorToken.Kind()));
+            var arithmetic = operators.Find(op => op.ParameterList.Parameters is [_, _] && ArithmeticOperators.Contains(op.OperatorToken.Kind()));
             if (arithmetic is not null && node is not RecordDeclarationSyntax
-                && !operators.Any(op => op.OperatorToken.IsKind(SyntaxKind.EqualsEqualsToken)))
+                && !operators.Exists(op => op.OperatorToken.IsKind(SyntaxKind.EqualsEqualsToken)))
             {
                 ctx.Report(id, node.Identifier, $"It overloads `{arithmetic.OperatorToken.Text}` but not `==`; add `==`, `!=`, `Equals` and `GetHashCode`.");
             }

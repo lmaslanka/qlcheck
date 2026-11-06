@@ -22,7 +22,7 @@ public static class Sources
     /// <summary>Files whose path (relative to the repo root, forward-slashed) starts with one of the given
     /// prefixes, e.g. "src/Qlcheck/Cli/".</summary>
     public static IEnumerable<CSharpFile> Under(params string[] relativeFolderPrefixes) =>
-        All().Where(file => relativeFolderPrefixes.Any(prefix =>
+        All().Where(file => Array.Exists(relativeFolderPrefixes, prefix =>
             file.RelativePath.StartsWith(prefix, StringComparison.Ordinal)));
 
     /// <summary>The namespace names a file's `using` directives name, e.g. "Qlcheck.Run" or "System.Diagnostics".

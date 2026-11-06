@@ -207,7 +207,7 @@ internal static class LiteralContext
     private static bool IsDottedName(string value)
     {
         var segments = value.Split('.');
-        return segments.Length > 1 && segments.All(IsIdentifierSegment);
+        return segments.Length > 1 && Array.TrueForAll(segments, IsIdentifierSegment);
     }
 
     private static bool IsIdentifierSegment(string segment) =>

@@ -63,7 +63,7 @@ public sealed class MemberShapePatternsTests
     [InlineData("public override string ToString() => default!;")]
     public void ToStringNotNull_reports_a_null_return(string member)
     {
-        Assert.Single(Run(MemberShapePatterns.ToStringNotNull, "bool flag; " + member));
+        Assert.Single(Run(MemberShapePatterns.ToStringNotNull, $"bool flag; {member}"));
     }
 
     [Theory]

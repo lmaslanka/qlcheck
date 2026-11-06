@@ -73,7 +73,7 @@ internal sealed class ConfigLanguage : ILanguage
         for (var index = 0; index < lines.Length; index++)
         {
             var number = index + 1;
-            if (hits.All(found => found.Line != number) && ConfigSecretRules.ClassifyLine(lines[index], isTest) is { } hit)
+            if (hits.TrueForAll(found => found.Line != number) && ConfigSecretRules.ClassifyLine(lines[index], isTest) is { } hit)
             {
                 hits.Add((hit, number, lines[index].Length - lines[index].TrimStart().Length + 1));
             }

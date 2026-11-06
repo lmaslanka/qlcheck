@@ -10,7 +10,7 @@ internal static class DottedNames
             : name.Length > pattern.Length && name[pattern.Length] == '.' && name.StartsWith(pattern, StringComparison.Ordinal);
 
     public static bool IsValid(string name) =>
-        name.Length > 0 && name.Split('.').All(part => part.Length > 0
+        name.Length > 0 && Array.TrueForAll(name.Split('.'), part => part.Length > 0
             && (char.IsLetter(part[0]) || part[0] == '_')
             && part.All(character => char.IsLetterOrDigit(character) || character == '_'));
 }

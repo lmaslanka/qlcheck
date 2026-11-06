@@ -15,7 +15,7 @@ internal sealed class CSharpLanguage : ILanguage
     private readonly Func<IReadOnlyList<SourceScan.LoadedSource>, CoverageAnalysis> _analyzeCoverage;
 
     public CSharpLanguage()
-        : this(files => new CoverageCheck().Analyze(files))
+        : this(CoverageCheck.Analyze)
     {
     }
 

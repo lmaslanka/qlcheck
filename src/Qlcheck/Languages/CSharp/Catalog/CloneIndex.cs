@@ -151,7 +151,7 @@ internal sealed class CloneIndex
         var groups = new List<CloneGroup>();
         foreach (var (tokens, copies) in candidates)
         {
-            var free = copies.Where(copy => !claimed.Any(other => other.Path == copy.Path && other.Span.OverlapsWith(copy.Span))).ToList();
+            var free = copies.Where(copy => !claimed.Exists(other => other.Path == copy.Path && other.Span.OverlapsWith(copy.Span))).ToList();
             if (free.Count < MinimumCopies)
             {
                 continue;

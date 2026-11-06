@@ -23,19 +23,22 @@ internal static class ApiDesignPatterns
         foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
         {
             var method = (MethodDeclarationSyntax)node;
-            if (method.ExplicitInterfaceSpecifier is null
-                || ctx.Model.GetDeclaredSymbol(method) is not { ExplicitInterfaceImplementations: [var implemented] } symbol
-                || symbol.ContainingType is not { TypeKind: TypeKind.Class, IsSealed: false, IsStatic: false } type
-                || !Symbols.IsVisibleOutsideAssembly(type)
-                || !Symbols.IsVisibleOutsideAssembly(implemented.ContainingType)
-                || HasCallableAlternative(type, implemented.Name))
+            if (method.ExplicitInterfaceSpecifier is not null
+                && ctx.Model.GetDeclaredSymbol(method) is { ExplicitInterfaceImplementations: [var implemented] } symbol
+                && HidesFromDerived(symbol.ContainingType, implemented))
             {
-                continue;
+                ctx.Report(id, method.Identifier, $"Add a public or protected `{implemented.Name}` that derived types can call.");
             }
-
-            ctx.Report(id, method.Identifier, $"Add a public or protected `{implemented.Name}` that derived types can call.");
         }
     }
+
+    // An unsealed class other assemblies can derive from, implementing a visible interface's method with no public
+    // or protected method of the same name.
+    private static bool HidesFromDerived(INamedTypeSymbol type, IMethodSymbol implemented) =>
+        type is { TypeKind: TypeKind.Class, IsSealed: false, IsStatic: false }
+        && Symbols.IsVisibleOutsideAssembly(type)
+        && Symbols.IsVisibleOutsideAssembly(implemented.ContainingType)
+        && !HasCallableAlternative(type, implemented.Name);
 
     // Like Sonar's S4226: an extension method on a class or struct declared in this source, in the same namespace as
     // the extension. The method can be a member of the type instead. Interfaces and enums cannot take it as a member.

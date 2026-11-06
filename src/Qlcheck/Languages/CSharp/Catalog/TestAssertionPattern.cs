@@ -79,7 +79,7 @@ internal static class TestAssertionPattern
         for (var type = model.GetTypeInfo(thrown).Type; type is not null; type = type.BaseType)
         {
             var ns = type.ContainingNamespace?.ToDisplayString() ?? string.Empty;
-            if (FailureNamespaces.Any(failure => ns == failure || ns.StartsWith($"{failure}.", StringComparison.Ordinal)))
+            if (Array.Exists(FailureNamespaces, failure => ns == failure || ns.StartsWith($"{failure}.", StringComparison.Ordinal)))
             {
                 return true;
             }
@@ -121,7 +121,7 @@ internal static class TestAssertionPattern
 
         var root = RootNamespace(method.ContainingNamespace);
         return AssertionNamespaces.Contains(root, StringComparer.Ordinal)
-            || (MockVerifiers.TryGetValue(root, out var prefixes) && prefixes.Any(prefix => method.Name.StartsWith(prefix, StringComparison.Ordinal)));
+            || (MockVerifiers.TryGetValue(root, out var prefixes) && Array.Exists(prefixes, prefix => method.Name.StartsWith(prefix, StringComparison.Ordinal)));
     }
 
     private static string RootNamespace(INamespaceSymbol? ns)

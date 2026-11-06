@@ -61,33 +61,39 @@ internal static class DiscardedValuePatterns
         foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
         {
             var declaration = (MethodDeclarationSyntax)node;
-            if (ctx.Model.GetDeclaredSymbol(declaration) is not { DeclaredAccessibility: Accessibility.Private, ReturnsVoid: false } method
-                || AwaitableNames.Any(name => Symbols.Is(method.ReturnType, name))
-                || References(ctx, method).ToList() is not { Count: > 0 } references
-                || !references.All(reference => reference.Parent is InvocationExpressionSyntax { Parent: ExpressionStatementSyntax } call && call.Expression == reference
-                    || reference.Parent is MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax { Parent: ExpressionStatementSyntax } } member && member.Name == reference))
+            if (ctx.Model.GetDeclaredSymbol(declaration) is { DeclaredAccessibility: Accessibility.Private, ReturnsVoid: false } method
+                && !Array.Exists(AwaitableNames, name => Symbols.Is(method.ReturnType, name))
+                && References(ctx, method).ToList() is { Count: > 0 } references
+                && references.TrueForAll(IsDroppedCall))
             {
-                continue;
+                ctx.Report(id, declaration.Identifier, "Every caller ignores the result; make it return nothing.");
             }
-
-            ctx.Report(id, declaration.Identifier, "Every caller ignores the result; make it return nothing.");
         }
     }
+
+    // `M(...);` or `x.M(...);` as a statement.
+    private static bool IsDroppedCall(SimpleNameSyntax name) =>
+        name.Parent switch
+        {
+            InvocationExpressionSyntax call => call.Expression == name && call.Parent is ExpressionStatementSyntax,
+            MemberAccessExpressionSyntax member => member.Name == name && member.Parent is InvocationExpressionSyntax { Parent: ExpressionStatementSyntax },
+            _ => false,
+        };
 
     // The names bound to the method anywhere in its type, in every part.
-    private static IEnumerable<SimpleNameSyntax> References(WalkContext ctx, IMethodSymbol method)
-    {
-        foreach (var reference in method.ContainingType.DeclaringSyntaxReferences)
-        {
-            var model = reference.SyntaxTree == ctx.Tree ? ctx.Model : ctx.Model.Compilation.GetSemanticModel(reference.SyntaxTree);
-            foreach (var name in reference.GetSyntax().DescendantNodes().OfType<SimpleNameSyntax>().Where(name => name.Identifier.Text == method.Name))
-            {
-                var info = model.GetSymbolInfo(name);
-                if ((info.Symbol is { } symbol ? [symbol] : info.CandidateSymbols).Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, method.OriginalDefinition)))
-                {
-                    yield return name;
-                }
-            }
-        }
-    }
+    private static IEnumerable<SimpleNameSyntax> References(WalkContext ctx, IMethodSymbol method) =>
+        method.ContainingType.DeclaringSyntaxReferences.SelectMany(reference => Names(
+            reference.SyntaxTree == ctx.Tree ? ctx.Model : ctx.Model.Compilation.GetSemanticModel(reference.SyntaxTree),
+            reference.GetSyntax(),
+            method));
+
+    private static IEnumerable<SimpleNameSyntax> Names(SemanticModel model, SyntaxNode scope, IMethodSymbol method) =>
+        scope.DescendantNodes()
+            .OfType<SimpleNameSyntax>()
+            .Where(name => name.Identifier.Text == method.Name && Binds(model.GetSymbolInfo(name), method));
+
+    // A method group converted to a delegate binds to one symbol; an unconverted one lists its candidates.
+    private static bool Binds(SymbolInfo info, IMethodSymbol method) =>
+        (info.Symbol is { } symbol ? [symbol] : info.CandidateSymbols)
+            .Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, method.OriginalDefinition));
 }
