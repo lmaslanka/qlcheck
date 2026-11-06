@@ -20,6 +20,55 @@ public sealed class BranchPatternsTests
         Assert.Empty(Run(BranchPatterns.NestedBlock, statements));
     }
 
+    [Fact]
+    public void IdenticalBranch_reports_a_repeated_branch_in_an_else_if_chain()
+    {
+        const string Chain = """
+            if (value == 1) { Work(1); Work(2); }
+            else if (value == 2) { Work(3); }
+            else if (value == 3) { Work(1); Work(2); }
+            """;
+
+        var finding = Assert.Single(Run(BranchPatterns.IdenticalBranch, Chain));
+
+        Assert.Equal(7, finding.Line);
+        Assert.EndsWith("It repeats the branch at line 5.", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void IdenticalBranch_reports_a_repeated_switch_section()
+    {
+        const string Switch = """
+            switch (value)
+            {
+                case 1: Work(1); Work(2); break;
+                case 2: Work(3); break;
+                default: Work(1); Work(2); break;
+            }
+            """;
+
+        Assert.Single(Run(BranchPatterns.IdenticalBranch, Switch));
+    }
+
+    [Fact]
+    public void IdenticalBranch_reports_one_statement_branches_when_all_are_the_same()
+    {
+        const string Chain = "if (value == 1) { Work(1); } else if (value == 2) { Work(1); } else { Work(1); }";
+
+        Assert.Equal(2, Run(BranchPatterns.IdenticalBranch, Chain).Count);
+    }
+
+    [Theory]
+    [InlineData("if (value == 1) { Work(1); } else if (value == 2) { Work(2); } else { Work(1); }")]
+    [InlineData("if (value == 1) { Work(1); Work(2); } else { Work(1); Work(2); }")]
+    [InlineData("if (value == 1) { Work(3); } else if (value == 2) { Work(1); Work(2); } else { Work(1); Work(2); }")]
+    [InlineData("switch (value) { case 1: Work(1); break; case 2: Work(2); break; default: Work(1); break; }")]
+    [InlineData("switch (value) { case 1: Work(1); Work(2); break; default: Work(1); Work(2); break; }")]
+    public void IdenticalBranch_skips_short_pairs_and_single_if_else(string statements)
+    {
+        Assert.Empty(Run(BranchPatterns.IdenticalBranch, statements));
+    }
+
     private static IReadOnlyList<Finding> Run(Action<WalkContext, string> apply, string statements)
     {
         var ctx = MatchFixtures.Context($$"""
@@ -28,6 +77,10 @@ public sealed class BranchPatternsTests
                 void M(bool flag, int value)
                 {
                     {{statements}}
+                }
+
+                void Work(int step)
+                {
                 }
             }
             """);

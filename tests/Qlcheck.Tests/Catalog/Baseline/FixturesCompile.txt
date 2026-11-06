@@ -16,8 +16,6 @@ else-required
 exception-name-extends
 exception-standard-constructors
 export-implements-contract
-identical-branch
-identical-branches
 identical-operands
 interface-method-callable
 loop-must-change-counter

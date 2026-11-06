@@ -365,13 +365,13 @@
     "path": "Repo.cs"
   },
   "identical-branch": {
-    "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            if (flag)\n            {\n                return;\n            }\n            else\n            {\n                return;\n            }\n        }\n    }\n}\n",
-    "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            if (flag)\n            {\n                return;\n            }\n            else\n            {\n                break;\n            }\n        }\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        int total;\n\n        void M(int value)\n        {\n            if (value == 1)\n            {\n                total += value;\n                total *= 2;\n            }\n            else if (value == 2)\n            {\n                total -= value;\n            }\n            else\n            {\n                total += value;\n                total *= 2;\n            }\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class C\n    {\n        int total;\n\n        void M(int value)\n        {\n            if (value == 2)\n            {\n                total -= value;\n            }\n            else\n            {\n                total += value;\n                total *= 2;\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "identical-branches": {
-    "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            if (flag)\n            {\n                return;\n            }\n            else\n            {\n                return;\n            }\n        }\n    }\n}\n",
-    "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            if (flag)\n            {\n                return;\n            }\n            else\n            {\n                break;\n            }\n        }\n    }\n}\n",
+    "bad": "namespace Sample\n{\n    class C\n    {\n        int total;\n\n        void M(bool flag, int value)\n        {\n            if (flag)\n            {\n                total += value;\n            }\n            else\n            {\n                total += value;\n            }\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class C\n    {\n        int total;\n\n        void M(bool flag, int value)\n        {\n            if (flag)\n            {\n                total += value;\n            }\n            else\n            {\n                total -= value;\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "identical-if-condition": {
