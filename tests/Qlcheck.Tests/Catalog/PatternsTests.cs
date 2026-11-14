@@ -1512,7 +1512,7 @@ public class PatternsTests
     public void TestCase_ignores_class_without_a_test_suffix()
     {
         var ctx = MatchFixtures.Context("class Foo { }");
-        Patterns.TestCase(ctx, MatchFixtures.Id);
+        TestPatterns.TestCase(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1520,7 +1520,7 @@ public class PatternsTests
     public void TestSignature_ignores_method_without_a_test_attribute()
     {
         var ctx = MatchFixtures.Context("class C { void M() { } }");
-        Patterns.TestSignature(ctx, MatchFixtures.Id);
+        TestPatterns.TestSignature(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1633,10 +1633,10 @@ public class PatternsTests
             }
             """);
 
-        Patterns.ExceptionNameExtends(ctx, MatchFixtures.Id);
-        Patterns.ExceptionPublic(ctx, MatchFixtures.Id);
-        Patterns.ExceptionStandardConstructors(ctx, MatchFixtures.Id);
-        Patterns.ThrowCreatedException(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionNameExtends(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionPublic(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionStandardConstructors(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ThrowCreatedException(ctx, MatchFixtures.Id);
 
         Assert.Empty(ctx.Findings);
     }
@@ -1645,7 +1645,7 @@ public class PatternsTests
     public void ExceptionNameExtends_flags_a_class_named_like_exception_that_does_not_extend_exception()
     {
         var ctx = MatchFixtures.Context("public class FooException { }");
-        Patterns.ExceptionNameExtends(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionNameExtends(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -1653,7 +1653,7 @@ public class PatternsTests
     public void ExceptionNameExtends_ignores_a_class_that_extends_exception()
     {
         var ctx = MatchFixtures.Context("public class FooException : Exception { public FooException() { } }");
-        Patterns.ExceptionNameExtends(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionNameExtends(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1661,7 +1661,7 @@ public class PatternsTests
     public void ExceptionPublic_flags_an_internal_exception_type()
     {
         var ctx = MatchFixtures.Context("internal sealed class FooException : Exception { }");
-        Patterns.ExceptionPublic(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionPublic(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -1669,7 +1669,7 @@ public class PatternsTests
     public void ExceptionPublic_ignores_a_public_exception_type()
     {
         var ctx = MatchFixtures.Context("public sealed class FooException : Exception { }");
-        Patterns.ExceptionPublic(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionPublic(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1717,7 +1717,7 @@ public class PatternsTests
     public void ExceptionPublic_reports_exception_types_another_assembly_cannot_reach(string source, int count)
     {
         var ctx = MatchFixtures.Context($"using System;\n{source}");
-        Patterns.ExceptionPublic(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionPublic(ctx, MatchFixtures.Id);
         Assert.Equal(count, ctx.Findings.Count);
     }
 
@@ -1742,7 +1742,7 @@ public class PatternsTests
     public void ExceptionStandardConstructors_flags_a_type_missing_the_standard_constructors()
     {
         var ctx = MatchFixtures.Context("public class FooException : Exception { }");
-        Patterns.ExceptionStandardConstructors(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionStandardConstructors(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -1760,7 +1760,7 @@ public class PatternsTests
                 public FooException(string message, Exception innerException) : base(message, innerException) { }
             }
             """);
-        Patterns.ExceptionStandardConstructors(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ExceptionStandardConstructors(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1768,7 +1768,7 @@ public class PatternsTests
     public void ThrowCreatedException_flags_a_discarded_exception_object()
     {
         var ctx = MatchFixtures.Context("class C { void M() { new InvalidOperationException(\"x\"); } }");
-        Patterns.ThrowCreatedException(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ThrowCreatedException(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -1776,7 +1776,7 @@ public class PatternsTests
     public void ThrowCreatedException_ignores_an_exception_that_is_thrown()
     {
         var ctx = MatchFixtures.Context("class C { void M() { throw new InvalidOperationException(\"x\"); } }");
-        Patterns.ThrowCreatedException(ctx, MatchFixtures.Id);
+        ExceptionPatterns.ThrowCreatedException(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1792,7 +1792,7 @@ public class PatternsTests
                 void M(int value) { }
             }
             """);
-        Patterns.TestCase(ctx, MatchFixtures.Id);
+        TestPatterns.TestCase(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1808,7 +1808,7 @@ public class PatternsTests
                 void M(int value) { }
             }
             """);
-        Patterns.TestCase(ctx, MatchFixtures.Id);
+        TestPatterns.TestCase(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1823,7 +1823,7 @@ public class PatternsTests
                 void M(int value) { }
             }
             """);
-        Patterns.TestCase(ctx, MatchFixtures.Id);
+        TestPatterns.TestCase(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1838,7 +1838,7 @@ public class PatternsTests
                 void M(int value) { }
             }
             """);
-        Patterns.TestCase(ctx, MatchFixtures.Id);
+        TestPatterns.TestCase(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1853,7 +1853,7 @@ public class PatternsTests
                 void M() { }
             }
             """);
-        Patterns.TestCase(ctx, MatchFixtures.Id);
+        TestPatterns.TestCase(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1861,7 +1861,7 @@ public class PatternsTests
     public void TestCase_still_flags_a_test_class_with_no_test_methods()
     {
         var ctx = MatchFixtures.Context("class WidgetTests { void M() { } }");
-        Patterns.TestCase(ctx, MatchFixtures.Id);
+        TestPatterns.TestCase(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -1885,7 +1885,7 @@ public class PatternsTests
                 }
             }
             """);
-        Patterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
+        ExceptionPatterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1909,7 +1909,7 @@ public class PatternsTests
                 }
             }
             """);
-        Patterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
+        ExceptionPatterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -1933,7 +1933,7 @@ public class PatternsTests
                 }
             }
             """);
-        Patterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
+        ExceptionPatterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -1957,7 +1957,7 @@ public class PatternsTests
                 }
             }
             """);
-        Patterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
+        ExceptionPatterns.CatchOnlyRethrow(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 }

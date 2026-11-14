@@ -8,12 +8,6 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 
 internal static class Patterns
 {
-    private const string ExceptionName = "Exception";
-
-    private const string NullReferenceName = "NullReferenceException";
-
-    private const string NotImplementedName = "NotImplementedException";
-
     private const string ControllerName = "Controller";
 
     private const string FlagsSuffix = "Flags";
@@ -21,30 +15,6 @@ internal static class Patterns
     private const string EnumSuffix = "Enum";
 
     private const string AsyncSuffixName = "Async";
-
-    private const string FactName = "Fact";
-
-    private const string TestName = "Test";
-
-    private const string TestsSuffix = "Tests";
-
-    private const string TestSuffix = "Test";
-
-    private const string TestMethodName = "TestMethod";
-
-    private const string DataTestMethodName = "DataTestMethod";
-
-    private const string TestCaseName = "TestCase";
-
-    private const string TestCaseSourceName = "TestCaseSource";
-
-    private const string IgnoreName = "Ignore";
-
-    private const string SkipName = "Skip";
-
-    private const string SleepName = "Sleep";
-
-    private const string VoidName = "void";
 
     private const string LongName = "long";
 
@@ -54,26 +24,24 @@ internal static class Patterns
 
     private const string MainMethodName = "Main";
 
-    private const string TheoryName = "Theory";
-
     private const string TaskTypeName = "Task";
 
     private const string ListTypeName = "List";
 
     public static void EmptyMethod(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, Shapes.IsEmptyMethod);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, Shapes.IsEmptyMethod);
 
     public static void EmptyClass(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ClassDeclaration, IsEmptyClass);
+        KindMatch.Where(ctx, id, SyntaxKind.ClassDeclaration, IsEmptyClass);
 
     public static void EmptyInterface(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.InterfaceDeclaration, IsEmptyType);
+        KindMatch.Where(ctx, id, SyntaxKind.InterfaceDeclaration, IsEmptyType);
 
     public static void EmptyNamespace(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.NamespaceDeclaration, IsEmptyType);
+        KindMatch.Where(ctx, id, SyntaxKind.NamespaceDeclaration, IsEmptyType);
 
     public static void EmptyFinalizer(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.DestructorDeclaration, IsEmptyBody);
+        KindMatch.Where(ctx, id, SyntaxKind.DestructorDeclaration, IsEmptyBody);
 
     public static void EmptyBlock(WalkContext ctx, string id)
     {
@@ -103,7 +71,7 @@ internal static class Patterns
     }
 
     public static void Parens(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ParenthesizedExpression, StmtFacts.RedundantParen);
+        KindMatch.Where(ctx, id, SyntaxKind.ParenthesizedExpression, StmtFacts.RedundantParen);
 
     public static void Newline(WalkContext ctx, string id)
     {
@@ -124,10 +92,10 @@ internal static class Patterns
     public static void EmptyComment(WalkContext ctx, string id) => ReportComments(ctx, id, FileFacts.IsEmptyComment);
 
     public static void PascalType(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ClassDeclaration, NameNotPascal);
+        KindMatch.Where(ctx, id, SyntaxKind.ClassDeclaration, NameNotPascal);
 
     public static void PascalMember(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, NameNotPascal);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, NameNotPascal);
 
     public static void NamedNamespace(WalkContext ctx, string id)
     {
@@ -141,101 +109,34 @@ internal static class Patterns
     }
 
     public static void AsyncVoid(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, TypeFacts.IsAsyncVoid);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, TypeFacts.IsAsyncVoid);
 
     public static void PublicField(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, node => TypeFacts.IsPublicField(ctx, node));
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, node => TypeFacts.IsPublicField(ctx, node));
 
     public static void FieldPrivate(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, TypeFacts.FieldNotPrivate);
-
-    public static void CatchException(WalkContext ctx, string id) => CatchNamed(ctx, id, ExceptionName);
-
-    public static void CatchNull(WalkContext ctx, string id) => CatchNamed(ctx, id, NullReferenceName);
-
-    public static void ThrowException(WalkContext ctx, string id) => ThrowNamed(ctx, id, ExceptionName);
-
-    public static void ThrowNotImplemented(WalkContext ctx, string id) =>
-        ThrowNamed(ctx, id, NotImplementedName);
-
-    public static void ExceptionNameExtends(WalkContext ctx, string id)
-    {
-        foreach (var node in ExceptionNamedTypes(ctx))
-        {
-            var baseType = TypeFacts.BaseType(node);
-            if (baseType.Length == 0 || !baseType.EndsWith(ExceptionName, StringComparison.Ordinal))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
-    // An exception type another assembly cannot reach, so cannot catch by type (plan 08).
-    public static void ExceptionPublic(WalkContext ctx, string id)
-    {
-        foreach (var node in ExceptionNamedTypes(ctx))
-        {
-            if (!Symbols.IsVisibleOutsideAssembly(ctx, node))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
-    public static void ExceptionStandardConstructors(WalkContext ctx, string id)
-    {
-        foreach (var node in ExceptionNamedTypes(ctx))
-        {
-            if (MissingStandardConstructors(node))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
-    public static void ThrowCreatedException(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.ObjectCreationExpression).Concat(
-            ctx.Nodes(SyntaxKind.ImplicitObjectCreationExpression)))
-        {
-            if (node.Parent is not ExpressionStatementSyntax)
-            {
-                continue;
-            }
-
-            if (IsExceptionCreation(ctx, node))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
-    public static void BareRethrow(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ThrowStatement, CatchFacts.BareRethrow);
-
-    public static void CatchOnlyRethrow(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.CatchClause, CatchFacts.Rethrows);
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, TypeFacts.FieldNotPrivate);
 
     public static void NestedSwitch(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.SwitchStatement, StmtFacts.NestedSwitch);
+        KindMatch.Where(ctx, id, SyntaxKind.SwitchStatement, StmtFacts.NestedSwitch);
 
     public static void NestedTernary(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ConditionalExpression, StmtFacts.NestedTernary);
+        KindMatch.Where(ctx, id, SyntaxKind.ConditionalExpression, StmtFacts.NestedTernary);
 
     public static void SwitchDefault(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.SwitchStatement, StmtFacts.MissingSwitchDefault);
+        KindMatch.Where(ctx, id, SyntaxKind.SwitchStatement, StmtFacts.MissingSwitchDefault);
 
     public static void SwitchFew(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.SwitchStatement, StmtFacts.FewSwitchCases);
+        KindMatch.Where(ctx, id, SyntaxKind.SwitchStatement, StmtFacts.FewSwitchCases);
 
     public static void SelfAssign(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.SimpleAssignmentExpression, StmtFacts.SelfAssignment);
+        KindMatch.Where(ctx, id, SyntaxKind.SimpleAssignmentExpression, StmtFacts.SelfAssignment);
 
     public static void IdenticalOps(WalkContext ctx, string id) =>
         ReportAny(ctx, id, StmtFacts.IdenticalOperands);
 
     public static void LockLocal(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.LockStatement, StmtFacts.LockOnLocal);
+        KindMatch.Where(ctx, id, SyntaxKind.LockStatement, StmtFacts.LockOnLocal);
 
     public static void DisposeCreated(WalkContext ctx, string id)
     {
@@ -449,13 +350,13 @@ internal static class Patterns
     }
 
     public static void ConstantReturn(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, ReturnsSameLiteral);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, ReturnsSameLiteral);
 
     public static void ElseRequired(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.IfStatement, MissingElse);
+        KindMatch.Where(ctx, id, SyntaxKind.IfStatement, MissingElse);
 
     public static void IdenticalBranch(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.IfStatement, SameBranch);
+        KindMatch.Where(ctx, id, SyntaxKind.IfStatement, SameBranch);
 
     public static void DateTimeMissingKind(WalkContext ctx, string id)
     {
@@ -487,28 +388,16 @@ internal static class Patterns
         token.Parent is ForStatementSyntax or AccessorDeclarationSyntax;
 
     public static void AbstractCtor(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ConstructorDeclaration, PublicCtorOnAbstract);
+        KindMatch.Where(ctx, id, SyntaxKind.ConstructorDeclaration, PublicCtorOnAbstract);
 
     public static void SealedProtected(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, ProtectedOnSealed);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, ProtectedOnSealed);
 
     public static void FinalizerThrow(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.DestructorDeclaration, BodyThrows);
-
-    public static void TestIgnored(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.Attribute, IsIgnore);
-
-    public static void TestCase(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ClassDeclaration, MissingTest);
-
-    public static void TestSignature(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, BadTestSignature);
-
-    public static void TestSleep(WalkContext ctx, string id) =>
-        InvokeMatch.Report(ctx, id, SleepName, null);
+        KindMatch.Where(ctx, id, SyntaxKind.DestructorDeclaration, BodyThrows);
 
     public static void PascalEnum(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.EnumDeclaration, NameNotPascal);
+        KindMatch.Where(ctx, id, SyntaxKind.EnumDeclaration, NameNotPascal);
 
     public static void ExplicitWhitespace(WalkContext ctx, string id)
     {
@@ -561,7 +450,7 @@ internal static class Patterns
 
             if (Shapes.Enclosing(method, SyntaxKind.ClassDeclaration) is not ClassDeclarationSyntax type
                 || !TypeFacts.EndsWith(type, ControllerName)
-                || HasAttribute(type, ApiControllerAttributeName))
+                || Shapes.HasAttribute(type, ApiControllerAttributeName))
             {
                 continue;
             }
@@ -588,38 +477,8 @@ internal static class Patterns
 
     public static void SuffixEnum(WalkContext ctx, string id) => Suffix(ctx, id, EnumSuffix);
 
-    public static void MissingExceptionSuffix(WalkContext ctx, string id) =>
-        MissingSuffix(ctx, id, ExceptionName);
-
     public static void AsyncSuffix(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, MissingAsyncSuffix);
-
-    private static void CatchNamed(WalkContext ctx, string id, string name)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.CatchClause))
-        {
-            if (node is CatchClauseSyntax { Filter: not null })
-            {
-                continue;
-            }
-
-            if (CatchFacts.CatchType(node) == name)
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
-    private static void ThrowNamed(WalkContext ctx, string id, string name)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.ThrowStatement))
-        {
-            if (CatchFacts.ThrownType(node) == name)
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, MissingAsyncSuffix);
 
     private static void BaseNamed(WalkContext ctx, string id, string name)
     {
@@ -630,47 +489,6 @@ internal static class Patterns
                 ctx.Report(id, node);
             }
         }
-    }
-
-    private static IEnumerable<SyntaxNode> ExceptionNamedTypes(WalkContext ctx) =>
-        ctx.Nodes(SyntaxKind.ClassDeclaration)
-            .Concat(ctx.Nodes(SyntaxKind.RecordDeclaration))
-            .Where(node => TypeFacts.EndsWith(node, ExceptionName));
-
-    private static bool MissingStandardConstructors(SyntaxNode node)
-    {
-        var constructors = node.ChildNodes().OfType<ConstructorDeclarationSyntax>().ToList();
-        var hasParameterless = constructors.Exists(ctor => ctor.ParameterList.Parameters.Count == 0);
-        var hasMessage = constructors.Exists(ctor =>
-            ctor.ParameterList.Parameters.Count == 1
-            && IsStringParameter(ctor.ParameterList.Parameters[0]));
-        var hasMessageAndInner = constructors.Exists(ctor =>
-            ctor.ParameterList.Parameters.Count == 2
-            && IsStringParameter(ctor.ParameterList.Parameters[0])
-            && IsExceptionParameter(ctor.ParameterList.Parameters[1]));
-
-        return !(hasParameterless && hasMessage && hasMessageAndInner);
-    }
-
-    private const string StringTypeName = "string";
-
-    private static bool IsStringParameter(ParameterSyntax parameter) =>
-        parameter.Type is not null && Names.TypeText(parameter.Type) == StringTypeName;
-
-    private static bool IsExceptionParameter(ParameterSyntax parameter) =>
-        parameter.Type is not null
-        && Names.TypeText(parameter.Type).EndsWith(ExceptionName, StringComparison.Ordinal);
-
-    private static bool IsExceptionCreation(WalkContext ctx, SyntaxNode creation)
-    {
-        var type = Symbols.TypeOf(ctx, creation);
-        if (type is not null && type.TypeKind != TypeKind.Error)
-        {
-            return Symbols.DerivesFrom(type, ExceptionName);
-        }
-
-        return creation is ObjectCreationExpressionSyntax typed
-            && Names.TypeText(typed.Type).EndsWith(ExceptionName, StringComparison.Ordinal);
     }
 
     private static void Suffix(WalkContext ctx, string id, string suffix)
@@ -684,27 +502,6 @@ internal static class Patterns
         }
     }
 
-    private static void MissingSuffix(WalkContext ctx, string id, string suffix)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.ClassDeclaration))
-        {
-            if (TypeFacts.Extends(node, suffix) && !TypeFacts.EndsWith(node, suffix))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
-    private static void Report(WalkContext ctx, string id, SyntaxKind kind, Func<SyntaxNode, bool> match)
-    {
-        foreach (var node in ctx.Nodes(kind))
-        {
-            if (match(node))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
 
     private static void ReportAny(WalkContext ctx, string id, Func<SyntaxNode, bool> match)
     {
@@ -744,7 +541,7 @@ internal static class Patterns
     private static bool IsEmptyType(SyntaxNode node) => Shapes.MemberCount(node) == 0;
 
     private static bool IsEmptyClass(SyntaxNode node) =>
-        IsEmptyType(node) && !TypeFacts.BaseType(node).EndsWith(ExceptionName, StringComparison.Ordinal);
+        IsEmptyType(node) && !TypeFacts.BaseType(node).EndsWith(ExceptionPatterns.ExceptionName, StringComparison.Ordinal);
 
     private static bool IsEmptyBody(SyntaxNode node)
     {
@@ -999,69 +796,6 @@ internal static class Patterns
         return body is not null && body.DescendantNodes().Any(child => child.IsKind(SyntaxKind.ThrowStatement));
     }
 
-    private static bool IsIgnore(SyntaxNode node)
-    {
-        var name = Names.Attribute(node);
-        if (name == IgnoreName)
-        {
-            return true;
-        }
-
-        return name == FactName && node.ToString().Contains(SkipName, StringComparison.Ordinal);
-    }
-
-    private static bool MissingTest(SyntaxNode node)
-    {
-        if (!TypeFacts.EndsWith(node, TestsSuffix) && !TypeFacts.EndsWith(node, TestSuffix))
-        {
-            return false;
-        }
-
-        foreach (var child in node.DescendantNodes())
-        {
-            if (IsTestCaseAttribute(Names.Attribute(child)))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static bool IsTestCaseAttribute(string name) =>
-        name is FactName or TheoryName or TestName or TestCaseName or TestCaseSourceName
-            or TestMethodName or DataTestMethodName
-        || name.EndsWith(FactName, StringComparison.Ordinal)
-        || name.EndsWith(TheoryName, StringComparison.Ordinal);
-
-    private static bool BadTestSignature(SyntaxNode node)
-    {
-        if (!HasAttribute(node, FactName) && !HasAttribute(node, TestName))
-        {
-            return false;
-        }
-
-        if (node is not MethodDeclarationSyntax method)
-        {
-            return false;
-        }
-
-        if (Shapes.ParameterCount(method) > 0)
-        {
-            return true;
-        }
-
-        var returnText = Names.TypeText(method.ReturnType);
-        var isAsync = Shapes.HasModifier(method, SyntaxKind.AsyncKeyword);
-
-        if (isAsync)
-        {
-            return returnText == VoidName;
-        }
-
-        return returnText != VoidName && returnText != TaskTypeName;
-    }
-
     private static bool MissingAsyncSuffix(SyntaxNode node)
     {
         if (!Shapes.HasModifier(node, SyntaxKind.AsyncKeyword))
@@ -1076,7 +810,7 @@ internal static class Patterns
                 return false;
             }
 
-            if (HasAttribute(method, FactName) || HasAttribute(method, TestName) || HasAttribute(method, TheoryName))
+            if (TestPatterns.HasTestAttribute(method))
             {
                 return false;
             }
@@ -1085,36 +819,4 @@ internal static class Patterns
         var name = Names.Declared(node);
         return name.Length > 0 && !name.EndsWith(AsyncSuffixName, StringComparison.Ordinal);
     }
-
-    private static bool HasAttribute(SyntaxNode node, string name)
-    {
-        foreach (var child in node.ChildNodes())
-        {
-            if (ListHas(child, name))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool ListHas(SyntaxNode node, string name)
-    {
-        if (node is not AttributeListSyntax list)
-        {
-            return false;
-        }
-
-        foreach (var attribute in list.Attributes)
-        {
-            if (Names.Attribute(attribute) == name)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
 }

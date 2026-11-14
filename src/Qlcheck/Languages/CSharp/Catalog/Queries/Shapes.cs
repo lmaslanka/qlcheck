@@ -181,4 +181,35 @@ internal static class Shapes
             LocalFunctionStatementSyntax local => local.ParameterList,
             _ => null,
         };
+
+    public static bool HasAttribute(SyntaxNode node, string name)
+    {
+        foreach (var child in node.ChildNodes())
+        {
+            if (ListHas(child, name))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ListHas(SyntaxNode node, string name)
+    {
+        if (node is not AttributeListSyntax list)
+        {
+            return false;
+        }
+
+        foreach (var attribute in list.Attributes)
+        {
+            if (Names.Attribute(attribute) == name)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

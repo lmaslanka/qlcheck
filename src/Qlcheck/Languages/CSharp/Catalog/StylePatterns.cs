@@ -45,7 +45,7 @@ internal static class StylePatterns
     private const int MinCatches = 2;
 
     public static void AbstractMixed(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ClassDeclaration, AbstractUnbalanced);
+        KindMatch.Where(ctx, id, SyntaxKind.ClassDeclaration, AbstractUnbalanced);
 
     public static void BraceAtLineStart(WalkContext ctx, string id)
     {
@@ -62,88 +62,88 @@ internal static class StylePatterns
         ReportTokens(ctx, id, EndsCondition);
 
     public static void PublicConst(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, node => PublicAndConst(ctx, node));
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, node => PublicAndConst(ctx, node));
 
     public static void VirtualFromCtor(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ConstructorDeclaration, CallsVirtual);
+        KindMatch.Where(ctx, id, SyntaxKind.ConstructorDeclaration, CallsVirtual);
 
     public static void DefaultMiddle(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.SwitchStatement, DefaultInMiddle);
+        KindMatch.Where(ctx, id, SyntaxKind.SwitchStatement, DefaultInMiddle);
 
     public static void DigitSeparator(WalkContext ctx, string id) =>
         ReportTokens(ctx, id, LargePlainNumber);
 
     public static void ExtensionObject(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, ThisObject);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, ThisObject);
 
     public static void AssignedNotReadonly(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, MutableAssignedInCtor);
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, MutableAssignedInCtor);
 
     public static void SameIf(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, DuplicateIf);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, DuplicateIf);
 
     public static void IndentConditional(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.IfStatement, BracelessUnindented);
+        KindMatch.Where(ctx, id, SyntaxKind.IfStatement, BracelessUnindented);
 
     public static void BadIndexer(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.IndexerDeclaration, IndexerNotIntOrString);
+        KindMatch.Where(ctx, id, SyntaxKind.IndexerDeclaration, IndexerNotIntOrString);
 
     public static void IntDivToFloat(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.VariableDeclarator, IntDivisionToFloat);
+        KindMatch.Where(ctx, id, SyntaxKind.VariableDeclarator, IntDivisionToFloat);
 
     public static void ForNeverTrue(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ForStatement, ForConditionNever);
+        KindMatch.Where(ctx, id, SyntaxKind.ForStatement, ForConditionNever);
 
     public static void ForWrongWay(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ForStatement, ForDecrementsWhileLess);
+        KindMatch.Where(ctx, id, SyntaxKind.ForStatement, ForDecrementsWhileLess);
 
     public static void ForOnce(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ForStatement, ForAtMostOne);
+        KindMatch.Where(ctx, id, SyntaxKind.ForStatement, ForAtMostOne);
 
     public static void ForNoCounter(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ForStatement, node => ForSkipsCounter(ctx, node));
+        KindMatch.Where(ctx, id, SyntaxKind.ForStatement, node => ForSkipsCounter(ctx, node));
 
     public static void ForBoundChanges(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ForStatement, node => ForAssignsBound(ctx, node));
+        KindMatch.Where(ctx, id, SyntaxKind.ForStatement, node => ForAssignsBound(ctx, node));
 
     public static void PreferWhile(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ForStatement, EmptyForClauses);
+        KindMatch.Where(ctx, id, SyntaxKind.ForStatement, EmptyForClauses);
 
     public static void PublicOnInternal(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, PublicOnNonPublicType);
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, PublicOnNonPublicType);
 
     public static void SameCatch(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.TryStatement, DuplicateCatch);
+        KindMatch.Where(ctx, id, SyntaxKind.TryStatement, DuplicateCatch);
 
     public static void NestedSameIf(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.IfStatement, NestedSameCondition);
+        KindMatch.Where(ctx, id, SyntaxKind.IfStatement, NestedSameCondition);
 
     public static void PrivateOnlyCtor(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ClassDeclaration, OnlyPrivateCtors);
+        KindMatch.Where(ctx, id, SyntaxKind.ClassDeclaration, OnlyPrivateCtors);
 
     public static void MoveToInner(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, PrivateOnlyUsedInNested);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, PrivateOnlyUsedInNested);
 
     public static void PublicStaticField(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, PublicStaticMutable);
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, PublicStaticMutable);
 
     public static void StaticInGeneric(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, StaticFieldOnGeneric);
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, StaticFieldOnGeneric);
 
     public static void StaticWriteInstance(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, InstanceWritesStatic);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, InstanceWritesStatic);
 
     public static void StaticWriteCtor(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ConstructorDeclaration, WritesStatic);
+        KindMatch.Where(ctx, id, SyntaxKind.ConstructorDeclaration, WritesStatic);
 
     public static void StaticNoInline(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.FieldDeclaration, StaticWithoutInitializer);
+        KindMatch.Where(ctx, id, SyntaxKind.FieldDeclaration, StaticWithoutInitializer);
 
     public static void UtilityPublicCtor(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ClassDeclaration, StaticMembersPublicCtor);
+        KindMatch.Where(ctx, id, SyntaxKind.ClassDeclaration, StaticMembersPublicCtor);
 
     public static void RedundantPublic(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.MethodDeclaration, PublicOnInterface);
+        KindMatch.Where(ctx, id, SyntaxKind.MethodDeclaration, PublicOnInterface);
 
     // A class deriving from System.Attribute that is neither abstract, sealed nor static (plan 09).
     public static void UnsealedAttribute(WalkContext ctx, string id)
@@ -174,7 +174,7 @@ internal static class StylePatterns
     }
 
     public static void RedundantReturn(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.ReturnStatement, ReturnAtEnd);
+        KindMatch.Where(ctx, id, SyntaxKind.ReturnStatement, ReturnAtEnd);
 
     public static void BoolCompare(WalkContext ctx, string id)
     {
@@ -188,33 +188,23 @@ internal static class StylePatterns
     }
 
     public static void SelfArg(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.InvocationExpression, PassesReceiver);
+        KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, PassesReceiver);
 
     public static void ReplaceElement(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.SimpleAssignmentExpression, AssignsElement);
+        KindMatch.Where(ctx, id, SyntaxKind.SimpleAssignmentExpression, AssignsElement);
 
     public static void UninvokedEvent(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.EventFieldDeclaration, EventNotInvoked);
+        KindMatch.Where(ctx, id, SyntaxKind.EventFieldDeclaration, EventNotInvoked);
 
     public static void StringToString(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.InvocationExpression, ToStringOnString);
+        KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, ToStringOnString);
 
     public static void EqualsWithoutComparison(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.InvocationExpression, EqualsMissingComparison);
+        KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, EqualsMissingComparison);
 
     public static void CipherCreate(WalkContext ctx, string id) =>
-        Report(ctx, id, SyntaxKind.InvocationExpression, CreatesWeakCipher);
+        KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, CreatesWeakCipher);
 
-    private static void Report(WalkContext ctx, string id, SyntaxKind kind, Func<SyntaxNode, bool> match)
-    {
-        foreach (var node in ctx.Nodes(kind))
-        {
-            if (match(node))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
 
     private static void ReportTokens(WalkContext ctx, string id, Func<SyntaxToken, bool> match)
     {
