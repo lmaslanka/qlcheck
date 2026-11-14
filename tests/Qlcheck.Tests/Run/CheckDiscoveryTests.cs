@@ -6,17 +6,28 @@ namespace Qlcheck.Tests;
 
 public class CheckDiscoveryTests
 {
-    [Fact]
-    public void Discovers_migrated_file_checks_as_catalog_rows()
+    [Theory]
+    [InlineData("magic-literal")]
+    [InlineData("string-concat")]
+    [InlineData("string-empty")]
+    [InlineData("switch-pattern")]
+    [InlineData("one-type-per-file")]
+    [InlineData("unused-using")]
+    public void Discovers_migrated_file_checks_as_enabled_catalog_rows(string id)
     {
-        var checks = CheckDiscovery.All();
-        Assert.Contains(checks, c => c.Id == "magic-literal" && c is CatalogCheck && c.EnabledByDefault);
-        Assert.Contains(checks, c => c.Id == "string-concat" && c is CatalogCheck && c.EnabledByDefault);
-        Assert.Contains(checks, c => c.Id == "string-empty" && c is CatalogCheck && c.EnabledByDefault);
-        Assert.Contains(checks, c => c.Id == "switch-pattern" && c is CatalogCheck && c.EnabledByDefault);
-        Assert.Contains(checks, c => c.Id == "one-type-per-file" && c is CatalogCheck && c.EnabledByDefault);
-        Assert.Contains(checks, c => c.Id == "unused-using" && c is CatalogCheck && c.EnabledByDefault);
-        Assert.Contains(checks, c => c.Id == CoverageCheck.CheckId && c is CatalogCheck && !c.EnabledByDefault);
+        var check = Assert.Single(CheckDiscovery.All(), c => c.Id == id);
+
+        var row = Assert.IsType<CatalogCheck>(check);
+        Assert.True(row.EnabledByDefault);
+    }
+
+    [Fact]
+    public void Discovers_coverage_as_a_catalog_row_off_by_default()
+    {
+        var check = Assert.Single(CheckDiscovery.All(), c => c.Id == CoverageCheck.CheckId);
+
+        var row = Assert.IsType<CatalogCheck>(check);
+        Assert.False(row.EnabledByDefault);
     }
 
     [Fact]

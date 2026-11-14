@@ -12,6 +12,10 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   `global using Qlcheck;` was redundant inside `namespace Qlcheck.Tests`), the nested ternary and the `switch` statement
   became switch expressions, `CSharpFile` moved to its own file, `Baseline.DumpDirectoryVariable` became private and
   `MatchFixtures`' members internal.
+- **Step 3, complexity and function length:** 365 → 358. `UrlSinks` became one method per kind of sink (calls,
+  `HttpRequestMessage` creations, `RequestUri` assignments). `ListInPublicApi`, `EscapesOwnership` and
+  `LiteralNeverWritten` each lost a predicate to a helper; `CheckDiscoveryTests` became a theory; the SSRF regression
+  test became three tests over two shared sources.
 
 ## Goal
 

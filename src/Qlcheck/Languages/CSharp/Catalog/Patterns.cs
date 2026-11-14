@@ -259,10 +259,7 @@ internal static class Patterns
                 continue;
             }
 
-            var hasListType = Names.TypeText(method.ReturnType) == ListTypeName
-                || method.ParameterList.Parameters.Any(parameter =>
-                    parameter.Type is not null && Names.TypeText(parameter.Type) == ListTypeName);
-            if (hasListType && Symbols.IsVisibleOutsideAssembly(ctx, method))
+            if (HasListInSignature(method) && Symbols.IsVisibleOutsideAssembly(ctx, method))
             {
                 ctx.Report(id, method);
             }
@@ -278,6 +275,11 @@ internal static class Patterns
             }
         }
     }
+
+    private static bool HasListInSignature(MethodDeclarationSyntax method) =>
+        Names.TypeText(method.ReturnType) == ListTypeName
+        || method.ParameterList.Parameters.Any(parameter =>
+            parameter.Type is not null && Names.TypeText(parameter.Type) == ListTypeName);
 
     public static void NestedGenericSignature(WalkContext ctx, string id)
     {
@@ -827,15 +829,7 @@ internal static class Patterns
 
     private static bool EscapesOwnership(SyntaxNode node)
     {
-        if (node.Parent is ReturnStatementSyntax
-            || node.Parent is ArrowExpressionClauseSyntax
-            || node.Parent is SimpleLambdaExpressionSyntax
-            || node.Parent is ParenthesizedLambdaExpressionSyntax)
-        {
-            return true;
-        }
-
-        if (node.Parent is ArgumentSyntax { Parent: ArgumentListSyntax { Parent: ObjectCreationExpressionSyntax } })
+        if (IsReturnedOrWrapped(node))
         {
             return true;
         }
@@ -858,6 +852,14 @@ internal static class Patterns
 
         return false;
     }
+
+    // Returned, the body of an expression-bodied member or lambda, or passed to a constructor that takes ownership.
+    private static bool IsReturnedOrWrapped(SyntaxNode node) =>
+        node.Parent is ReturnStatementSyntax
+            or ArrowExpressionClauseSyntax
+            or SimpleLambdaExpressionSyntax
+            or ParenthesizedLambdaExpressionSyntax
+            or ArgumentSyntax { Parent: ArgumentListSyntax { Parent: ObjectCreationExpressionSyntax } };
 
     private static bool EscapesLater(VariableDeclaratorSyntax declarator)
     {

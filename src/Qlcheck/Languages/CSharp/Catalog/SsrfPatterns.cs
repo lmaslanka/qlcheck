@@ -60,7 +60,11 @@ internal static class SsrfPatterns
         }
     }
 
-    private static IEnumerable<(SyntaxNode Node, ExpressionSyntax? Url)> UrlSinks(WalkContext ctx)
+    private static IEnumerable<(SyntaxNode Node, ExpressionSyntax? Url)> UrlSinks(WalkContext ctx) =>
+        CallSinks(ctx).Concat(RequestCreationSinks(ctx)).Concat(RequestUriAssignmentSinks(ctx));
+
+    // `WebRequest.Create(url)` and the HttpClient methods that take a URL or a request.
+    private static IEnumerable<(SyntaxNode Node, ExpressionSyntax? Url)> CallSinks(WalkContext ctx)
     {
         foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
         {
@@ -77,20 +81,27 @@ internal static class SsrfPatterns
                 continue;
             }
 
-            if (!HttpClientSinkMethods.Contains(methodName))
+            if (IsHttpClientSink(ctx, member, methodName))
             {
-                continue;
+                yield return (invocation, UrlArgument(invocation.ArgumentList, methodName));
             }
+        }
+    }
 
-            var receiverType = Symbols.TypeOf(ctx, member.Expression);
-            if (receiverType is null || !Symbols.DerivesFrom(receiverType, HttpClientTypeName))
-            {
-                continue;
-            }
-
-            yield return (invocation, UrlArgument(invocation.ArgumentList, methodName));
+    private static bool IsHttpClientSink(WalkContext ctx, MemberAccessExpressionSyntax member, string methodName)
+    {
+        if (!HttpClientSinkMethods.Contains(methodName))
+        {
+            return false;
         }
 
+        var receiverType = Symbols.TypeOf(ctx, member.Expression);
+        return receiverType is not null && Symbols.DerivesFrom(receiverType, HttpClientTypeName);
+    }
+
+    // `new HttpRequestMessage(method, url)`.
+    private static IEnumerable<(SyntaxNode Node, ExpressionSyntax? Url)> RequestCreationSinks(WalkContext ctx)
+    {
         foreach (var node in ctx.Nodes(SyntaxKind.ObjectCreationExpression))
         {
             if (node is ObjectCreationExpressionSyntax creation && Names.Creation(creation) == HttpRequestMessageTypeName)
@@ -98,7 +109,11 @@ internal static class SsrfPatterns
                 yield return (creation, RequestUriArgument(creation.ArgumentList));
             }
         }
+    }
 
+    // `request.RequestUri = url` on an HttpRequestMessage.
+    private static IEnumerable<(SyntaxNode Node, ExpressionSyntax? Url)> RequestUriAssignmentSinks(WalkContext ctx)
+    {
         foreach (var node in ctx.Nodes(SyntaxKind.SimpleAssignmentExpression))
         {
             if (node is not AssignmentExpressionSyntax assignment

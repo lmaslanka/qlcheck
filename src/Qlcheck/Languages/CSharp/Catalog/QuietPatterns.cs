@@ -574,27 +574,16 @@ internal static class QuietPatterns
         }
 
         var name = variable.Identifier.Text;
-        foreach (var child in method.DescendantNodes())
-        {
-            if (child is AssignmentExpressionSyntax assignment && Names.Simple(assignment.Left) == name)
-            {
-                return false;
-            }
-
-            if (child is PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax
-                && child.ToString().Contains(name, StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            if (child is ArgumentSyntax argument && IsRefOrOutWrite(argument, name))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !method.DescendantNodes().Any(child => IsWriteTo(child, name));
     }
+
+    private static bool IsWriteTo(SyntaxNode node, string name) => node switch
+    {
+        AssignmentExpressionSyntax assignment => Names.Simple(assignment.Left) == name,
+        PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax => node.ToString().Contains(name, StringComparison.Ordinal),
+        ArgumentSyntax argument => IsRefOrOutWrite(argument, name),
+        _ => false,
+    };
 
     private static bool IsRefOrOutWrite(ArgumentSyntax argument, string name)
     {

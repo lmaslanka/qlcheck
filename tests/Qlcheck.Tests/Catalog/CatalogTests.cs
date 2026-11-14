@@ -413,95 +413,105 @@ public class CatalogTests
         Assert.Equal("catch (InvalidOperationException)", lines[findings[0].Line - 1].Trim());
     }
 
+    // The regression report's Repo.cs: a repository call, no HTTP at all.
+    private const string SsrfRepoSource = """
+        namespace X;
+
+        using System.Threading.Tasks;
+
+        public interface IDocumentRepository
+        {
+            Task<string> GetAsync(long requisitionId, long documentId);
+        }
+
+        public sealed class GetDocumentQuery
+        {
+            private readonly IDocumentRepository repository;
+
+            public GetDocumentQuery(IDocumentRepository repository)
+            {
+                this.repository = repository;
+            }
+
+            public async Task<string> QueryAsync(long requisitionId, long documentId)
+            {
+                return await repository.GetAsync(requisitionId, documentId);
+            }
+        }
+
+        """;
+
+    // The regression report's Client.cs: two fixed URLs and one the caller supplies.
+    private const string SsrfClientSource = """
+        namespace X;
+
+        using System;
+        using System.Net.Http;
+        using System.Threading;
+        using System.Threading.Tasks;
+
+        public sealed class ClientOptions
+        {
+            public string BaseUrl { get; init; } = "https://control-plane.example";
+            public string ApplicationCode { get; init; } = "app";
+        }
+
+        public sealed class ControlClient
+        {
+            private readonly HttpClient httpClient;
+            private readonly ClientOptions options;
+
+            public ControlClient(HttpClient httpClient, ClientOptions options)
+            {
+                this.httpClient = httpClient;
+                this.options = options;
+                this.httpClient.BaseAddress = new Uri($"{options.BaseUrl.TrimEnd('/')}/", UriKind.Absolute);
+            }
+
+            public async Task<string> GetTenantAsync(Guid tenantId, CancellationToken cancellationToken)
+            {
+                return await httpClient.GetStringAsync(
+                    $"api/applications/{Uri.EscapeDataString(options.ApplicationCode)}/tenants/{tenantId:D}",
+                    cancellationToken);
+            }
+
+            public async Task<int> SendAsync(Guid tenantId, CancellationToken cancellationToken)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, $"api/tenants/{tenantId:D}/invitations");
+                using var response = await httpClient.SendAsync(request, cancellationToken);
+                return (int)response.StatusCode;
+            }
+
+            public async Task<string> UnsafeAsync(string userSuppliedUrl, CancellationToken cancellationToken)
+            {
+                return await httpClient.GetStringAsync(userSuppliedUrl, cancellationToken);
+            }
+        }
+
+        """;
+
     [Fact]
-    public void Ssrf_checks_match_the_regression_report_for_Repo_and_Client()
+    public void Ssrf_ignores_the_regression_reports_repository()
     {
-        const string RepoSource = """
-            namespace X;
+        Assert.Empty(Run("ssrf", SsrfRepoSource, "Repo.cs"));
+    }
 
-            using System.Threading.Tasks;
+    [Fact]
+    public void Ssrf_reports_only_the_caller_supplied_url_in_the_regression_reports_client()
+    {
+        var findings = Run("ssrf", SsrfClientSource, "Client.cs");
 
-            public interface IDocumentRepository
-            {
-                Task<string> GetAsync(long requisitionId, long documentId);
-            }
-
-            public sealed class GetDocumentQuery
-            {
-                private readonly IDocumentRepository repository;
-
-                public GetDocumentQuery(IDocumentRepository repository)
-                {
-                    this.repository = repository;
-                }
-
-                public async Task<string> QueryAsync(long requisitionId, long documentId)
-                {
-                    return await repository.GetAsync(requisitionId, documentId);
-                }
-            }
-
-            """;
-
-        const string ClientSource = """
-            namespace X;
-
-            using System;
-            using System.Net.Http;
-            using System.Threading;
-            using System.Threading.Tasks;
-
-            public sealed class ClientOptions
-            {
-                public string BaseUrl { get; init; } = "https://control-plane.example";
-                public string ApplicationCode { get; init; } = "app";
-            }
-
-            public sealed class ControlClient
-            {
-                private readonly HttpClient httpClient;
-                private readonly ClientOptions options;
-
-                public ControlClient(HttpClient httpClient, ClientOptions options)
-                {
-                    this.httpClient = httpClient;
-                    this.options = options;
-                    this.httpClient.BaseAddress = new Uri($"{options.BaseUrl.TrimEnd('/')}/", UriKind.Absolute);
-                }
-
-                public async Task<string> GetTenantAsync(Guid tenantId, CancellationToken cancellationToken)
-                {
-                    return await httpClient.GetStringAsync(
-                        $"api/applications/{Uri.EscapeDataString(options.ApplicationCode)}/tenants/{tenantId:D}",
-                        cancellationToken);
-                }
-
-                public async Task<int> SendAsync(Guid tenantId, CancellationToken cancellationToken)
-                {
-                    using var request = new HttpRequestMessage(HttpMethod.Post, $"api/tenants/{tenantId:D}/invitations");
-                    using var response = await httpClient.SendAsync(request, cancellationToken);
-                    return (int)response.StatusCode;
-                }
-
-                public async Task<string> UnsafeAsync(string userSuppliedUrl, CancellationToken cancellationToken)
-                {
-                    return await httpClient.GetStringAsync(userSuppliedUrl, cancellationToken);
-                }
-            }
-
-            """;
-
-        Assert.Empty(Run("ssrf", RepoSource, "Repo.cs"));
-
-        var ssrfFindings = Run("ssrf", ClientSource, "Client.cs");
-        Assert.Single(ssrfFindings);
-
-        var clientLines = ClientSource.Replace("\r\n", "\n").Split('\n');
+        Assert.Single(findings);
+        var lines = SsrfClientSource.Replace("\r\n", "\n").Split('\n');
         Assert.Equal(
             "return await httpClient.GetStringAsync(userSuppliedUrl, cancellationToken);",
-            clientLines[ssrfFindings[0].Line - 1].Trim());
+            lines[findings[0].Line - 1].Trim());
+    }
 
-        Assert.Empty(Run("ssrf-traversal", ClientSource, "Client.cs"));
+    [Fact]
+    public void Ssrf_traversal_ignores_the_regression_reports_client()
+    {
+        Assert.Empty(Run("ssrf-traversal", SsrfClientSource, "Client.cs"));
     }
 
     [Fact]
