@@ -49,6 +49,3 @@ public static class Sources
         return segments.Contains("bin") || segments.Contains("obj");
     }
 }
-
-/// <summary>A parsed C# source file, identified by its path relative to the repo root.</summary>
-public sealed record CSharpFile(string RelativePath, CompilationUnitSyntax Root);

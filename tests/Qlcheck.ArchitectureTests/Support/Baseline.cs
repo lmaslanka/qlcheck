@@ -24,7 +24,7 @@ public static class Baseline
     /// When set, the current violations of every rule are written to this folder (never into Baseline/). A
     /// human can use the output to review a baseline change; nothing is written back automatically.
     /// </summary>
-    public const string DumpDirectoryVariable = "ARCH_BASELINE_DUMP_DIR";
+    private const string DumpDirectoryVariable = "ARCH_BASELINE_DUMP_DIR";
 
     public static void Check(Rule rule, IEnumerable<string> violations)
     {

@@ -1,4 +1,3 @@
-global using Qlcheck;
 global using Qlcheck.Languages.CSharp;
 global using Qlcheck.Languages.CSharp.Checks.Coverage;
 global using Qlcheck.Run;

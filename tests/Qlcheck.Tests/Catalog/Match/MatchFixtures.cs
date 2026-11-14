@@ -4,9 +4,9 @@ namespace Qlcheck.Tests;
 
 internal static class MatchFixtures
 {
-    public const string Id = "test-id";
+    internal const string Id = "test-id";
 
-    public static WalkContext Context(string source, string id = Id, string path = "Repo.cs")
+    internal static WalkContext Context(string source, string id = Id, string path = "Repo.cs")
     {
         var file = new SourceFile(path, source);
         var tree = CSharpTrees.Parse(file);

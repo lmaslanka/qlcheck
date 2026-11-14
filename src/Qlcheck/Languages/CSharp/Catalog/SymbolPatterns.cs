@@ -890,31 +890,22 @@ internal static class SymbolPatterns
         SyntaxNode child = member;
         for (var parent = member.Parent; parent is not null; child = parent, parent = parent.Parent)
         {
-            bool guarded;
-            switch (parent)
+            var guarded = parent switch
             {
-                case ConditionalExpressionSyntax conditional when child == conditional.WhenTrue:
-                    guarded = IsNullGuard(conditional.Condition.ToString(), baseText);
-                    break;
-                case ConditionalExpressionSyntax conditional when child == conditional.WhenFalse:
-                    guarded = IsNullDenial(conditional.Condition.ToString(), baseText);
-                    break;
-                case IfStatementSyntax ifStatement when child == ifStatement.Statement:
-                    guarded = IsNullGuard(ifStatement.Condition.ToString(), baseText);
-                    break;
-                case IfStatementSyntax ifStatement when child == ifStatement.Else:
-                    guarded = IsNullDenial(ifStatement.Condition.ToString(), baseText);
-                    break;
-                case BinaryExpressionSyntax { RawKind: (int)SyntaxKind.LogicalAndExpression } andExpr when child == andExpr.Right:
-                    guarded = IsNullGuard(andExpr.Left.ToString(), baseText);
-                    break;
-                case BinaryExpressionSyntax { RawKind: (int)SyntaxKind.LogicalOrExpression } orExpr when child == orExpr.Right:
-                    guarded = IsNullDenial(orExpr.Left.ToString(), baseText);
-                    break;
-                default:
-                    guarded = false;
-                    break;
-            }
+                ConditionalExpressionSyntax conditional when child == conditional.WhenTrue =>
+                    IsNullGuard(conditional.Condition.ToString(), baseText),
+                ConditionalExpressionSyntax conditional when child == conditional.WhenFalse =>
+                    IsNullDenial(conditional.Condition.ToString(), baseText),
+                IfStatementSyntax ifStatement when child == ifStatement.Statement =>
+                    IsNullGuard(ifStatement.Condition.ToString(), baseText),
+                IfStatementSyntax ifStatement when child == ifStatement.Else =>
+                    IsNullDenial(ifStatement.Condition.ToString(), baseText),
+                BinaryExpressionSyntax { RawKind: (int)SyntaxKind.LogicalAndExpression } andExpr when child == andExpr.Right =>
+                    IsNullGuard(andExpr.Left.ToString(), baseText),
+                BinaryExpressionSyntax { RawKind: (int)SyntaxKind.LogicalOrExpression } orExpr when child == orExpr.Right =>
+                    IsNullDenial(orExpr.Left.ToString(), baseText),
+                _ => false,
+            };
 
             if (guarded)
             {

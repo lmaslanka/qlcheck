@@ -8,6 +8,10 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   recorded. `magic-literal` 120, `unchanged-is-const` 95, `dispose-created` 68, `string-concat` 36; the other 62 are
   in the tables below, re-mapped to their current lines. Plans 10–12 removed nothing from the tables; new since the
   plan was written: `prefer-linq` at `CheckRunTests.cs:172` and the six `magic-literal-shared` sites.
+- **Step 2, mechanical fixes:** 381 → 365. Nine unused usings removed (the test ones repeated a `global using`;
+  `global using Qlcheck;` was redundant inside `namespace Qlcheck.Tests`), the nested ternary and the `switch` statement
+  became switch expressions, `CSharpFile` moved to its own file, `Baseline.DumpDirectoryVariable` became private and
+  `MatchFixtures`' members internal.
 
 ## Goal
 

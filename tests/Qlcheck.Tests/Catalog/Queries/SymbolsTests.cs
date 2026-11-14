@@ -1,7 +1,5 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Qlcheck.Languages.CSharp;
 using Qlcheck.Languages.CSharp.Catalog;
 using Qlcheck.Languages.CSharp.Catalog.Queries;
 

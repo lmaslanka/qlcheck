@@ -1,6 +1,4 @@
 using System.Globalization;
-using Qlcheck.Run;
-using Qlcheck.Scan;
 
 namespace Qlcheck.Tests;
 

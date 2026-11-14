@@ -712,7 +712,12 @@ internal static class StylePatterns
 
     private static bool ComparesBoolLiteral(WalkContext ctx, BinaryExpressionSyntax binary)
     {
-        ExpressionSyntax? other = IsBool(binary.Left) ? binary.Right : IsBool(binary.Right) ? binary.Left : null;
+        ExpressionSyntax? other = (IsBool(binary.Left), IsBool(binary.Right)) switch
+        {
+            (true, _) => binary.Right,
+            (_, true) => binary.Left,
+            _ => null,
+        };
         if (other is null)
         {
             return false;

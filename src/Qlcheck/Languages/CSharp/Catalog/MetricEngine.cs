@@ -1,6 +1,4 @@
 // Copyright (c) qlcheck contributors.
-using Microsoft.CodeAnalysis.CSharp;
-
 namespace Qlcheck.Languages.CSharp.Catalog;
 
 internal static class MetricEngine

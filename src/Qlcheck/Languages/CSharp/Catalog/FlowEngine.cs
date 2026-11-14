@@ -1,5 +1,4 @@
 // Copyright (c) qlcheck contributors.
-using Microsoft.CodeAnalysis.CSharp;
 using Qlcheck.Languages.CSharp.Catalog.Dataflow;
 
 namespace Qlcheck.Languages.CSharp.Catalog;

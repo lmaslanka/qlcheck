@@ -1,6 +1,5 @@
 using Qlcheck.Languages;
 using Qlcheck.Languages.CSharp.Catalog;
-using Qlcheck.Languages.CSharp.Checks.Coverage;
 
 namespace Qlcheck.Tests;
 
