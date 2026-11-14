@@ -38,17 +38,8 @@ internal static class MetricMatch
         }
     }
 
-    private static void Cyclomatic(WalkContext ctx, string id)
-    {
-        foreach (var node in MetricScores.Methods(ctx))
-        {
-            var score = MetricScores.Cyclomatic(node);
-            if (score > Thresholds.MethodComplexity)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
+    private static void Cyclomatic(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, MetricScores.Methods(ctx), MetricScores.Cyclomatic, Thresholds.MethodComplexity);
 
     private static void Cognitive(WalkContext ctx, string id)
     {
@@ -65,29 +56,11 @@ internal static class MetricMatch
         }
     }
 
-    private static void Nesting(WalkContext ctx, string id)
-    {
-        foreach (var node in MetricScores.Methods(ctx))
-        {
-            var score = MetricScores.Nesting(node);
-            if (score > Thresholds.NestingDepth)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
+    private static void Nesting(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, MetricScores.Methods(ctx), MetricScores.Nesting, Thresholds.NestingDepth);
 
-    private static void Parameters(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
-        {
-            var score = Shapes.ParameterCount(node);
-            if (score > Thresholds.TooManyParameters)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
+    private static void Parameters(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, ctx.Nodes(SyntaxKind.MethodDeclaration), Shapes.ParameterCount, Thresholds.TooManyParameters);
 
     private static void FileLength(WalkContext ctx, string id)
     {
@@ -98,59 +71,23 @@ internal static class MetricMatch
         }
     }
 
-    private static void FunctionLength(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
-        {
-            var score = Shapes.LineSpan(node);
-            if (score > Thresholds.FunctionLength)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
+    private static void FunctionLength(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, ctx.Nodes(SyntaxKind.MethodDeclaration), Shapes.LineSpan, Thresholds.FunctionLength);
 
-    private static void Inheritance(WalkContext ctx, string id)
-    {
-        foreach (var node in MetricScores.Types(ctx))
-        {
-            var score = Symbols.InheritanceDepth(ctx, node);
-            if (score > Thresholds.InheritanceDepth)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
+    private static void Inheritance(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, MetricScores.Types(ctx), node => Symbols.InheritanceDepth(ctx, node), Thresholds.InheritanceDepth);
 
-    private static void Coupling(WalkContext ctx, string id)
-    {
-        foreach (var node in MetricScores.Types(ctx))
-        {
-            var score = MetricScores.Coupling(node);
-            if (score > Thresholds.ClassCoupling)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
+    private static void Coupling(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, MetricScores.Types(ctx), MetricScores.Coupling, Thresholds.ClassCoupling);
 
     private static void Arity(WalkContext ctx, string id)
     {
-        ReportTypeArity(ctx, id);
-        ReportMethodArity(ctx, id);
+        ReportOver(ctx, id, MetricScores.Types(ctx), TypeArity, Thresholds.TypeArity);
+        ReportOver(ctx, id, ctx.Nodes(SyntaxKind.MethodDeclaration), MethodArity, Thresholds.MethodArity);
     }
 
-    private static void CaseLength(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.SwitchSection))
-        {
-            var score = Shapes.LineSpan(node);
-            if (score > Thresholds.CaseLength)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
+    private static void CaseLength(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, ctx.Nodes(SyntaxKind.SwitchSection), Shapes.LineSpan, Thresholds.CaseLength);
 
     private static void Expression(WalkContext ctx, string id)
     {
@@ -160,65 +97,31 @@ internal static class MetricMatch
         }
     }
 
-    private static void SwitchCases(WalkContext ctx, string id)
+    private static void SwitchCases(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, ctx.Nodes(SyntaxKind.SwitchStatement), SectionCount, Thresholds.SwitchCases);
+
+    private static void Logs(WalkContext ctx, string id) =>
+        ReportOver(ctx, id, ctx.Nodes(SyntaxKind.MethodDeclaration), MetricScores.LogCalls, Thresholds.TooManyLogs);
+
+    private static int TypeArity(SyntaxNode node) =>
+        node is TypeDeclarationSyntax { TypeParameterList: { } list } ? list.Parameters.Count : 0;
+
+    private static int MethodArity(SyntaxNode node) =>
+        node is MethodDeclarationSyntax { TypeParameterList: { } list } ? list.Parameters.Count : 0;
+
+    private static int SectionCount(SyntaxNode node) =>
+        node is SwitchStatementSyntax statement ? statement.Sections.Count : 0;
+
+    // Reports every node whose score is over the threshold, with the score as the detail.
+    private static void ReportOver(
+        WalkContext ctx, string id, IEnumerable<SyntaxNode> nodes, Func<SyntaxNode, int> score, int threshold)
     {
-        foreach (var node in ctx.Nodes(SyntaxKind.SwitchStatement))
+        foreach (var node in nodes)
         {
-            if (node is not SwitchStatementSyntax statement)
+            var value = score(node);
+            if (value > threshold)
             {
-                continue;
-            }
-
-            var score = statement.Sections.Count;
-            if (score > Thresholds.SwitchCases)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
-
-    private static void Logs(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
-        {
-            var score = MetricScores.LogCalls(node);
-            if (score > Thresholds.TooManyLogs)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
-
-    private static void ReportTypeArity(WalkContext ctx, string id)
-    {
-        foreach (var node in MetricScores.Types(ctx))
-        {
-            if (node is not TypeDeclarationSyntax type || type.TypeParameterList is null)
-            {
-                continue;
-            }
-
-            var score = type.TypeParameterList.Parameters.Count;
-            if (score > Thresholds.TypeArity)
-            {
-                ctx.Report(id, node, Detail(score));
-            }
-        }
-    }
-
-    private static void ReportMethodArity(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
-        {
-            if (node is not MethodDeclarationSyntax method || method.TypeParameterList is null)
-            {
-                continue;
-            }
-
-            var score = method.TypeParameterList.Parameters.Count;
-            if (score > Thresholds.MethodArity)
-            {
-                ctx.Report(id, node, Detail(score));
+                ctx.Report(id, node, Detail(value));
             }
         }
     }

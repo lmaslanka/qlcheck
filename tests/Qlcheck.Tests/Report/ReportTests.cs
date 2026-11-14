@@ -79,10 +79,11 @@ public class ReportTests
         Assert.Contains("2.50 s", stdout.ToString());
     }
 
-    [Fact]
-    public void Write_serializes_coverage_with_a_source_snippet()
+    [Theory]
+    [InlineData("line one\nline two\nline three\n")]
+    [InlineData("line one\nline two")]
+    public void Write_serializes_coverage_with_a_source_snippet_with_or_without_a_trailing_newline(string source)
     {
-        var source = "line one\nline two\nline three\n";
         var loaded = new List<SourceScan.LoadedSource> { new("/repo/Repo.cs", new SourceFile("Repo.cs", source)) };
         var coverage = new List<CoverageFile> { new("Repo.cs", false, [new CoverageMethod("M", [2])]) };
         var stdout = new StringWriter();
@@ -101,18 +102,5 @@ public class ReportTests
         ReportWriter.Write(Options(), [], [], new RunResult([], coverage), [], TimeSpan.Zero, stdout);
 
         Assert.Contains("\"text\": \"1|\"", stdout.ToString());
-    }
-
-    [Fact]
-    public void Write_serializes_coverage_for_the_last_line_without_a_trailing_newline()
-    {
-        var source = "line one\nline two";
-        var loaded = new List<SourceScan.LoadedSource> { new("/repo/Repo.cs", new SourceFile("Repo.cs", source)) };
-        var coverage = new List<CoverageFile> { new("Repo.cs", false, [new CoverageMethod("M", [2])]) };
-        var stdout = new StringWriter();
-
-        ReportWriter.Write(Options(), loaded, [], new RunResult([], coverage), [], TimeSpan.Zero, stdout);
-
-        Assert.Contains("line two", stdout.ToString());
     }
 }

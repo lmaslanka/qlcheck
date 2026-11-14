@@ -16,6 +16,13 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   `HttpRequestMessage` creations, `RequestUri` assignments). `ListInPublicApi`, `EscapesOwnership` and
   `LiteralNeverWritten` each lost a predicate to a helper; `CheckDiscoveryTests` became a theory; the SSRF regression
   test became three tests over two shared sources.
+- **Step 4, duplication:** 358 → 337. `MetricMatch`'s per-node metrics share one `ReportOver(nodes, score,
+  threshold)`, which also absorbed `ReportTypeArity`/`ReportMethodArity`; `InvokeMatch.Report` and `MemberMatch.Report`
+  delegate to a new `NamedNodeMatch`; `NoBlockingAsyncFunction` and `ReportHashAlgorithmComputeHash` share
+  `ReportCallsOnReceiver`, kept apart from `ReportCallsNamed` because it matches the receiver's type, not the resolved
+  method's. Tests: `CatalogTests` uses `RepoPaths.Root`, the two coverage-snippet tests became one theory and
+  `DisableFilesTests` gained `LoadPair`. Five large-group Findings went with the merged code (`magic-literal`,
+  `unchanged-is-const` 2 each, `dispose-created` 1).
 
 ## Goal
 

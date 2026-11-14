@@ -23,8 +23,6 @@ public class CatalogTests
 
     private const string RulesFile = "rules.txt";
 
-    private const string SolutionName = "Qlcheck.slnx";
-
     private const string FixtureFile = "fixtures.json";
 
     private const string FixturesCompileBaseline = "FixturesCompile.txt";
@@ -590,9 +588,9 @@ public class CatalogTests
         && HandlerBuilders.Contains(member.Name.Identifier.ValueText)
         && invocation.ArgumentList.Arguments.Count == HandlerArgument + 1;
 
-    private static string EngineDir() => Path.Combine(RepoRoot(), "src", "Qlcheck", "Languages", "CSharp", "Catalog");
+    private static string EngineDir() => Path.Combine(RepoPaths.Root(), "src", "Qlcheck", "Languages", "CSharp", "Catalog");
 
-    private static string CatalogDir() => Path.Combine(RepoRoot(), "tests", "Qlcheck.Tests", "Catalog");
+    private static string CatalogDir() => Path.Combine(RepoPaths.Root(), "tests", "Qlcheck.Tests", "Catalog");
 
     private static Dictionary<string, Fixture> LoadFixtures()
     {
@@ -609,19 +607,8 @@ public class CatalogTests
 
     private static string? FindRules()
     {
-        var candidate = Path.Combine(Directory.GetParent(RepoRoot())!.FullName, RulesFile);
+        var candidate = Path.Combine(Directory.GetParent(RepoPaths.Root())!.FullName, RulesFile);
         return File.Exists(candidate) ? candidate : null;
-    }
-
-    private static string RepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, SolutionName)))
-        {
-            dir = dir.Parent;
-        }
-
-        return dir?.FullName ?? throw new InvalidOperationException("Repo root was not found.");
     }
 
     private static string WriteTemp(string text)

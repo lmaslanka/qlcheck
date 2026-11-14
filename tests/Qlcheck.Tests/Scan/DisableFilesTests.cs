@@ -36,10 +36,8 @@ public sealed class DisableFilesTests : IDisposable
     public void Subfolder_file_disables_a_check_only_below_its_folder()
     {
         Write("tests/" + DisableFile, "magic-literal\n");
-        var test = Path.Combine(_repo, "tests/AppTests.cs");
-        var app = Path.Combine(_repo, "src/App.cs");
 
-        var files = DisableFiles.Load([_repo], [test, app]);
+        var (files, test, app) = LoadPair("tests/AppTests.cs", "src/App.cs");
 
         Assert.True(files.IsDisabled(MagicLiteral, test));
         Assert.False(files.IsDisabled(MagicLiteral, app));
@@ -52,10 +50,8 @@ public sealed class DisableFilesTests : IDisposable
     {
         Write(DisableFile, "file-length\n");
         Write("src/core/" + DisableFile, "!file-length\n");
-        var core = Path.Combine(_repo, "src/core/Engine.cs");
-        var app = Path.Combine(_repo, "src/App.cs");
 
-        var files = DisableFiles.Load([_repo], [core, app]);
+        var (files, core, app) = LoadPair("src/core/Engine.cs", "src/App.cs");
 
         Assert.False(files.IsDisabled(FileLength, core));
         Assert.True(files.IsDisabled(FileLength, app));
@@ -111,6 +107,14 @@ public sealed class DisableFilesTests : IDisposable
 
         Assert.False(files.IsDisabled(MagicLiteral, app));
         Assert.Empty(files.Entries);
+    }
+
+    // Loads the disable files for two repo-relative files, scanning from the repo root; returns their full paths too.
+    private (DisableFiles Files, string First, string Second) LoadPair(string first, string second)
+    {
+        var firstPath = Path.Combine(_repo, first);
+        var secondPath = Path.Combine(_repo, second);
+        return (DisableFiles.Load([_repo], [firstPath, secondPath]), firstPath, secondPath);
     }
 
     private void Write(string relative, string text)

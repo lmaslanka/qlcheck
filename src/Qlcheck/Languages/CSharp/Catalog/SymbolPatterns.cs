@@ -128,6 +128,21 @@ internal static class SymbolPatterns
         }
     }
 
+    // `receiver.methodName(...)` where the receiver's own type derives from receiverTypeName. Unlike
+    // ReportCallsNamed this needs only the receiver's type, not the resolved method.
+    private static void ReportCallsOnReceiver(WalkContext ctx, string id, string methodName, string receiverTypeName)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
+        {
+            if (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member } invocation
+                && member.Name.Identifier.Text == methodName
+                && Symbols.DerivesFrom(Symbols.TypeOf(ctx, member.Expression), receiverTypeName))
+            {
+                ctx.Report(id, invocation);
+            }
+        }
+    }
+
     private const string ExitMethodName = "Exit";
 
     private const string EnvironmentTypeName = "Environment";
@@ -778,23 +793,8 @@ internal static class SymbolPatterns
 
     private const string TaskTypeName = "Task";
 
-    public static void NoBlockingAsyncFunction(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
-        {
-            if (node is not InvocationExpressionSyntax invocation
-                || invocation.Expression is not MemberAccessExpressionSyntax member
-                || member.Name.Identifier.Text != WaitMethodName)
-            {
-                continue;
-            }
-
-            if (Symbols.DerivesFrom(Symbols.TypeOf(ctx, member.Expression), TaskTypeName))
-            {
-                ctx.Report(id, invocation);
-            }
-        }
-    }
+    public static void NoBlockingAsyncFunction(WalkContext ctx, string id) =>
+        ReportCallsOnReceiver(ctx, id, WaitMethodName, TaskTypeName);
 
     private const string SendAsyncMethodName = "SendAsync";
 
@@ -960,23 +960,8 @@ internal static class SymbolPatterns
 
     private const string HashAlgorithmTypeName = "HashAlgorithm";
 
-    private static void ReportHashAlgorithmComputeHash(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
-        {
-            if (node is not InvocationExpressionSyntax invocation
-                || invocation.Expression is not MemberAccessExpressionSyntax member
-                || member.Name.Identifier.Text != ComputeHashMethodName)
-            {
-                continue;
-            }
-
-            if (Symbols.DerivesFrom(Symbols.TypeOf(ctx, member.Expression), HashAlgorithmTypeName))
-            {
-                ctx.Report(id, invocation);
-            }
-        }
-    }
+    private static void ReportHashAlgorithmComputeHash(WalkContext ctx, string id) =>
+        ReportCallsOnReceiver(ctx, id, ComputeHashMethodName, HashAlgorithmTypeName);
 
     public static void NoPlaintextPassword(WalkContext ctx, string id) => ReportHashAlgorithmComputeHash(ctx, id);
 

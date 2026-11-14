@@ -6,23 +6,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 
 internal static class MemberMatch
 {
-    public static void Report(WalkContext ctx, string id, string member, string? type)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.SimpleMemberAccessExpression))
-        {
-            if (!Same(Names.Member(node), member))
-            {
-                continue;
-            }
-
-            if (type is not null && !Same(Names.MemberType(node), type))
-            {
-                continue;
-            }
-
-            ctx.Report(id, node);
-        }
-    }
+    public static void Report(WalkContext ctx, string id, string member, string? type) =>
+        NamedNodeMatch.Report(ctx, id, SyntaxKind.SimpleMemberAccessExpression, (Names.Member, member), (Names.MemberType, type));
 
     public static void Any(WalkContext ctx, string id, string[] members)
     {
@@ -31,7 +16,4 @@ internal static class MemberMatch
             Report(ctx, id, member, null);
         }
     }
-
-    private static bool Same(string left, string right) =>
-        string.Equals(left, right, StringComparison.Ordinal);
 }
