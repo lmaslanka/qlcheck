@@ -23,6 +23,13 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   method's. Tests: `CatalogTests` uses `RepoPaths.Root`, the two coverage-snippet tests became one theory and
   `DisableFilesTests` gained `LoadPair`. Five large-group Findings went with the merged code (`magic-literal`,
   `unchanged-is-const` 2 each, `dispose-created` 1).
+- **Step 5, file length:** 337 → 334, no file over 1,000 lines. `Patterns.cs` 1,118 → 822 (`ExceptionPatterns`,
+  `TestPatterns`), `SymbolPatterns.cs` 1,062 → 675 (`LogPatterns`, `AssertPatterns`), and `PatternsTests.cs`
+  1,963 → 370, its tests moved to one file per class under test (`SymbolPatternsTests`, `ExceptionPatternsTests`,
+  `LogPatternsTests`, `AssertPatternsTests`, `TestPatternsTests`, and the existing `ResourcePatternsTests`). Shared
+  helpers the splits needed: `KindMatch.Where` (replacing the identical private `Report(kind, match)` in `Patterns` and
+  `StylePatterns`), `Shapes.HasAttribute`, `Symbols.IsCallNamed` and `TestPatterns.HasTestAttribute`. The line
+  references in the dated `docs/fixes/` notes were already stale and are left as written.
 
 ## Goal
 
