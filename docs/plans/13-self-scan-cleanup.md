@@ -1,6 +1,13 @@
 # Plan 13: self-scan cleanup
 
-Status: Agreed 2026-11-03 · Depends on: 10, 11, 12
+Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
+
+## Progress
+
+- **Step 1, baseline** (2026-11-14, branch `self-scan-cleanup`): 381 Findings after plans 10–12, the count plan 12
+  recorded. `magic-literal` 120, `unchanged-is-const` 95, `dispose-created` 68, `string-concat` 36; the other 62 are
+  in the tables below, re-mapped to their current lines. Plans 10–12 removed nothing from the tables; new since the
+  plan was written: `prefer-linq` at `CheckRunTests.cs:172` and the six `magic-literal-shared` sites.
 
 ## Goal
 
@@ -10,7 +17,7 @@ deliberate. None has been fixed. Plans 10–12 change the checker, so this plan 
 1. Fix the valid Findings in qlcheck's own code.
 2. Suppress the deliberate ones with a dated suppression comment and a reason, so the self-scan stops repeating them.
 3. Move the coverage cache out of the shared temp folder.
-4. Triage the four large groups that nobody has reviewed: `magic-literal` (131), `unchanged-is-const` (95),
+4. Triage the four large groups that nobody has reviewed: `magic-literal` (120 after plan 12), `unchanged-is-const` (95),
    `dispose-created` (68) and `string-concat` (36), all of them in `tests/`. Fix the real ones, and write the checker
    bugs found there up as plan 14 candidates.
 
@@ -34,19 +41,19 @@ Acceptance:
 | Finding | Where | Fix |
 |---|---|---|
 | `unused-using` ×3 | `FlowEngine.cs:2`, `TaintEngine.cs:3`, `MetricEngine.cs:2` | Remove. Plan 09's review confirmed the build passes without them. |
-| `unused-using` ×6 | `SuppressionsTests.cs:1-2`, `SymbolsTests.cs:2,4`, `CSharpLanguageTests.cs:3`, `GlobalUsings.cs:1` | Most repeat a `global using`. Confirm each by building, then remove. |
+| `unused-using` ×6 | `SuppressionsTests.cs:2-3`, `SymbolsTests.cs:2,4`, `CSharpLanguageTests.cs:3`, `GlobalUsings.cs:1` | Most repeat a `global using`. Confirm each by building, then remove. |
 | `method-complexity`/`cognitive-complexity` | `SsrfPatterns.cs:63` `UrlSinks` (18/17) | Split into one method per kind of sink. |
-| `method-complexity` | `Patterns.cs:263`, `:868`, `QuietPatterns.cs:570` (11–12), `CheckDiscoveryTests.cs:9` (15) | Extract a guard or a helper each. |
-| `file-length` | `Patterns.cs` (1,176), `SymbolPatterns.cs` (1,085), `PatternsTests.cs` (1,996) | Split by theme into separate classes (for example `TestPatterns`, `NamingPatterns`), with tests split to match. |
-| `function-length` | `CatalogTests.cs:420` (90 lines) | Split the test. |
-| `no-nested-ternary` | `StylePatterns.cs:747` | A switch expression or an `if`. |
-| `switch-pattern` | `SymbolPatterns.cs:893` | A switch expression. |
+| `method-complexity` | `Patterns.cs:253`, `:828`, `QuietPatterns.cs:557` (11–12), `CheckDiscoveryTests.cs:9` (15) | Extract a guard or a helper each. |
+| `file-length` | `Patterns.cs` (1,118), `SymbolPatterns.cs` (1,086), `PatternsTests.cs` (1,963) | Split by theme into separate classes (for example `TestPatterns`, `NamingPatterns`), with tests split to match. |
+| `function-length` | `CatalogTests.cs:416` (90 lines) | Split the test. |
+| `no-nested-ternary` | `StylePatterns.cs:715` | A switch expression or an `if`. |
+| `switch-pattern` | `SymbolPatterns.cs:894` | A switch expression. |
 | `duplicate-code` | `MetricMatch.cs:196`/`213` (`ReportTypeArity`, `ReportMethodArity`); `ReportTests.cs:86`/`110`; `DisableFilesTests.cs:40`/`56` | Extract a shared method each. |
-| `identical-method` | `InvokeMatch.Report`/`MemberMatch.Report`; 4× `MetricMatch`; `SymbolPatterns.cs:782`/`973`; `CatalogTests.RepoRoot`/`RepoPaths.Root` | Exact copies: one calls the other. Renamed copies: one shared method that takes the differences. |
-| `prefer-linq` | `MetricScores.cs:103`, `:116`, and any others plan 10 still reports | Follow plan 10's advice (`UnionWith`/`AddRange`). |
+| `identical-method` | `InvokeMatch.Report`/`MemberMatch.Report`; 4× `MetricMatch` (`Parameters`, `FunctionLength`, `CaseLength`, `Logs`); `SymbolPatterns.cs:783`/`974`; `CatalogTests.RepoRoot`/`RepoPaths.Root` | Exact copies: one calls the other. Renamed copies: one shared method that takes the differences. |
+| `prefer-linq` | `MetricScores.cs:103`, `:116`, `CheckRunTests.cs:172` | Follow plan 10's advice (`UnionWith`/`AddRange`). |
 | `one-type-per-file` | `ArchitectureTests/Support/Sources.cs:54` | Move `CSharpFile` to its own file. |
-| `no-public-const`/`no-public-field`/`member-not-more-visible` | `Baseline.cs:26`, `MatchFixtures.cs:7` | Make the members internal or private where nothing outside needs them. |
-| `magic-literal-shared` | Whatever plan 10 leaves | Use or extract the const. |
+| `no-public-const`/`no-public-field`/`member-not-more-visible` | `Baseline.cs:27`, `MatchFixtures.cs:7` | Make the members internal or private where nothing outside needs them. |
+| `magic-literal-shared` | `"<Project></Project>"` in `CatalogRunTests.cs:15`/`ProjectReferencesTests.cs:198`; `".cs"` in `IgnoreTreeTests.cs:70`/`SourceScanTests.cs:20`; `"coverage"` in `CSharpLanguageTests.cs:20` (`CoverageCheck.CheckId`); `"magic-literal"` in `QlcheckAppTests.cs:118` (`MagicLiteral`) | Use or extract the const. |
 
 ### Suppress (deliberate)
 
