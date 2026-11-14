@@ -35,7 +35,7 @@ public sealed class DisableFilesTests : IDisposable
     [Fact]
     public void Subfolder_file_disables_a_check_only_below_its_folder()
     {
-        Write("tests/" + DisableFile, "magic-literal\n");
+        Write($"tests/{DisableFile}", "magic-literal\n");
 
         var (files, test, app) = LoadPair("tests/AppTests.cs", "src/App.cs");
 
@@ -49,7 +49,7 @@ public sealed class DisableFilesTests : IDisposable
     public void Bang_turns_a_check_back_on_below_its_folder()
     {
         Write(DisableFile, "file-length\n");
-        Write("src/core/" + DisableFile, "!file-length\n");
+        Write($"src/core/{DisableFile}", "!file-length\n");
 
         var (files, core, app) = LoadPair("src/core/Engine.cs", "src/App.cs");
 

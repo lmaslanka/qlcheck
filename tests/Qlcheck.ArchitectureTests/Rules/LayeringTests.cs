@@ -122,7 +122,7 @@ public sealed class LayeringTests
         from file in Sources.Under(folder)
         from name in Sources.UsingNames(file)
         from prefix in forbiddenPrefixes
-        where name == prefix || name.StartsWith(prefix + ".", System.StringComparison.Ordinal)
+        where name == prefix || name.StartsWith($"{prefix}.", System.StringComparison.Ordinal)
         select $"{file.RelativePath} -> using {name};";
 
     private static readonly string[] SanctionedProcessFiles =

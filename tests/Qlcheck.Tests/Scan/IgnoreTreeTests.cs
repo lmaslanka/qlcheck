@@ -28,7 +28,7 @@ public sealed class IgnoreTreeTests : IDisposable
     public void Patterns_are_relative_to_the_folder_of_their_file()
     {
         MakeGitRepository();
-        Write("src/" + IgnoreFile, "/gen/\n");
+        Write($"src/{IgnoreFile}", "/gen/\n");
         Write("src/gen/Parser.cs", Source);
         Write("gen/Tool.cs", Source);
 
@@ -40,7 +40,7 @@ public sealed class IgnoreTreeTests : IDisposable
     {
         MakeGitRepository();
         Write(IgnoreFile, "*.g.cs\n");
-        Write("src/" + IgnoreFile, "!Keep.g.cs\n");
+        Write($"src/{IgnoreFile}", "!Keep.g.cs\n");
         Write("src/Keep.g.cs", Source);
         Write("src/Drop.g.cs", Source);
         Write("Other.g.cs", Source);

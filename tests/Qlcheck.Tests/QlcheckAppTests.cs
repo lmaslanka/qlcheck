@@ -390,7 +390,7 @@ public sealed class QlcheckAppTests : IDisposable
     {
         Write("src/Dirty.cs", Dirty);
         Write("tests/Dirty.cs", Dirty);
-        Write("tests/" + DisableFileName, "magic-literal\n");
+        Write($"tests/{DisableFileName}", "magic-literal\n");
 
         var stdout = new StringWriter();
         QlcheckApp.Run([HumanFlag, _dir], stdout, new StringWriter());
@@ -417,7 +417,7 @@ public sealed class QlcheckAppTests : IDisposable
     public void Json_and_stats_list_disabled_checks_with_their_folder()
     {
         Write("tests/Dirty.cs", Dirty);
-        Write("tests/" + DisableFileName, "magic-literal\n");
+        Write($"tests/{DisableFileName}", "magic-literal\n");
 
         var json = new StringWriter();
         QlcheckApp.Run([_dir], json, new StringWriter());
