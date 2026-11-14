@@ -8,7 +8,7 @@ public class SuppressionsTests
 
     private static IReadOnlyList<Finding> Filter(string text, int line, string checkId = CheckId)
     {
-        var path = "Repo.cs";
+        const string path = "Repo.cs";
         var loaded = new List<SourceScan.LoadedSource>
         {
             new(path, new SourceFile(path, text)),
@@ -36,7 +36,7 @@ public class SuppressionsTests
     [Fact]
     public void Filter_keeps_a_finding_with_no_suppression_comment()
     {
-        var text = "var creds = new SigningCredentials();\n";
+        const string text = "var creds = new SigningCredentials();\n";
         Assert.Single(Filter(text, line: 1));
     }
 

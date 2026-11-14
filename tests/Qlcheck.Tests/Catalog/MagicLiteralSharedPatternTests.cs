@@ -59,13 +59,13 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Reports_literal_when_a_const_is_already_used_for_the_same_target()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { bool M(Order o) => o.Status == OrderStatus.Shipped; }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B { void M(Order o) => o.Status = "shipped"; }
@@ -83,13 +83,13 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Ignores_const_value_used_for_a_different_target()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { bool M(Order o) => o.Status == OrderStatus.Shipped; }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B { void M(Order o) => o.Note = "shipped"; }
@@ -102,13 +102,13 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Reports_same_literal_for_same_target_in_two_files()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { bool M(Order o) => o.Status == "open"; }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B { void M(Order o) => o.Status = "open"; }
@@ -127,13 +127,13 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Ignores_same_literal_for_different_targets()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { bool M(Order o) => o.Status == "open"; }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B { bool M(Door d) => d.State == "open"; }
@@ -146,7 +146,7 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Ignores_repeats_within_one_file()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A
@@ -163,13 +163,13 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Counts_excluded_files_but_reports_only_included_ones()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { bool M(Order o) => o.Status == "open"; }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B { void M(Order o) => o.Status = "open"; }
@@ -183,19 +183,19 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Matches_method_parameter_targets()
     {
-        var api = """
+        const string api = """
             namespace Sample
             {
                 class Config { public string Get(string key) => key; public string Other(string key) => key; }
             }
             """;
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { string M(Config c) => c.Get("timeout"); }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B { string M(Config c) => c.Get(key: "timeout"); string N(Config c) => c.Other("timeout"); }
@@ -210,13 +210,13 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Matches_indexer_targets()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { int M(System.Collections.Generic.Dictionary<string, int> d) => d["retries"]; }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B { void M(System.Collections.Generic.Dictionary<string, int> d) => d["retries"] = 3; }
@@ -229,7 +229,7 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Matches_pattern_and_case_targets_against_existing_const()
     {
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A
@@ -245,7 +245,7 @@ public class MagicLiteralSharedPatternTests
                 }
             }
             """;
-        var b = """
+        const string b = """
             namespace Sample
             {
                 class B
@@ -264,13 +264,13 @@ public class MagicLiteralSharedPatternTests
     [Fact]
     public void Matches_negative_numbers_as_one_value()
     {
-        var api = """
+        const string api = """
             namespace Sample
             {
                 class Box { public int Offset { get; set; } public const int Back = -5; }
             }
             """;
-        var a = """
+        const string a = """
             namespace Sample
             {
                 class A { bool M(Box b) => b.Offset == Box.Back; void N(Box b) => b.Offset = -5; }

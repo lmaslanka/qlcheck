@@ -16,7 +16,7 @@ public class OneTypePerFilePatternTests
     [Fact]
     public void Reports_second_top_level_type()
     {
-        var source = """
+        const string source = """
             class A { }
             record B { }
             """;
@@ -29,7 +29,7 @@ public class OneTypePerFilePatternTests
     [Fact]
     public void Ignores_nested_types()
     {
-        var source = """
+        const string source = """
             class A
             {
                 class Nested { }
@@ -43,7 +43,7 @@ public class OneTypePerFilePatternTests
     [Fact]
     public void Ignores_generated_files()
     {
-        var source = """
+        const string source = """
             class A { }
             record B { }
             """;
@@ -54,7 +54,7 @@ public class OneTypePerFilePatternTests
     [Fact]
     public void Ignores_partials_of_the_same_type()
     {
-        var source = """
+        const string source = """
             partial class A { }
             partial class A { }
             """;
@@ -65,7 +65,7 @@ public class OneTypePerFilePatternTests
     [Fact]
     public void Reports_struct_interface_and_enum()
     {
-        var source = """
+        const string source = """
             struct A { }
             interface I { }
             enum E { }

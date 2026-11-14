@@ -14,7 +14,7 @@ public class StringEmptyPatternTests
     [Fact]
     public void Reports_empty_string_literal()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "";
@@ -29,7 +29,7 @@ public class StringEmptyPatternTests
     [Fact]
     public void Skips_const_and_default_parameter()
     {
-        var source = """
+        const string source = """
             class C
             {
                 const string Name = "";
@@ -43,7 +43,7 @@ public class StringEmptyPatternTests
     [Fact]
     public void Skips_local_const()
     {
-        var source = """
+        const string source = """
             class C
             {
                 void M()
@@ -59,7 +59,7 @@ public class StringEmptyPatternTests
     [Fact]
     public void Skips_attribute_and_switch_case()
     {
-        var source = """
+        const string source = """
             class C
             {
                 [System.Obsolete("")]

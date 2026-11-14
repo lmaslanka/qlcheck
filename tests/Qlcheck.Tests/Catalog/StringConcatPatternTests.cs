@@ -16,7 +16,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_plus_with_string_literal()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string name) => "Hello " + name;
@@ -31,7 +31,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_one_finding_for_a_plus_chain()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string a, string b) => "x" + a + b;
@@ -45,7 +45,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Ignores_numeric_addition()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M() => 1 + 2;
@@ -58,7 +58,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Ignores_unknown_identifier_addition()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int a, int b) => a + b;
@@ -71,7 +71,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_string_concat_call()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string name) => string.Concat("Hello ", name);
@@ -84,7 +84,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Skips_sql_concatenation()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "NULLIF(" + column.SqlExpression + ", '') " + sqlDirection + " NULLS LAST";
@@ -97,7 +97,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Skips_const_concatenation()
     {
-        var source = """
+        const string source = """
             class C
             {
                 const string Name = "a" + "b";
@@ -110,7 +110,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Skips_sql_concatenation_via_concat_call()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string dir) => string.Concat("SELECT * FROM t WHERE x = ", dir);
@@ -123,7 +123,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Skips_sql_concatenation_starting_with_an_interpolated_segment()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string col, string suffix) => $"SELECT {col} " + suffix;
@@ -136,7 +136,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_parenthesized_concatenation()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string a) => ("x" + a);
@@ -149,7 +149,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_concatenation_with_a_parenthesized_operand()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string name) => ("Hello ") + name;
@@ -162,7 +162,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Ignores_unqualified_concat_call()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string a, string b) => Concat(a, b);
@@ -175,7 +175,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Ignores_invocation_whose_callee_is_not_a_name()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string a, string b) => funcs[0](a, b);
@@ -188,7 +188,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_string_dot_net_type_concat_call()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string name) => String.Concat("Hello ", name);
@@ -201,7 +201,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_fully_qualified_string_concat_call()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string name) => System.String.Concat("Hello ", name);
@@ -214,7 +214,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Skips_concatenation_inside_an_attribute()
     {
-        var source = """
+        const string source = """
             class C
             {
                 [System.Obsolete("a" + "b")]
@@ -228,7 +228,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Skips_local_const_concatenation()
     {
-        var source = """
+        const string source = """
             class C
             {
                 void M()
@@ -244,7 +244,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Reports_concatenation_with_an_interpolated_segment_without_a_replacement()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string a) => $"x{a}" + "y";
@@ -258,7 +258,7 @@ public class StringConcatPatternTests
     [Fact]
     public void Escapes_special_characters_in_the_suggested_replacement()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M(string name) => "line1\n\ttab\\quote\"brace{x}end\r" + name;

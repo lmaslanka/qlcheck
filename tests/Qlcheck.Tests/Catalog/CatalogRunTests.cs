@@ -14,7 +14,7 @@ public class CatalogRunTests
             var csproj = Path.Combine(dir.FullName, "Sample.csproj");
             File.WriteAllText(csproj, TestFiles.EmptyProject);
             var repoPath = Path.Combine(dir.FullName, "Repo.cs");
-            var source = "class C { public int Field; }";
+            const string source = "class C { public int Field; }";
             var file = new SourceFile("Repo.cs", source);
             var tree = CSharpTrees.Parse(file);
             var loaded = new SourceScan.LoadedSource(repoPath, file);

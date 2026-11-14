@@ -42,7 +42,7 @@ public class UnusedUsingPatternTests
     [Fact]
     public void Reports_unused_using()
     {
-        var source = """
+        const string source = """
             using System.Text;
 
             class C
@@ -58,7 +58,7 @@ public class UnusedUsingPatternTests
     [Fact]
     public void Ignores_used_using()
     {
-        var source = """
+        const string source = """
             using System.Text;
 
             class C
@@ -73,7 +73,7 @@ public class UnusedUsingPatternTests
     [Fact]
     public void Ignores_using_whose_namespace_is_not_in_the_compilation()
     {
-        var source = """
+        const string source = """
             using Missing.Package;
 
             class C
@@ -87,7 +87,7 @@ public class UnusedUsingPatternTests
     [Fact]
     public void Ignores_using_that_is_used_when_types_are_not_in_the_compilation()
     {
-        var source = """
+        const string source = """
             namespace Tests;
 
             using App.Status;
@@ -104,7 +104,7 @@ public class UnusedUsingPatternTests
     [Fact]
     public void Ignores_finding_in_a_tree_outside_the_reportable_set()
     {
-        var source = """
+        const string source = """
             using System.Text;
 
             class C
@@ -118,7 +118,7 @@ public class UnusedUsingPatternTests
     [Fact]
     public void Ignores_using_when_file_has_unresolved_types()
     {
-        var source = """
+        const string source = """
             using System.Net.Http;
 
             class C

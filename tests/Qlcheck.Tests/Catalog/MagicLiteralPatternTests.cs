@@ -22,7 +22,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Reports_number_repeated_in_file()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M() => 42;
@@ -40,7 +40,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Ignores_number_used_once()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M()
@@ -56,7 +56,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Ignores_string_used_once()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "pending";
@@ -69,7 +69,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Reports_string_repeated_in_file_with_count()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "pending";
@@ -86,7 +86,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Does_not_group_values_of_different_types()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M() => 5;
@@ -100,7 +100,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Allows_zero_and_one()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M() => 0 + 1;
@@ -114,7 +114,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_const_and_enum_members()
     {
-        var source = """
+        const string source = """
             class C
             {
                 const int Max = 42;
@@ -129,7 +129,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_const_string_and_empty_string()
     {
-        var source = """
+        const string source = """
             class C
             {
                 const string Name = "pending";
@@ -145,7 +145,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_multi_word_messages()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "User not found";
@@ -159,7 +159,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_long_strings()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopq";
@@ -173,7 +173,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_sql_fragments()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "NULLIF(";
@@ -187,7 +187,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_dotted_names()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string M() => "letter.world";
@@ -201,7 +201,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_exception_messages()
     {
-        var source = """
+        const string source = """
             class C
             {
                 void M() => throw new InvalidOperationException("gone");
@@ -215,7 +215,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_attribute_arguments()
     {
-        var source = """
+        const string source = """
             [System.Obsolete("gone")]
             class C { }
             [System.Obsolete("gone")]
@@ -228,7 +228,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_strings_in_array_initializer()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string[] M() => new string[] { "Chiapas", "Chiapas" };
@@ -241,7 +241,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_strings_in_collection_initializer()
     {
-        var source = """
+        const string source = """
             class C
             {
                 System.Collections.Generic.List<string> M() => new System.Collections.Generic.List<string> { "Chiapas", "Chiapas" };
@@ -254,7 +254,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_strings_in_collection_expression()
     {
-        var source = """
+        const string source = """
             class C
             {
                 string[] M() => ["Chiapas", "Chiapas"];
@@ -267,7 +267,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Reports_string_in_object_initializer()
     {
-        var source = """
+        const string source = """
             class Foo { public string Name; }
             class C
             {
@@ -284,7 +284,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Reports_number_in_array_initializer()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int[] M() => new int[] { 42, 42 };
@@ -297,7 +297,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Ignores_boolean_literal()
     {
-        var source = """
+        const string source = """
             class C
             {
                 bool M() => true;
@@ -311,7 +311,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_string_thrown_from_a_generic_exception_type()
     {
-        var source = """
+        const string source = """
             class MyException<T> : System.Exception { }
             class C
             {
@@ -326,7 +326,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Reports_number_arguments_and_parameter_defaults()
     {
-        var source = """
+        const string source = """
             class C
             {
                 void M(int x = 42)
@@ -345,7 +345,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Skips_local_const_number()
     {
-        var source = """
+        const string source = """
             class C
             {
                 void M()
@@ -362,7 +362,7 @@ public class MagicLiteralPatternTests
     [Fact]
     public void Reports_magic_decimal_number()
     {
-        var source = """
+        const string source = """
             class C
             {
                 decimal M() => 2.5m;

@@ -14,7 +14,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Reports_return_switch()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int x)
@@ -40,7 +40,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Reports_assignment_switch()
     {
-        var source = """
+        const string source = """
             class C
             {
                 void M(int x)
@@ -65,7 +65,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Ignores_multi_statement_arms()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int x)
@@ -88,7 +88,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Ignores_goto_case()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int x)
@@ -110,7 +110,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Ignores_switch_with_too_few_sections()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int x)
@@ -132,7 +132,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Reports_throwing_arm_mixed_with_a_return_arm()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int x)
@@ -154,7 +154,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Ignores_arms_with_mismatched_kinds()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int y;
@@ -181,7 +181,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Ignores_assignment_arms_with_different_targets()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int a;
@@ -208,7 +208,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Ignores_arm_that_is_not_return_throw_or_assignment()
     {
-        var source = """
+        const string source = """
             class C
             {
                 void M(int x)
@@ -232,7 +232,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Reports_switch_with_a_braced_single_statement_arm()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int x)
@@ -256,7 +256,7 @@ public class SwitchPatternCandidateTests
     [Fact]
     public void Ignores_switch_expression()
     {
-        var source = """
+        const string source = """
             class C
             {
                 int M(int x) => x switch

@@ -522,7 +522,7 @@ public class CatalogTests
             EmitDisposable(dll);
             var csproj = Path.Combine(dir.FullName, "Extra.csproj");
             File.WriteAllText(csproj, HintProject(dll));
-            var source = "class C { void M() { var item = new Marker(); } }\n";
+            const string source = "class C { void M() { var item = new Marker(); } }\n";
             var file = Path.Combine(dir.FullName, "Repo.cs");
             File.WriteAllText(file, source);
             var tree = CSharpSyntaxTree.ParseText(source, path: file);
