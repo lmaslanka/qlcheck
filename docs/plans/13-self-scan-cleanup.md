@@ -1,6 +1,6 @@
 # Plan 13: self-scan cleanup
 
-Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
+Status: Done 2026-11-14 (agreed 2026-11-03) · Depends on: 10, 11, 12
 
 ## Progress
 
@@ -46,6 +46,54 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   `SelectMany`. The shared test literals live in a new `Support/TestFiles` (`EmptyProject`, `CSharpExtension`); the
   other two use the existing `CoverageCheck.CheckId` and `MagicLiteral` consts. Only the four large groups are left:
   `magic-literal` 115, `unchanged-is-const` 93, `dispose-created` 67, `string-concat` 36.
+- **Step 9, triage of the large groups:** 311 → 167. Every Finding was read, `magic-literal` included (no sample).
+
+  | Group | Findings | Real, fixed | Checker bug | Test-only judgement | Left as is |
+  |---|---|---|---|---|---|
+  | `unchanged-is-const` | 93 | 93 | 0 | 0 | 0 |
+  | `magic-literal` | 115 → 109 | 38 | 0 | 69 | 2 |
+  | `dispose-created` | 67 | 0 | 67 (candidate 1) | 0 | 0 |
+  | `string-concat` | 36 | 7 | 29 (candidates 2, 3) | 0 | 0 |
+
+  - `unchanged-is-const`: string locals (mostly raw-string fixtures) never written again. They became `const string`
+    with their names kept, as in the existing `const string text` locals.
+  - `magic-literal`: six went with the step 8 and `string-concat` fixes (115 → 109). The 38 real ones were repeated
+    check ids, paths, the usage text and the add-and-commit git sequence; they use named consts, the existing
+    `MagicLiteral` and `CoverageCheck.CheckId`, or `TestGit.CommitAll`. The 69 test-only ones are test inputs and
+    expected values repeated across independent tests (candidate 4). The 2 left are `"Catalog"` in `CatalogTests`,
+    naming two different folders that happen to share a name.
+  - `dispose-created`: all 67 are `StringWriter`s passed to `QlcheckApp.Run`, `ReportWriter.Write` and the like.
+  - `string-concat`: the 7 real ones (`"tests/" + DisableFile`, `prefix + "."`) are interpolated. 27 add a fixture
+    const to a literal of C# source full of braces, and 2 only break a long literal over two lines.
+- **Step 10, result:** 381 → 167 Findings, all in `tests/`: `magic-literal` 71, `dispose-created` 67,
+  `string-concat` 29. Each is a plan 14 candidate below, or one of the two coincidental `"Catalog"` literals. Build
+  and tests green: 1,922 unit tests (1,905 at the start; the new ones are `UserCacheTests` and the theories from steps
+  3 and 4) and 9 architecture tests.
+
+## Plan 14 candidates
+
+Checker changes the triage found. None is made here (D1).
+
+1. **`dispose-created` on types whose `Dispose` releases nothing** (67 self-scan Findings, checker bug or design
+   choice). `var stdout = new StringWriter(); QlcheckApp.Run(args, stdout, new StringWriter());` is reported, but
+   `StringWriter.Dispose` (like `StringReader`'s) only marks the writer closed; there is nothing to release.
+   Proposed rule: skip `StringWriter` and `StringReader`. Decide at the same time whether `MemoryStream` should stay:
+   `IsCreatedDisposable` in `Patterns.cs` adds it by name on purpose today, and its `Dispose` releases nothing
+   either.
+2. **`string-concat` when a literal part contains braces** (27, checker bug). `LoggerInterface + "\nclass C { void
+   M() { } }"` is reported, and the suggested `$"..."` must escape every `{` and `}` as `{{` and `}}`, which is
+   harder to read than the concatenation. Proposed rule: skip when any string literal operand contains `{` or `}`, or
+   suggest a raw interpolated string (`$$"""..."""`) instead.
+3. **`string-concat` with no value to interpolate** (2, checker bug). `"using System.Linq; " + "class C { }"` and
+   `"a; " + $"b {x}"` only split a long literal over lines; there is no non-string expression to put in a hole.
+   Proposed rule: report only when at least one operand is neither a string literal nor an interpolated string.
+4. **`magic-literal` in tests** (69, test-only judgement). The same input or expected value repeated across
+   independent tests, for example `Expression("1")` as the "not a match" input in eight `NamesTests` tests, or
+   `Assert.Equal(2, ...)` counts. Each test is its own specification, so a shared const ties together tests that
+   should not depend on each other. Proposed rule: in a class with test methods (`TestMethods.AttributeNames`),
+   count a literal's uses per test method rather than per file, and skip the expected-value argument of `Assert.*`
+   calls. The alternative needs no checker change: a `tests/.qlcheck_disable` file with `magic-literal` (ADR 0010),
+   which would also drop the real repeats this step fixed.
 
 ## Goal
 
