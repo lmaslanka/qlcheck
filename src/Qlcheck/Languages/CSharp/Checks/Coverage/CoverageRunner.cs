@@ -62,8 +62,6 @@ internal static class CoverageRunner
 
     private const string InfoSuffix = ".info";
 
-    private const string CacheFolder = "qlcheck-coverage";
-
     private const int Success = 0;
 
     private const int TestsFailed = 1;
@@ -107,8 +105,9 @@ internal static class CoverageRunner
 
     private static string RunCoverlet(string testDll, string testCsproj, string include)
     {
-        var output = Path.Combine(Path.GetTempPath(), CacheFolder, $"{Guid.NewGuid():N}{InfoSuffix}");
-        Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+        var folder = UserCache.Folder(CoverageCache.FolderName);
+        UserCache.Create(folder);
+        var output = Path.Combine(folder, $"{Guid.NewGuid():N}{InfoSuffix}");
         try
         {
             var targetArgs = $"{TestCommand} \"{testCsproj}\" {NoBuild} {NoRestore} {NoLogo}";

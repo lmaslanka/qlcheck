@@ -4,7 +4,8 @@ public class CoverageMapTests
 {
     private const string DisplayPath = "src/Foo.cs";
 
-    private const string TempFolder = "qlcheck-coverage-map";
+    // A made-up, absolute repo folder: the tests only match paths and never read or write files.
+    private static readonly string FakeRepo = Path.GetFullPath("qlcheck-coverage-map");
 
     private const string MethodName = "M";
 
@@ -21,7 +22,7 @@ public class CoverageMapTests
     [Fact]
     public void Reports_each_uncovered_line_and_groups_methods()
     {
-        var full = Path.Combine(Path.GetTempPath(), TempFolder, "Foo.cs");
+        var full = Path.Combine(FakeRepo, "Foo.cs");
         var hits = LcovMap.Parse($"""
             SF:{full}
             FN:{CoveredLine},{MethodName}
@@ -48,7 +49,7 @@ public class CoverageMapTests
     [Fact]
     public void Missing_file_with_a_body_is_not_clean()
     {
-        var full = Path.Combine(Path.GetTempPath(), TempFolder, "Missing.cs");
+        var full = Path.Combine(FakeRepo, "Missing.cs");
         var source = new SourceScan.LoadedSource(full, new SourceFile(DisplayPath, MethodSource));
 
         var analysis = CoverageMap.Build([source], LcovMap.Parse(string.Empty));
@@ -63,7 +64,7 @@ public class CoverageMapTests
     [Fact]
     public void Missing_file_without_a_body_is_clean()
     {
-        var full = Path.Combine(Path.GetTempPath(), TempFolder, "Empty.cs");
+        var full = Path.Combine(FakeRepo, "Empty.cs");
         var source = new SourceScan.LoadedSource(full, new SourceFile(DisplayPath, InterfaceSource));
 
         var analysis = CoverageMap.Build([source], LcovMap.Parse(string.Empty));

@@ -6,7 +6,7 @@ namespace Qlcheck.Languages.CSharp.Checks.Coverage;
 
 internal static class CoverageCache
 {
-    private const string FolderName = "qlcheck-coverage";
+    internal const string FolderName = "coverage";
 
     private const string InfoSuffix = ".info";
 
@@ -26,11 +26,11 @@ internal static class CoverageCache
     public static void Write(string testDll, string productDll, string include, string lcov)
     {
         var path = PathFor(testDll, productDll, include);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        UserCache.Create(Path.GetDirectoryName(path)!);
         IOFile.WriteAllText(path, lcov);
     }
 
-    private static string PathFor(string testDll, string productDll, string include)
+    internal static string PathFor(string testDll, string productDll, string include)
     {
         var key = string.Join(
             '\n',
@@ -40,6 +40,6 @@ internal static class CoverageCache
             IOFile.GetLastWriteTimeUtc(productDll).Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture),
             include);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
-        return Path.Combine(Path.GetTempPath(), FolderName, $"{hash}{InfoSuffix}");
+        return Path.Combine(UserCache.Folder(FolderName), $"{hash}{InfoSuffix}");
     }
 }

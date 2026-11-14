@@ -30,6 +30,14 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   helpers the splits needed: `KindMatch.Where` (replacing the identical private `Report(kind, match)` in `Patterns` and
   `StylePatterns`), `Shapes.HasAttribute`, `Symbols.IsCallNamed` and `TestPatterns.HasTestAttribute`. The line
   references in the dated `docs/fixes/` notes were already stale and are left as written.
+- **Step 6, user cache folder:** 334 → 329, no `no-public-temp-file` left. `UserCache` (next to its only user, in
+  `Checks/Coverage`) has `Folder(name)`, which only computes the path, and `Create(folder)`; `Root` takes the platform,
+  the environment and the home folder, so `UserCacheTests` covers Linux, macOS and Windows without touching the real
+  cache. The plan's `UserCache.Directory` is named `Folder`, since `Directory` would hide `System.IO.Directory` in the
+  class. The red test found that `Directory.CreateDirectory(path, mode)` gives the mode to the last folder only, so
+  `Create` makes each missing folder itself. The cache and coverlet's output now live in `<user cache>/coverage`;
+  `CoverageMapTests` uses a made-up absolute folder. The old `/tmp/qlcheck-coverage` is no longer used and nothing
+  deletes it.
 
 ## Goal
 
