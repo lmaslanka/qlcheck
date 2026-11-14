@@ -112,6 +112,9 @@ internal static class GitChanges
         var stderr = new StringBuilder();
         using var process = new Process { StartInfo = info };
         process.ErrorDataReceived += (_, e) => stderr.AppendLine(e.Data);
+
+        // qlcheck is a CLI that runs the user's own git from PATH, as the user's shell would.
+        // qlcheck-ignore: no-path-resolution checked-on:2026-11-14
         process.Start();
         process.BeginErrorReadLine();
         var stdout = process.StandardOutput.ReadToEnd();

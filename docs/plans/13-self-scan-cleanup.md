@@ -38,6 +38,10 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   `Create` makes each missing folder itself. The cache and coverlet's output now live in `<user cache>/coverage`;
   `CoverageMapTests` uses a made-up absolute folder. The old `/tmp/qlcheck-coverage` is no longer used and nothing
   deletes it.
+- **Step 7, suppressions:** 329 → 323. `no-path-resolution` ×3 and `no-blocking-async` ×2 carry
+  `qlcheck-ignore: <id> checked-on:2026-11-14` on the line above, with the reason in a comment above that, so they come
+  back for review on 2027-11-14. `else-required` in `ProjectReferences.AddLibs` was restructured instead: the project
+  case comes first and `continue`s, so no `else if` is left.
 
 ## Goal
 

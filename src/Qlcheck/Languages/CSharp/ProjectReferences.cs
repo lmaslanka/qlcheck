@@ -104,13 +104,15 @@ internal static class ProjectReferences
             }
 
             var type = TypeOf(library);
+            if (type == ProjectType)
+            {
+                AddProjectOutput(refs, csprojDir, LibraryPath(library));
+                continue;
+            }
+
             if (type == PackageType && folder.Length > 0 && lib.Value.TryGetProperty(CompileName, out var compile))
             {
                 AddCompile(refs, compile, folder, LibraryPath(library));
-            }
-            else if (type == ProjectType)
-            {
-                AddProjectOutput(refs, csprojDir, LibraryPath(library));
             }
         }
     }

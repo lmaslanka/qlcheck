@@ -33,6 +33,8 @@ internal static class TestGit
             info.ArgumentList.Add(arg);
         }
 
+        // The tests run the developer's own git from PATH, as qlcheck itself does.
+        // qlcheck-ignore: no-path-resolution checked-on:2026-11-14
         using var process = Process.Start(info)!;
         var stderr = process.StandardError.ReadToEnd();
         process.StandardOutput.ReadToEnd();

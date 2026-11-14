@@ -262,6 +262,8 @@ internal static class CoverageRunner
         using var process = new Process { StartInfo = info };
         try
         {
+            // qlcheck is a CLI that runs the user's own dotnet from PATH, as the user's shell would.
+            // qlcheck-ignore: no-path-resolution checked-on:2026-11-14
             process.Start();
         }
         catch (Win32Exception)
@@ -272,7 +274,12 @@ internal static class CoverageRunner
         var stdoutTask = process.StandardOutput.ReadToEndAsync();
         var stderrTask = process.StandardError.ReadToEndAsync();
         process.WaitForExit();
+
+        // Both pipes are read at once so neither fills and stalls dotnet. After WaitForExit both reads are done, and
+        // in a synchronous CLI there is no caller for GetResult to block.
+        // qlcheck-ignore: no-blocking-async checked-on:2026-11-14
         stdout = stdoutTask.GetAwaiter().GetResult();
+        // qlcheck-ignore: no-blocking-async checked-on:2026-11-14
         stderr = stderrTask.GetAwaiter().GetResult();
         return process.ExitCode;
     }
