@@ -283,7 +283,7 @@ public class PatternsTests
             class Assert { public static void AreEqual(object expected, object actual) { } }
             class C { void M(int actual) { Assert.AreEqual(actual, 5); } }
             """);
-        SymbolPatterns.AssertArgumentOrder(ctx, MatchFixtures.Id);
+        AssertPatterns.AssertArgumentOrder(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -295,7 +295,7 @@ public class PatternsTests
             class Assert { public static void AreEqual(object expected, object actual) { } }
             class C { void M(int actual) { Assert.AreEqual(5, actual); } }
             """);
-        SymbolPatterns.AssertArgumentOrder(ctx, MatchFixtures.Id);
+        AssertPatterns.AssertArgumentOrder(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -307,7 +307,7 @@ public class PatternsTests
             class Comparer { public static void AreEqual(object a, object b) { } }
             class C { void M(int actual) { Comparer.AreEqual(actual, 5); } }
             """);
-        SymbolPatterns.AssertArgumentOrder(ctx, MatchFixtures.Id);
+        AssertPatterns.AssertArgumentOrder(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -319,7 +319,7 @@ public class PatternsTests
             class Debug { public static void Assert(bool condition) { } }
             class C { bool Compute() => true; void M() { Debug.Assert(Compute()); } }
             """);
-        SymbolPatterns.AssertNoSideEffect(ctx, MatchFixtures.Id);
+        AssertPatterns.AssertNoSideEffect(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -331,7 +331,7 @@ public class PatternsTests
             class Debug { public static void Assert(bool condition) { } }
             class C { bool flag; void M() { Debug.Assert(flag); } }
             """);
-        SymbolPatterns.AssertNoSideEffect(ctx, MatchFixtures.Id);
+        AssertPatterns.AssertNoSideEffect(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -343,7 +343,7 @@ public class PatternsTests
             class Assert { public static void Assert(bool condition) { } }
             class C { bool Compute() => true; void M() { Assert.Assert(Compute()); } }
             """);
-        SymbolPatterns.AssertNoSideEffect(ctx, MatchFixtures.Id);
+        AssertPatterns.AssertNoSideEffect(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -355,7 +355,7 @@ public class PatternsTests
             class Debug { public static void Assert(bool condition) { } public static void Assert(bool condition, string message) { } }
             class C { bool flag; void M() { Debug.Assert(flag); } }
             """);
-        SymbolPatterns.CompleteAssertion(ctx, MatchFixtures.Id);
+        AssertPatterns.CompleteAssertion(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -367,7 +367,7 @@ public class PatternsTests
             class Debug { public static void Assert(bool condition) { } public static void Assert(bool condition, string message) { } }
             class C { bool flag; void M() { Debug.Assert(flag, "must hold"); } }
             """);
-        SymbolPatterns.CompleteAssertion(ctx, MatchFixtures.Id);
+        AssertPatterns.CompleteAssertion(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -379,7 +379,7 @@ public class PatternsTests
             class Assert { public static void True(bool condition) { } }
             class C { void M() { Assert.True(true); } }
             """);
-        SymbolPatterns.NoBooleanLiteralAssert(ctx, MatchFixtures.Id);
+        AssertPatterns.NoBooleanLiteralAssert(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -391,7 +391,7 @@ public class PatternsTests
             class Assert { public static void True(bool condition) { } }
             class C { bool flag; void M() { Assert.True(flag); } }
             """);
-        SymbolPatterns.NoBooleanLiteralAssert(ctx, MatchFixtures.Id);
+        AssertPatterns.NoBooleanLiteralAssert(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -403,7 +403,7 @@ public class PatternsTests
             class Flag { public static void True(bool condition) { } }
             class C { void M() { Flag.True(true); } }
             """);
-        SymbolPatterns.NoBooleanLiteralAssert(ctx, MatchFixtures.Id);
+        AssertPatterns.NoBooleanLiteralAssert(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -690,7 +690,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello \" + name); } }");
-        SymbolPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
+        LogPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -699,7 +699,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello {Name}\", name); } }");
-        SymbolPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
+        LogPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -708,7 +708,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             "class Widget { public void Information(string s) { } } class C { void M(Widget w, string name) { w.Information(\"Hello \" + name); } }");
-        SymbolPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
+        LogPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -717,7 +717,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello {Name}\", name, name); } }");
-        SymbolPatterns.LogArgumentPosition(ctx, MatchFixtures.Id);
+        LogPatterns.LogArgumentPosition(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -726,7 +726,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello {Name}\", name); } }");
-        SymbolPatterns.LogArgumentPosition(ctx, MatchFixtures.Id);
+        LogPatterns.LogArgumentPosition(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -739,7 +739,7 @@ public class PatternsTests
         var ctx = MatchFixtures.Context(
             ExceptionFirstLoggerInterface
             + "\nclass C { void M(ILogger logger, System.Exception ex, string id) { logger.Information(ex, \"Processing {Id}\", id); } }");
-        SymbolPatterns.LogArgumentPosition(ctx, MatchFixtures.Id);
+        LogPatterns.LogArgumentPosition(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -749,7 +749,7 @@ public class PatternsTests
         var ctx = MatchFixtures.Context(
             ExceptionFirstLoggerInterface
             + "\nclass C { void M(ILogger logger, System.Exception ex, string id) { logger.Information(ex, \"Processing {Id}\", id); } }");
-        SymbolPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
+        LogPatterns.ConstantLogTemplate(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -758,7 +758,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string a, string b) { logger.Information(\"{1} {0}\", a, b); } }");
-        SymbolPatterns.LogPlaceholderOrder(ctx, MatchFixtures.Id);
+        LogPatterns.LogPlaceholderOrder(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -767,7 +767,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string a, string b) { logger.Information(\"{0} {1}\", a, b); } }");
-        SymbolPatterns.LogPlaceholderOrder(ctx, MatchFixtures.Id);
+        LogPatterns.LogPlaceholderOrder(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -776,7 +776,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello {userName}\", name); } }");
-        SymbolPatterns.LogPlaceholderPascalCase(ctx, MatchFixtures.Id);
+        LogPatterns.LogPlaceholderPascalCase(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -785,7 +785,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello {UserName}\", name); } }");
-        SymbolPatterns.LogPlaceholderPascalCase(ctx, MatchFixtures.Id);
+        LogPatterns.LogPlaceholderPascalCase(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -794,7 +794,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello {Name\", name); } }");
-        SymbolPatterns.LogTemplateSyntax(ctx, MatchFixtures.Id);
+        LogPatterns.LogTemplateSyntax(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -803,7 +803,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string name) { logger.Information(\"Hello {Name}\", name); } }");
-        SymbolPatterns.LogTemplateSyntax(ctx, MatchFixtures.Id);
+        LogPatterns.LogTemplateSyntax(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -812,7 +812,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string a, string b) { logger.Information(\"{Name} {Name}\", a, b); } }");
-        SymbolPatterns.UniqueLogPlaceholder(ctx, MatchFixtures.Id);
+        LogPatterns.UniqueLogPlaceholder(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -821,7 +821,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger, string a, string b) { logger.Information(\"{FirstName} {LastName}\", a, b); } }");
-        SymbolPatterns.UniqueLogPlaceholder(ctx, MatchFixtures.Id);
+        LogPatterns.UniqueLogPlaceholder(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -830,7 +830,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger) { try { } catch (System.Exception ex) { logger.Log(\"failed\"); } } }");
-        SymbolPatterns.LogCaughtException(ctx, MatchFixtures.Id);
+        LogPatterns.LogCaughtException(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -839,7 +839,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger) { try { } catch (System.Exception ex) { logger.Log(ex.Message); } } }");
-        SymbolPatterns.LogCaughtException(ctx, MatchFixtures.Id);
+        LogPatterns.LogCaughtException(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -848,7 +848,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger) { try { } catch (System.Exception ex) { logger.Log(ex.Message); throw; } } }");
-        SymbolPatterns.LogOrRethrow(ctx, MatchFixtures.Id);
+        LogPatterns.LogOrRethrow(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -857,7 +857,7 @@ public class PatternsTests
     {
         var ctx = MatchFixtures.Context(
             LoggerInterface + "\nclass C { void M(ILogger logger) { try { } catch (System.Exception ex) { logger.Log(ex.Message); } } }");
-        SymbolPatterns.LogOrRethrow(ctx, MatchFixtures.Id);
+        LogPatterns.LogOrRethrow(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -867,7 +867,7 @@ public class PatternsTests
         var ctx = MatchFixtures.Context(
             LoggerInterface
             + "\nclass C { [FunctionName(\"Run\")] void M(ILogger logger) { try { } catch (System.Exception) { throw; } } }");
-        SymbolPatterns.AzureFunctionLogsFailure(ctx, MatchFixtures.Id);
+        LogPatterns.AzureFunctionLogsFailure(ctx, MatchFixtures.Id);
         Assert.Single(ctx.Findings);
     }
 
@@ -877,7 +877,7 @@ public class PatternsTests
         var ctx = MatchFixtures.Context(
             LoggerInterface
             + "\nclass C { [FunctionName(\"Run\")] void M(ILogger logger) { try { } catch (System.Exception ex) { logger.LogError(ex.Message); } } }");
-        SymbolPatterns.AzureFunctionLogsFailure(ctx, MatchFixtures.Id);
+        LogPatterns.AzureFunctionLogsFailure(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 
@@ -887,7 +887,7 @@ public class PatternsTests
         var ctx = MatchFixtures.Context(
             LoggerInterface
             + "\nclass C { void M(ILogger logger) { try { } catch (System.Exception) { throw; } } }");
-        SymbolPatterns.AzureFunctionLogsFailure(ctx, MatchFixtures.Id);
+        LogPatterns.AzureFunctionLogsFailure(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
 

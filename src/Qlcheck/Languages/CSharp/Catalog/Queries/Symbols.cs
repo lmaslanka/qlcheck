@@ -136,4 +136,20 @@ internal static class Symbols
 
         return depth;
     }
+
+    // An invocation of methodName whose resolved method is declared on a type that containingTypeMatches accepts.
+    public static bool IsCallNamed(
+        WalkContext ctx,
+        InvocationExpressionSyntax invocation,
+        string methodName,
+        Func<INamedTypeSymbol, bool> containingTypeMatches)
+    {
+        if (Names.Invocation(invocation) != methodName)
+        {
+            return false;
+        }
+
+        var containingType = SymbolOf(ctx, invocation.Expression)?.ContainingType;
+        return containingType is not null && containingTypeMatches(containingType);
+    }
 }
