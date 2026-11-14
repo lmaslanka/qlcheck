@@ -42,6 +42,10 @@ Status: In progress (agreed 2026-11-03) · Depends on: 10, 11, 12
   `qlcheck-ignore: <id> checked-on:2026-11-14` on the line above, with the reason in a comment above that, so they come
   back for review on 2027-11-14. `else-required` in `ProjectReferences.AddLibs` was restructured instead: the project
   case comes first and `continue`s, so no `else if` is left.
+- **Step 8, leftovers:** 323 → 311. `MetricScores` uses `UnionWith`, and the test language's `Execute` is one
+  `SelectMany`. The shared test literals live in a new `Support/TestFiles` (`EmptyProject`, `CSharpExtension`); the
+  other two use the existing `CoverageCheck.CheckId` and `MagicLiteral` consts. Only the four large groups are left:
+  `magic-literal` 115, `unchanged-is-const` 93, `dispose-created` 67, `string-concat` 36.
 
 ## Goal
 

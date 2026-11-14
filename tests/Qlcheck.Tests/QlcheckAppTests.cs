@@ -115,7 +115,7 @@ public sealed class QlcheckAppTests : IDisposable
 
         Assert.Equal(ExitCode.Clean, code);
         Assert.Contains(FindingsProperty, stdout.ToString());
-        Assert.DoesNotContain("magic-literal", stdout.ToString());
+        Assert.DoesNotContain(MagicLiteral, stdout.ToString());
     }
 
     [Fact]

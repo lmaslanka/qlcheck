@@ -12,7 +12,7 @@ public class CatalogRunTests
         try
         {
             var csproj = Path.Combine(dir.FullName, "Sample.csproj");
-            File.WriteAllText(csproj, "<Project></Project>");
+            File.WriteAllText(csproj, TestFiles.EmptyProject);
             var repoPath = Path.Combine(dir.FullName, "Repo.cs");
             var source = "class C { public int Field; }";
             var file = new SourceFile("Repo.cs", source);

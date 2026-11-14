@@ -166,22 +166,15 @@ public class CheckRunTests
             IReadOnlyList<ICheck> checks,
             RunInputs inputs)
         {
-            var findings = new List<Finding>();
-            foreach (var file in files)
-            {
-                foreach (var check in checks)
-                {
-                    findings.Add(new Finding(
-                        $"{check.Id}:{file.File.Path}:1:1",
-                        check.Id,
-                        file.File.Path,
-                        1,
-                        1,
-                        RanMessage));
-                }
-            }
+            var findings = files.SelectMany(file => checks.Select(check => new Finding(
+                $"{check.Id}:{file.File.Path}:1:1",
+                check.Id,
+                file.File.Path,
+                1,
+                1,
+                RanMessage)));
 
-            return new RunResult(findings, []);
+            return new RunResult(findings.ToList(), []);
         }
     }
 

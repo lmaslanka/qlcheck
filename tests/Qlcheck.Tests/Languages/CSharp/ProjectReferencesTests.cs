@@ -195,7 +195,7 @@ public class ProjectReferencesTests
     {
         var root = Directory.CreateTempSubdirectory("qlcheck_projrefs_");
         var csproj = Path.Combine(root.FullName, "Sample.csproj");
-        File.WriteAllText(csproj, "<Project></Project>");
+        File.WriteAllText(csproj, TestFiles.EmptyProject);
         var packages = Path.Combine(root.FullName, "packages");
         Directory.CreateDirectory(packages);
         return new ProjectDir(root, csproj, packages);

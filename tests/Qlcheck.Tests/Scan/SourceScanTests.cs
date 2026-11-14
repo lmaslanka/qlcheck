@@ -17,7 +17,7 @@ public class SourceScanTests
             var sub = Directory.CreateDirectory(Path.Combine(dir.FullName, "sub"));
             File.WriteAllText(Path.Combine(sub.FullName, "Repo.cs"), "class C { }");
 
-            var loaded = SourceScan.Load([dir.FullName], path => path.EndsWith(".cs", StringComparison.Ordinal));
+            var loaded = SourceScan.Load([dir.FullName], path => path.EndsWith(TestFiles.CSharpExtension, StringComparison.Ordinal));
 
             Assert.Single(loaded);
         }

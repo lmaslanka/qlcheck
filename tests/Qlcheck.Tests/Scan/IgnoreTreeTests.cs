@@ -67,7 +67,7 @@ public sealed class IgnoreTreeTests : IDisposable
     }
 
     private IReadOnlyList<string> Scan(string relative) =>
-        SourceScan.Load([Path.Combine(_repo, relative)], path => path.EndsWith(".cs", StringComparison.Ordinal))
+        SourceScan.Load([Path.Combine(_repo, relative)], path => path.EndsWith(TestFiles.CSharpExtension, StringComparison.Ordinal))
             .Select(source => Path.GetFileName(source.FullPath))
             .Order(StringComparer.Ordinal)
             .ToList();

@@ -100,10 +100,7 @@ internal static class MetricScores
             }
 
             score++;
-            foreach (var arm in switchExpression.Arms)
-            {
-                flatArms.Add(arm);
-            }
+            flatArms.UnionWith(switchExpression.Arms);
         }
 
         // Likewise, an object/anonymous-object initializer that is nothing but a flat list of
@@ -113,10 +110,7 @@ internal static class MetricScores
         foreach (var initializer in FlatCoalesceInitializers(node))
         {
             score++;
-            foreach (var coalesce in initializer)
-            {
-                flatArms.Add(coalesce);
-            }
+            flatArms.UnionWith(initializer);
         }
 
         foreach (var child in node.DescendantNodes())

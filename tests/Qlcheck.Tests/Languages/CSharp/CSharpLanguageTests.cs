@@ -16,7 +16,7 @@ public class CSharpLanguageTests
             var language = new CSharpLanguage(_ => new CoverageAnalysis(
                 [Finding.At("coverage", "Repo.cs", 1, 1, "covered")],
                 [new CoverageFile("Repo.cs", false, [])]));
-            var coverage = Catalog.Checks.Single(c => c.Id == "coverage");
+            var coverage = Catalog.Checks.Single(c => c.Id == CoverageCheck.CheckId);
 
             var result = language.Execute([file], [coverage], RunInputs.None);
 
