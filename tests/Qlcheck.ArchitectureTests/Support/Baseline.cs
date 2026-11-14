@@ -84,8 +84,11 @@ public static class Baseline
         throw new XunitException(message.ToString());
     }
 
+    // This test project's source folder, where Baseline/ lives.
+    private static string ProjectFolder => Path.Combine(RepoRoot.Path, "tests", "Qlcheck.ArchitectureTests");
+
     public static string PathFor(Rule rule) =>
-        Path.Combine(RepoRoot.Path, "tests", "Qlcheck.ArchitectureTests", "Baseline", $"{rule.Id}.txt");
+        Path.Combine(ProjectFolder, "Baseline", $"{rule.Id}.txt");
 
     private static List<string> Load(string path) =>
         File.Exists(path)
@@ -104,7 +107,7 @@ public static class Baseline
         }
 
         var full = Path.GetFullPath(directory);
-        if (full.StartsWith(Path.Combine(RepoRoot.Path, "tests", "Qlcheck.ArchitectureTests"), StringComparison.Ordinal))
+        if (full.StartsWith(ProjectFolder, StringComparison.Ordinal))
         {
             throw new InvalidOperationException($"{DumpDirectoryVariable} must not point inside the architecture test project.");
         }

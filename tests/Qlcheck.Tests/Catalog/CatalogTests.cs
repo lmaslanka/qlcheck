@@ -19,6 +19,10 @@ public class CatalogTests
 
     private const string UnknownId = "nope";
 
+    private const string IdProperty = "id";
+
+    private const string SsrfId = "ssrf";
+
     private const string MethodComplexityId = "method-complexity";
 
     private const string RulesFile = "rules.txt";
@@ -83,11 +87,11 @@ public class CatalogTests
         var rows = JsonSerializer.Deserialize<List<Dictionary<string, JsonElement>>>(ReadCatalogJson());
         Assert.NotNull(rows);
         Assert.Equal(CatalogCount, rows.Count);
-        Assert.Equal(CatalogCount, rows.Select(row => row["id"].GetString()).Distinct().Count());
+        Assert.Equal(CatalogCount, rows.Select(row => row[IdProperty].GetString()).Distinct().Count());
         foreach (var row in rows)
         {
             Assert.Equal(2, row.Count);
-            Assert.False(string.IsNullOrWhiteSpace(row["id"].GetString()));
+            Assert.False(string.IsNullOrWhiteSpace(row[IdProperty].GetString()));
             Assert.False(string.IsNullOrWhiteSpace(row["message"].GetString()));
         }
     }
@@ -491,13 +495,13 @@ public class CatalogTests
     [Fact]
     public void Ssrf_ignores_the_regression_reports_repository()
     {
-        Assert.Empty(Run("ssrf", SsrfRepoSource, "Repo.cs"));
+        Assert.Empty(Run(SsrfId, SsrfRepoSource, "Repo.cs"));
     }
 
     [Fact]
     public void Ssrf_reports_only_the_caller_supplied_url_in_the_regression_reports_client()
     {
-        var findings = Run("ssrf", SsrfClientSource, "Client.cs");
+        var findings = Run(SsrfId, SsrfClientSource, "Client.cs");
 
         Assert.Single(findings);
         var lines = SsrfClientSource.Replace("\r\n", "\n").Split('\n');

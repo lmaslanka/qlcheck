@@ -4,6 +4,8 @@ namespace Qlcheck.Tests;
 
 public class CliTests
 {
+    private const string UsagePrefix = "Usage:";
+
     [Fact]
     public void TryParse_prints_usage_for_help_flag()
     {
@@ -12,7 +14,7 @@ public class CliTests
         var options = CliModule.TryParse(["--help"], stderr);
 
         Assert.Null(options);
-        Assert.Contains("Usage:", stderr.ToString());
+        Assert.Contains(UsagePrefix, stderr.ToString());
     }
 
     [Fact]
@@ -23,7 +25,7 @@ public class CliTests
         var options = CliModule.TryParse(["-h"], stderr);
 
         Assert.Null(options);
-        Assert.Contains("Usage:", stderr.ToString());
+        Assert.Contains(UsagePrefix, stderr.ToString());
     }
 
     [Fact]
@@ -56,7 +58,7 @@ public class CliTests
         var options = CliModule.TryParse(["--human"], stderr);
 
         Assert.Null(options);
-        Assert.Contains("Usage:", stderr.ToString());
+        Assert.Contains(UsagePrefix, stderr.ToString());
     }
 
     [Fact]

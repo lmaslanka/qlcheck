@@ -12,6 +12,8 @@ public sealed class QlcheckAppTests : IDisposable
 
     private const string DirtyPath = "/Dirty.cs";
 
+    private const string TestsDirtyFile = "tests/Dirty.cs";
+
     private const string DurationLabel = "Duration";
 
     private const string HiddenInNodeModules = "node_modules/pkg/Hidden.cs";
@@ -92,7 +94,7 @@ public sealed class QlcheckAppTests : IDisposable
 
         Assert.Equal(ExitCode.Findings, code);
         var text = stdout.ToString();
-        Assert.Contains("magic-literal", text);
+        Assert.Contains(MagicLiteral, text);
         Assert.DoesNotContain(FindingsProperty, text);
     }
 
@@ -111,7 +113,7 @@ public sealed class QlcheckAppTests : IDisposable
             """);
 
         var stdout = new StringWriter();
-        var code = QlcheckApp.Run(["--check", "magic-literal", file], stdout, new StringWriter());
+        var code = QlcheckApp.Run(["--check", MagicLiteral, file], stdout, new StringWriter());
 
         Assert.Equal(ExitCode.Clean, code);
         Assert.Contains(FindingsProperty, stdout.ToString());
@@ -203,7 +205,7 @@ public sealed class QlcheckAppTests : IDisposable
         Assert.Matches(FindingsCountPattern, text);
         Assert.Matches(@"Files with findings\s+2", text);
         Assert.Matches(@"Clean files\s+0", text);
-        Assert.Contains("magic-literal", text);
+        Assert.Contains(MagicLiteral, text);
         Assert.Contains(DirtyPath, text);
         Assert.Contains(DurationLabel, text);
     }
@@ -215,7 +217,7 @@ public sealed class QlcheckAppTests : IDisposable
         Write("Clean.cs", "class C {}\n");
 
         var stdout = new StringWriter();
-        var code = QlcheckApp.Run(["--check", "magic-literal", _dir], stdout, new StringWriter());
+        var code = QlcheckApp.Run(["--check", MagicLiteral, _dir], stdout, new StringWriter());
 
         Assert.Equal(ExitCode.Clean, code);
         Assert.DoesNotContain("Notes.txt", stdout.ToString());
@@ -242,7 +244,7 @@ public sealed class QlcheckAppTests : IDisposable
         var code = QlcheckApp.Run([_dir], stdout, new StringWriter());
 
         Assert.Equal(ExitCode.Findings, code);
-        Assert.Contains("magic-literal", stdout.ToString());
+        Assert.Contains(MagicLiteral, stdout.ToString());
     }
 
     [Fact]
@@ -299,15 +301,14 @@ public sealed class QlcheckAppTests : IDisposable
         Git(InitCommand, QuietFlag);
         Write("Committed.cs", Dirty);
         Write("Modified.cs", "class C {}\n");
-        Git(AddCommand, ".");
-        Git("commit", QuietFlag, "-m", InitCommand);
+        TestGit.CommitAll(_dir);
         Write("Modified.cs", Dirty);
         Write("Staged.cs", Dirty);
         Git(AddCommand, "Staged.cs");
         Write("Untracked.cs", Dirty);
 
         var stdout = new StringWriter();
-        var code = QlcheckApp.Run(["--uncommitted", "--check", "magic-literal", _dir], stdout, new StringWriter());
+        var code = QlcheckApp.Run(["--uncommitted", "--check", MagicLiteral, _dir], stdout, new StringWriter());
 
         Assert.Equal(ExitCode.Findings, code);
         var text = stdout.ToString();
@@ -322,12 +323,11 @@ public sealed class QlcheckAppTests : IDisposable
     {
         Git(InitCommand, QuietFlag);
         Write("Committed.cs", Dirty);
-        Git(AddCommand, ".");
-        Git("commit", QuietFlag, "-m", InitCommand);
+        TestGit.CommitAll(_dir);
         Write("Untracked.cs", Dirty);
 
         var stdout = new StringWriter();
-        var code = QlcheckApp.Run(["--uncommitted", "--stats", "--check", "magic-literal", _dir], stdout, new StringWriter());
+        var code = QlcheckApp.Run(["--uncommitted", "--stats", "--check", MagicLiteral, _dir], stdout, new StringWriter());
 
         Assert.Equal(ExitCode.Findings, code);
         Assert.Matches(@"Files checked\s+1", stdout.ToString());
@@ -338,8 +338,7 @@ public sealed class QlcheckAppTests : IDisposable
     {
         Git(InitCommand, QuietFlag);
         Write("Committed.cs", Dirty);
-        Git(AddCommand, ".");
-        Git("commit", QuietFlag, "-m", InitCommand);
+        TestGit.CommitAll(_dir);
 
         var stdout = new StringWriter();
         var code = QlcheckApp.Run(["--uncommitted", _dir], stdout, new StringWriter());
@@ -389,7 +388,7 @@ public sealed class QlcheckAppTests : IDisposable
     public void Disable_file_in_a_subfolder_only_covers_that_folder()
     {
         Write("src/Dirty.cs", Dirty);
-        Write("tests/Dirty.cs", Dirty);
+        Write(TestsDirtyFile, Dirty);
         Write($"tests/{DisableFileName}", "magic-literal\n");
 
         var stdout = new StringWriter();
@@ -416,7 +415,7 @@ public sealed class QlcheckAppTests : IDisposable
     [Fact]
     public void Json_and_stats_list_disabled_checks_with_their_folder()
     {
-        Write("tests/Dirty.cs", Dirty);
+        Write(TestsDirtyFile, Dirty);
         Write($"tests/{DisableFileName}", "magic-literal\n");
 
         var json = new StringWriter();

@@ -6,6 +6,8 @@ public sealed class IgnoreTreeTests : IDisposable
 
     private const string Source = "class C { }";
 
+    private const string ParserFile = "src/gen/Parser.cs";
+
     private readonly string _repo = Directory.CreateTempSubdirectory("qlcheck_ignoretree_").FullName;
 
     public void Dispose()
@@ -18,7 +20,7 @@ public sealed class IgnoreTreeTests : IDisposable
     {
         MakeGitRepository();
         Write(IgnoreFile, "/src/gen/\n");
-        Write("src/gen/Parser.cs", Source);
+        Write(ParserFile, Source);
         Write("src/App.cs", Source);
 
         Assert.Equal(["App.cs"], Scan("src"));
@@ -29,7 +31,7 @@ public sealed class IgnoreTreeTests : IDisposable
     {
         MakeGitRepository();
         Write($"src/{IgnoreFile}", "/gen/\n");
-        Write("src/gen/Parser.cs", Source);
+        Write(ParserFile, Source);
         Write("gen/Tool.cs", Source);
 
         Assert.Equal(["Tool.cs"], Scan("."));
@@ -52,7 +54,7 @@ public sealed class IgnoreTreeTests : IDisposable
     public void Files_above_the_scan_root_are_not_used_outside_a_git_repository()
     {
         Write(IgnoreFile, "/src/gen/\n");
-        Write("src/gen/Parser.cs", Source);
+        Write(ParserFile, Source);
 
         Assert.Equal(["Parser.cs"], Scan("src"));
     }
