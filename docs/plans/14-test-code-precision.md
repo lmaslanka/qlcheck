@@ -1,6 +1,13 @@
 # Plan 14: checker precision on test code
 
-Status: Agreed 2026-11-14 · Depends on: 13
+Status: In progress (agreed 2026-11-14) · Depends on: 13
+
+## Progress
+
+- **Step 1, `dispose-created`** (2026-11-14, branch `self-scan-cleanup`): 167 → 100, no `dispose-created` left.
+  `ReleasesNothing` compares the resolved type's full name with `StringWriter`, `StringReader` and `MemoryStream`;
+  the by-name `MemoryStream` match is gone. The catalog fixture uses a `FileStream` and compiles, so its line left
+  `FixturesCompile.txt`.
 
 ## Goal
 

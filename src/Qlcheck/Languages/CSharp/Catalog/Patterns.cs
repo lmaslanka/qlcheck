@@ -555,10 +555,20 @@ internal static class Patterns
         return name.Length > 0 && !TypeFacts.IsPascal(name);
     }
 
-    private const string MemoryStreamName = "MemoryStream";
+    // Disposable only through their base class: Dispose marks them closed and releases nothing (plan 14). Exact types
+    // only, since a derived type may hold resources of its own.
+    private static readonly HashSet<string> ReleasesNothingTypes = new(StringComparer.Ordinal)
+    {
+        "System.IO.StringWriter", "System.IO.StringReader", "System.IO.MemoryStream",
+    };
 
     private static bool IsCreatedDisposable(WalkContext ctx, SyntaxNode node) =>
-        Symbols.IsDisposable(ctx, node) || Names.Creation(node) == MemoryStreamName;
+        Symbols.IsDisposable(ctx, node) && !ReleasesNothing(ctx, node);
+
+    private static bool ReleasesNothing(WalkContext ctx, SyntaxNode node) =>
+        node is ObjectCreationExpressionSyntax creation
+        && Symbols.TypeOf(ctx, creation.Type) is { } type
+        && ReleasesNothingTypes.Contains(type.ToDisplayString());
 
     private static bool IsStringTyped(WalkContext ctx, SyntaxNode node) =>
         Symbols.TypeOf(ctx, node)?.SpecialType == SpecialType.System_String;

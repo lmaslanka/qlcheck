@@ -205,8 +205,8 @@
     "path": "Repo.cs"
   },
   "dispose-created": {
-    "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            var stream = new MemoryStream();\n        }\n    }\n}\n",
-    "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            using (var stream = new MemoryStream())\n            {\n            }\n        }\n    }\n}\n",
+    "bad": "using System.IO;\n\nnamespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            var stream = new FileStream(\"data.bin\", FileMode.Open);\n        }\n    }\n}\n",
+    "good": "using System.IO;\n\nnamespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            using (var stream = new FileStream(\"data.bin\", FileMode.Open))\n            {\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "dispose-implements-interface": {

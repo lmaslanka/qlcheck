@@ -297,11 +297,48 @@ public class PatternsTests
         Assert.NotEmpty(ctx.Findings);
     }
 
+    [Theory]
+    [InlineData("new StringWriter()")]
+    [InlineData("new StringReader(\"text\")")]
+    [InlineData("new MemoryStream()")]
+    public void DisposeCreated_ignores_types_whose_dispose_releases_nothing(string creation)
+    {
+        var ctx = MatchFixtures.Context($"using System.IO; class C {{ void M() {{ var item = {creation}; }} }}");
+        Patterns.DisposeCreated(ctx, MatchFixtures.Id);
+        Assert.Empty(ctx.Findings);
+    }
+
+    [Fact]
+    public void DisposeCreated_reports_an_undisposed_file_stream()
+    {
+        var ctx = MatchFixtures.Context(
+            "using System.IO; class C { void M() { var stream = new FileStream(\"a\", FileMode.Open); } }");
+        Patterns.DisposeCreated(ctx, MatchFixtures.Id);
+        Assert.Single(ctx.Findings);
+    }
+
+    [Fact]
+    public void DisposeCreated_reports_a_type_derived_from_one_that_releases_nothing()
+    {
+        var ctx = MatchFixtures.Context(
+            "using System.IO; class Pooled : MemoryStream { } class C { void M() { var stream = new Pooled(); } }");
+        Patterns.DisposeCreated(ctx, MatchFixtures.Id);
+        Assert.Single(ctx.Findings);
+    }
+
+    [Fact]
+    public void DisposeCreated_does_not_match_an_unresolved_type_by_name()
+    {
+        var ctx = MatchFixtures.Context("class C { void M() { var stream = new MemoryStream(); } }");
+        Patterns.DisposeCreated(ctx, MatchFixtures.Id);
+        Assert.Empty(ctx.Findings);
+    }
+
     [Fact]
     public void DisposeCreated_ignores_a_disposable_returned_from_a_lambda_expression_body()
     {
         var ctx = MatchFixtures.Context(
-            "using System; using System.IO; class C { void M(Func<int, Stream> f) { M(x => new MemoryStream()); } }");
+            "using System; using System.IO; class C { void M(Func<int, Stream> f) { M(x => new FileStream(\"a\", FileMode.Open)); } }");
         Patterns.DisposeCreated(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
@@ -310,7 +347,7 @@ public class PatternsTests
     public void DisposeCreated_flags_a_disposable_created_and_discarded_inside_a_lambda_block()
     {
         var ctx = MatchFixtures.Context(
-            "using System; using System.IO; class C { void M(Action a) { M(() => { new MemoryStream(); }); } }");
+            "using System; using System.IO; class C { void M(Action a) { M(() => { new FileStream(\"a\", FileMode.Open); }); } }");
         Patterns.DisposeCreated(ctx, MatchFixtures.Id);
         Assert.NotEmpty(ctx.Findings);
     }

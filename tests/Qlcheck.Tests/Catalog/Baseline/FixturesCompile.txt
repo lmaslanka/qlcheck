@@ -10,7 +10,6 @@ collection-self-argument
 constructor-non-virtual
 controller-base
 datetime-kind
-dispose-created
 else-required
 exception-name-extends
 exception-standard-constructors
