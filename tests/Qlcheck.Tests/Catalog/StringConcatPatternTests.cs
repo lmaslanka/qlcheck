@@ -247,7 +247,7 @@ public class StringConcatPatternTests
         const string source = """
             class C
             {
-                string M(string a) => $"x{a}" + "y";
+                string M(string a, string b) => $"x{a}" + b;
             }
             """;
 
@@ -299,5 +299,28 @@ public class StringConcatPatternTests
             """;
 
         Assert.Empty(Run(source));
+    }
+
+    [Theory]
+    [InlineData("string M() => \"a\" + \"b\";")]
+    [InlineData("string M(int x) => \"a\" + $\"b{x}\";")]
+    [InlineData("string M() => string.Concat(\"a\", \"b\");")]
+    public void Ignores_concatenation_with_nothing_to_interpolate(string member)
+    {
+        Assert.Empty(Run($"class C {{ {member} }}"));
+    }
+
+    [Fact]
+    public void Reports_literals_around_a_value()
+    {
+        const string source = """
+            class C
+            {
+                string M(string name) => "a" + name + "b";
+            }
+            """;
+
+        var finding = Assert.Single(Run(source));
+        Assert.Equal("$\"a{name}b\"", finding.Replacement);
     }
 }

@@ -40,13 +40,21 @@ internal static class StringConcatPattern
         && IsOutermost(binary)
         && !IsIgnoredContext(binary)
         && !IsSqlConcat(binary)
-        && !HasBraceLiteral(Parts(binary));
+        && !HasBraceLiteral(Parts(binary))
+        && HasValuePart(Parts(binary));
 
     private static bool IsConcatCallCandidate(InvocationExpressionSyntax invocation) =>
         IsStringConcatCall(invocation)
         && !IsIgnoredContext(invocation)
         && !IsSqlConcatCall(invocation)
-        && !HasBraceLiteral(invocation.ArgumentList.Arguments.Select(argument => argument.Expression));
+        && !HasBraceLiteral(invocation.ArgumentList.Arguments.Select(argument => argument.Expression))
+        && HasValuePart(invocation.ArgumentList.Arguments.Select(argument => argument.Expression));
+
+    // A part that is neither a string literal nor an interpolated string: without one there is no value to put in a
+    // hole, and the concatenation only breaks a long string over lines (plan 14).
+    private static bool HasValuePart(IEnumerable<ExpressionSyntax> parts) =>
+        parts.Select(Unwrap).Any(part => !part.IsKind(SyntaxKind.StringLiteralExpression)
+            && part is not InterpolatedStringExpressionSyntax);
 
     // An interpolated string would need every `{` and `}` of such a literal doubled, which reads worse than the
     // concatenation (plan 14).

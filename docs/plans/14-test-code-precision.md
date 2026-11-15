@@ -12,6 +12,9 @@ Status: In progress (agreed 2026-11-14) · Depends on: 13
   string literal part. This also cleared the `SymbolPatternsTests` join, whose literal holds C# source. Change from
   the design: no literal with braces reaches `TryInterpolation` any more, so its `{{`/`}}` escaping was dead code and
   is removed, and `Escapes_special_characters_in_the_suggested_replacement` no longer puts braces in its literal.
+- **Step 3, nothing to interpolate:** 72 → 71, no `string-concat` left. `HasValuePart` requires a part that is
+  neither a string literal nor an interpolated string. `Reports_concatenation_with_an_interpolated_segment_without_a_replacement`
+  now joins `$"x{a}"` to a parameter rather than to a literal, which is no longer reported.
 
 ## Goal
 
