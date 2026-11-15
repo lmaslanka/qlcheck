@@ -15,10 +15,6 @@ internal static class StringConcatPattern
 
     private const string StringTypeName = "String";
 
-    private const string EscapedOpenBrace = "{{";
-
-    private const string EscapedCloseBrace = "}}";
-
     private const char QuoteChar = '"';
 
     public static void Apply(WalkContext ctx, string id)
@@ -43,18 +39,32 @@ internal static class StringConcatPattern
         && IsStringConcat(binary)
         && IsOutermost(binary)
         && !IsIgnoredContext(binary)
-        && !IsSqlConcat(binary);
+        && !IsSqlConcat(binary)
+        && !HasBraceLiteral(Parts(binary));
 
     private static bool IsConcatCallCandidate(InvocationExpressionSyntax invocation) =>
         IsStringConcatCall(invocation)
         && !IsIgnoredContext(invocation)
-        && !IsSqlConcatCall(invocation);
+        && !IsSqlConcatCall(invocation)
+        && !HasBraceLiteral(invocation.ArgumentList.Arguments.Select(argument => argument.Expression));
 
-    private static bool IsSqlConcat(BinaryExpressionSyntax binary)
+    // An interpolated string would need every `{` and `}` of such a literal doubled, which reads worse than the
+    // concatenation (plan 14).
+    private static bool HasBraceLiteral(IEnumerable<ExpressionSyntax> parts) =>
+        parts.Select(Unwrap).Any(part => part is LiteralExpressionSyntax literal
+            && literal.IsKind(SyntaxKind.StringLiteralExpression)
+            && literal.Token.ValueText.AsSpan().IndexOfAny('{', '}') >= 0);
+
+    private static List<ExpressionSyntax> Parts(BinaryExpressionSyntax binary)
     {
         var parts = new List<ExpressionSyntax>();
         Flatten(binary, parts);
-        foreach (var part in parts)
+        return parts;
+    }
+
+    private static bool IsSqlConcat(BinaryExpressionSyntax binary)
+    {
+        foreach (var part in Parts(binary))
         {
             if (LooksLikeSql(Unwrap(part)))
             {
@@ -186,10 +196,8 @@ internal static class StringConcatPattern
 
     private static string? TryInterpolation(BinaryExpressionSyntax binary)
     {
-        var parts = new List<ExpressionSyntax>();
-        Flatten(binary, parts);
         var segments = new List<string>();
-        foreach (var part in parts)
+        foreach (var part in Parts(binary))
         {
             var expr = Unwrap(part);
             if (expr is InterpolatedStringExpressionSyntax)
@@ -210,8 +218,6 @@ internal static class StringConcatPattern
         {
             '\\' => Escaped('\\'),
             '"' => Escaped('"'),
-            '{' => EscapedOpenBrace,
-            '}' => EscapedCloseBrace,
             '\n' => Escaped('n'),
             '\r' => Escaped('r'),
             '\t' => Escaped('t'),

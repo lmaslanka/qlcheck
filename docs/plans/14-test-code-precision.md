@@ -8,6 +8,10 @@ Status: In progress (agreed 2026-11-14) · Depends on: 13
   `ReleasesNothing` compares the resolved type's full name with `StringWriter`, `StringReader` and `MemoryStream`;
   the by-name `MemoryStream` match is gone. The catalog fixture uses a `FileStream` and compiles, so its line left
   `FixturesCompile.txt`.
+- **Step 2, braces:** 100 → 72. `HasBraceLiteral` skips a `+` chain or `string.Concat` call with a brace-bearing
+  string literal part. This also cleared the `SymbolPatternsTests` join, whose literal holds C# source. Change from
+  the design: no literal with braces reaches `TryInterpolation` any more, so its `{{`/`}}` escaping was dead code and
+  is removed, and `Escapes_special_characters_in_the_suggested_replacement` no longer puts braces in its literal.
 
 ## Goal
 

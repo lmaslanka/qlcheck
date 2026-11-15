@@ -261,7 +261,7 @@ public class StringConcatPatternTests
         const string source = """
             class C
             {
-                string M(string name) => "line1\n\ttab\\quote\"brace{x}end\r" + name;
+                string M(string name) => "line1\n\ttab\\quote\"end\r" + name;
             }
             """;
 
@@ -270,8 +270,34 @@ public class StringConcatPatternTests
         Assert.Contains("\\t", finding.Replacement);
         Assert.Contains("\\\\", finding.Replacement);
         Assert.Contains("\\\"", finding.Replacement);
-        Assert.Contains("{{", finding.Replacement);
-        Assert.Contains("}}", finding.Replacement);
         Assert.Contains("\\r", finding.Replacement);
+    }
+
+    [Fact]
+    public void Ignores_concatenation_whose_literal_contains_braces()
+    {
+        const string source = """
+            class C
+            {
+                const string Fixture = "interface I { }";
+
+                string M() => Fixture + "\nclass C { void M() { } }";
+            }
+            """;
+
+        Assert.Empty(Run(source));
+    }
+
+    [Fact]
+    public void Ignores_concat_call_whose_literal_contains_braces()
+    {
+        const string source = """
+            class C
+            {
+                string M(string x) => string.Concat(x, "{ }");
+            }
+            """;
+
+        Assert.Empty(Run(source));
     }
 }
