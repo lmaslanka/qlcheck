@@ -1,6 +1,6 @@
 # Plan 14: checker precision on test code
 
-Status: In progress (agreed 2026-11-14) · Depends on: 13
+Status: Done 2026-11-14 (agreed 2026-11-14) · Depends on: 13
 
 ## Progress
 
@@ -19,6 +19,9 @@ Status: In progress (agreed 2026-11-14) · Depends on: 13
   none); the first argument of `Assert.X(...)` is not counted; messages say "in this test" or "in this file" through
   `MagicLiteralPattern.Scope`. The `Assert` skip is in `MagicLiteralPattern` only, since `LiteralContext.IsCandidate`
   is shared with `magic-literal-shared`.
+- **Step 5, result:** 4 → 0. `WalkContextTests` names the id it stores and looks up in a local const; `CatalogTests`
+  names `CatalogFolder`, shared by the source folder and the test folder that mirrors it. `./run .` reports no
+  Findings and exits 0. Tests: 1,942 unit (1,922 before the plan) and 9 architecture.
 
 ## Goal
 

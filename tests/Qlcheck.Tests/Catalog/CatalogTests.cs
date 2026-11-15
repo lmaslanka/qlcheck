@@ -23,6 +23,9 @@ public class CatalogTests
 
     private const string SsrfId = "ssrf";
 
+    // The catalog's source folder and its test folder share this name: the tests mirror the source tree.
+    private const string CatalogFolder = "Catalog";
+
     private const string MethodComplexityId = "method-complexity";
 
     private const string RulesFile = "rules.txt";
@@ -592,9 +595,9 @@ public class CatalogTests
         && HandlerBuilders.Contains(member.Name.Identifier.ValueText)
         && invocation.ArgumentList.Arguments.Count == HandlerArgument + 1;
 
-    private static string EngineDir() => Path.Combine(RepoPaths.Root(), "src", "Qlcheck", "Languages", "CSharp", "Catalog");
+    private static string EngineDir() => Path.Combine(RepoPaths.Root(), "src", "Qlcheck", "Languages", "CSharp", CatalogFolder);
 
-    private static string CatalogDir() => Path.Combine(RepoPaths.Root(), "tests", "Qlcheck.Tests", "Catalog");
+    private static string CatalogDir() => Path.Combine(RepoPaths.Root(), "tests", "Qlcheck.Tests", CatalogFolder);
 
     private static Dictionary<string, Fixture> LoadFixtures()
     {
