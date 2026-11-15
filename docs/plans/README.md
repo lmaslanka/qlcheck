@@ -18,5 +18,6 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 11 | [SDK source generators](11-sdk-source-generators.md): compilations run the installed SDK's generators (`[GeneratedRegex]` and others), never a package's | 00 | 0015 |
 | 12 | [Shared handlers](12-shared-handlers.md): the 21 baselined groups get one handler per row; 37 rows get real code, 9 are removed or merged (335 → 326) | 09 | none |
 | 13 | [Self-scan cleanup](13-self-scan-cleanup.md): fix the review's valid Findings, suppress deliberate ones, coverage cache in the user cache folder, triage the four large groups (self-scan 381 → 167; four plan 14 candidates) | 10, 11, 12 | none |
+| 14 | [Checker precision on test code](14-test-code-precision.md): `dispose-created` skips writers and streams that release nothing, `string-concat` skips brace-bearing and literal-only joins, `magic-literal` counts per test method (167 → about 4) | 13 | none |
 
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.

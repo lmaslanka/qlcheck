@@ -78,8 +78,8 @@ Checker changes the triage found. None is made here (D1).
    choice). `var stdout = new StringWriter(); QlcheckApp.Run(args, stdout, new StringWriter());` is reported, but
    `StringWriter.Dispose` (like `StringReader`'s) only marks the writer closed; there is nothing to release.
    Proposed rule: skip `StringWriter` and `StringReader`. Decide at the same time whether `MemoryStream` should stay:
-   `IsCreatedDisposable` in `Patterns.cs` adds it by name on purpose today, and its `Dispose` releases nothing
-   either.
+   `IsCreatedDisposable` in `Patterns.cs` adds it by name today, and its `Dispose` releases nothing either. (Plan 14
+   found the by-name match exists only so the row's uncompiled catalog fixture fires, and skips all three.)
 2. **`string-concat` when a literal part contains braces** (27, checker bug). `LoggerInterface + "\nclass C { void
    M() { } }"` is reported, and the suggested `$"..."` must escape every `{` and `}` as `{{` and `}}`, which is
    harder to read than the concatenation. Proposed rule: skip when any string literal operand contains `{` or `}`, or
