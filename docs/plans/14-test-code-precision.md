@@ -15,6 +15,10 @@ Status: In progress (agreed 2026-11-14) · Depends on: 13
 - **Step 3, nothing to interpolate:** 72 → 71, no `string-concat` left. `HasValuePart` requires a part that is
   neither a string literal nor an interpolated string. `Reports_concatenation_with_an_interpolated_segment_without_a_replacement`
   now joins `$"x{a}"` to a parameter rather than to a literal, which is no longer reported.
+- **Step 4, `magic-literal`:** 71 → 4, as estimated. Literals group by kind, value and enclosing test method (or
+  none); the first argument of `Assert.X(...)` is not counted; messages say "in this test" or "in this file" through
+  `MagicLiteralPattern.Scope`. The `Assert` skip is in `MagicLiteralPattern` only, since `LiteralContext.IsCandidate`
+  is shared with `magic-literal-shared`.
 
 ## Goal
 

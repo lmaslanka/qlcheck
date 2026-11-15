@@ -33,7 +33,7 @@ public class MagicLiteralPatternTests
         var findings = Run(source);
         Assert.Equal(Twice, findings.Count);
         Assert.All(findings, finding => Assert.Equal(MatchFixtures.Id, finding.Check));
-        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.NumberMessage(FortyTwo, Twice), finding.Message));
+        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.NumberMessage(FortyTwo, Twice, MagicLiteralPattern.Scope.File), finding.Message));
         Assert.All(findings, finding => Assert.Null(finding.Replacement));
     }
 
@@ -80,7 +80,7 @@ public class MagicLiteralPatternTests
 
         var findings = Run(source);
         Assert.Equal(Thrice, findings.Count);
-        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.StringMessage(Pending, Thrice), finding.Message));
+        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.StringMessage(Pending, Thrice, MagicLiteralPattern.Scope.File), finding.Message));
     }
 
     [Fact]
@@ -278,7 +278,7 @@ public class MagicLiteralPatternTests
 
         var findings = Run(source);
         Assert.Equal(Twice, findings.Count);
-        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.StringMessage(Pending, Twice), finding.Message));
+        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.StringMessage(Pending, Twice, MagicLiteralPattern.Scope.File), finding.Message));
     }
 
     [Fact]
@@ -339,7 +339,7 @@ public class MagicLiteralPatternTests
 
         var findings = Run(source);
         Assert.Equal(Thrice, findings.Count);
-        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.NumberMessage(FortyTwo, Thrice), finding.Message));
+        Assert.All(findings, finding => Assert.Equal(MagicLiteralPattern.NumberMessage(FortyTwo, Thrice, MagicLiteralPattern.Scope.File), finding.Message));
     }
 
     [Fact]
@@ -372,7 +372,7 @@ public class MagicLiteralPatternTests
 
         var findings = Run(source);
         Assert.Equal(Twice, findings.Count);
-        Assert.Equal(MagicLiteralPattern.NumberMessage("2.5m", Twice), findings[0].Message);
+        Assert.Equal(MagicLiteralPattern.NumberMessage("2.5m", Twice, MagicLiteralPattern.Scope.File), findings[0].Message);
     }
 
     [Fact]
@@ -405,5 +405,82 @@ public class MagicLiteralPatternTests
             """;
 
         Assert.Empty(Run(source));
+    }
+
+    [Fact]
+    public void Ignores_a_literal_used_once_in_each_of_two_tests()
+    {
+        const string source = """
+            class T
+            {
+                [Fact] void A() => Use("pending");
+                [Fact] void B() => Use("pending");
+                void Use(string value) { }
+            }
+            """;
+
+        Assert.Empty(Run(source));
+    }
+
+    [Fact]
+    public void A_test_literal_does_not_count_with_the_same_literal_outside_tests()
+    {
+        const string source = """
+            class T
+            {
+                [Fact] void A() => Use(42);
+                int Helper() => 42;
+                void Use(int value) { }
+            }
+            """;
+
+        Assert.Empty(Run(source));
+    }
+
+    [Theory]
+    [InlineData("Fact")]
+    [InlineData("Theory")]
+    [InlineData("TestMethod")]
+    [InlineData("FactAttribute")]
+    public void Reports_a_literal_repeated_in_one_test_as_in_this_test(string attribute)
+    {
+        var source = $$"""
+            class T
+            {
+                [{{attribute}}] void A() { Use("pending"); Use("pending"); }
+                void Use(string value) { }
+            }
+            """;
+
+        var findings = Run(source);
+        Assert.Equal(Twice, findings.Count);
+        Assert.All(findings, finding => Assert.Equal(
+            MagicLiteralPattern.StringMessage(Pending, Twice, MagicLiteralPattern.Scope.Test), finding.Message));
+    }
+
+    [Fact]
+    public void Ignores_the_expected_value_of_an_assertion()
+    {
+        const string source = """
+            class T
+            {
+                [Fact] void A(string a, string b) { Assert.Equal("pending", a); Assert.Equal("pending", b); }
+            }
+            """;
+
+        Assert.Empty(Run(source));
+    }
+
+    [Fact]
+    public void Reports_a_literal_repeated_as_the_actual_value_of_assertions()
+    {
+        const string source = """
+            class T
+            {
+                [Fact] void A(string y) { Assert.Equal(y, "pending"); Assert.Equal(y, "pending"); }
+            }
+            """;
+
+        Assert.Equal(Twice, Run(source).Count);
     }
 }
