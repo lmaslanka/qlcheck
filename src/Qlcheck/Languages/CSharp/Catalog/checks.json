@@ -813,7 +813,7 @@
   },
   {
     "id": "no-trace-write",
-    "message": "`Trace.Write` and `Trace.WriteLine` should not be used."
+    "message": "`Trace.Write` and `Trace.WriteLine` should not be used. Log through `ILogger` or a `TraceSource` instead."
   },
   {
     "id": "no-type-on-type",

@@ -1,10 +1,12 @@
 # Plan 15: finish incomplete checks
 
-Status: Agreed 2026-11-29 · Depends on: 14
+Status: In progress (agreed 2026-11-29) · Depends on: 14
 
 ## Progress
 
-Not started.
+- **Step 1, `no-trace-write`** (2026-11-29): `SymbolPatterns.TraceWrite` reports `Write` and `WriteLine` whose
+  resolved method is on `System.Diagnostics.Trace`, so qualified and `using static` calls count and a user `Trace` type
+  does not. The row left `NameOnlyAllowlist`. Self-scan 0.
 
 ## Goal
 

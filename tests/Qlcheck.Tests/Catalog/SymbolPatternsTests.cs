@@ -661,6 +661,29 @@ public class SymbolPatternsTests
         Assert.Empty(ctx.Findings);
     }
 
+    [Theory]
+    [InlineData("using System.Diagnostics; class C { void M() => Trace.WriteLine(\"x\"); }")]
+    [InlineData("using System.Diagnostics; class C { void M() => Trace.Write(\"x\"); }")]
+    [InlineData("class C { void M() => System.Diagnostics.Trace.WriteLine(\"x\"); }")]
+    [InlineData("using static System.Diagnostics.Trace; class C { void M() => WriteLine(\"x\"); }")]
+    public void TraceWrite_reports_trace_write_and_write_line(string source)
+    {
+        var ctx = MatchFixtures.Context(source);
+        SymbolPatterns.TraceWrite(ctx, MatchFixtures.Id);
+        Assert.Single(ctx.Findings);
+    }
+
+    [Theory]
+    [InlineData("using System.Diagnostics; class C { void M() => Debug.WriteLine(\"x\"); }")]
+    [InlineData("using System.Diagnostics; class C { void M() => Trace.WriteLineIf(true, \"x\"); }")]
+    [InlineData("class Trace { public static void WriteLine(string s) { } } class C { void M() => Trace.WriteLine(\"x\"); }")]
+    public void TraceWrite_ignores_debug_write_if_and_a_user_trace_type(string source)
+    {
+        var ctx = MatchFixtures.Context(source);
+        SymbolPatterns.TraceWrite(ctx, MatchFixtures.Id);
+        Assert.Empty(ctx.Findings);
+    }
+
     [Fact]
     public void LdapAuthenticated_reports_bind_on_a_directory_entry()
     {

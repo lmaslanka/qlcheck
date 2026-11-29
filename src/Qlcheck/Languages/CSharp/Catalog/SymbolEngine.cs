@@ -65,7 +65,7 @@ internal static class SymbolEngine
         Row.Handle("no-static-write-from-instance", CheckClass.Symbol, StylePatterns.StaticWriteInstance),
         Row.Handle("no-static-write-in-constructor", CheckClass.Symbol, StylePatterns.StaticWriteCtor),
         Row.Handle("no-thread-suspend", CheckClass.Symbol, SymbolPatterns.NoThreadSuspend),
-        Row.Invoke("no-trace-write", CheckClass.Symbol, "WriteLine", "Trace"),
+        Row.Handle("no-trace-write", CheckClass.Symbol, SymbolPatterns.TraceWrite),
         Row.Handle("no-type-on-type", CheckClass.Symbol, SymbolPatterns.NoTypeOnType),
         Row.Handle("no-virtual-field-event", CheckClass.Symbol, QuietPatterns.VirtualEvent),
         Row.Invoke("no-weak-hash", CheckClass.Symbol, "Create", "MD5"),

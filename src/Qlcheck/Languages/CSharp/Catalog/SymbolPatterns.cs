@@ -580,6 +580,25 @@ internal static class SymbolPatterns
 
     public static void PasswordSalt(WalkContext ctx, string id) => ReportHashAlgorithmComputeHash(ctx, id);
 
+    private const string TraceTypeName = "System.Diagnostics.Trace";
+
+    // WriteIf and WriteLineIf belong to no-trace-write-line-if; Debug.Write* is compiled out of release builds.
+    private static readonly HashSet<string> TraceWriteMethods = new(StringComparer.Ordinal) { "Write", "WriteLine" };
+
+    // Trace.Write or Trace.WriteLine, any overload, however the call names the type.
+    public static void TraceWrite(WalkContext ctx, string id)
+    {
+        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
+        {
+            if (Symbols.SymbolOf(ctx, node) is IMethodSymbol method
+                && TraceWriteMethods.Contains(method.Name)
+                && Symbols.QualifiedName(method.ContainingType) == TraceTypeName)
+            {
+                ctx.Report(id, node);
+            }
+        }
+    }
+
     private const string BindMethodName = "Bind";
 
     private const string DirectoryEntryTypeName = "DirectoryEntry";
