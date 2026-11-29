@@ -64,7 +64,6 @@ public class CatalogTests
         "no-goto",
         "no-public-temp-file",
         "no-todo",
-        "no-unsafe",
         "no-weak-hash",
         "restrict-cors",
         "secure-temp-file",

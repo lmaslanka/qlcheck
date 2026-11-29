@@ -7,6 +7,9 @@ Status: In progress (agreed 2026-11-29) · Depends on: 14
 - **Step 1, `no-trace-write`** (2026-11-29): `SymbolPatterns.TraceWrite` reports `Write` and `WriteLine` whose
   resolved method is on `System.Diagnostics.Trace`, so qualified and `using static` calls count and a user `Trace` type
   does not. The row left `NameOnlyAllowlist`. Self-scan 0.
+- **Step 2, `no-unsafe`:** `StylePatterns.UnsafeCode` reports every `UnsafeKeyword` token, so modifiers on types,
+  members, fields and local functions and `using unsafe` aliases count, and an `unsafe` statement keeps its line and
+  column. The row left `NameOnlyAllowlist`. Self-scan 0.
 
 ## Goal
 

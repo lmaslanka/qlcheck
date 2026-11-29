@@ -205,6 +205,11 @@ internal static class StylePatterns
     public static void CipherCreate(WalkContext ctx, string id) =>
         KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, CreatesWeakCipher);
 
+    // Every `unsafe`: the statement, the modifier on a type, member or local function, and a `using unsafe` alias.
+    // A nested `unsafe` inside unsafe code counts too, as a separate decision to widen unsafe scope.
+    public static void UnsafeCode(WalkContext ctx, string id) =>
+        ReportTokens(ctx, id, token => token.IsKind(SyntaxKind.UnsafeKeyword));
+
 
     private static void ReportTokens(WalkContext ctx, string id, Func<SyntaxToken, bool> match)
     {

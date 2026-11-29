@@ -829,7 +829,7 @@
   },
   {
     "id": "no-unsafe",
-    "message": "Unsafe code blocks should not be used."
+    "message": "Unsafe code should not be used. Use `Span<T>`, `Memory<T>` or `MemoryMarshal` instead of pointers."
   },
   {
     "id": "no-useless-bitwise",

@@ -117,7 +117,7 @@ internal static class SyntaxEngine
         Row.Trivia("no-todo", CheckClass.Syntax, "TODO"),
         Row.Handle("no-unconditional-replace", CheckClass.Syntax, StylePatterns.ReplaceElement),
         Row.Handle("no-unexpected-throw", CheckClass.Syntax, QuietPatterns.ThrowEquals),
-        Row.Kinds("no-unsafe", CheckClass.Syntax, SyntaxKind.UnsafeStatement),
+        Row.Handle("no-unsafe", CheckClass.Syntax, StylePatterns.UnsafeCode),
         Row.Handle("no-useless-bitwise", CheckClass.Syntax, QuietPatterns.UselessBit),
         Row.Handle("no-useless-comparison", CheckClass.Syntax, QuietPatterns.UselessCompare),
         Row.Handle("no-useless-increment", CheckClass.Syntax, QuietPatterns.UselessIncrement),

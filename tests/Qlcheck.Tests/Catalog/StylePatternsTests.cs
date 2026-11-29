@@ -340,4 +340,42 @@ public class StylePatternsTests
         Assert.All(ctx.Findings, finding => Assert.Equal("    A(); }", ctx.Text.Split('\n')[finding.Line - 1]));
         Assert.All(ctx.Findings, finding => Assert.Equal(10, finding.Column));
     }
+
+    [Theory]
+    [InlineData("unsafe class C { }")]
+    [InlineData("class C { unsafe void M() { } }")]
+    [InlineData("class C { unsafe int* _p; }")]
+    [InlineData("class C { void M() { unsafe void L() { } } }")]
+    [InlineData("using unsafe P = int*; class C { }")]
+    public void UnsafeCode_reports_an_unsafe_modifier_or_alias(string source)
+    {
+        var ctx = MatchFixtures.Context(source);
+        StylePatterns.UnsafeCode(ctx, MatchFixtures.Id);
+        Assert.Single(ctx.Findings);
+    }
+
+    [Fact]
+    public void UnsafeCode_reports_an_unsafe_statement_where_its_statement_starts()
+    {
+        var ctx = MatchFixtures.Context("class C\n{\n    void M()\n    {\n        unsafe { }\n    }\n}\n");
+        StylePatterns.UnsafeCode(ctx, MatchFixtures.Id);
+        var finding = Assert.Single(ctx.Findings);
+        Assert.Equal((5, 9), (finding.Line, finding.Column));
+    }
+
+    [Fact]
+    public void UnsafeCode_reports_a_nested_unsafe_block_in_an_unsafe_method()
+    {
+        var ctx = MatchFixtures.Context("class C { unsafe void M() { unsafe { } } }");
+        StylePatterns.UnsafeCode(ctx, MatchFixtures.Id);
+        Assert.Equal(2, ctx.Findings.Count);
+    }
+
+    [Fact]
+    public void UnsafeCode_ignores_safe_code()
+    {
+        var ctx = MatchFixtures.Context("class C { void M(int[] items) { checked { items[0]++; } } }");
+        StylePatterns.UnsafeCode(ctx, MatchFixtures.Id);
+        Assert.Empty(ctx.Findings);
+    }
 }
