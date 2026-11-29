@@ -578,8 +578,6 @@ internal static class SymbolPatterns
 
     public static void NoPlaintextPassword(WalkContext ctx, string id) => ReportHashAlgorithmComputeHash(ctx, id);
 
-    public static void PasswordSalt(WalkContext ctx, string id) => ReportHashAlgorithmComputeHash(ctx, id);
-
     private const string TraceTypeName = "System.Diagnostics.Trace";
 
     // WriteIf and WriteLineIf belong to no-trace-write-line-if; Debug.Write* is compiled out of release builds.

@@ -20,6 +20,12 @@ Status: In progress (agreed 2026-11-29) · Depends on: 14
   `NameOnlyAllowlist`. `CreatesWeakCipher` dropped `MD5`; the `robust-cipher` good fixture is `Aes.Create()`, and
   both its fixtures gained `using System.Security.Cryptography;`, so the row left `GoodFixtureTemplate.txt` and also
   `FixturesCompile.txt`. Self-scan 0.
+- **Step 5, `password-salt`:** `PasswordSaltPattern` finds the `salt` argument through the operation's parameter and
+  reports it when `Queries/FixedBytes` holds for it, directly or after one local or `static readonly` field with an
+  initializer. Addition to the design: the local or field must not be assigned, have an element assigned, or be passed
+  to another call anywhere in the file, so `var salt = new byte[16]; RandomNumberGenerator.Fill(salt);` and a field
+  filled in a static constructor are not reported. A UTF-8 literal (`"salt"u8`) counts as constant. The Finding is on
+  the salt argument. The `ComputeHash` tests and fixture are replaced. Self-scan 0.
 
 ## Goal
 

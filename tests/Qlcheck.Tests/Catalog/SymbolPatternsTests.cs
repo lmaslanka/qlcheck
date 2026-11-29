@@ -643,24 +643,6 @@ public class SymbolPatternsTests
         Assert.Empty(ctx.Findings);
     }
 
-    [Fact]
-    public void PasswordSalt_reports_compute_hash_on_a_hash_algorithm()
-    {
-        var ctx = MatchFixtures.Context(
-            "class C { byte[] M(System.Security.Cryptography.SHA256 hasher, byte[] data) => hasher.ComputeHash(data); }");
-        SymbolPatterns.PasswordSalt(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
-    }
-
-    [Fact]
-    public void PasswordSalt_ignores_an_unrelated_compute_hash_method()
-    {
-        var ctx = MatchFixtures.Context(
-            "class Widget { public byte[] ComputeHash(byte[] data) => data; } class C { byte[] M(Widget w, byte[] data) => w.ComputeHash(data); }");
-        SymbolPatterns.PasswordSalt(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
     [Theory]
     [InlineData("using System.Diagnostics; class C { void M() => Trace.WriteLine(\"x\"); }")]
     [InlineData("using System.Diagnostics; class C { void M() => Trace.Write(\"x\"); }")]

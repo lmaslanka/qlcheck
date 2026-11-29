@@ -941,7 +941,7 @@
   },
   {
     "id": "password-salt",
-    "message": "Password hashing functions should use an unpredictable salt."
+    "message": "Do not derive a password hash from a fixed salt. Generate a new random salt for each password with `RandomNumberGenerator.GetBytes(16)` and store it with the hash. Hashes already stored with the fixed salt stay weak until rehashed: tell the user."
   },
   {
     "id": "path-injection",

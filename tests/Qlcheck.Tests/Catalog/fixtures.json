@@ -1160,8 +1160,8 @@
     "path": "Repo.cs"
   },
   "password-salt": {
-    "bad": "class C\n{\n    byte[] M(System.Security.Cryptography.SHA256 hasher, byte[] data) => hasher.ComputeHash(data);\n}\n",
-    "good": "class Widget { public byte[] ComputeHash(byte[] data) => data; }\nclass C\n{\n    byte[] M(Widget w, byte[] data) => w.ComputeHash(data);\n}\n",
+    "bad": "using System.Security.Cryptography;\n\nclass C\n{\n    byte[] M(string password) => Rfc2898DeriveBytes.Pbkdf2(password, new byte[16], 600000, HashAlgorithmName.SHA256, 32);\n}\n",
+    "good": "using System.Security.Cryptography;\n\nclass C\n{\n    byte[] M(string password) => Rfc2898DeriveBytes.Pbkdf2(password, RandomNumberGenerator.GetBytes(16), 600000, HashAlgorithmName.SHA256, 32);\n}\n",
     "path": "Repo.cs"
   },
   "path-injection": {
