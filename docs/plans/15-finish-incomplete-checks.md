@@ -1,6 +1,6 @@
 # Plan 15: finish incomplete checks
 
-Status: In progress (agreed 2026-11-29) · Depends on: 14
+Status: Done 2026-11-29 (agreed 2026-11-29) · Depends on: 14
 
 ## Progress
 
@@ -39,6 +39,11 @@ Status: In progress (agreed 2026-11-29) · Depends on: 14
   (new `SecretNames.HasPasswordWord`) on an entity instance and the value is password-named. The fixture's bad case
   stores a password in `PasswordHash` on a stub entity; its good case stores `PasswordHasher.HashPassword(...)`. Both
   compile. Self-scan 0.
+- **Step 8, result:** `./run .` reports no Findings and exits 0, as expected: none of the new predicates matches
+  qlcheck's own code. Tests: 2,041 unit (1,942 before the plan) and 9 architecture. The README's sample message for
+  `no-plaintext-password`, plan 05's follow-up and plan 01's list of incomplete rows point here.
+  `FixturesCompile.txt` lost `robust-cipher` and `GoodFixtureTemplate.txt` lost `no-async-identifier` and
+  `robust-cipher`; nothing was added to either.
 
 ## Goal
 

@@ -293,7 +293,8 @@ No.
 - **G2 parses source.** Rows built through helper methods would slip past it. If that happens the
   test fails loudly; it does not pass silently.
 - **Owned rows stay dishonest** until their plans land. G2's allowlist names them explicitly.
-- **Some kept WORKS rows are incomplete.** These are follow-ups, not regressions:
+- **Some kept WORKS rows are incomplete.** These are follow-ups, not regressions (all four done in
+  [plan 15](15-finish-incomplete-checks.md)):
   - `no-trace-write` misses `Trace.Write`.
   - `no-weak-hash` misses SHA1 and `HashData`.
   - `no-unsafe` misses `unsafe` modifiers.

@@ -40,7 +40,7 @@ Their `fixtures.json` entries only prove the placeholders work: bad = `Password(
 | Check | State | Owner |
 |---|---|---|
 | `strong-crypto-key` | Placeholder (`Row.Invoke "GenerateKey"`, `SymbolEngine.cs:173`). Concerns key *size*, not secrecy. | Plan 01, `01-placeholders/crypto.md` |
-| `no-plaintext-password`, `password-salt` | Type-aware, but both run the same predicate: every `HashAlgorithm.ComputeHash` (`SymbolPatterns.cs:971-991`). That doubles the noise on every checksum, and neither looks at a password or a salt. | Follow-up (not this plan) |
+| `no-plaintext-password`, `password-salt` | Type-aware, but both run the same predicate: every `HashAlgorithm.ComputeHash` (`SymbolPatterns.cs:971-991`). That doubles the noise on every checksum, and neither looks at a password or a salt. | Follow-up, done in [plan 15](15-finish-incomplete-checks.md) |
 | `jwt-strong-signature` | Real (type-resolved, `SymbolPatterns.cs:75-98`). It is about the algorithm, not a secret. | — |
 | `connection-string-injection` | Real taint (`TaintEngine.cs:14`). It catches untrusted input in a connection string, not literals. | — |
 
@@ -558,7 +558,9 @@ directory under their `path` name and run through `QlcheckApp.Run(["--check", id
 ## Follow-ups (not in this plan)
 
 - `no-plaintext-password` and `password-salt` need real predicates (a password-named input; a
-  salt that is missing or constant) instead of the one shared `ComputeHash` predicate.
+  salt that is missing or constant) instead of the one shared `ComputeHash` predicate. Done in
+  [plan 15](15-finish-incomplete-checks.md): a fast hash of a password-named value or plaintext on an EF Core
+  entity, and a constant salt in a key derivation.
 - Audit `replacement` text from every Check for literal echo.
 
 ## Decisions (resolved)

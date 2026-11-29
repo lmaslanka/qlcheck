@@ -222,7 +222,7 @@ And a few non-taint checks that show the range:
 | Check | Message |
 |---|---|
 | `hardcoded-secret` | Do not hard-code a secret such as an API key, token or private key (the Finding says where to read it from instead and that the user must rotate it). |
-| `no-plaintext-password` | Passwords should not be stored in plaintext or with a fast hashing algorithm. |
+| `no-plaintext-password` | Do not store a password as plaintext or as a fast hash such as SHA-256 (the Finding names a slow hash to use and says stored passwords need rehashing). |
 | `redundant-null-check` | Results of methods that never return null should not be checked for null. |
 | `no-double-dispose` | Objects should not be disposed more than once. |
 | `dispose-own-members` | Classes should `Dispose` of members from the classes' own `Dispose` methods. |
