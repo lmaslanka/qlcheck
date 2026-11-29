@@ -49,14 +49,13 @@ public class CatalogTests
     private static readonly HashSet<string> NameOnlyBuilders = new(StringComparer.Ordinal)
     {
         "Invoke", "Invokes", "Create", "Creates", "Member", "Members",
-        "Attribute", "Ident", "Token", "Trivia", "Kind", "Kinds",
+        "Attribute", "Token", "Trivia", "Kind", "Kinds",
     };
 
     // The name match is the whole check (WORKS), or another plan replaces the row (owned).
     private static readonly string[] NameOnlyAllowlist =
     [
         "empty-statement",
-        "no-async-identifier",
         "no-dangerous-get-handle",
         "no-fixme",
         "no-gc-collect",

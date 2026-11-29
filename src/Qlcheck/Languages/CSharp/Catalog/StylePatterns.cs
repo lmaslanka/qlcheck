@@ -210,6 +210,13 @@ internal static class StylePatterns
     public static void UnsafeCode(WalkContext ctx, string id) =>
         ReportTokens(ctx, id, token => token.IsKind(SyntaxKind.UnsafeKeyword));
 
+    private static readonly HashSet<string> AsyncWords = new(StringComparer.Ordinal) { "async", "await" };
+
+    // A name `async` or `await`. ValueText counts `@await` too: escaping it still names a variable `await`. The
+    // `async` modifier and the `await` operator are keyword tokens, not identifiers.
+    public static void AsyncIdentifier(WalkContext ctx, string id) =>
+        ReportTokens(ctx, id, token => token.IsKind(SyntaxKind.IdentifierToken) && AsyncWords.Contains(token.ValueText));
+
 
     private static void ReportTokens(WalkContext ctx, string id, Func<SyntaxToken, bool> match)
     {

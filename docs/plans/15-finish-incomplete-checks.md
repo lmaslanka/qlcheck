@@ -10,6 +10,10 @@ Status: In progress (agreed 2026-11-29) · Depends on: 14
 - **Step 2, `no-unsafe`:** `StylePatterns.UnsafeCode` reports every `UnsafeKeyword` token, so modifiers on types,
   members, fields and local functions and `using unsafe` aliases count, and an `unsafe` statement keeps its line and
   column. The row left `NameOnlyAllowlist`. Self-scan 0.
+- **Step 3, `no-async-identifier`:** `StylePatterns.AsyncIdentifier` reports identifier tokens whose `ValueText` is
+  `async` or `await`. The good fixture is an `async` method that awaits; the row left `NameOnlyAllowlist` and
+  `GoodFixtureTemplate.txt`. It was the last `Row.Ident` row, so `Row.Ident` and `Match/IdentMatch.cs` are deleted.
+  Self-scan 0.
 
 ## Goal
 

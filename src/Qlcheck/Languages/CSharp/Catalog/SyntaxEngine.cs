@@ -59,7 +59,7 @@ internal static class SyntaxEngine
         Row.Handle("named-namespace", CheckClass.Syntax, Patterns.NamedNamespace),
         Row.Handle("newline-at-eof", CheckClass.Syntax, Patterns.Newline),
         Row.Handle("no-assignment-in-expression", CheckClass.Syntax, QuietPatterns.AssignInExpr),
-        Row.Ident("no-async-identifier", CheckClass.Syntax, "async"),
+        Row.Handle("no-async-identifier", CheckClass.Syntax, StylePatterns.AsyncIdentifier),
         Row.Handle("no-catch-exception", CheckClass.Syntax, ExceptionPatterns.CatchException),
         Row.Handle("no-catch-null-reference", CheckClass.Syntax, ExceptionPatterns.CatchNull),
         Row.Handle("no-compare-before-assign", CheckClass.Syntax, QuietPatterns.CompareThenAssign),

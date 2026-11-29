@@ -378,4 +378,25 @@ public class StylePatternsTests
         StylePatterns.UnsafeCode(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
     }
+
+    [Theory]
+    [InlineData("class C { void M() { int async = 1; } }")]
+    [InlineData("class C { void M() { int await = 1; } }")]
+    [InlineData("class C { void M() { int @await = 1; } }")]
+    [InlineData("class C { void M() { int @async = 1; } }")]
+    public void AsyncIdentifier_reports_async_or_await_as_a_name(string source)
+    {
+        var ctx = MatchFixtures.Context(source);
+        StylePatterns.AsyncIdentifier(ctx, MatchFixtures.Id);
+        Assert.Single(ctx.Findings);
+    }
+
+    [Fact]
+    public void AsyncIdentifier_ignores_an_async_method_that_awaits()
+    {
+        var ctx = MatchFixtures.Context(
+            "using System.Threading.Tasks; class C { async Task M() { await Task.Yield(); System.Func<Task> f = async () => await Task.Yield(); await f(); } }");
+        StylePatterns.AsyncIdentifier(ctx, MatchFixtures.Id);
+        Assert.Empty(ctx.Findings);
+    }
 }

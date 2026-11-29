@@ -586,7 +586,7 @@
   },
   "no-async-identifier": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            int async = 1;\n        }\n    }\n}\n",
-    "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            return;\n        }\n    }\n}\n",
+    "good": "using System.Threading.Tasks;\n\nnamespace Sample\n{\n    class C\n    {\n        async Task M()\n        {\n            await Task.Yield();\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-base-equals": {

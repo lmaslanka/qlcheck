@@ -78,14 +78,6 @@ internal static class Row
             Apply = ctx => AttributeMatch.Report(ctx, id, name),
         };
 
-    public static WalkRow Ident(string id, CheckClass group, string name) =>
-        new()
-        {
-            Id = id,
-            Class = group,
-            Apply = ctx => IdentMatch.Report(ctx, id, name),
-        };
-
     public static WalkRow Token(string id, CheckClass group, string text) =>
         new()
         {
