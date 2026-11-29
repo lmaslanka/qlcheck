@@ -709,7 +709,7 @@
   },
   {
     "id": "no-plaintext-password",
-    "message": "Passwords should not be stored in plaintext or with a fast hashing algorithm."
+    "message": "Do not store a password as plaintext or as a fast hash (SHA-256, MD5, HMAC). Hash it with `PasswordHasher<TUser>` from ASP.NET Core Identity, or with `Rfc2898DeriveBytes.Pbkdf2` using SHA-256, at least 600,000 iterations and a random 16-byte salt stored with the hash. Passwords already stored need rehashing, for example at each user's next sign-in: tell the user, because that needs a migration."
   },
   {
     "id": "no-private-only-constructors",

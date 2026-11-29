@@ -870,8 +870,8 @@
     "path": "Repo.cs"
   },
   "no-plaintext-password": {
-    "bad": "class C\n{\n    byte[] M(System.Security.Cryptography.MD5 hasher, byte[] data) => hasher.ComputeHash(data);\n}\n",
-    "good": "class Widget { public byte[] ComputeHash(byte[] data) => data; }\nclass C\n{\n    byte[] M(Widget w, byte[] data) => w.ComputeHash(data);\n}\n",
+    "bad": "using System.Security.Cryptography;\nusing System.Text;\n\nclass C\n{\n    byte[] M(string password) => SHA256.HashData(Encoding.UTF8.GetBytes(password));\n}\n",
+    "good": "using System.Security.Cryptography;\n\nclass C\n{\n    byte[] M(string password, byte[] salt) => Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32);\n}\n",
     "path": "Repo.cs"
   },
   "no-private-only-constructors": {

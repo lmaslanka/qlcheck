@@ -625,24 +625,6 @@ public class SymbolPatternsTests
         Assert.Single(ctx.Findings);
     }
 
-    [Fact]
-    public void NoPlaintextPassword_reports_compute_hash_on_a_hash_algorithm()
-    {
-        var ctx = MatchFixtures.Context(
-            "class C { byte[] M(System.Security.Cryptography.MD5 hasher, byte[] data) => hasher.ComputeHash(data); }");
-        SymbolPatterns.NoPlaintextPassword(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
-    }
-
-    [Fact]
-    public void NoPlaintextPassword_ignores_an_unrelated_compute_hash_method()
-    {
-        var ctx = MatchFixtures.Context(
-            "class Widget { public byte[] ComputeHash(byte[] data) => data; } class C { byte[] M(Widget w, byte[] data) => w.ComputeHash(data); }");
-        SymbolPatterns.NoPlaintextPassword(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
     [Theory]
     [InlineData("using System.Diagnostics; class C { void M() => Trace.WriteLine(\"x\"); }")]
     [InlineData("using System.Diagnostics; class C { void M() => Trace.Write(\"x\"); }")]

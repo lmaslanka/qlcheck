@@ -57,7 +57,7 @@ internal static class SymbolEngine
         Row.Handle("no-lock-local", CheckClass.Symbol, Patterns.LockLocal),
         Row.Handle("no-new-shared-part", CheckClass.Symbol, SymbolPatterns.NoNewSharedPart),
         Row.Handle("no-path-resolution", CheckClass.Symbol, SymbolPatterns.NoPathResolution),
-        Row.Handle("no-plaintext-password", CheckClass.Symbol, SymbolPatterns.NoPlaintextPassword),
+        Row.Handle("no-plaintext-password", CheckClass.Symbol, PlaintextPasswordPattern.Apply),
         Row.Invoke("no-public-temp-file", CheckClass.Symbol, "GetTempPath"),
         Row.Handle("no-reference-equals-value", CheckClass.Symbol, SymbolPatterns.NoReferenceEqualsValue),
         Row.Handle("no-reflection-accessibility", CheckClass.Symbol, SymbolPatterns.NoReflectionAccessibility),

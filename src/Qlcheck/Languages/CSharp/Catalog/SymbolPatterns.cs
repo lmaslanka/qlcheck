@@ -569,15 +569,6 @@ internal static class SymbolPatterns
         || condition.Contains($"{baseText} is null", StringComparison.Ordinal)
         || condition.Contains($"!{baseText}.HasValue", StringComparison.Ordinal);
 
-    private const string ComputeHashMethodName = "ComputeHash";
-
-    private const string HashAlgorithmTypeName = "HashAlgorithm";
-
-    private static void ReportHashAlgorithmComputeHash(WalkContext ctx, string id) =>
-        ReportCallsOnReceiver(ctx, id, ComputeHashMethodName, HashAlgorithmTypeName);
-
-    public static void NoPlaintextPassword(WalkContext ctx, string id) => ReportHashAlgorithmComputeHash(ctx, id);
-
     private const string TraceTypeName = "System.Diagnostics.Trace";
 
     // WriteIf and WriteLineIf belong to no-trace-write-line-if; Debug.Write* is compiled out of release builds.

@@ -26,6 +26,12 @@ Status: In progress (agreed 2026-11-29) · Depends on: 14
   to another call anywhere in the file, so `var salt = new byte[16]; RandomNumberGenerator.Fill(salt);` and a field
   filled in a static constructor are not reported. A UTF-8 literal (`"salt"u8`) counts as constant. The Finding is on
   the salt argument. The `ComputeHash` tests and fixture are replaced. Self-scan 0.
+- **Step 6, `no-plaintext-password`, fast hash:** `PlaintextPasswordPattern` reports a call on a `HashAlgorithm`
+  type (HMACs included) to `ComputeHash`, `TryComputeHash` or `ComputeHashAsync` whose first argument, or to the
+  static `HashData`, `TryHashData` or `HashDataAsync` whose `source` argument, is password-named
+  (`Queries/PasswordValues`). Besides `GetBytes`, `+` and interpolation holes, the name test also looks through `??`,
+  `?.` and parentheses. The fixture's bad case is `SHA256.HashData` of a password and its good case
+  `Rfc2898DeriveBytes.Pbkdf2`; `ReportHashAlgorithmComputeHash` is deleted. Self-scan 0.
 
 ## Goal
 
