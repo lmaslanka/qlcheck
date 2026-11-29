@@ -19,5 +19,6 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 12 | [Shared handlers](12-shared-handlers.md): the 21 baselined groups get one handler per row; 37 rows get real code, 9 are removed or merged (335 → 326) | 09 | none |
 | 13 | [Self-scan cleanup](13-self-scan-cleanup.md): fix the review's valid Findings, suppress deliberate ones, coverage cache in the user cache folder, triage the four large groups (self-scan 381 → 167; four plan 14 candidates) | 10, 11, 12 | none |
 | 14 | [Checker precision on test code](14-test-code-precision.md): `dispose-created` skips writers and streams that release nothing, `string-concat` skips brace-bearing and literal-only joins, `magic-literal` counts per test method (self-scan 167 → 0) | 13 | none |
+| 15 | [Finish incomplete checks](15-finish-incomplete-checks.md): real predicates for `no-plaintext-password` (fast hash of a password, plaintext on EF entities) and `password-salt` (constant salt in a KDF); `no-trace-write`, `no-weak-hash`, `no-unsafe` and `no-async-identifier` cover what their messages say; `robust-cipher` drops MD5 | 14 | none |
 
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.
