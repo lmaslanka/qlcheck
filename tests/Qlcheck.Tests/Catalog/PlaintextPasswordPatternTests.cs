@@ -27,13 +27,42 @@ public sealed class PlaintextPasswordPatternTests
         Assert.Empty(Run(member));
     }
 
+    [Theory]
+    [InlineData("void M(User user, string password) => user.Password = password;")]
+    [InlineData("User M(LoginRequest request) => new User { PasswordHash = request.Password };")]
+    [InlineData("void M(Admin admin, LoginRequest request) => admin.Password = request.Password;")]
+    [InlineData("void M(User user, string newPassword) { user.Password = $\"{newPassword}\"; }")]
+    public void Apply_reports_a_password_stored_on_an_entity(string member)
+    {
+        Assert.Single(Run(member));
+    }
+
+    [Theory]
+    [InlineData("void M(LoginRequest dto, string password) => dto.Password = password;")]
+    [InlineData("void M(SmtpOptions options, string password) => options.Password = password;")]
+    [InlineData("void M(SqlConnectionStringBuilder builder, string password) => builder.Password = password;")]
+    [InlineData("void M(User user, PasswordHasher hasher, string password) => user.PasswordHash = hasher.HashPassword(user, password);")]
+    [InlineData("void M(User user, string password) => user.Name = password;")]
+    [InlineData("void M(User user, string name) => user.Password = name;")]
+    public void Apply_ignores_storage_that_is_not_a_plaintext_password_on_an_entity(string member)
+    {
+        Assert.Empty(Run(member));
+    }
+
+    [Fact]
+    public void Apply_reports_storage_on_the_assignment()
+    {
+        var finding = Assert.Single(Run("void M(User user, string password) => user.Password = password;"));
+        Assert.Equal(43, finding.Column);
+    }
+
     private static IReadOnlyList<Finding> Run(string member)
     {
         var ctx = MatchFixtures.Context($$"""
             using System.Security.Cryptography;
             using System.Text;
 
-            class User
+            class User : Entity
             {
                 public string Password { get; set; } = "";
             }
@@ -41,6 +70,48 @@ public sealed class PlaintextPasswordPatternTests
             class Widget
             {
                 public byte[] ComputeHash(byte[] data) => data;
+            }
+
+            class Admin : User;
+
+            class Entity
+            {
+                public string Name { get; set; } = "";
+
+                public string PasswordHash { get; set; } = "";
+            }
+
+            class LoginRequest
+            {
+                public string Password { get; set; } = "";
+            }
+
+            class SmtpOptions
+            {
+                public string Password { get; set; } = "";
+            }
+
+            class SqlConnectionStringBuilder
+            {
+                public string Password { get; set; } = "";
+            }
+
+            class PasswordHasher
+            {
+                public string HashPassword(User user, string password) => password;
+            }
+
+            class AppDb : Microsoft.EntityFrameworkCore.DbContext
+            {
+                public Microsoft.EntityFrameworkCore.DbSet<User> Users { get; set; } = null!;
+            }
+
+            namespace Microsoft.EntityFrameworkCore
+            {
+                public class DbContext;
+
+                public class DbSet<T>
+                    where T : class;
             }
 
             class C

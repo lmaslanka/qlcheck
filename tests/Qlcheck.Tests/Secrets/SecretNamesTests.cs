@@ -65,4 +65,17 @@ public class SecretNamesTests
     {
         Assert.Equal(expected, SecretNames.LastSegment(keyPath));
     }
+
+    [Theory]
+    [InlineData("Password", true)]
+    [InlineData("PasswordHash", true)]
+    [InlineData("Pwd", true)]
+    [InlineData("UserCredentials", true)]
+    [InlineData("PassportNumber", false)]
+    [InlineData("Token", false)]
+    [InlineData(null, false)]
+    public void HasPasswordWord_ignores_the_about_a_password_exclusion(string? name, bool expected)
+    {
+        Assert.Equal(expected, SecretNames.HasPasswordWord(name));
+    }
 }

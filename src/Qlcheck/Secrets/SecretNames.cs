@@ -73,6 +73,10 @@ internal static class SecretNames
         return Compounds(words).Any(SecretWords.Contains) ? SecretNameKind.Secret : SecretNameKind.None;
     }
 
+    // The name has a password word, whatever its last word: unlike Classify, PasswordHash counts, for a member
+    // that should hold a hash but may be handed the password itself.
+    public static bool HasPasswordWord(string? name) => Words(name).Any(PasswordWords.Contains);
+
     // A configuration key path such as `Jwt:Key` or `JwtSettings:IssuerSigningKey` that holds a
     // JWT signing key.
     public static bool IsJwtKeyPath(string? keyPath)

@@ -4,11 +4,16 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 using Qlcheck.Languages.CSharp.Catalog.Queries;
+using Qlcheck.Secrets;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
-// A password-named value hashed with a fast hash (plan 15): ComputeHash, TryComputeHash or ComputeHashAsync on a
-// HashAlgorithm, HMACs included, or the static HashData, TryHashData or HashDataAsync of a HashAlgorithm type.
+// A password-named value hashed with a fast hash, or stored as plaintext on an EF Core entity (plan 15).
+// Fast hash: ComputeHash, TryComputeHash or ComputeHashAsync on a HashAlgorithm, HMACs included, or the static
+// HashData, TryHashData or HashDataAsync of a HashAlgorithm type, reported on the call.
+// Storage: an assignment, by `=` or in an object initializer, to a string property or field of an entity type
+// whose name has a password word (PasswordHash included), reported on the assignment. DTOs, options and
+// connection-string builders are not entities: they hold a plaintext password by design.
 internal static class PlaintextPasswordPattern
 {
     private const string HashAlgorithmType = "System.Security.Cryptography.HashAlgorithm";
@@ -34,7 +39,22 @@ internal static class PlaintextPasswordPattern
                 ctx.Report(id, node);
             }
         }
+
+        foreach (var node in ctx.Nodes(SyntaxKind.SimpleAssignmentExpression))
+        {
+            var assignment = (AssignmentExpressionSyntax)node;
+            if (IsEntityPasswordMember(ctx, assignment) && PasswordValues.IsPasswordNamed(ctx.Model, assignment.Right))
+            {
+                ctx.Report(id, assignment);
+            }
+        }
     }
+
+    private static bool IsEntityPasswordMember(WalkContext ctx, AssignmentExpressionSyntax assignment) =>
+        ctx.Model.GetOperation(assignment) is ISimpleAssignmentOperation { Target: IMemberReferenceOperation target }
+        && target.Member is IPropertySymbol { Type.SpecialType: SpecialType.System_String } or IFieldSymbol { Type.SpecialType: SpecialType.System_String }
+        && SecretNames.HasPasswordWord(target.Member.Name)
+        && EntityTypes.IsEntity(ctx.Model.Compilation, target.Instance?.Type);
 
     // The data argument of a fast hash call: the first argument of ComputeHash and its kin, the `source` of HashData.
     private static ExpressionSyntax? HashedInput(WalkContext ctx, SyntaxNode node)

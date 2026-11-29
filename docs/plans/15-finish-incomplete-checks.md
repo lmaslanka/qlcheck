@@ -32,6 +32,13 @@ Status: In progress (agreed 2026-11-29) · Depends on: 14
   (`Queries/PasswordValues`). Besides `GetBytes`, `+` and interpolation holes, the name test also looks through `??`,
   `?.` and parentheses. The fixture's bad case is `SHA256.HashData` of a password and its good case
   `Rfc2898DeriveBytes.Pbkdf2`; `ReportHashAlgorithmComputeHash` is deleted. Self-scan 0.
+- **Step 7, `no-plaintext-password`, storage:** `Queries/EntityTypes` indexes the `T` of every `DbSet<T>` property on a
+  source type derived from `DbContext`, once per compilation (`ConditionalWeakTable`); a type counts when it or a base
+  type is in the index. `PlaintextPasswordPattern` reads each simple assignment, object initializers included, as an
+  `ISimpleAssignmentOperation`, and reports it when the target is a `string` property or field with a password word
+  (new `SecretNames.HasPasswordWord`) on an entity instance and the value is password-named. The fixture's bad case
+  stores a password in `PasswordHash` on a stub entity; its good case stores `PasswordHasher.HashPassword(...)`. Both
+  compile. Self-scan 0.
 
 ## Goal
 

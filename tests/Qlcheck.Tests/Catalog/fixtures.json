@@ -870,8 +870,8 @@
     "path": "Repo.cs"
   },
   "no-plaintext-password": {
-    "bad": "using System.Security.Cryptography;\nusing System.Text;\n\nclass C\n{\n    byte[] M(string password) => SHA256.HashData(Encoding.UTF8.GetBytes(password));\n}\n",
-    "good": "using System.Security.Cryptography;\n\nclass C\n{\n    byte[] M(string password, byte[] salt) => Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32);\n}\n",
+    "bad": "namespace Microsoft.EntityFrameworkCore\n{\n    public class DbContext;\n\n    public class DbSet<T>\n        where T : class;\n}\n\nnamespace Sample\n{\n    using Microsoft.EntityFrameworkCore;\n\n    class User\n    {\n        public string PasswordHash { get; set; } = \"\";\n    }\n\n    class PasswordHasher\n    {\n        public string HashPassword(User user, string password) => password;\n    }\n\n    class AppDb : DbContext\n    {\n        public DbSet<User> Users { get; set; } = null!;\n    }\n\n    class C\n    {\n        void M(User user, PasswordHasher hasher, string password)\n        {\n            user.PasswordHash = password;\n        }\n    }\n}\n",
+    "good": "namespace Microsoft.EntityFrameworkCore\n{\n    public class DbContext;\n\n    public class DbSet<T>\n        where T : class;\n}\n\nnamespace Sample\n{\n    using Microsoft.EntityFrameworkCore;\n\n    class User\n    {\n        public string PasswordHash { get; set; } = \"\";\n    }\n\n    class PasswordHasher\n    {\n        public string HashPassword(User user, string password) => password;\n    }\n\n    class AppDb : DbContext\n    {\n        public DbSet<User> Users { get; set; } = null!;\n    }\n\n    class C\n    {\n        void M(User user, PasswordHasher hasher, string password)\n        {\n            user.PasswordHash = hasher.HashPassword(user, password);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
   "no-private-only-constructors": {
