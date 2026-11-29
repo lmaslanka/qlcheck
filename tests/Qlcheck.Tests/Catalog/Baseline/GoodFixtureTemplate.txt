@@ -17,4 +17,3 @@ no-sleep-in-test
 no-tabs
 one-statement-per-line
 operator-named-alternative
-robust-cipher

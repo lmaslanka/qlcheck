@@ -34,8 +34,6 @@ internal static class StylePatterns
 
     private const string DesName = "DES";
 
-    private const string Md5Name = "MD5";
-
     private const string Rc2Name = "RC2";
 
     private const int MinSwitchSections = 3;
@@ -803,7 +801,7 @@ internal static class StylePatterns
     }
 
     private static bool CreatesWeakCipher(SyntaxNode node) =>
-        Names.Invocation(node) == CreateName && Names.InvocationType(node) is DesName or Md5Name or Rc2Name;
+        Names.Invocation(node) == CreateName && Names.InvocationType(node) is DesName or Rc2Name;
 
     private static string LineText(SyntaxToken token)
     {

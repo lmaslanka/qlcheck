@@ -849,7 +849,7 @@
   },
   {
     "id": "no-weak-hash",
-    "message": "Weak hashing algorithms should not be used."
+    "message": "MD5 and SHA-1 are broken for security use. Use SHA-256 or stronger, for example `SHA256.HashData`. If this hash is not used for security (a checksum, ETag or cache key), tell the user; once they confirm, add `// qlcheck-ignore: no-weak-hash checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
   {
     "id": "no-weak-lock",

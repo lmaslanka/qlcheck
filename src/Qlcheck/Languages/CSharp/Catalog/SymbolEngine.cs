@@ -68,7 +68,7 @@ internal static class SymbolEngine
         Row.Handle("no-trace-write", CheckClass.Symbol, SymbolPatterns.TraceWrite),
         Row.Handle("no-type-on-type", CheckClass.Symbol, SymbolPatterns.NoTypeOnType),
         Row.Handle("no-virtual-field-event", CheckClass.Symbol, QuietPatterns.VirtualEvent),
-        Row.Invoke("no-weak-hash", CheckClass.Symbol, "Create", "MD5"),
+        Row.Handle("no-weak-hash", CheckClass.Symbol, WeakHashPattern.Apply),
         Row.Handle("no-weak-lock", CheckClass.Symbol, ResourcePatterns.WeakLock),
         Row.Handle("no-weak-lock-object", CheckClass.Symbol, ResourcePatterns.WeakLockObject),
         Row.Handle("normalize-uppercase", CheckClass.Symbol, SymbolPatterns.NormalizeUppercase),

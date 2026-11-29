@@ -14,6 +14,12 @@ Status: In progress (agreed 2026-11-29) · Depends on: 14
   `async` or `await`. The good fixture is an `async` method that awaits; the row left `NameOnlyAllowlist` and
   `GoodFixtureTemplate.txt`. It was the last `Row.Ident` row, so `Row.Ident` and `Match/IdentMatch.cs` are deleted.
   Self-scan 0.
+- **Step 4, `no-weak-hash` and `robust-cipher`:** `WeakHashPattern` reports each form in design 4 by symbol, on the
+  invocation or creation, so `MD5.Create()` keeps its line and column. `HashAlgorithm.Create` and
+  `CryptoConfig.CreateFromName` take the name from `GetConstantValue`, so a named `const` counts. `no-weak-hash` left
+  `NameOnlyAllowlist`. `CreatesWeakCipher` dropped `MD5`; the `robust-cipher` good fixture is `Aes.Create()`, and
+  both its fixtures gained `using System.Security.Cryptography;`, so the row left `GoodFixtureTemplate.txt` and also
+  `FixturesCompile.txt`. Self-scan 0.
 
 ## Goal
 

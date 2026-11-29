@@ -1325,8 +1325,8 @@
     "path": "Repo.cs"
   },
   "robust-cipher": {
-    "bad": "class Holder\n{\n    void M()\n    {\n        var cipher = DES.Create();\n    }\n}\n",
-    "good": "class Holder\n{\n    void M()\n    {\n        return;\n    }\n}\n",
+    "bad": "using System.Security.Cryptography;\n\nclass Holder\n{\n    void M()\n    {\n        var cipher = DES.Create();\n    }\n}\n",
+    "good": "using System.Security.Cryptography;\n\nclass Holder\n{\n    void M()\n    {\n        var cipher = Aes.Create();\n    }\n}\n",
     "path": "Repo.cs"
   },
   "seal-attribute": {
