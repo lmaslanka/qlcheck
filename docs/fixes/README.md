@@ -4,7 +4,12 @@ Source: `requisitionops/api/QLCHECK_KNOWN_ISSUES.md` §2 ("Confirmed checker fal
 where the requisitionops team empirically verified 11 findings across 10 check ids as real bugs
 in qlcheck's own check logic, not codebase problems. Each file below is a standalone fix plan
 for one check: root cause (file:line), a concrete proposed code change, a test plan, and a
-confidence/risk rating. Nothing in this directory has been implemented yet — these are plans.
+confidence/risk rating.
+
+**Status: all ten implemented** (October 2026, mostly in the 2026-10-03 and 2026-10-04 "fixes" commits).
+`sql-injection` and `loop-bound-injection` were later rebuilt on dataflow by plan 03, which supersedes the fixes
+described here. `jwt-strong-signature` has only Part A (match real JWT APIs by symbol); judging the algorithm's
+strength is still open, see [`no-fix-yet.md`](no-fix-yet.md).
 
 | Check | Findings | Root cause | Confidence |
 |---|---|---|---|

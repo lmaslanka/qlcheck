@@ -1,6 +1,6 @@
 # Plan 01: honest catalog - remove placeholder Checks
 
-Status: Agreed 2026-10-29 · Depends on: 00 (compilation fidelity: global usings, csproj Nullable, ASP.NET refs, which lands first)
+Status: Done 2026-10-29 (agreed 2026-10-29) · Depends on: 00 (compilation fidelity: global usings, csproj Nullable, ASP.NET refs, which lands first)
 
 Appendices:
 - [`01-placeholder-triage.md`](01-placeholder-triage.md): one line per name-only row, with verdict,

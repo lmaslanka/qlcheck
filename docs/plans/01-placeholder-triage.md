@@ -1,6 +1,6 @@
 # Placeholder triage - name-only catalog rows
 
-Status: Agreed 2026-10-29 · Depends on: 00 (compilation fidelity: global usings, csproj Nullable, ASP.NET refs, which lands first)
+Status: Done 2026-10-29 (agreed 2026-10-29) · Depends on: 00 (compilation fidelity: global usings, csproj Nullable, ASP.NET refs, which lands first)
 
 Appendix to `01-placeholder-cleanup.md`. One line per catalog row built with a name-only matcher
 (`Row.Invoke` 185, `Row.Ident` 6, `Row.Kinds` 3, `Row.Attribute` 2, `Row.Trivia` 2 = 198 rows). The

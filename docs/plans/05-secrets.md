@@ -1,6 +1,6 @@
 # Plan 05: real secrets scanning
 
-Status: Agreed 2026-10-29 · Depends on: 01 (placeholder cleanup); scheduled after 00 and 01
+Status: Done 2026-10-29 (agreed 2026-10-29) · Depends on: 01 (placeholder cleanup); scheduled after 00 and 01
 
 Probe (outside the repo): `/tmp/claude-1000/-home-lmaslanka-projects-qlcheck/1fadbd8a-84fa-480a-a869-298258cc64bb/scratchpad/probes-secrets/Probe.cs`.
 

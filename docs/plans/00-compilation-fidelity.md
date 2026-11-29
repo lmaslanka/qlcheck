@@ -1,6 +1,6 @@
 # Plan 00: compilations that match the real build
 
-Status: Agreed 2026-10-29 · Depends on: none · Unblocks: 02, 03, 06
+Status: Done 2026-10-29 (agreed 2026-10-29) · Depends on: none · Unblocks: 02, 03, 06
 
 Probes and raw output (outside the repo):
 `/tmp/claude-1000/-home-lmaslanka-projects-qlcheck/1fadbd8a-84fa-480a-a869-298258cc64bb/scratchpad/probes-nullable/`.
