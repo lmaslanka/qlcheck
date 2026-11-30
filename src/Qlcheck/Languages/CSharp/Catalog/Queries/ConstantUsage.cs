@@ -15,7 +15,7 @@ internal static class ConstantUsage
         var required = Index.GetValue(ctx.Model.Compilation, BuildIndex);
         foreach (var variable in field.Declaration.Variables)
         {
-            if (ctx.Model.GetDeclaredSymbol(variable) is ISymbol symbol && required.Contains(symbol))
+            if (ctx.Model.GetDeclaredSymbol(variable) is { } symbol && required.Contains(symbol))
             {
                 return true;
             }

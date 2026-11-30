@@ -9,6 +9,13 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-exp
   `System.Linq.Enumerable` with no argument), alone, after a `&&`-joined null check, or through `?.`. Both `foreach`
   forms count (`foreach (var (a, b) in ...)` too). The replacement is the loop, its later lines moved left by the extra
   indent a braced branch added. Catalog 333, enabled 332. Self-scan 0.
+- **Step 2, `redundant-type-test`:** `RedundantTypeTestPattern` reads `IIsTypeOperation` and `IIsPatternOperation`
+  (type, negated type and non-`var` declaration patterns) rather than syntax, since `x is not T` can parse either way.
+  Redundant means an identity or implicit reference conversion (`Compilation.ClassifyConversion`), or `Nullable<T>`
+  tested for `T`. Change from the design: `i is not int` on a non-nullable `int` is a compile error (CS8518), so the
+  value-type detail only ever says "always true". Self-scan found 2, both declaration patterns on an already typed
+  value (`ConstantUsage`, `is ISymbol symbol`; `StringEmptyPattern`, `bool?` tested `is bool result`), now `is { } x`.
+  Catalog 334, enabled 333.
 
 ## Goal
 

@@ -90,6 +90,7 @@ internal static class SymbolEngine
         Row.Handle("redundant-include", CheckClass.Symbol, ResourcePatterns.RedundantInclude),
         Row.Handle("redundant-null-check", CheckClass.Symbol, RedundantNullCheckPattern.Apply),
         Row.Handle("redundant-nullable-compare", CheckClass.Symbol, SymbolPatterns.RedundantNullableCompare),
+        Row.Handle("redundant-type-test", CheckClass.Symbol, RedundantTypeTestPattern.Apply),
         Row.Invoke("restrict-cors", CheckClass.Symbol, "AllowAnyOrigin"),
         Row.Handle("reuse-client", CheckClass.Symbol, SymbolPatterns.ReuseClient),
         Row.Handle("robust-cipher", CheckClass.Symbol, StylePatterns.CipherCreate),

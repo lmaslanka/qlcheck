@@ -33,7 +33,7 @@ internal static class StringEmptyPattern
                 FieldDeclarationSyntax fieldDeclaration => fieldDeclaration.Modifiers.Any(SyntaxKind.ConstKeyword),
                 _ => (bool?)null,
             };
-            if (constant is bool result)
+            if (constant is { } result)
             {
                 return result;
             }
