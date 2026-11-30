@@ -8,13 +8,24 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 
 // prefer-single (plan 18): a lookup that expects exactly one object but does not say so with `Single`.
 // Shape a: First/FirstOrDefault (sync or async) whose predicate compares the element's key with `==`, alone or as an
-// operand of a top-level `&&`. A key matches at most one object, so `First` only hides a duplicate; the replacement
-// renames the method to its Single form. Test files are skipped (D2); Last is not a lookup by key (D5).
+// operand of a top-level `&&`. A key matches at most one object, so `First` only hides a duplicate.
+// Shape b: a SingleOrDefault, FirstOrDefault or Find result of a reference type used as if it is always there: under
+// `!`, dereferenced directly, or held in a local that is dereferenced and never null-tested or reassigned.
+// One Finding per call, on the method name. The replacement is the Single form when it is certain: always for shape a,
+// and for shape b on SingleOrDefault or on a FirstOrDefault that is also on a key. Test files are skipped (D2); Last
+// is not a lookup by key (D5); value-type elements cannot show "used as if present" (D3).
 internal static class PreferSinglePattern
 {
     private const string FirstName = "First";
 
     private const string SingleName = "Single";
+
+    private const string AsyncSuffix = "Async";
+
+    private const string UsedAsPresent = "The result is used as if it is always there";
+
+    // Calls that test their argument for null.
+    private static readonly HashSet<string> NullGuards = new(StringComparer.Ordinal) { "ThrowIfNull", "Assert", "NotNull" };
 
     public static void Apply(WalkContext ctx, string id)
     {
@@ -26,16 +37,81 @@ internal static class PreferSinglePattern
         foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
         {
             var invocation = (InvocationExpressionSyntax)node;
-            if (Lookups.Kind(ctx.Model, invocation) is LookupKind.First or LookupKind.FirstOrDefault
-                && MethodName(invocation) is { } name
-                && ComparedKey(ctx, invocation) is { } key)
+            if (Lookups.Kind(ctx.Model, invocation) is not { } kind || MethodName(invocation) is not { } name)
             {
-                var single = SingleName + name.ValueText[FirstName.Length..];
-                var detail = $"`{key.Name}` is a key, so at most one object matches: use `{single}`.";
-                ctx.ReportCustom(id, name, $"{ctx.Message(id)} {detail}", single);
+                continue;
+            }
+
+            var key = kind is LookupKind.First or LookupKind.FirstOrDefault ? ComparedKey(ctx, invocation) : null;
+            var present = kind is LookupKind.FirstOrDefault or LookupKind.SingleOrDefault or LookupKind.Find && IsUsedAsPresent(ctx, invocation);
+            if (key is not null || present)
+            {
+                var (detail, replacement) = Advice(kind, name.ValueText, key, present);
+                ctx.ReportCustom(id, name, $"{ctx.Message(id)} {detail}", replacement);
             }
         }
     }
+
+    private static (string Detail, string? Replacement) Advice(LookupKind kind, string name, IPropertySymbol? key, bool present)
+    {
+        var suffix = name.EndsWith(AsyncSuffix, StringComparison.Ordinal) ? AsyncSuffix : string.Empty;
+        var single = SingleName + suffix;
+        return (key, present, kind) switch
+        {
+            ({ } keyed, true, _) => ($"`{keyed.Name}` is a key and the result is used as if it is always there: use `{single}`.", single),
+            ({ } keyed, false, _) => ($"`{keyed.Name}` is a key, so at most one object matches: use `{SingleName + name[FirstName.Length..]}`.", SingleName + name[FirstName.Length..]),
+            (null, _, LookupKind.SingleOrDefault) => ($"{UsedAsPresent}: use `{single}`.", single),
+            (null, _, LookupKind.FirstOrDefault) => ($"{UsedAsPresent}: use `{SingleName}` if exactly one object can match, or `{FirstName}`.", null),
+            _ => ($"{UsedAsPresent}: use `{SingleName}` with the same condition.", null),
+        };
+    }
+
+    // The call's value, of a reference type, is put under `!`, dereferenced, or held in a local that is dereferenced
+    // and never null-tested or reassigned.
+    private static bool IsUsedAsPresent(WalkContext ctx, InvocationExpressionSyntax invocation)
+    {
+        ExpressionSyntax value = invocation;
+        while (value.Parent is ParenthesizedExpressionSyntax or AwaitExpressionSyntax)
+        {
+            value = (ExpressionSyntax)value.Parent;
+        }
+
+        if (ctx.Model.GetTypeInfo(value).Type is not { IsReferenceType: true })
+        {
+            return false;
+        }
+
+        return value.Parent switch
+        {
+            EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator } =>
+                ctx.Model.GetDeclaredSymbol(declarator) is ILocalSymbol local && IsLocalUsedAsPresent(ctx, local, declarator),
+            _ => IsDereference(value),
+        };
+    }
+
+    private static bool IsDereference(ExpressionSyntax value) =>
+        value.Parent is PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression }
+        || value.Parent is MemberAccessExpressionSyntax member && member.Expression == value;
+
+    private static bool IsLocalUsedAsPresent(WalkContext ctx, ILocalSymbol local, SyntaxNode declaration)
+    {
+        var body = declaration.Ancestors().FirstOrDefault(ancestor => ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax) ?? declaration.SyntaxTree.GetRoot();
+        var uses = body.DescendantNodes()
+            .OfType<IdentifierNameSyntax>()
+            .Where(name => name.Identifier.ValueText == local.Name && SymbolEqualityComparer.Default.Equals(ctx.Model.GetSymbolInfo(name).Symbol, local))
+            .ToList();
+        return !uses.Exists(IsNullTestedOrWritten) && uses.Exists(IsDereference);
+    }
+
+    private static bool IsNullTestedOrWritten(IdentifierNameSyntax use) =>
+        use.Parent switch
+        {
+            BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression or (int)SyntaxKind.CoalesceExpression } => true,
+            IsPatternExpressionSyntax or ConditionalAccessExpressionSyntax => true,
+            AssignmentExpressionSyntax assignment => assignment.Left == use,
+            ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax guard } => guard.Expression is MemberAccessExpressionSyntax member && NullGuards.Contains(member.Name.Identifier.ValueText),
+            _ => false,
+        };
 
     private static SyntaxToken? MethodName(InvocationExpressionSyntax invocation) =>
         invocation.Expression switch

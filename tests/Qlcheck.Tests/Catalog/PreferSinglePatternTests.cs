@@ -34,6 +34,46 @@ public sealed class PreferSinglePatternTests
         Assert.Empty(Run(statement));
     }
 
+    [Theory]
+    [InlineData("cars[0].SteeringWheels.SingleOrDefault().Turn();", "Single")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault()!;", "Single")]
+    [InlineData("var car = (await db.Cars.SingleOrDefaultAsync())!;", "SingleAsync")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault(); wheel.Turn();", "Single")]
+    [InlineData("var colour = cars.FirstOrDefault(c => c.Id == id)!.Colour;", "Single")]
+    public void Apply_reports_an_or_default_result_used_as_if_present(string statements, string replacement)
+    {
+        var finding = Assert.Single(Run(statements));
+        Assert.Equal(replacement, finding.Replacement);
+        Assert.Contains("used as if it is always there", finding.Message);
+    }
+
+    [Theory]
+    [InlineData("var car = cars.FirstOrDefault(c => c.Colour == colour)!;", "use `Single` if exactly one object can match, or `First`")]
+    [InlineData("var car = cars.Find(c => c.Colour == colour)!;", "use `Single` with the same condition")]
+    [InlineData("var car = cars.FirstOrDefault(c => c.Colour == colour); Use(car.Colour);", "use `Single` if exactly one object can match, or `First`")]
+    public void Apply_reports_first_or_default_and_find_used_as_if_present_without_a_replacement(string statements, string advice)
+    {
+        var finding = Assert.Single(Run(statements));
+        Assert.Null(finding.Replacement);
+        Assert.Contains(advice, finding.Message);
+    }
+
+    [Theory]
+    [InlineData("cars[0].SteeringWheels.SingleOrDefault()?.Turn();")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault(); if (wheel is null) return; wheel.Turn();")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault(); if (wheel != null) wheel.Turn();")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault(); Use(wheel);")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault(); ArgumentNullException.ThrowIfNull(wheel); wheel.Turn();")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault(); wheel = new Wheel(); wheel.Turn();")]
+    [InlineData("var wheel = cars[0].SteeringWheels.SingleOrDefault() ?? new Wheel(); wheel.Turn();")]
+    [InlineData("var next = ids.FirstOrDefault(i => i > 5) + 1;")]
+    [InlineData("var car = cars.LastOrDefault()!;")]
+    [InlineData("var wheel = cars[0].SteeringWheels.Single(); wheel.Turn();")]
+    public void Apply_ignores_or_default_results_that_are_checked_or_not_used(string statements)
+    {
+        Assert.Empty(Run(statements));
+    }
+
     [Fact]
     public void Apply_ignores_test_files()
     {

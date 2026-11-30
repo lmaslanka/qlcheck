@@ -13,6 +13,11 @@ Status: In progress (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBe
   forms) whose lambda compares a key of its parameter's type with `==`, alone or under a top-level `&&`, on the method
   name, with the `Single` form as replacement. The fixture is an in-memory `CarRepository.GetById`, so it needs no EF
   stubs. Catalog 330, enabled 329. Self-scan 0.
+- **Step 3, `prefer-single` shape b:** the same pattern now also reports a `SingleOrDefault`, `FirstOrDefault` or
+  `Find` result used as if present. Additions to the design: a call matching both shapes gives one Finding, with
+  `Single` as replacement ("`Id` is a key and the result is used as if it is always there"); `ArgumentNullException
+  .ThrowIfNull`, `Assert` and `NotNull` calls on the local count as null tests, and `??` on the call itself means it
+  is handled. Self-scan 0.
 
 ## Goal
 
