@@ -1,6 +1,6 @@
 # Plan 18: required and optional lookups, the precise Checks
 
-Status: Draft 2026-11-29 · Depends on: 16 (the shared `WrittenBetween` query)
+Status: Agreed 2026-11-29 · Depends on: 16 (the shared `WrittenBetween` query)
 
 ## Progress
 
@@ -98,7 +98,8 @@ the method name). For `FirstOrDefault` the message says `Single` if exactly one 
 with no replacement. `Find(p)!` gets the same advice (`Single(p)`).
 
 Not reported: `First(p)` on a non-key property (`people.First(p => p.IsAdmin)`), predicate-less `First()`, an
-`...OrDefault` that is null-checked, `Last`, value-type elements (D3). Test files are included (D2).
+`...OrDefault` that is null-checked, `Last` and `LastOrDefault` (D5), value-type elements (D3), and anything in a test
+file (D2).
 
 ### 3. `vague-lookup-exception`
 
@@ -144,8 +145,8 @@ or `First()`.").
    one; the key test accepts `Id`, `CarId` on `Car` and `[Key]`, and rejects `CustomerId` on `Order`.
 2. **`prefer-single`, shape a.** Red: `cars.First(c => c.Id == id)`, `FirstOrDefault(c => id == c.CarId)`,
    `FirstAsync` on a stub `DbSet`, and a key `&&` another condition are reported with the `Single`/`SingleOrDefault`
-   replacement; `First(p => p.IsAdmin)`, `First(o => o.CustomerId == id)` on `Order`, `First()`, `Single(...)` and an
-   `||` predicate are not. Green: pattern, row, message, fixture (bad: `_db.Cars.First(c => c.Id == id)` in a
+   replacement; `First(p => p.IsAdmin)`, `First(o => o.CustomerId == id)` on `Order`, `First()`, `Single(...)`, an
+   `||` predicate, `Last(c => c.Id == id)` and the same call in a test file are not. Green: pattern, row, message, fixture (bad: `_db.Cars.First(c => c.Id == id)` in a
    `GetById`; good: `Single`), counts +1.
 3. **`prefer-single`, shape b.** Red: `car.SteeringWheels.SingleOrDefault().Turn()`, `SingleOrDefault()!`,
    `FirstOrDefault(p)!` (no replacement), `(await q.SingleOrDefaultAsync())!`, `list.Find(p)!`, and a local
@@ -154,11 +155,11 @@ or `First()`.").
 4. **`vague-lookup-exception`.** Red: `?? throw new KeyNotFoundException()`, `?? throw new X("Order not found")`,
    `?? throw new X(Messages.NotFound)` (a `const`) and the `if (x is null) throw` form are reported; interpolated,
    `string.Format`, and `new NotFoundException(nameof(Order), id)` are not; a throw after an unrelated null check is
-   not. Green: pattern, row, fixture, counts +1.
+   not; nothing is reported in a test file. Green: pattern, row, fixture, counts +1.
 5. **`options-validate-on-start`.** Red, with stub `Microsoft.Extensions.Options` types: `Validate(...)`,
    `ValidateDataAnnotations()` and a custom `ValidateFluently()` without `ValidateOnStart` are reported, also through a
    local; with `ValidateOnStart()` anywhere in the chain, `AddOptionsWithValidateOnStart<T>()`, and `AddOptions<T>()`
-   with no validation are not; the replacement appends `.ValidateOnStart()`. Green: pattern, row, fixture, counts +1.
+   with no validation, and a test file, are not; the replacement appends `.ValidateOnStart()`. Green: pattern, row, fixture, counts +1.
 6. **Self-scan and docs.** `./run .`; README counts (Symbol +3) and a sample row; `ideas.md` points here and records
    that `bare-first-or-single` and `null-forgiving-on-lookup` became `prefer-single`; plan done.
 
@@ -191,20 +192,18 @@ vocabulary, not an architecture choice.
 
 About 2 days: glossary and query ½ day, `prefer-single` ¾ day, the other two ½ day together, docs an hour.
 
-## Decisions
-
-Resolved:
+## Decisions (resolved)
 
 - **D1. `prefer-single` replaces `bare-first-or-single` and `null-forgiving-on-lookup`** (user, 2026-11-29). It reports
   a `First` lookup on a key (GetById should use `Single`) and an `...OrDefault` result used as if it is always there (the
   one steering wheel should be `Single()`). A `First(p)` on any other property is not reported.
+- **D2. Test files are skipped by all three rows** (user, 2026-11-29), as with `exception-loses-cause`; each row
+  returns early on `ctx.IsTestFile`.
+- **D3. Value-type elements are skipped by shape (b)** (user, 2026-11-29): a missing `int` is `0`, not null, so "used
+  as if present" cannot be seen. Shape (a), `First` on a key, applies to any element type.
+- **D4. `vague-lookup-exception` counts both `?? throw` and the `if (x is null) throw` guard** (user, 2026-11-29).
+- **D5. `Last` and `LastOrDefault` are not reported by `prefer-single`** (user, 2026-11-29): `Last` usually means
+  "the latest", not a lookup by key.
+- **D6. All three rows are on by default** (user, 2026-11-29).
 - **D7. A required lookup is written with plain `Single()`** (user, 2026-11-29), not
   `...OrDefault(...) ?? throw new X($"...")`. `vague-lookup-exception` applies only where code throws its own exception.
-
-Open (recommendation first):
-
-- **D2. Test files.** Recommended: all three rows run on test files too.
-- **D3. Value-type elements** (`ints.SingleOrDefault()`): recommended skip, since a `0` result is not a null.
-- **D4. `vague-lookup-exception` shapes.** Recommended: both `?? throw` and the `if (x is null) throw` guard.
-- **D5. `Last`.** Recommended: not reported by `prefer-single`; `Last` means "the latest", not a lookup by key.
-- **D6. Default-on.** Recommended: yes for all three.
