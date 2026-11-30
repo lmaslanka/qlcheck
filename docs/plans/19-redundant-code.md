@@ -1,10 +1,14 @@
 # Plan 19: redundant code, round 2
 
-Status: Draft 2026-11-29 · Depends on: 16 (the stable-expression rule in `Queries/LookupGuards.cs`)
+Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-expression rule in `Queries/LookupGuards.cs`)
 
 ## Progress
 
-Not started.
+- **Step 1, `redundant-empty-guard`** (2026-11-30): `RedundantEmptyGuardPattern` reads the `if` condition as an
+  emptiness test on the loop's collection (`Count`/`Length` by property symbol, `Count()`/`Any()` on
+  `System.Linq.Enumerable` with no argument), alone, after a `&&`-joined null check, or through `?.`. Both `foreach`
+  forms count (`foreach (var (a, b) in ...)` too). The replacement is the loop, its later lines moved left by the extra
+  indent a braced branch added. Catalog 333, enabled 332. Self-scan 0.
 
 ## Goal
 
@@ -177,24 +181,22 @@ No.
 
 About 3 days: Part A 1.5 days, Part B 1.5 days.
 
-## Decisions
+## Decisions (resolved)
 
-Resolved:
-
+- **D1. An empty guard with a null check is reported** (user, 2026-11-30): `E != null && E.Count > 0`,
+  `E is not null && E.Any()`, `E?.Count > 0` and `E?.Any() == true`. The message says to keep only the null check;
+  there is no replacement. The bare emptiness test gets the `foreach` as its replacement.
+- **D2. Declaration patterns are reported** (user, 2026-11-30): `x is Order o` with `x` an `Order` suggests
+  `x is { } o`.
 - **D3. `await Task.Run(...)` is reported only in `ControllerBase` actions** (user, 2026-11-29), where the
   thread-pool hop frees nothing; UI code needs it.
-
-Open (recommendation first):
-
-
-- **D1. Empty guard with a null check** (`list != null && list.Count > 0`). Recommended: report, advising to keep the
-  null check; it is the most common form agents write. Alternative: only the bare emptiness test.
-- **D2. Declaration patterns** (`x is Order o` with `x` an `Order`). Recommended: report, suggesting `x is { } o`.
-  Alternative: only `is T` and type patterns.
-- **D4. `null-forgiving-needs-nullable`** (a `!` in a nullable-disabled context). Recommended: out of this plan, still
-  a plan 02 follow-up.
-- **D5. `redundant-to-array` scope.** Recommended: the write-up's `ToCharArray`/span cases plus `ToList()`/`ToArray()`
-  followed directly by a LINQ terminal call; not `foreach` over `ToList()`. Alternative: the write-up alone, or
-  `ideas.md`'s full `redundant-materialize` (needs mutation analysis).
-- **D6. `as` with an identity conversion.** Recommended: part of `redundant-cast`.
-- **D7. Default-on, test files included.** Recommended: yes for all six.
+- **D4. `null-forgiving-needs-nullable` stays out of this plan** (user, 2026-11-30): a `!` in a nullable-disabled
+  context remains a plan 02 follow-up. `redundant-null-forgiving` reports only in nullable-enabled code.
+- **D5. `redundant-to-array` covers the write-up plus a LINQ terminal** (user, 2026-11-30): `ToCharArray()` and span
+  `ToArray()` used only in a `foreach` or an element access, and `ToList()`/`ToArray()` immediately followed by
+  `Count`, `Any`, `First`, `FirstOrDefault`, `Single`, `SingleOrDefault`, `Last`, `LastOrDefault`, `Contains` or
+  `ElementAt`. `foreach` over `ToList()` is not reported.
+- **D6. `e as T` with an identity conversion is part of `redundant-cast`** (user, 2026-11-30), under the same rule as
+  `(T)e`.
+- **D7. All six rows are on by default and include test files** (user, 2026-11-30): none of them returns early on
+  `ctx.IsTestFile`.

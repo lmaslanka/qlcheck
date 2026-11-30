@@ -1040,6 +1040,10 @@
     "message": "Do not test `Contains` before `Add` or `Remove`: they already handle both cases and return whether they changed the collection. Use the call's result instead (`if (set.Add(item))`), or `TryAdd` for a dictionary."
   },
   {
+    "id": "redundant-empty-guard",
+    "message": "Do not test a collection for elements before looping over it: a loop over an empty collection already does nothing, and `Any()` enumerates it an extra time."
+  },
+  {
     "id": "redundant-include",
     "message": "Redundant `Include` calls should be removed."
   },
