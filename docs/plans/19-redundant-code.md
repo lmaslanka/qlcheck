@@ -1,6 +1,6 @@
 # Plan 19: redundant code, round 2
 
-Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-expression rule in `Queries/LookupGuards.cs`)
+Status: Done 2026-11-30 (agreed 2026-11-30, drafted 2026-11-29) · Depends on: 16 (the stable-expression rule in `Queries/LookupGuards.cs`)
 
 ## Progress
 
@@ -44,6 +44,11 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-exp
   `Span<T>`/`ReadOnlySpan<T>`, and `ToList()`/`ToArray()` reduced from `Enumerable`. The terminal call is matched by
   name, so `List<T>.Contains` counts as well as `Enumerable.Contains`; the `Count` property does not (D5 lists
   methods). Catalog 338, enabled 337. Self-scan 0.
+- **Step 7, self-scan and docs:** `./run .` gives 0 Findings. Over the plan the new rows found 3 cases in existing
+  code, each fixed in its row's step (2 `redundant-type-test`, 1 `redundant-null-forgiving`). A full self-scan
+  takes about 18 s; `redundant-null-forgiving` alone adds about 1 s over a cheap row, for one extra compilation per
+  `!`. README counts 342 (Symbol 113) with `redundant-null-forgiving` and `redundant-type-test` as sample rows;
+  `ideas.md`, plan 02's follow-up and the three write-ups point here.
 
 ## Goal
 

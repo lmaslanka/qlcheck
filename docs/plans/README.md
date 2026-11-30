@@ -23,7 +23,7 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 16 | [Redundant collection lookups](16-redundant-collection-lookups.md): `redundant-contains-guard`, `double-dictionary-lookup` (self-scan stays 0) | 15 | none |
 | 17 | [Exceptions that lose their cause](17-exception-loses-cause.md): `exception-loses-cause`; qlcheck's two cases fixed (self-scan stays 0) | 16 | none |
 | 18 | [Lookups, the precise Checks](18-precise-lookup-checks.md): glossary terms Lookup, Required/Optional lookup (required = `Single`); `prefer-single`, `vague-lookup-exception`, `options-validate-on-start` (self-scan stays 0) | 16 | none |
-| 19 | [Redundant code, round 2](19-redundant-code.md): `redundant-empty-guard`, `redundant-type-test`, `redundant-task-wrap`; revives `redundant-null-forgiving`, `redundant-cast`, `redundant-to-array` | 16 | none |
+| 19 | [Redundant code, round 2](19-redundant-code.md): `redundant-empty-guard`, `redundant-type-test`, `redundant-task-wrap`; revives `redundant-null-forgiving`, `redundant-cast`, `redundant-to-array` (qlcheck's three cases fixed; self-scan stays 0) | 16 | none |
 | 20 | [Lookups, the judgment calls](20-lookup-judgment-checks.md) (draft): `lookup-silent-fallback`, `catch-hides-failure` | 18 | none |
 
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.

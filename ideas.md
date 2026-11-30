@@ -38,6 +38,8 @@ Two lookups where one `TryGetValue` does it. Agents write this constantly.
 
 ### `redundant-empty-guard`
 
+Done in plan 19.
+
 ```csharp
 if (items.Count > 0) { foreach (var x in items) { ... } }
 if (items.Any()) { foreach (var x in items) { ... } }
@@ -59,6 +61,8 @@ ideas, this one loses information rather than just adding noise.
 
 ### `redundant-type-test`
 
+Done in plan 19.
+
 ```csharp
 Order x = ...;
 if (x is Order) { ... }
@@ -67,6 +71,8 @@ if (x is Order) { ... }
 When the static type already is the tested type, `is` is a disguised null check. It pairs naturally with plan 07.
 
 ### `redundant-task-wrap`
+
+Done in plan 19.
 
 ```csharp
 return await Task.FromResult(v);
@@ -86,6 +92,9 @@ creates exactly the defensive checks plan 07 flags downstream. The existing `no-
 catch blocks.
 
 ### `redundant-materialize`
+
+The safe part became part of `redundant-to-array` (plan 19, D5): a copy followed at once by one query. `foreach` over
+`ToList()` is not reported, since the copy is needed when the loop changes the source.
 
 `.ToList()` or `.ToArray()` followed only by `foreach`, `.Count()`, `.Any()` or `.First()` on the copy. The backlog's
 `redundant-to-array` covers a slice of this; revive it in this wider form.
@@ -173,6 +182,7 @@ the EF key. Judgment call; worth trying only after the precise ones. Dropped (pl
 ## Revive first (already in the plan 01 backlog)
 
 Plan 01 removed three placeholder Checks from this family; each has a revival plan under `docs/plans/01-placeholders/`.
+All three were revived in plan 19.
 
 - `redundant-null-forgiving`: a `!` on a value the compiler already knows is not null. The mirror of plan 07, recorded
   as a follow-up in plan 02.
