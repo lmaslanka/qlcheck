@@ -45,6 +45,25 @@ internal static class LocalFacts
         return true;
     }
 
+    // The symbol is assigned (`=`, a compound assignment, `++`/`--`) or passed by `ref`/`out` after `from` and before
+    // `to`, in source order, within the function that contains `from` (plans 07 and 16). Source order is an
+    // approximation of flow that errs toward "written".
+    public static bool WrittenBetween(SemanticModel model, ISymbol symbol, SyntaxNode from, SyntaxNode to)
+    {
+        bool IsSymbol(SyntaxNode node) => SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(node).Symbol, symbol);
+        var body = from.Ancestors().FirstOrDefault(ancestor => ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax) ?? from.SyntaxTree.GetRoot();
+        return body.DescendantNodes()
+            .Where(node => node.SpanStart > from.Span.End && node.SpanStart < to.SpanStart)
+            .Any(node => node switch
+            {
+                AssignmentExpressionSyntax assignment => IsSymbol(assignment.Left),
+                PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression } unary => IsSymbol(unary.Operand),
+                PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression } unary => IsSymbol(unary.Operand),
+                ArgumentSyntax argument => !argument.RefKindKeyword.IsKind(SyntaxKind.None) && IsSymbol(argument.Expression),
+                _ => false,
+            });
+    }
+
     public static bool PrivateUnused(SyntaxNode node) => PrivateUnused(node, model: null);
 
     public static bool PrivateUnused(SyntaxNode node, SemanticModel? model)

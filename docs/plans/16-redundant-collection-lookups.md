@@ -1,10 +1,14 @@
 # Plan 16: redundant collection lookups
 
-Status: Agreed 2026-11-29 · Depends on: 15
+Status: In progress (agreed 2026-11-29) · Depends on: 15
 
 ## Progress
 
-Not started.
+- **Step 1, `LookupGuards`** (2026-11-29): `Queries/LookupGuards.Read` returns a `LookupGuard` (call, receiver, item,
+  negated, on a dictionary) for `Contains` on an `ICollection<T>` and `ContainsKey` on either dictionary interface;
+  extension methods (`Enumerable.Contains`) are excluded by symbol. `IsStable` and `Same` implement the shared rule.
+  Plan 07's `WrittenBetween` moved to `LocalFacts.WrittenBetween`, takes any symbol, and now also counts `++`/`--`.
+  Self-scan 0.
 
 ## Goal
 

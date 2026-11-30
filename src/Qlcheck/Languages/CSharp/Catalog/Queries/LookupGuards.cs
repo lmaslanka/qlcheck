@@ -1,0 +1,64 @@
+// Copyright (c) qlcheck contributors.
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Qlcheck.Languages.CSharp.Catalog.Queries;
+
+// Reads a condition as a collection guard (plan 16): `recv.Contains(item)` on an ICollection<T> or
+// `recv.ContainsKey(key)` on an IDictionary<K,V> or IReadOnlyDictionary<K,V>, optionally negated with `!`, resolved by
+// symbol. Enumerable.Contains and other extensions are not guards: their receiver may be lazy.
+internal static class LookupGuards
+{
+    private const string ContainsMethod = "Contains";
+
+    private const string ContainsKeyMethod = "ContainsKey";
+
+    private const string CollectionType = "System.Collections.Generic.ICollection`1";
+
+    private const string DictionaryType = "System.Collections.Generic.IDictionary`2";
+
+    private const string ReadOnlyDictionaryType = "System.Collections.Generic.IReadOnlyDictionary`2";
+
+    public static LookupGuard? Read(SemanticModel model, ExpressionSyntax condition)
+    {
+        var negated = false;
+        var current = Unparenthesized(condition);
+        if (current is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.LogicalNotExpression } not)
+        {
+            negated = true;
+            current = Unparenthesized(not.Operand);
+        }
+
+        if (current is not InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member, ArgumentList.Arguments: [var item] } call
+            || model.GetSymbolInfo(call).Symbol is not IMethodSymbol { IsExtensionMethod: false, ReducedFrom: null } method)
+        {
+            return null;
+        }
+
+        var receiverType = model.GetTypeInfo(member.Expression).Type;
+        var onDictionary = method.Name == ContainsKeyMethod
+            && (Symbols.Is(receiverType, DictionaryType) || Symbols.Is(receiverType, ReadOnlyDictionaryType));
+        var onCollection = method.Name == ContainsMethod && Symbols.Is(receiverType, CollectionType);
+        return onDictionary || onCollection
+            ? new LookupGuard(call, member.Expression, item.Expression, negated, onDictionary)
+            : null;
+    }
+
+    // Built only from names, `this`, `base`, member accesses and literals, so evaluating it twice gives one answer.
+    public static bool IsStable(ExpressionSyntax expression) =>
+        expression.DescendantNodesAndSelf().All(node => node is IdentifierNameSyntax
+            or ThisExpressionSyntax
+            or BaseExpressionSyntax
+            or LiteralExpressionSyntax
+            or ParenthesizedExpressionSyntax
+            or PredefinedTypeSyntax
+            or MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression });
+
+    // The two expressions are stable and the same code.
+    public static bool Same(ExpressionSyntax left, ExpressionSyntax right) =>
+        IsStable(left) && IsStable(right) && SyntaxFactory.AreEquivalent(Unparenthesized(left), Unparenthesized(right));
+
+    private static ExpressionSyntax Unparenthesized(ExpressionSyntax expression) =>
+        expression is ParenthesizedExpressionSyntax parenthesized ? Unparenthesized(parenthesized.Expression) : expression;
+}

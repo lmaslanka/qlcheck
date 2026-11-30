@@ -73,6 +73,35 @@ public class LocalFactsTests
         Assert.True(LocalFacts.PrivateUnused(node, model));
     }
 
+    [Theory]
+    [InlineData("x = 2;", true)]
+    [InlineData("x += 2;", true)]
+    [InlineData("x++;", true)]
+    [InlineData("Set(ref x);", true)]
+    [InlineData("Use(x);", false)]
+    [InlineData("var y = x;", false)]
+    public void WrittenBetween_sees_assignments_increments_and_ref_arguments(string statement, bool expected)
+    {
+        var ctx = MatchFixtures.Context(
+            $"class C {{ void M() {{ int x = 1; {statement} Use(x); }} void Use(int v) {{ }} void Set(ref int v) {{ }} }}");
+        var declarator = ctx.Tree.GetRoot().DescendantNodes().OfType<VariableDeclaratorSyntax>().First();
+        var local = ctx.Model.GetDeclaredSymbol(declarator)!;
+        var lastUse = ctx.Tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>().Last();
+
+        Assert.Equal(expected, LocalFacts.WrittenBetween(ctx.Model, local, declarator, lastUse));
+    }
+
+    [Fact]
+    public void WrittenBetween_ignores_writes_after_the_end()
+    {
+        var ctx = MatchFixtures.Context("class C { void M() { int x = 1; Use(x); x = 2; } void Use(int v) { } }");
+        var declarator = ctx.Tree.GetRoot().DescendantNodes().OfType<VariableDeclaratorSyntax>().First();
+        var local = ctx.Model.GetDeclaredSymbol(declarator)!;
+        var use = ctx.Tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>().First();
+
+        Assert.False(LocalFacts.WrittenBetween(ctx.Model, local, declarator, use));
+    }
+
     private static (SyntaxNode Node, SemanticModel Model) PartialMethod(
         string declaringPart,
         string otherPart,

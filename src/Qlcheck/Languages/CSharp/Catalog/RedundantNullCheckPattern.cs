@@ -74,7 +74,7 @@ internal static class RedundantNullCheckPattern
             && ctx.Model.GetSymbolInfo(name).Symbol is ILocalSymbol local
             && Initializer(local) is { } initializer
             && Call(Unparenthesized(initializer.Value)) is { } initial
-            && !WrittenBetween(ctx, local, initializer, name)
+            && !LocalFacts.WrittenBetween(ctx.Model, local, initializer, name)
                 ? neverNull.Reason(initial)
                 : null;
     }
@@ -93,21 +93,6 @@ internal static class RedundantNullCheckPattern
 
     private static EqualsValueClauseSyntax? Initializer(ILocalSymbol local) =>
         local.DeclaringSyntaxReferences.Select(reference => reference.GetSyntax()).OfType<VariableDeclaratorSyntax>().FirstOrDefault()?.Initializer;
-
-    // The local is assigned, or passed by ref or out, after its declaration and before the check.
-    private static bool WrittenBetween(WalkContext ctx, ILocalSymbol local, SyntaxNode declaration, SyntaxNode check)
-    {
-        bool IsLocal(SyntaxNode node) => SymbolEqualityComparer.Default.Equals(ctx.Model.GetSymbolInfo(node).Symbol, local);
-        var body = declaration.Ancestors().FirstOrDefault(ancestor => ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax) ?? declaration.SyntaxTree.GetRoot();
-        return body.DescendantNodes()
-            .Where(node => node.SpanStart > declaration.Span.End && node.SpanStart < check.SpanStart)
-            .Any(node => node switch
-            {
-                AssignmentExpressionSyntax assignment => IsLocal(assignment.Left),
-                ArgumentSyntax argument => !argument.RefKindKeyword.IsKind(SyntaxKind.None) && IsLocal(argument.Expression),
-                _ => false,
-            });
-    }
 
     private static string Detail(NeverNullReason reason) =>
         reason.Kind switch
