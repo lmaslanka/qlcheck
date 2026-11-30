@@ -16,6 +16,12 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-exp
   value-type detail only ever says "always true". Self-scan found 2, both declaration patterns on an already typed
   value (`ConstantUsage`, `is ISymbol symbol`; `StringEmptyPattern`, `bool?` tested `is bool result`), now `is { } x`.
   Catalog 334, enabled 333.
+- **Step 3, `redundant-task-wrap`:** `RedundantTaskWrapPattern` resolves the awaited operand (parentheses removed):
+  `FromResult` and `CompletedTask` on `Task` or `ValueTask` by qualified name, and the `ValueTask<T>` constructor whose
+  one parameter is the `T`, so `new ValueTask<T>(task)` passes. `Task.Run` with a non-`async` lambda is reported when
+  the nearest enclosing function is a public instance method, not `[NonAction]`, of a type deriving from
+  `Microsoft.AspNetCore.Mvc.ControllerBase`; its detail replaces the "already complete" reason. Catalog 335, enabled
+  334. Self-scan 0.
 
 ## Goal
 

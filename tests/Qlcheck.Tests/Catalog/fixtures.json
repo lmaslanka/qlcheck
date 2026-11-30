@@ -1314,6 +1314,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        int M(int value)\n        {\n            return value;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "redundant-task-wrap": {
+    "bad": "namespace Sample\n{\n    using System.Threading.Tasks;\n\n    class PriceService\n    {\n        private readonly decimal _rate = 1.2m;\n\n        async Task<decimal> GrossAsync(decimal net)\n        {\n            var rate = await Task.FromResult(_rate);\n            return net * rate;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    using System.Threading.Tasks;\n\n    class PriceService\n    {\n        private readonly decimal _rate = 1.2m;\n\n        Task<decimal> GrossAsync(decimal net)\n        {\n            var rate = _rate;\n            return Task.FromResult(net * rate);\n        }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "redundant-tostring": {
     "bad": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\".ToString();\n    }\n}\n",
     "good": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\";\n    }\n}\n",
