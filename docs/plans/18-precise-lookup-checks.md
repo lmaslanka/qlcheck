@@ -1,6 +1,6 @@
 # Plan 18: required and optional lookups, the precise Checks
 
-Status: In progress (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBetween` query)
+Status: Done 2026-11-29 (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBetween` query)
 
 ## Progress
 
@@ -30,6 +30,9 @@ Status: In progress (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBe
   replacement is the chain with `.ValidateOnStart()` appended when the chain is one statement. Stubs for the options
   types are in `tests/Qlcheck.Tests/Catalog/OptionsStubs.cs`, and the fixture carries them so it compiles. Catalog 332,
   enabled 331. Self-scan 0.
+- **Step 6, result:** `./run .` reports no Findings and exits 0, as expected. Tests: 2,235 unit (2,141 before the
+  plan) and 9 architecture. README: 336 checks, Symbol 107, a `prefer-single` sample row. `ideas.md` marks the four
+  ideas as done or folded into `prefer-single`.
 
 ## Goal
 

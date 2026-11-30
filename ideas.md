@@ -118,11 +118,15 @@ rewrite it (like `jwt-strong-signature`).
 
 ### `bare-first-or-single`
 
+Became part of `prefer-single` (plan 18).
+
 `First()`, `Single()`, `FirstAsync()` and `SingleAsync()` (LINQ, `IQueryable`, EF Core), resolved by symbol. Their
 "Sequence contains no elements" message is not acceptable diagnostics. The fix is `...OrDefault(...) ?? throw new
 ...($"<Entity> missing for <key> {key}")`. Precise, and no judgment needed.
 
 ### `null-forgiving-on-lookup`
+
+Became part of `prefer-single` (plan 18).
 
 ```csharp
 var user = (await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct))!;
@@ -132,6 +136,8 @@ A `!` on an `...OrDefault` result silences the nullable warning and hides the de
 result of a `FirstOrDefault`/`SingleOrDefault`/`LastOrDefault`/`Find` call, directly or through a local.
 
 ### `vague-lookup-exception`
+
+Done in plan 18.
 
 `...OrDefault(...) ?? throw new X()` with no message, or with a constant message that names no key. The message should
 name the entity and the key, which in practice means an interpolated string. Precise.
@@ -151,6 +157,8 @@ A `try`/`catch` around a lookup that logs and continues. Required-lookup failure
 `catch-returns-default` above; build them as one Check.
 
 ### `options-validate-on-start`
+
+Done in plan 18.
 
 `services.AddOptions<T>()...Validate(...)` or `.ValidateDataAnnotations()` without `.ValidateOnStart()`. Startup-critical
 configuration should fail the boot, not the first request. Precise, by following the builder chain. A wider version
