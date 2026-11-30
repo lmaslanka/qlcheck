@@ -25,5 +25,6 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 18 | [Lookups, the precise Checks](18-precise-lookup-checks.md): glossary terms Lookup, Required/Optional lookup (required = `Single`); `prefer-single`, `vague-lookup-exception`, `options-validate-on-start` (self-scan stays 0) | 16 | none |
 | 19 | [Redundant code, round 2](19-redundant-code.md): `redundant-empty-guard`, `redundant-type-test`, `redundant-task-wrap`; revives `redundant-null-forgiving`, `redundant-cast`, `redundant-to-array` (qlcheck's three cases fixed; self-scan stays 0) | 16 | none |
 | 20 | [Lookups, the judgment calls](20-lookup-judgment-checks.md): `lookup-silent-fallback`, `catch-hides-failure` (self-scan stays 0) | 18 | none |
+| 21 | [`!` where nullable warnings are off](21-null-forgiving-needs-nullable.md): revives `null-forgiving-needs-nullable` (draft) | 19 | none |
 
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.
