@@ -1,6 +1,6 @@
 # Check ideas
 
-Candidate Checks, none planned yet. Two families:
+Candidate Checks. The suggested order below is drafted as plans 16-20 (`docs/plans/`). Two families:
 
 - **Dead defensive code**, the family of plan 07 (`redundant-null-check`): guards and conversions that can never change
   the outcome, often added "to be safe".
@@ -86,6 +86,10 @@ catch blocks.
 
 ## Required vs. optional lookups
 
+> Refined 2026-11-29 (plan 18, D1 and D7): a required lookup that must find exactly one object is written with plain
+> `Single()`, not `...OrDefault() ?? throw`. `bare-first-or-single` and `null-forgiving-on-lookup` below became one
+> Check, `prefer-single`.
+
 A second family, from a team coding rule: code should say whether a missing object is **a bug** (a required lookup:
 corrupted data, misconfiguration, a broken invariant) or **a valid state** (an optional lookup the caller handles).
 
@@ -150,7 +154,7 @@ configuration should fail the boot, not the first request. Precise, by following
 
 `First(x => x.Id == id)` or `FirstOrDefault` on a key, where uniqueness is also an invariant: `Single` would expose
 duplicates instead of silently picking one. Heuristic: the predicate compares a property named `Id` or `<Entity>Id`, or
-the EF key. Judgment call; worth trying only after the precise ones.
+the EF key. Judgment call; worth trying only after the precise ones. Dropped (plan 20, D6).
 
 ## Revive first (already in the plan 01 backlog)
 
