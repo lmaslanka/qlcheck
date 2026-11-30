@@ -81,6 +81,7 @@ internal static class SymbolEngine
         Row.Handle("prefer-assembly-load", CheckClass.Symbol, SymbolPatterns.PreferAssemblyLoad),
         Row.Handle("prefer-set-min-max", CheckClass.Symbol, SymbolPatterns.SetMinMax),
         Row.Handle("produces-response-type", CheckClass.Symbol, SymbolPatterns.ProducesResponseType),
+        Row.Handle("redundant-contains-guard", CheckClass.Symbol, RedundantContainsGuardPattern.Apply),
         Row.Handle("redundant-include", CheckClass.Symbol, ResourcePatterns.RedundantInclude),
         Row.Handle("redundant-null-check", CheckClass.Symbol, RedundantNullCheckPattern.Apply),
         Row.Handle("redundant-nullable-compare", CheckClass.Symbol, SymbolPatterns.RedundantNullableCompare),

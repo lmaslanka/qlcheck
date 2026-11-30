@@ -9,6 +9,11 @@ Status: In progress (agreed 2026-11-29) · Depends on: 15
   extension methods (`Enumerable.Contains`) are excluded by symbol. `IsStable` and `Same` implement the shared rule.
   Plan 07's `WrittenBetween` moved to `LocalFacts.WrittenBetween`, takes any symbol, and now also counts `++`/`--`.
   Self-scan 0.
+- **Step 2, `redundant-contains-guard`:** `RedundantContainsGuardPattern` reports each table shape on the `if`, with
+  the call (or the built `TryAdd`) as replacement when the branch holds nothing else, and an `if (call)` detail when it
+  does. `TryAdd` is offered only when `LookupSymbols` finds a two-parameter `TryAdd` on the receiver, extensions
+  included, and the value is stable. Catalog 327, enabled 326. Self-scan 0 (`ArchitectureFiles.cs:42` computes its
+  value with a call, so D2 leaves it alone).
 
 ## Goal
 

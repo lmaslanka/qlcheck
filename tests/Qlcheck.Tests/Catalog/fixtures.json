@@ -1259,6 +1259,11 @@
     "good": "class Holder\n{\n    void M(bool flag)\n    {\n        if (flag)\n        {\n            return;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "redundant-contains-guard": {
+    "bad": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        void M(HashSet<int> seen, int id)\n        {\n            if (!seen.Contains(id))\n            {\n                seen.Add(id);\n            }\n        }\n    }\n}\n",
+    "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        void M(List<int> seen, int id)\n        {\n            if (!seen.Contains(id))\n            {\n                seen.Add(id);\n            }\n        }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "redundant-include": {
     "bad": "using System.Linq;\n\nstatic class Ext\n{\n    public static IQueryable<T> Include<T>(this IQueryable<T> source, string path) => source;\n}\n\nclass C\n{\n    void M(IQueryable<int> query)\n    {\n        var q = query.Include(\"A\").Include(\"A\");\n    }\n}\n",
     "good": "using System.Linq;\n\nstatic class Ext\n{\n    public static IQueryable<T> Include<T>(this IQueryable<T> source, string path) => source;\n}\n\nclass C\n{\n    void M(IQueryable<int> query)\n    {\n        var q = query.Include(\"A\").Include(\"B\");\n    }\n}\n",
