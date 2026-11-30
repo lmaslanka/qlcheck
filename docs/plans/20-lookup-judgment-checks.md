@@ -1,6 +1,6 @@
 # Plan 20: required and optional lookups, the judgment calls
 
-Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 18 (the Lookup terms and `Queries/Lookups.cs`)
+Status: Done 2026-11-30 (agreed 2026-11-30, drafted 2026-11-29) · Depends on: 18 (the Lookup terms and `Queries/Lookups.cs`)
 
 ## Progress
 
@@ -33,6 +33,10 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 18 (the Lookup ter
   `InvokeAsync` on an `IMiddleware`, `Invoke`/`InvokeAsync` taking an `HttpContext`, `TryHandleAsync` on an
   `IExceptionHandler`, and plan 12's `QuietPatterns.IsAzureFunctionMember`. Test files are skipped, as in step 2.
   Catalog 340, enabled 339. Self-scan 0.
+- **Step 4, self-scan and docs:** `./run .` gives 0 Findings. The one Finding the new rows raised on qlcheck (a
+  filter on an optional lookup in `ResourcePatterns`) led to D8 instead of a code change. README counts 344 (Symbol
+  115) with `lookup-silent-fallback` as a sample row; `ideas.md` points here (`first-picks-a-duplicate` was already
+  marked dropped).
 
 ## Goal
 

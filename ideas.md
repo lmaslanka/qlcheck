@@ -87,6 +87,8 @@ More judgment calls.
 
 ### `catch-returns-default`
 
+Became part of `catch-hides-failure` (plan 20, D1).
+
 A catch-all that logs and returns `null`, `default` or an empty value. It hides the failure, and the null it returns
 creates exactly the defensive checks plan 07 flags downstream. The existing `no-ignored-exception` only covers *empty*
 catch blocks.
@@ -153,6 +155,8 @@ name the entity and the key, which in practice means an interpolated string. Pre
 
 ### `lookup-silent-fallback`
 
+Done in plan 20.
+
 An `...OrDefault` result null-checked with a branch that only logs, returns `null`/`default`, `continue`s, or
 substitutes a default, so execution carries on as if nothing happened. If the lookup is required this hides the broken
 invariant; if it is optional, a log-only branch gives the caller nothing to act on. Judgment call: the message asks the
@@ -160,6 +164,8 @@ agent to confirm the category with the user and then either throw descriptively 
 (`NotFound()`, a `Result`, a created default).
 
 ### `catch-log-around-lookup`
+
+Became part of `catch-hides-failure` (plan 20, D1).
 
 A `try`/`catch` around a lookup that logs and continues. Required-lookup failures should reach the global handler
 (middleware, `IExceptionHandler`, a hosted service's top-level catch), which logs once with context. Overlaps
