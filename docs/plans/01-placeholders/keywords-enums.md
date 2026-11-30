@@ -241,7 +241,11 @@ class Shape { public virtual double Area() => 0; }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `null-forgiving-needs-nullable`
+## `null-forgiving-needs-nullable` - revived by plan 21
+
+Revived as a default-on Symbol row (`../21-null-forgiving-needs-nullable.md`). It reports a `!` wherever nullable
+**warnings** are off, annotations-only code included, skips generated code, and offers the operand as replacement. The
+open question below was answered by plan 00: a csproj's `Nullable` setting is honoured.
 
 Original message: "Null-forgiving operators should not be used when nullable warnings are disabled."  
 Removed row: `Row.Invoke` on `value` (SyntaxEngine.cs:203).

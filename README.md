@@ -51,7 +51,7 @@ compiler model), not regex guesses, so they catch real bugs and skip the obvious
   `jwt-strong-signature` flags any signing call and tells the agent to *ask the user* whether
   the algorithm is strong enough, rather than silently guessing. Once a human has made that
   call, a dated suppression comment keeps the finding quiet for a year, then it resurfaces.
-- **344 checks, zero config.** Covers naming, style, resource management, exceptions,
+- **345 checks, zero config.** Covers naming, style, resource management, exceptions,
   concurrency, ~20 taint-tracked injection classes (SQL, command, path, LDAP, XPath,
   log, SSRF, zip-slip, and more), and hard-coded secrets in code and configuration files
   out of the box.
@@ -184,12 +184,12 @@ project found for `--coverage`).
 
 ## What it checks
 
-344 checks across these classes:
+345 checks across these classes:
 
 | Class | Checks | What it looks at |
 |---|---|---|
 | Syntax | 162 | Style, naming, structure — pure syntax tree shape |
-| Symbol | 115 | Anything needing type/symbol info — accessibility, overloads, member shape |
+| Symbol | 116 | Anything needing type/symbol info — accessibility, overloads, member shape |
 | Taint | 27 | Dataflow within each method, over its control-flow graph, from an untrusted source (request input, console input, and for some Checks a public method's parameter) to a sink resolved by symbol |
 | Metric | 13 | Size/complexity thresholds (method length, nesting, parameter count) |
 | Flow | 11 | Control flow from the compiler's analysis (unreachable branches, loops that never end, locks not released on every path) |

@@ -231,7 +231,8 @@ About 3 days: Part A 1.5 days, Part B 1.5 days.
 - **D3. `await Task.Run(...)` is reported only in `ControllerBase` actions** (user, 2026-11-29), where the
   thread-pool hop frees nothing; UI code needs it.
 - **D4. `null-forgiving-needs-nullable` stays out of this plan** (user, 2026-11-30): a `!` in a nullable-disabled
-  context remains a plan 02 follow-up. `redundant-null-forgiving` reports only in nullable-enabled code.
+  context remains a plan 02 follow-up (done in plan 21). `redundant-null-forgiving` reports only in nullable-enabled
+  code.
 - **D5. `redundant-to-array` covers the write-up plus a LINQ terminal** (user, 2026-11-30): `ToCharArray()` and span
   `ToArray()` used only in a `foreach` or an element access, and `ToList()`/`ToArray()` immediately followed by
   `Count`, `Any`, `First`, `FirstOrDefault`, `Single`, `SingleOrDefault`, `Last`, `LastOrDefault`, `Contains` or

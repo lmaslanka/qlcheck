@@ -1,6 +1,6 @@
 # Plan 21: `null-forgiving-needs-nullable`, a `!` where nullable warnings are off
 
-Status: Agreed 2026-11-30 (drafted 2026-11-30) · Depends on: 19 (`redundant-null-forgiving`, which covers the nullable-enabled side)
+Status: Done 2026-11-30 (agreed 2026-11-30, drafted 2026-11-30) · Depends on: 19 (`redundant-null-forgiving`, which covers the nullable-enabled side)
 
 ## Progress
 
@@ -10,6 +10,8 @@ Status: Agreed 2026-11-30 (drafted 2026-11-30) · Depends on: 19 (`redundant-nul
   directive inside its span (not in the leading trivia before it) skips its `!`s. Generated code is skipped through
   `GeneratedFiles.IsGenerated`. Bad fixture under `#nullable disable`, good under `#nullable enable`. Catalog 341,
   enabled 340. Self-scan 0 (after a `Cast<>` in my own `foreach` header was rewritten for `no-explicit-foreach-cast`).
+- **Step 2, self-scan and docs:** `./run .` gives 0 Findings. README counts 345 (Symbol 116);
+  `01-placeholders/keywords-enums.md`, plan 02's follow-up and plan 19's D4 point here; plans index row.
 
 ## Goal
 

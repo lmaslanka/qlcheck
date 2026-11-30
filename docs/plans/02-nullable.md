@@ -303,7 +303,7 @@ About 2 days:
 ## Follow-ups (not in this plan)
 
 - **`null-forgiving-needs-nullable` and `redundant-null-forgiving`** (D13). `redundant-null-forgiving` was revived in
-  plan 19 (step 4); `null-forgiving-needs-nullable` is still open (plan 19, D4). Plan 01 removed both placeholder rows. A
+  plan 19 (step 4) and `null-forgiving-needs-nullable` in plan 21. Plan 01 removed both placeholder rows. A
   follow-up plan should revive them on the semantic model: a `!` in a nullable-disabled context (where it has no
   effect), and a `!` on an expression whose flow state is already not-null
   (`SemanticModel.GetTypeInfo(expr).Nullability.FlowState == NotNull` before the operator).
