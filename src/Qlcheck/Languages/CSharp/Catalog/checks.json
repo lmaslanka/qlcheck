@@ -1076,6 +1076,10 @@
     "message": "Do not await a task that is already complete (`Task.FromResult`, `Task.CompletedTask`): use the value directly."
   },
   {
+    "id": "redundant-to-array",
+    "message": "Do not copy a sequence into an array or list only to iterate, index or query it once. Use the original."
+  },
+  {
     "id": "redundant-tostring",
     "message": "`ToString()` calls should not be redundant."
   },

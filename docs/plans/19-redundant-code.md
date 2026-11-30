@@ -39,6 +39,11 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-exp
   `(string)maybe` is kept, but would be reported after `maybe` is null-checked, where it does nothing. Addition to the
   design: `float` and `double` are skipped, since a cast to the same type may round extended precision. `this` counts
   as a primary operand. Catalog 337, enabled 336. Self-scan 0.
+- **Step 6, `redundant-to-array`:** `RedundantToArrayPattern` resolves the copying call by symbol: `ToCharArray()`
+  with no arguments on `string` (`ToCharArray(start, length)` copies a part and is left alone), `ToArray()` declared on
+  `Span<T>`/`ReadOnlySpan<T>`, and `ToList()`/`ToArray()` reduced from `Enumerable`. The terminal call is matched by
+  name, so `List<T>.Contains` counts as well as `Enumerable.Contains`; the `Count` property does not (D5 lists
+  methods). Catalog 338, enabled 337. Self-scan 0.
 
 ## Goal
 

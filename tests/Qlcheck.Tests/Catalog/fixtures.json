@@ -1329,6 +1329,11 @@
     "good": "namespace Sample\n{\n    using System.Threading.Tasks;\n\n    class PriceService\n    {\n        private readonly decimal _rate = 1.2m;\n\n        Task<decimal> GrossAsync(decimal net)\n        {\n            var rate = _rate;\n            return Task.FromResult(net * rate);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "redundant-to-array": {
+    "bad": "namespace Sample\n{\n    using System.Collections.Generic;\n    using System.Linq;\n\n    class Inventory\n    {\n        bool HasStock(IEnumerable<int> quantities)\n        {\n            return quantities.ToList().Any();\n        }\n\n        int Vowels(string word)\n        {\n            var count = 0;\n            foreach (var letter in word.ToCharArray())\n            {\n                if (\"aeiou\".Contains(letter))\n                {\n                    count++;\n                }\n            }\n\n            return count;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    using System.Collections.Generic;\n    using System.Linq;\n\n    class Inventory\n    {\n        bool HasStock(IEnumerable<int> quantities)\n        {\n            return quantities.Any();\n        }\n\n        int Vowels(string word)\n        {\n            var count = 0;\n            foreach (var letter in word)\n            {\n                if (\"aeiou\".Contains(letter))\n                {\n                    count++;\n                }\n            }\n\n            return count;\n        }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "redundant-tostring": {
     "bad": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\".ToString();\n    }\n}\n",
     "good": "class Holder\n{\n    void M()\n    {\n        var text = \"ab\";\n    }\n}\n",

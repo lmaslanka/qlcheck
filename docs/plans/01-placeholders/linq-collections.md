@@ -391,7 +391,10 @@ public List<string> Tags { get; } = new();
 **Open questions.**
 - DTOs bound by serializers need setters; exempt `init` and types with only auto-properties (POCOs)? Recommend exempt `init` only.
 
-## `redundant-to-array`
+## `redundant-to-array` - revived by plan 19 (redundant code)
+
+Revived as a default-on Symbol row (`../19-redundant-code.md`, step 6), widened to `Enumerable.ToList()`/`ToArray()`
+followed at once by a single query such as `Count()` or `Any()` (D5).
 
 Original message: "`string.ToCharArray()` and `ReadOnlySpan<T>.ToArray()` should not be called redundantly."  
 Removed row: `Row.Invoke` on `ToCharArray` (SyntaxEngine.cs:243).

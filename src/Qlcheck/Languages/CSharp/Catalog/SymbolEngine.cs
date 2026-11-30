@@ -93,6 +93,7 @@ internal static class SymbolEngine
         Row.Handle("redundant-null-forgiving", CheckClass.Symbol, RedundantNullForgivingPattern.Apply),
         Row.Handle("redundant-nullable-compare", CheckClass.Symbol, SymbolPatterns.RedundantNullableCompare),
         Row.Handle("redundant-task-wrap", CheckClass.Symbol, RedundantTaskWrapPattern.Apply),
+        Row.Handle("redundant-to-array", CheckClass.Symbol, RedundantToArrayPattern.Apply),
         Row.Handle("redundant-type-test", CheckClass.Symbol, RedundantTypeTestPattern.Apply),
         Row.Invoke("restrict-cors", CheckClass.Symbol, "AllowAnyOrigin"),
         Row.Handle("reuse-client", CheckClass.Symbol, SymbolPatterns.ReuseClient),
