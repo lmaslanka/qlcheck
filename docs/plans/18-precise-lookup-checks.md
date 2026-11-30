@@ -1,10 +1,14 @@
 # Plan 18: required and optional lookups, the precise Checks
 
-Status: Agreed 2026-11-29 · Depends on: 16 (the shared `WrittenBetween` query)
+Status: In progress (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBetween` query)
 
 ## Progress
 
-Not started.
+- **Step 1, glossary and `Lookups`** (2026-11-29): `CONTEXT.md` defines Lookup, Required lookup and Optional lookup.
+  `Queries/Lookups` gives `Kind` (a `LookupKind`, the `Async` forms folded in, `ReducedFrom` used for extension
+  calls), `IsOrDefault`, `Result` and `IsKey` (`[Key]` matched by full name,
+  `System.ComponentModel.DataAnnotations.KeyAttribute`). EF Core test stubs live in
+  `tests/Qlcheck.Tests/Catalog/EfCoreStubs.cs` for the later steps. Self-scan 0.
 
 ## Goal
 

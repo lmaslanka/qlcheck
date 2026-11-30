@@ -37,6 +37,16 @@ _Avoid_: Violation, diagnostic, issue, error
 A kind of file qlcheck can parse and inspect: a programming language (C#) or a configuration format (JSON settings, `.env`, YAML, XML config). A Check runs only on files of its Language.
 _Avoid_: dialect, plugin, file kind
 
+**Lookup**:
+A call that fetches one object by a criterion: `First`, `Single`, `Last` and their `...OrDefault` forms on `Enumerable` or `Queryable`, their `...Async` forms in EF Core, and `Find`/`FindAsync` on `List<T>`, `Array`, `DbSet<T>` and `DbContext`.
+_Avoid_: query, fetch
+
+**Required lookup**:
+A Lookup whose absence is a bug: corrupted data, misconfiguration, a broken invariant. When exactly one object must match, it is written with `Single` (or `SingleAsync`), which throws when there is none or more than one.
+
+**Optional lookup**:
+A Lookup whose absence is a valid state. It uses an `...OrDefault` form, and the caller branches on null and does something it can act on.
+
 **Magic literal**:
 A numeric or string literal used two or more times in one file that should be a named const or enum member. Messages, long strings, SQL, and literals in attributes, consts or collections don't count.
 A **shared** magic literal is the same value fed to the same target (parameter, field, property or indexer) in another file, or a value that already has a const used for that target.
