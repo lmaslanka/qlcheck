@@ -1,6 +1,6 @@
 # Plan 17: exceptions that lose their cause
 
-Status: Draft 2026-11-29 · Depends on: 16 (order only)
+Status: Agreed 2026-11-29 · Depends on: 16 (order only)
 
 ## Progress
 
@@ -50,7 +50,7 @@ of a type derived from `System.Exception`, where:
 Each counted throw gives one Finding, on the object creation. The catch may have no variable
 (`catch (Win32Exception)`) or no type (`catch { }`); the message then says to name the exception first.
 
-Not reported: `throw;`, `throw ex;` (another row), `throw Wrap(ex);` and other non-creation operands (a factory may
+Not reported: anything in a test file (D4), `throw;`, `throw ex;` (another row), `throw Wrap(ex);` and other non-creation operands (a factory may
 pass the cause; it cannot be seen here), throws in `finally`, and a metadata exception type with no constructor that
 accepts an `Exception`.
 
@@ -82,7 +82,8 @@ When an argument reads a member of the caught variable (`ex.Message`, `ex.ToStri
      exception type with no `Exception` parameter;
    - the replacement appears for `new InvalidOperationException("m")` in `catch (Win32Exception ex)` and not when the
      catch has no variable;
-   - the detail appears when an argument reads `ex.Message`.
+   - the detail appears when an argument reads `ex.Message`;
+   - the same throw in a test file (`FooTests.cs`) is not reported.
 
    Green: `ExceptionLosesCausePattern`, the row in `SymbolEngine`, `checks.json`, the fixture (bad:
    `catch (FormatException ex) { throw new InvalidOperationException(ex.Message); }`; good: the same with `, ex`),
@@ -104,20 +105,21 @@ No.
 - **Deliberate hiding.** Some code drops the cause on purpose at a trust boundary. An inner exception is not sent to a
   client by default, so passing it on is still right in nearly every case; a deliberate drop takes a dated suppression.
 - **Translation to argument exceptions** (`catch (FormatException) { throw new ArgumentException("...", nameof(x)); }`)
-  is reported; `ArgumentException` has a `(string, string, Exception)` constructor, but the replacement rule only
-  appends to the existing arguments, which matches `(string, string, Exception)`, so the replacement still works.
+  is reported; appending `ex` to `("...", nameof(x))` matches `ArgumentException(string, string, Exception)`, so the
+  replacement works there too.
 - **Helper factories** (`throw Errors.NotFound(id)`) are not followed, so a factory that drops the cause is missed.
 
 ## Effort
 
 About ½ day.
 
-## Decisions (open; recommendation first)
+## Decisions (resolved)
 
-- **D1. Catch with no variable or no type** (`catch (Win32Exception)`, `catch`). Recommended: report; the message says
-  to name the exception. Alternative: only report when a variable exists and is unused.
-- **D2. Thrown type with no inner-exception constructor.** Recommended: report source types (add the constructor) and
-  skip metadata types (nothing to fix). Alternative: skip both.
-- **D3. Replacement.** Recommended: offer `, ex` only when a matching constructor exists and the catch names the
-  variable. Alternative: message only.
-- **D4. Default-on, test files included.** Recommended: yes.
+- **D1. A catch with no variable or no type is reported** (user, 2026-11-29); the message says to name the exception
+  first (`catch (Win32Exception ex)`). Both self-scan cases are this shape.
+- **D2. A thrown type with no inner-exception constructor** is reported when it is declared in source (add the
+  constructor) and skipped when it comes from metadata (nothing to fix) (user, 2026-11-29).
+- **D3. Replacement only when it compiles** (user, 2026-11-29): `, ex` is appended when the catch names the variable
+  and a constructor with the current arguments plus an `Exception` exists; otherwise message only.
+- **D4. Default-on, test files skipped** (user, 2026-11-29). A test that wraps an exception is usually exercising the
+  wrapping itself.
