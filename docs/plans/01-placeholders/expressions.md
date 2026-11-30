@@ -231,7 +231,9 @@ var s = string.Create(CultureInfo.InvariantCulture, $"{x}");
 
 **Fixtures.** bad = positive, good = negative.
 
-## `redundant-cast`
+## `redundant-cast` - revived by plan 19 (redundant code)
+
+Revived as a default-on Symbol row (`../19-redundant-code.md`, step 5), with `e as T` under the same rule (D6).
 
 Original message: "Redundant casts should not be used."  
 Removed row: `Row.Invoke` on `ChangeType` (SyntaxEngine.cs:239).

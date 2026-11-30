@@ -1279,6 +1279,11 @@
     "good": "class Holder\n{\n    void M(bool flag)\n    {\n        if (flag)\n        {\n            return;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "redundant-cast": {
+    "bad": "namespace Sample\n{\n    class Cart\n    {\n        int Total(int quantity, int price)\n        {\n            var subtotal = quantity * price;\n            return (int)subtotal;\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    class Cart\n    {\n        int Total(int quantity, int price)\n        {\n            var subtotal = quantity * price;\n            return subtotal;\n        }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "redundant-contains-guard": {
     "bad": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        void M(HashSet<int> seen, int id)\n        {\n            if (!seen.Contains(id))\n            {\n                seen.Add(id);\n            }\n        }\n    }\n}\n",
     "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        void M(List<int> seen, int id)\n        {\n            if (!seen.Contains(id))\n            {\n                seen.Add(id);\n            }\n        }\n    }\n}\n",

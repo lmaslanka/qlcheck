@@ -32,6 +32,13 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-exp
   self-scan found in `DependencyExtractor`). Self-scan 1, the third `directive.Name!` in `DependencyExtractor.Usings`,
   after a suppressed dereference of the same property; removed, and the build gives no new warning. Catalog 336,
   enabled 335.
+- **Step 5, `redundant-cast`:** `RedundantCastPattern` takes the identity conversion from the `IConversionOperation`,
+  but not its type: that follows the flow state (`(string)maybe` has type `string?`). The operand's type (also as the
+  flow sees it) is compared with the written type: the top-level annotation from the syntax (`T?` or not; oblivious
+  operands and value types pass), the rest by display string with nested annotations and tuple names. So
+  `(string)maybe` is kept, but would be reported after `maybe` is null-checked, where it does nothing. Addition to the
+  design: `float` and `double` are skipped, since a cast to the same type may round extended precision. `this` counts
+  as a primary operand. Catalog 337, enabled 336. Self-scan 0.
 
 ## Goal
 

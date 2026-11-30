@@ -1036,6 +1036,10 @@
     "message": "Boolean literals should not be redundant."
   },
   {
+    "id": "redundant-cast",
+    "message": "This cast does nothing: the value already has this type. Remove it."
+  },
+  {
     "id": "redundant-contains-guard",
     "message": "Do not test `Contains` before `Add` or `Remove`: they already handle both cases and return whether they changed the collection. Use the call's result instead (`if (set.Add(item))`), or `TryAdd` for a dictionary."
   },
