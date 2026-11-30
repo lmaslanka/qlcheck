@@ -18,6 +18,11 @@ Status: In progress (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBe
   `Single` as replacement ("`Id` is a key and the result is used as if it is always there"); `ArgumentNullException
   .ThrowIfNull`, `Assert` and `NotNull` calls on the local count as null tests, and `??` on the call itself means it
   is handled. Self-scan 0.
+- **Step 4, `vague-lookup-exception`:** `VagueLookupExceptionPattern` reads `lookup ?? throw new X(...)` and
+  `if (x is null | x == null | null == x)` whose branch ends with `throw new X(...)`, and reports the creation when every
+  argument has a constant value (`GetConstantValue`) or there are none and `Lookups.Result` finds an OrDefault lookup
+  behind the tested value. Change from the design: the `if` branch may do other work before the throw (a log, say); the
+  throw is still what callers see. Catalog 331, enabled 330. Self-scan 0.
 
 ## Goal
 

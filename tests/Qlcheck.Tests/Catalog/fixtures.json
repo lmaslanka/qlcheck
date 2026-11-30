@@ -1604,6 +1604,11 @@
     "good": "static class Holder\n{\n    public static void M()\n    {\n        return;\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "vague-lookup-exception": {
+    "bad": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class Order\n    {\n        public string Number { get; set; } = \"\";\n    }\n\n    class Orders\n    {\n        private readonly List<Order> _orders = new List<Order>();\n\n        public Order ByNumber(string number) =>\n            _orders.FirstOrDefault(o => o.Number == number) ?? throw new InvalidOperationException(\"Order not found\");\n    }\n}\n",
+    "good": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class Order\n    {\n        public string Number { get; set; } = \"\";\n    }\n\n    class Orders\n    {\n        private readonly List<Order> _orders = new List<Order>();\n\n        public Order ByNumber(string number) =>\n            _orders.FirstOrDefault(o => o.Number == number) ?? throw new InvalidOperationException($\"Order {number} not found\");\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "validate-public-arguments": {
     "bad": "#nullable disable\nnamespace Sample\n{\n    public class C\n    {\n        public int Length(string value)\n        {\n            return value.Length;\n        }\n    }\n}\n",
     "good": "#nullable disable\nnamespace Sample\n{\n    using System;\n\n    public class C\n    {\n        public int Length(string value)\n        {\n            ArgumentNullException.ThrowIfNull(value);\n            return value.Length;\n        }\n    }\n}\n",
