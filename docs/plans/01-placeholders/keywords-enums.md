@@ -268,7 +268,10 @@ var n = name!.Length;
 **Open questions.**
 - Fixture must control the context via `#nullable`; qlcheck's ad-hoc compilation uses the default (disabled) - confirm project `Nullable` is honored for csproj runs.
 
-## `redundant-null-forgiving`
+## `redundant-null-forgiving` - revived by plan 19 (redundant code)
+
+Revived as a default-on Symbol row (`../19-redundant-code.md`, step 4). The plan reports on the whole `x!`, judges each
+`!` on a copy of the file without it, and keeps `null-forgiving-needs-nullable` out of scope (D4).
 
 Original message: "Null-forgiving operators should not be redundant."  
 Removed row: `Row.Invoke` on `value` (SyntaxEngine.cs:241).

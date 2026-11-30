@@ -87,7 +87,7 @@ internal static class DependencyExtractor
         return root.DescendantNodes()
             .OfType<UsingDirectiveSyntax>()
             .Where(directive => directive.Name is not null)
-            .SelectMany(directive => namespaces.Select(source => new Dependency(source, Named(directive.Name!), path, directive.Name!.GetLocation(), source, Named(directive.Name!))));
+            .SelectMany(directive => namespaces.Select(source => new Dependency(source, Named(directive.Name!), path, directive.Name!.GetLocation(), source, Named(directive.Name))));
     }
 
     private static string Named(NameSyntax name)

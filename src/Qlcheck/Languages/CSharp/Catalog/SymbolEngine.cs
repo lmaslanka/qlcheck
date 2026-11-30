@@ -89,6 +89,7 @@ internal static class SymbolEngine
         Row.Handle("redundant-empty-guard", CheckClass.Symbol, RedundantEmptyGuardPattern.Apply),
         Row.Handle("redundant-include", CheckClass.Symbol, ResourcePatterns.RedundantInclude),
         Row.Handle("redundant-null-check", CheckClass.Symbol, RedundantNullCheckPattern.Apply),
+        Row.Handle("redundant-null-forgiving", CheckClass.Symbol, RedundantNullForgivingPattern.Apply),
         Row.Handle("redundant-nullable-compare", CheckClass.Symbol, SymbolPatterns.RedundantNullableCompare),
         Row.Handle("redundant-task-wrap", CheckClass.Symbol, RedundantTaskWrapPattern.Apply),
         Row.Handle("redundant-type-test", CheckClass.Symbol, RedundantTypeTestPattern.Apply),

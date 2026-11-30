@@ -1304,6 +1304,11 @@
     "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    public class Orders\n    {\n        public int Count()\n        {\n            var items = Load();\n            return items.Count;\n        }\n\n        private static List<string> Load() => new List<string>();\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "redundant-null-forgiving": {
+    "bad": "#nullable enable\nnamespace Sample\n{\n    class Greeter\n    {\n        int NameLength()\n        {\n            string name = \"Ada\";\n            return name!.Length;\n        }\n    }\n}\n",
+    "good": "#nullable enable\nnamespace Sample\n{\n    class Greeter\n    {\n        int NameLength()\n        {\n            string name = \"Ada\";\n            return name.Length;\n        }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "redundant-nullable-compare": {
     "bad": "class C\n{\n    bool M(int? x) => x.HasValue == true;\n}\n",
     "good": "class C\n{\n    bool M(int? x) => x.HasValue;\n}\n",

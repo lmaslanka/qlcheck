@@ -22,6 +22,16 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 16 (the stable-exp
   the nearest enclosing function is a public instance method, not `[NonAction]`, of a type deriving from
   `Microsoft.AspNetCore.Mvc.ControllerBase`; its detail replaces the "already complete" reason. Catalog 335, enabled
   334. Self-scan 0.
+- **Step 4, `redundant-null-forgiving`:** Changes from the design. The Finding is on the whole `x!`, not the `!` token,
+  because the replacement (`x`) replaces the reported node. The semantic model gives the operand of `!` the state after
+  the `!` (always NotNull), so `RedundantNullForgivingPattern` judges each `!` on a copy of the file with only that `!`
+  removed: the operand must be NotNull there, and the enclosing member must get no new warning. The second rule keeps
+  a `!` that silences a nested mismatch (`List<string> strict = loose!` for a `List<string?>`, which records no
+  conversion to compare). One copy per `!`, not one with all removed: after a warning on `Take(maybe)` the compiler
+  treats `maybe` as not null, which hid that a later `maybe!.Length` still needed its `!` (a false positive the
+  self-scan found in `DependencyExtractor`). Self-scan 1, the third `directive.Name!` in `DependencyExtractor.Usings`,
+  after a suppressed dereference of the same property; removed, and the build gives no new warning. Catalog 336,
+  enabled 335.
 
 ## Goal
 
