@@ -1224,6 +1224,11 @@
     "good": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        int M()\n        {\n            var list = new List<int> { 1, 2 };\n            return list.Min();\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-single": {
+    "bad": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class Car\n    {\n        public int Id { get; set; }\n    }\n\n    class CarRepository\n    {\n        private readonly List<Car> _cars = new List<Car>();\n\n        public Car GetById(int id) => _cars.First(c => c.Id == id);\n    }\n}\n",
+    "good": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class Car\n    {\n        public int Id { get; set; }\n    }\n\n    class CarRepository\n    {\n        private readonly List<Car> _cars = new List<Car>();\n\n        public Car GetById(int id) => _cars.Single(c => c.Id == id);\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-string-comparison": {
     "bad": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right);\n    }\n}\n",
     "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",

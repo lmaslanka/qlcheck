@@ -992,6 +992,10 @@
     "message": "`Min/Max` properties of `Set` types should be used instead of the `Enumerable` extension methods."
   },
   {
+    "id": "prefer-single",
+    "message": "When exactly one object must match, use `Single`: it fails at the lookup when there is none or more than one. `First` silently picks one of several, and an `...OrDefault` result used as if it were always there fails later with a `NullReferenceException`."
+  },
+  {
     "id": "prefer-string-comparison",
     "message": "Overloads with a `StringComparison` parameter should be used."
   },

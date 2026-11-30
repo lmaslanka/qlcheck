@@ -82,6 +82,7 @@ internal static class SymbolEngine
         Row.Handle("password-salt", CheckClass.Symbol, PasswordSaltPattern.Apply),
         Row.Handle("prefer-assembly-load", CheckClass.Symbol, SymbolPatterns.PreferAssemblyLoad),
         Row.Handle("prefer-set-min-max", CheckClass.Symbol, SymbolPatterns.SetMinMax),
+        Row.Handle("prefer-single", CheckClass.Symbol, PreferSinglePattern.Apply),
         Row.Handle("produces-response-type", CheckClass.Symbol, SymbolPatterns.ProducesResponseType),
         Row.Handle("redundant-contains-guard", CheckClass.Symbol, RedundantContainsGuardPattern.Apply),
         Row.Handle("redundant-include", CheckClass.Symbol, ResourcePatterns.RedundantInclude),

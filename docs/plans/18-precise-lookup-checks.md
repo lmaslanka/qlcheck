@@ -9,6 +9,10 @@ Status: In progress (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBe
   calls), `IsOrDefault`, `Result` and `IsKey` (`[Key]` matched by full name,
   `System.ComponentModel.DataAnnotations.KeyAttribute`). EF Core test stubs live in
   `tests/Qlcheck.Tests/Catalog/EfCoreStubs.cs` for the later steps. Self-scan 0.
+- **Step 2, `prefer-single` shape a:** `PreferSinglePattern` reports `First`/`FirstOrDefault` (and the `Async`
+  forms) whose lambda compares a key of its parameter's type with `==`, alone or under a top-level `&&`, on the method
+  name, with the `Single` form as replacement. The fixture is an in-memory `CarRepository.GetById`, so it needs no EF
+  stubs. Catalog 330, enabled 329. Self-scan 0.
 
 ## Goal
 
