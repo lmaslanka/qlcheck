@@ -4,7 +4,12 @@ Status: Agreed 2026-11-30 (drafted 2026-11-30) · Depends on: 19 (`redundant-nul
 
 ## Progress
 
-Not started.
+- **Step 1, `null-forgiving-needs-nullable`:** `NullForgivingNeedsNullablePattern` reports a `!` where
+  `GetNullableContext(...).WarningsEnabled()` is false, with the operand as replacement. A member is the enclosing
+  method, property, field or other non-type member, or the whole file for top-level statements; a `#nullable`
+  directive inside its span (not in the leading trivia before it) skips its `!`s. Generated code is skipped through
+  `GeneratedFiles.IsGenerated`. Bad fixture under `#nullable disable`, good under `#nullable enable`. Catalog 341,
+  enabled 340. Self-scan 0 (after a `Cast<>` in my own `foreach` header was rewritten for `no-explicit-foreach-cast`).
 
 ## Goal
 

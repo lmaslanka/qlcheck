@@ -892,6 +892,10 @@
     "message": "Possibly null values should not be dereferenced; check for null or make the source non-nullable instead of adding `!`."
   },
   {
+    "id": "null-forgiving-needs-nullable",
+    "message": "This `!` does nothing: nullable warnings are off here, so there is no warning for it to silence. Remove it. If this code is meant to be null-checked by the compiler, turn nullable on instead (`<Nullable>enable</Nullable>` in the project, or `#nullable enable` in the file)."
+  },
+  {
     "id": "nullable-argument",
     "message": "Possibly null values should not be passed to non-nullable parameters."
   },

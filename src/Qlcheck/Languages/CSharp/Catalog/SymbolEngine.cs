@@ -76,6 +76,7 @@ internal static class SymbolEngine
         Row.Handle("no-weak-lock", CheckClass.Symbol, ResourcePatterns.WeakLock),
         Row.Handle("no-weak-lock-object", CheckClass.Symbol, ResourcePatterns.WeakLockObject),
         Row.Handle("normalize-uppercase", CheckClass.Symbol, SymbolPatterns.NormalizeUppercase),
+        Row.Handle("null-forgiving-needs-nullable", CheckClass.Symbol, NullForgivingNeedsNullablePattern.Apply),
         Row.Handle("options-validate-on-start", CheckClass.Symbol, OptionsValidateOnStartPattern.Apply),
         Row.Handle("override-does-more", CheckClass.Symbol, OverridePatterns.OverrideDoesMore),
         Row.Handle("override-keeps-defaults", CheckClass.Symbol, OverridePatterns.OverrideKeepsDefaults),
