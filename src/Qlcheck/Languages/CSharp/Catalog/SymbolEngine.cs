@@ -26,6 +26,7 @@ internal static class SymbolEngine
         Row.Handle("dispose-created", CheckClass.Symbol, Patterns.DisposeCreated),
         Row.Handle("dispose-implements-interface", CheckClass.Symbol, ResourcePatterns.DisposeImplementsInterface),
         Row.Handle("dispose-own-members", CheckClass.Symbol, ResourcePatterns.DisposeOwnMembers),
+        Row.Handle("double-dictionary-lookup", CheckClass.Symbol, DoubleDictionaryLookupPattern.Apply),
         Row.Handle("export-implements-contract", CheckClass.Symbol, SymbolPatterns.ExportImplementsContract),
         Row.Handle("hardcoded-credential", CheckClass.Symbol, SecretPatterns.Credential),
         Row.Handle("hardcoded-secret", CheckClass.Symbol, SecretPatterns.Secret),

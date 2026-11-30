@@ -188,6 +188,10 @@
     "message": "Classes should `Dispose` of members from the classes' own `Dispose` methods."
   },
   {
+    "id": "double-dictionary-lookup",
+    "message": "This looks the key up twice. Look it up once with `TryGetValue` (`if (map.TryGetValue(key, out var value))`), or `GetValueOrDefault(key, fallback)`."
+  },
+  {
     "id": "duplicate-code",
     "message": "Duplicated code should be extracted into one shared method."
   },

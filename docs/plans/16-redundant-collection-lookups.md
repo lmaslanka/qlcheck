@@ -14,6 +14,13 @@ Status: In progress (agreed 2026-11-29) · Depends on: 15
   does. `TryAdd` is offered only when `LookupSymbols` finds a two-parameter `TryAdd` on the receiver, extensions
   included, and the value is stable. Catalog 327, enabled 326. Self-scan 0 (`ArchitectureFiles.cs:42` computes its
   value with a call, so D2 leaves it alone).
+- **Step 3, `double-dictionary-lookup`:** `DoubleDictionaryLookupPattern` walks each region in source order and
+  reports when a read of `d[k]` comes before any write. A write is an assignment or `++`/`--` of `d[k]` or of a
+  variable the dictionary or key is read from, a `ref`/`out` argument of one, the dictionary passed to a call, or a
+  call on it other than `ContainsKey`, `ContainsValue`, `TryGetValue`, `GetValueOrDefault` or `Contains`. An `if`
+  whose then-branch exits is a guard clause only when negated; `if (d.ContainsKey(k)) return d[k];` reads in the
+  branch. `GetValueOrDefault` is advised only for `guard ? d[k] : stable` when the receiver has it. Catalog 328,
+  enabled 327. Self-scan 0.
 
 ## Goal
 
