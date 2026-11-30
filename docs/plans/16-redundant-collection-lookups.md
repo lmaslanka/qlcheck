@@ -1,6 +1,6 @@
 # Plan 16: redundant collection lookups
 
-Status: In progress (agreed 2026-11-29) · Depends on: 15
+Status: Done 2026-11-29 (agreed 2026-11-29) · Depends on: 15
 
 ## Progress
 
@@ -21,6 +21,9 @@ Status: In progress (agreed 2026-11-29) · Depends on: 15
   whose then-branch exits is a guard clause only when negated; `if (d.ContainsKey(k)) return d[k];` reads in the
   branch. `GetValueOrDefault` is advised only for `guard ? d[k] : stable` when the receiver has it. Catalog 328,
   enabled 327. Self-scan 0.
+- **Step 4, result:** `./run .` reports no Findings and exits 0. Tests: 2,122 unit (2,041 before the plan) and 9
+  architecture. README: 332 checks, Symbol 103, a `double-dictionary-lookup` sample row. `ideas.md` marks both ideas
+  done.
 
 ## Goal
 

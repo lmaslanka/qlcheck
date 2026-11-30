@@ -15,6 +15,8 @@ High signal, mostly simple semantic checks.
 
 ### `redundant-contains-guard`
 
+Done in plan 16.
+
 ```csharp
 if (!set.Contains(x)) set.Add(x);
 if (list.Contains(x)) list.Remove(x);
@@ -25,6 +27,8 @@ if (d.ContainsKey(k)) d.Remove(k);
 receiver type so only collections whose `Add`/`Remove` tolerate the missing or present case are reported.
 
 ### `double-dictionary-lookup`
+
+Done in plan 16.
 
 ```csharp
 if (d.ContainsKey(k)) v = d[k];
