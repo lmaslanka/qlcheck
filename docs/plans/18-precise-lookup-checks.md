@@ -23,6 +23,13 @@ Status: In progress (agreed 2026-11-29) · Depends on: 16 (the shared `WrittenBe
   argument has a constant value (`GetConstantValue`) or there are none and `Lookups.Result` finds an OrDefault lookup
   behind the tested value. Change from the design: the `if` branch may do other work before the throw (a log, say); the
   throw is still what callers see. Catalog 331, enabled 330. Self-scan 0.
+- **Step 5, `options-validate-on-start`:** `OptionsValidateOnStartPattern` follows the fluent chain from an
+  `AddOptions<T>()` resolved on `OptionsServiceCollectionExtensions`, taking each call whose receiver is an
+  `OptionsBuilder<T>`, plus the calls on a local the builder is stored in. Change from the design: the Finding is on the
+  whole chain expression, not the first validation call's name, because a replacement replaces the reported node; the
+  replacement is the chain with `.ValidateOnStart()` appended when the chain is one statement. Stubs for the options
+  types are in `tests/Qlcheck.Tests/Catalog/OptionsStubs.cs`, and the fixture carries them so it compiles. Catalog 332,
+  enabled 331. Self-scan 0.
 
 ## Goal
 

@@ -920,6 +920,10 @@
     "message": "A type that overloads arithmetic operators should also overload `==` and `!=` and override `Equals` and `GetHashCode`."
   },
   {
+    "id": "options-validate-on-start",
+    "message": "Add `.ValidateOnStart()` so invalid configuration fails at startup instead of on the first request that reads these options."
+  },
+  {
     "id": "override-does-more",
     "message": "Overriding members should do more than simply call the same member in the base class."
   },
