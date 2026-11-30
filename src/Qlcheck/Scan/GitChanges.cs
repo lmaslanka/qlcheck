@@ -73,9 +73,9 @@ internal static class GitChanges
         {
             result = Start(dir, args);
         }
-        catch (Win32Exception)
+        catch (Win32Exception ex)
         {
-            throw new InvalidOperationException("git was not found on PATH.");
+            throw new InvalidOperationException("git was not found on PATH.", ex);
         }
 
         if (result.ExitCode != 0)

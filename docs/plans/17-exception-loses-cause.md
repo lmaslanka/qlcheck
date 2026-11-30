@@ -1,10 +1,14 @@
 # Plan 17: exceptions that lose their cause
 
-Status: Agreed 2026-11-29 · Depends on: 16 (order only)
+Status: In progress (agreed 2026-11-29) · Depends on: 16 (order only)
 
 ## Progress
 
-Not started.
+- **Step 1, the Check** (2026-11-29): `ExceptionLosesCausePattern` as designed. Before the fix it reported exactly
+  the two expected lines, `GitChanges.cs:78` and `CoverageRunner.cs:271`, without a replacement since neither catch named
+  its variable; both now declare `ex` and pass it on. The replacement inserts the variable before the argument list's
+  closing parenthesis, so `new ArgumentException("bad", nameof(value))` becomes `(..., nameof(value), ex)`. Catalog
+  329, enabled 328. Self-scan 0.
 
 ## Goal
 

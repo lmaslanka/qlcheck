@@ -266,9 +266,9 @@ internal static class CoverageRunner
             // qlcheck-ignore: no-path-resolution checked-on:2026-11-14
             process.Start();
         }
-        catch (Win32Exception)
+        catch (Win32Exception ex)
         {
-            throw new InvalidOperationException("dotnet was not found on PATH.");
+            throw new InvalidOperationException("dotnet was not found on PATH.", ex);
         }
 
         var stdoutTask = process.StandardOutput.ReadToEndAsync();
