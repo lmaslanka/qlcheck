@@ -4,7 +4,15 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 18 (the Lookup ter
 
 ## Progress
 
-Not started.
+- **Step 1, `LogCalls`** (2026-11-30): `Queries/LogCalls.Is` resolves the call (the `ReducedFrom` method for an
+  extension) and accepts Microsoft.Extensions.Logging (`Log` on an `ILogger`, `Log...` in `LoggerExtensions`,
+  `[LoggerMessage]`), Serilog level methods (`Write`, `Verbose` ... `Fatal`) on `Serilog.ILogger` or the static
+  `Serilog.Log`, and NLog level methods (`Log`, `Trace` ... `Fatal`, `ConditionalDebug`/`ConditionalTrace`) on an
+  `NLog.ILoggerBase`. `BeginScope`, `IsEnabled`, `ForContext` and flushing are not log calls. Stubs for the three
+  libraries are in `tests/Qlcheck.Tests/Catalog/LoggingStubs.cs`. Change from the design: `LogPatterns` is not
+  switched. Its rows match any interface named `ILogger` by name, on purpose, so they still work where the logging
+  types do not resolve, and their fixtures use such a home-made `ILogger`. Moving them to `LogCalls` would narrow
+  them and break those fixtures. Self-scan 0.
 
 ## Goal
 
