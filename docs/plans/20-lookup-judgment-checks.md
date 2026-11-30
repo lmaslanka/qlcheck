@@ -13,6 +13,16 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 18 (the Lookup ter
   switched. Its rows match any interface named `ILogger` by name, on purpose, so they still work where the logging
   types do not resolve, and their fixtures use such a home-made `ILogger`. Moving them to `LogCalls` would narrow
   them and break those fixtures. Self-scan 0.
+- **Step 2, `lookup-silent-fallback`:** `LookupSilentFallbackPattern` reads the null branch of an `if` on
+  `Lookups.Result` and classifies each statement: a signal (a `LogCalls` log, a `return` of an empty value), a jump
+  (`continue`, `break`, `return;`), a substitute (a call-free assignment to the tested local), or anything else, which
+  rules the branch out. Empty values: `null`, `default`, `""`, `string.Empty`, `[]`, `Array.Empty`,
+  `Enumerable.Empty`, a new `IEnumerable` with no arguments or elements, and `Task`/`ValueTask.FromResult` of one;
+  `!` and parentheses are looked through. The D2 nullable return reads the enclosing function's type (`T` of an async
+  `Task<T>`). The first self-scan reported `if (disposeMethod is null) continue;` in
+  `ResourcePatterns.DisposeOwnMembers`, a filter on an optional lookup; decided D8 and D9 with the user, not
+  suppressed. Test files are skipped, following plan 18's lookup rows (the plan did not say). Catalog 339, enabled
+  338. Self-scan 0.
 
 ## Goal
 
@@ -67,12 +77,13 @@ A null test of `Lookups.Result` (an `OrDefault` lookup, directly, awaited or thr
 `x == null`, or `x is not null`/`x != null` with an `else`. Its **null branch** is reported when every statement in it
 is one of:
 - a logging call;
-- `continue` or `break`, or nothing more (the branch falls through to the code after the `if`);
+- `continue`, `break` or a plain `return;` (D9), or nothing more (the branch falls through to the code after the `if`);
 - `return null;`, `return default;` or `return` of an empty value (`[]`, `Array.Empty`, `Enumerable.Empty`,
   `new List<T>()`, `string.Empty`, `Task.FromResult<T>(null)`);
 - an assignment of a substitute to the tested variable.
 
-and the branch has at least one log, `continue`/`break`, or empty-value return. Two shapes are left out on purpose
+and the branch has at least one log or empty-value return. A bare `continue`, `break` or `return;` with no log is not
+enough (D8): it is how code skips what an optional lookup does not find. Two more shapes are left out on purpose
 (D2): `return null;` alone from a method whose return type is annotated nullable (`User?`), which passes an optional
 lookup on to a caller that can see it in the type; and a substitute assignment with no log (`settings ??= new()`),
 which is how optional configuration gets its default.
@@ -110,9 +121,10 @@ Finding on the `catch` keyword, with a detail naming the shape ("returns a defau
    `Log.Warning` and `ILogger.Error`, and NLog's `Logger.Warn` and `ILogger.Error` are logging calls;
    `Console.WriteLine` and a user `Log` method are not. Stubs for Serilog and NLog live in the tests. Green: the query; `LogPatterns` uses it where it means any log
    call, and its tests stay green.
-2. **`lookup-silent-fallback`.** Red: log-only, log-and-continue, `return null` from a non-nullable method,
-   `return []`, log-and-substitute are reported, directly and through a local; `throw`, `return NotFound()`,
-   `return null` from a `User?` method, `settings ??= new()`, and a branch with another call are not. Green: pattern,
+2. **`lookup-silent-fallback`.** Red: log-only, log-and-continue, log-and-`return;`, `return null` from a
+   non-nullable method, `return []`, log-and-substitute are reported, directly and through a local; `throw`,
+   `return NotFound()`, `return null` from a `User?` method, `settings ??= new()`, a bare `continue`/`break`/`return;`,
+   and a branch with another call are not. Green: pattern,
    row, fixture, counts +1.
 3. **`catch-hides-failure`.** Red: `catch { log; return null; }`, `catch (SystemException) { return []; }`,
    `catch { log; continue; }` around a `FirstOrDefault`; not: `catch (Exception) { log; return null; }` (left to
@@ -165,6 +177,11 @@ About 2 days: `LogCalls` 1 day (three libraries and their stubs), each Check ½ 
   recommended Microsoft.Extensions.Logging alone. Resolved by symbol, as in Design, Shared.
 - **D6. `first-picks-a-duplicate` is dropped** (user, 2026-11-29). It was the weakest heuristic: a key named `Id`
   says little about uniqueness, and a primary key is already unique in the database.
+- **D8. A bare `continue`/`break` is not enough** (user, 2026-11-30, from the step 2 self-scan): the null branch
+  needs a log or an empty-value return. `if (x is null) continue;` is how a loop filters on an optional lookup; the
+  self-scan reported one such filter in `ResourcePatterns.DisposeOwnMembers`.
+- **D9. A plain `return;` counts like `continue`** (user, 2026-11-30): `log; return;` in a method that returns
+  nothing is reported (the `void` form of `log; return null;`); a bare `return;` guard is not (D8).
 - **D7. `catch-hides-failure` skips what `no-catch-exception` reports** (user, 2026-11-30), not the recommended
   "accept both": an unfiltered `catch (Exception ...)` gets only `no-catch-exception`'s Finding, so this Check reports
   bare `catch` and `catch (SystemException)`.
