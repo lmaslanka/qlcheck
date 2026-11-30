@@ -1,6 +1,6 @@
 # Plan 17: exceptions that lose their cause
 
-Status: In progress (agreed 2026-11-29) · Depends on: 16 (order only)
+Status: Done 2026-11-29 (agreed 2026-11-29) · Depends on: 16 (order only)
 
 ## Progress
 
@@ -9,6 +9,8 @@ Status: In progress (agreed 2026-11-29) · Depends on: 16 (order only)
   its variable; both now declare `ex` and pass it on. The replacement inserts the variable before the argument list's
   closing parenthesis, so `new ArgumentException("bad", nameof(value))` becomes `(..., nameof(value), ex)`. Catalog
   329, enabled 328. Self-scan 0.
+- **Step 2, result:** `./run .` reports no Findings and exits 0. Tests: 2,141 unit (2,122 before the plan) and 9
+  architecture. README: 333 checks, Symbol 104, an `exception-loses-cause` sample row. `ideas.md` marks the idea done.
 
 ## Goal
 

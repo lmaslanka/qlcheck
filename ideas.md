@@ -48,6 +48,8 @@ guarded block is nothing but the loop.
 
 ### `exception-loses-cause`
 
+Done in plan 17.
+
 ```csharp
 catch (Exception ex) { throw new MyException(ex.Message); }
 ```

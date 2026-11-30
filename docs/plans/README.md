@@ -21,7 +21,7 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 14 | [Checker precision on test code](14-test-code-precision.md): `dispose-created` skips writers and streams that release nothing, `string-concat` skips brace-bearing and literal-only joins, `magic-literal` counts per test method (self-scan 167 → 0) | 13 | none |
 | 15 | [Finish incomplete checks](15-finish-incomplete-checks.md): real predicates for `no-plaintext-password` (fast hash of a password, plaintext on EF entities) and `password-salt` (constant salt in a KDF); `no-trace-write`, `no-weak-hash`, `no-unsafe` and `no-async-identifier` cover what their messages say; `robust-cipher` drops MD5 (self-scan stays 0) | 14 | none |
 | 16 | [Redundant collection lookups](16-redundant-collection-lookups.md): `redundant-contains-guard`, `double-dictionary-lookup` (self-scan stays 0) | 15 | none |
-| 17 | [Exceptions that lose their cause](17-exception-loses-cause.md): `exception-loses-cause` | 16 | none |
+| 17 | [Exceptions that lose their cause](17-exception-loses-cause.md): `exception-loses-cause`; qlcheck's two cases fixed (self-scan stays 0) | 16 | none |
 | 18 | [Lookups, the precise Checks](18-precise-lookup-checks.md) (draft): glossary terms Lookup, Required/Optional lookup (required = `Single`); `prefer-single`, `vague-lookup-exception`, `options-validate-on-start` | 16 | none |
 | 19 | [Redundant code, round 2](19-redundant-code.md) (draft): `redundant-empty-guard`, `redundant-type-test`, `redundant-task-wrap`; revives `redundant-null-forgiving`, `redundant-cast`, `redundant-to-array` | 16 | none |
 | 20 | [Lookups, the judgment calls](20-lookup-judgment-checks.md) (draft): `lookup-silent-fallback`, `catch-hides-failure` | 18 | none |
