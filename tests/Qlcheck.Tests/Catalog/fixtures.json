@@ -69,6 +69,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            switch (value)\n            {\n                case 1:\n                    return;\n                default:\n                    return;\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "catch-hides-failure": {
+    "bad": "namespace Sample\n{\n    using System.Collections.Generic;\n    using System.IO;\n\n    class PriceList\n    {\n        public List<string> Load(string path)\n        {\n            try\n            {\n                return new List<string>(File.ReadAllLines(path));\n            }\n            catch\n            {\n                return [];\n            }\n        }\n    }\n}\n",
+    "good": "namespace Sample\n{\n    using System.Collections.Generic;\n    using System.IO;\n\n    class PriceList\n    {\n        public List<string> Load(string path)\n        {\n            if (!File.Exists(path))\n            {\n                return [];\n            }\n\n            return new List<string>(File.ReadAllLines(path));\n        }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "catch-only-rethrow": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            try\n            {\n                return;\n            }\n            catch (InvalidOperationException ex)\n            {\n                throw ex;\n            }\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            try\n            {\n                return;\n            }\n            catch (InvalidOperationException ex)\n            {\n                return;\n            }\n        }\n    }\n}\n",

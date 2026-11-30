@@ -64,6 +64,10 @@
     "message": "A switch case exceeds 8 lines. Extract a method."
   },
   {
+    "id": "catch-hides-failure",
+    "message": "This catch-all hides the failure from callers and from the global exception handler. Ask the user whether the failure is expected here. If not, let the exception propagate, or catch only the specific exception you can handle. If it is, return something the caller can act on instead of a default value."
+  },
+  {
     "id": "catch-only-rethrow",
     "message": "`catch` clauses should do more than rethrow."
   },

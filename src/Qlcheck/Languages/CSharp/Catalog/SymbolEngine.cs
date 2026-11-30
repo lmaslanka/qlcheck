@@ -13,6 +13,7 @@ internal static class SymbolEngine
         Row.Handle("azure-function-error-handling", CheckClass.Symbol, AzureFunctionPattern.ErrorHandling),
         Row.Handle("azure-function-logs-failure", CheckClass.Symbol, LogPatterns.AzureFunctionLogsFailure),
         Row.Handle("cartesian-explosion", CheckClass.Symbol, ResourcePatterns.CartesianExplosion),
+        Row.Handle("catch-hides-failure", CheckClass.Symbol, CatchHidesFailurePattern.Apply),
         Row.Handle("check-stream-read", CheckClass.Symbol, SymbolPatterns.CheckStreamRead),
         Row.Handle("complete-assertion", CheckClass.Symbol, AssertPatterns.CompleteAssertion),
         Row.Handle("constant-log-template", CheckClass.Symbol, LogPatterns.ConstantLogTemplate),

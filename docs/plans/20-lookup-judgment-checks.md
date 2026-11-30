@@ -23,6 +23,16 @@ Status: Agreed 2026-11-30 (drafted 2026-11-29) · Depends on: 18 (the Lookup ter
   `ResourcePatterns.DisposeOwnMembers`, a filter on an optional lookup; decided D8 and D9 with the user, not
   suppressed. Test files are skipped, following plan 18's lookup rows (the plan did not say). Catalog 339, enabled
   338. Self-scan 0.
+- **Step 3, `catch-hides-failure`:** `CatchHidesFailurePattern` takes an unfiltered `catch` or a `catch` whose type
+  resolves to `System.SystemException`, never one `no-catch-exception` reports (its `CatchFacts.CatchType` name test,
+  so `catch (System.Exception)` is left to it too), with statements and no `throw`. "Returns a default value": the
+  last statement returns an `EmptyValues` value (the step 2 test, moved to `Queries/EmptyValues.cs` and shared).
+  "Logs and carries on": a `LogCalls` log in the block, a last statement that falls through or is `continue`,
+  `break` or a plain `return;` (added by analogy with D9), and a Lookup (`Lookups.Kind`) in the `try` block. Entry
+  points: a static `Main` (and top-level statements), an `ExecuteAsync` override on a `BackgroundService`,
+  `InvokeAsync` on an `IMiddleware`, `Invoke`/`InvokeAsync` taking an `HttpContext`, `TryHandleAsync` on an
+  `IExceptionHandler`, and plan 12's `QuietPatterns.IsAzureFunctionMember`. Test files are skipped, as in step 2.
+  Catalog 340, enabled 339. Self-scan 0.
 
 ## Goal
 
