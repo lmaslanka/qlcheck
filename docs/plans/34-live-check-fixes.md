@@ -13,6 +13,11 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
   Self-scan 0.
 - **Step 2, ADR 0008 wording:** the `no-inline-suppression` sentence now says `[SuppressMessage]` hides no Finding and
   `#pragma warning disable` hides the compiler-derived ones, as in design 2.
+- **Step 3, `float-equality`: NaN:** an `==`/`!=` on `float`/`double` with a constant-NaN operand
+  (`GetConstantValue`: `double.NaN`, `float.NaN`, `0.0 / 0.0`, a named `const`) gets the NaN message and
+  `double.IsNaN(x)`/`!double.IsNaN(x)`/`float.IsNaN(x)`; no replacement when both sides are constant. Other
+  comparisons keep the tolerance detail. The handler was split (`FloatOperandType`, `ReportFloatComparison`,
+  `IsNanCall`) after the self-scan's complexity Findings on the first version. Self-scan 0.
 
 ## Goal
 
