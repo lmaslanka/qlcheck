@@ -27,7 +27,7 @@ Conventions for every section (not repeated below):
 |---|---|---|
 | `prefer-datetimeoffset` | Member declarations of type `DateTime` that hold instants. | Every `DateTime` declaration would be a candidate, so it is enormous noise; `datetime-utc` covers the concrete bug (decision D6). |
 
-## `datetime-utc`
+## `datetime-utc` - revived by plan 24a
 
 Original message: "Use UTC when recording DateTime instants."  
 Removed row: `Row.Invoke` on `Now on DateTime` (SyntaxEngine.cs:45).
@@ -74,7 +74,7 @@ if (name.Contains("admin")) { Grant(); }  // or IndexOf(..) >= 0
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-datetime-now-timing`
+## `no-datetime-now-timing` - revived by plan 24a
 
 Original message: "Avoid using `DateTime.Now` for benchmarking or timing operations."  
 Removed row: `Row.Invoke` on `Now on DateTime` (SyntaxEngine.cs:119).
@@ -255,7 +255,7 @@ long m = (long)n;
 
 **Fixtures.** bad = positive, good = negative.
 
-## `regex-timeout`
+## `regex-timeout` - revived by plan 24a
 
 Original message: "Regular expressions should be executed with a timeout."  
 Removed row: `Row.Invoke` on `Match on Regex` (SymbolEngine.cs:151).
@@ -327,7 +327,7 @@ if (d is Stream s) { ... }
 **Open questions.**
 - Sonar's original also covers `Cast<T>()` on collections; include? Recommend v2.
 
-## `testable-clock`
+## `testable-clock` - revived by plan 24a
 
 Original message: "Use a testable date/time provider."  
 Removed row: `Row.Invoke` on `Now on DateTime` (SyntaxEngine.cs:268).
@@ -352,7 +352,7 @@ if (clock.GetUtcNow() > token.Expires) { Reject(); }  // TimeProvider clock
 **Open questions.**
 - Very high volume in typical code; opt-in rather than default? Recommend default-off (opt-in like `coverage`) - needs the opt-in list in `CatalogCheck.cs`.
 
-## `timezone-id-direct`
+## `timezone-id-direct` - revived by plan 24a
 
 Original message: "Use `TimeZoneInfo.FindSystemTimeZoneById` without converting the timezones with `TimezoneConverter`."  
 Removed row: `Row.Invoke` on `FindSystemTimeZoneById` (SyntaxEngine.cs:270).
@@ -374,7 +374,7 @@ var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
 
 **Fixtures.** bad = positive, good = negative. Stub `TimeZoneConverter.TZConvert` in the fixture.
 
-## `use-unix-epoch`
+## `use-unix-epoch` - revived by plan 24a
 
 Original message: "Use the `UnixEpoch` field instead of creating `DateTime` instances that point to the beginning of the Unix epoch."  
 Removed row: `Row.Invoke` on `UnixEpoch` (SyntaxEngine.cs:280).
@@ -396,7 +396,7 @@ var epoch = DateTime.UnixEpoch;
 
 **Fixtures.** bad = positive, good = negative.
 
-## `valid-regex`
+## `valid-regex` - revived by plan 24a
 
 Original message: "Regular expressions should be syntactically valid."  
 Removed row: `Row.Invoke` on `Match on Regex` (SyntaxEngine.cs:283).

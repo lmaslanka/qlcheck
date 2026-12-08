@@ -12,5 +12,10 @@ its own, and agents routinely scan subfolders or use `--uncommitted`. With combi
 `./run src` report the same Findings for the same file. The folder a file sits in is the only
 per-path control, so a Disabled check is scoped to a directory tree, never to a glob.
 
+An opt-in Check (one off by default, such as `testable-clock`) counts as disabled at the root, so `!id`
+in a folder's `.qlcheck_disable` turns it on for that tree (plan 24a, D2). Turning one on is the same
+kind of lasting choice as turning one off, so it lives in the same file and combines the same way;
+`--check <id>` still runs it alone, and `coverage` keeps `--coverage`.
+
 This changed `.qlcheck_ignore`: before, only the file at the scan root was read, and its patterns
 were relative to the scan root.

@@ -1,6 +1,6 @@
 # Plan 24a: the clock and regex
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (previous in the revival chain); 03 (the taint engine
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (previous in the revival chain); 03 (the taint engine
 `regex-timeout` adds a sink condition to); 11 (SDK generators: `[GeneratedRegex]` members bind, which `valid-regex` and
 `regex-timeout` read)
 
@@ -56,6 +56,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (p
   0 Findings on Jellyfin and 0 on bitwarden/server; with public parameters counted, 8 and 6, all public string
   helpers and validators taking their text on purpose (`StripHtml`, `RemoveDiacritics`, email and domain
   validators), which confirms D13. Self-scan 0.
+- **Step 9, self-scan and docs:** self-scan 0; `--check testable-clock` finds 1 (`Run/Suppressions.cs:36`, as
+  expected). README 371 checks (Symbol 135, Taint 28, opt-in 2 with `testable-clock` beside `coverage`) and the `!id`
+  opt-in under "Disabling checks"; ADR 0010 and `CONTEXT.md` ("Opt-in check") per D2; the seven headings in
+  `01-placeholders/expressions.md` marked; plans index row. Plan done.
 
 ## Goal
 

@@ -25,6 +25,10 @@ A Check turned off for a directory tree (up to the whole repository), so it emit
 Only a human disables a Check, as a lasting policy. An agent never disables one to make its Findings go away.
 _Avoid_: Skipped check, excluded check, ignored check
 
+**Opt-in check**:
+A Check off by default, because it asks for a design choice rather than finding a defect (`testable-clock` wants an injected `TimeProvider`). It counts as a Disabled check at the repository root: `!id` in a `.qlcheck_disable` turns it on for a directory tree, and `--check <id>` runs it alone.
+_Avoid_: optional check, extra check
+
 **Duplicate code**:
 A sequence of statements, at least the threshold size, that appears in another place with the same shape. Identifiers may be renamed consistently; literals must match. Boilerplate such as member lists and runs of similar one-line statements doesn't count. When every copy is a whole method body, it is an identical method instead.
 _Avoid_: clone (in messages), copy-paste
