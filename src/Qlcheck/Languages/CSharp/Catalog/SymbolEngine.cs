@@ -168,6 +168,7 @@ internal static class SymbolEngine
         Row.Handle("unused-parameter", CheckClass.Symbol, UnusedParameterPattern.Apply),
         Row.Handle("unused-private-member", CheckClass.Symbol, Patterns.UnusedPrivate),
         Row.Handle("unused-return", CheckClass.Symbol, DiscardedValuePatterns.UnusedReturn),
+        Row.Handle("unused-type-parameter", CheckClass.Symbol, UnusedTypeParameterPattern.Apply),
         Row.Handle("use-equals-not-operator", CheckClass.Symbol, EqualityPatterns.UseEqualsNotOperator),
         Row.Handle("use-return-value", CheckClass.Symbol, DiscardedValuePatterns.UseReturnValue),
         Row.Handle("use-unix-epoch", CheckClass.Symbol, UnixEpochPattern.Apply),

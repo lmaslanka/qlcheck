@@ -1540,6 +1540,10 @@
     "message": "Methods should not return values that are never used."
   },
   {
+    "id": "unused-type-parameter",
+    "message": "This type parameter is used nowhere in its declaration, so callers must name a type that changes nothing. Remove it."
+  },
+  {
     "id": "unused-using",
     "message": "Remove unused using directive."
   },

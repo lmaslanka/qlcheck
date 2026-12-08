@@ -21,6 +21,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   `this.F`, one `return`/expression and one `F = value`), checks it is a plain backing field (private, not volatile,
   no attributes, same static-ness, same type with nullability), and `MemberReferences` must place every reference
   inside the two accessors. Self-scan 0.
+- **Step 6, `unused-type-parameter`:** `Queries/Signatures.cs` holds `IsDictated` (was `SignatureIsDictated`) and
+  `DoesNothing`, moved from `UnusedParameterPattern` unchanged, which now calls them (its tests unchanged).
+  `UnusedTypeParameterPattern` (Symbol) reads method and local-function type parameters (body present, not
+  `DoesNothing`, not `IsDictated`) and those of non-visible classes, structs and records over every part, on the first
+  part's list. Self-scan 0.
 
 ## Goal
 
