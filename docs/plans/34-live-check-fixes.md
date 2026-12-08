@@ -29,6 +29,12 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
   `identical-method` on the two `Apply` bodies led to `Queries/CryptoFactories.cs` (the call-and-creation walk and
   the constant-name test), which `WeakHashPattern` now uses too. `StylePatterns.CipherCreate`, `CreatesWeakCipher`
   and their constants are gone; the MD5 test moved to `WeakCipherPatternTests`. New message. Self-scan 0.
+- **Step 6, `restrict-cors`:** `CorsPattern` (`Row.Handle`, Symbol) resolves `CorsPolicyBuilder` and reports
+  `AllowAnyOrigin()`, `WithOrigins`/`new CorsPolicyBuilder` with `"*"` as the only origin (also as a one-element
+  array or collection expression), and `SetIsOriginAllowed` with an always-true lambda or anonymous method.
+  `AllowCredentials()` in the same chain, or on the same local or parameter in the same function body, switches to
+  the throws or the credentials message (`ReportCustom`, no suppression route). The row left `NameOnlyAllowlist`;
+  the fixture's stub already had what it needs. New base message. Self-scan 0 after splitting `Apply`.
 
 ## Goal
 
