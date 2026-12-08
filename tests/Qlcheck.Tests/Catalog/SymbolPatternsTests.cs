@@ -647,7 +647,10 @@ public class SymbolPatternsTests
     [InlineData("using System.Diagnostics; class C { void M() => Trace.Write(\"x\"); }")]
     [InlineData("class C { void M() => System.Diagnostics.Trace.WriteLine(\"x\"); }")]
     [InlineData("using static System.Diagnostics.Trace; class C { void M() => WriteLine(\"x\"); }")]
-    public void TraceWrite_reports_trace_write_and_write_line(string source)
+    [InlineData("using System.Diagnostics; class C { void M(bool flag) => Trace.WriteIf(flag, \"x\"); }")]
+    [InlineData("using System.Diagnostics; class C { void M(TraceSwitch sw) => Trace.WriteLineIf(sw.TraceInfo, \"x\"); }")]
+    [InlineData("using static System.Diagnostics.Trace; class C { void M() => WriteLineIf(true, \"x\"); }")]
+    public void TraceWrite_reports_trace_write_write_line_and_their_if_forms(string source)
     {
         var ctx = MatchFixtures.Context(source);
         SymbolPatterns.TraceWrite(ctx, MatchFixtures.Id);
@@ -656,9 +659,12 @@ public class SymbolPatternsTests
 
     [Theory]
     [InlineData("using System.Diagnostics; class C { void M() => Debug.WriteLine(\"x\"); }")]
-    [InlineData("using System.Diagnostics; class C { void M() => Trace.WriteLineIf(true, \"x\"); }")]
+    [InlineData("using System.Diagnostics; class C { void M() => Debug.WriteIf(true, \"x\"); }")]
+    [InlineData("using System.Diagnostics; class C { void M() => Debug.WriteLineIf(true, \"x\"); }")]
+    [InlineData("using System.Diagnostics; class C { void M() => Trace.Flush(); }")]
+    [InlineData("using System.Diagnostics; class C { void M() => Trace.TraceInformation(\"x\"); }")]
     [InlineData("class Trace { public static void WriteLine(string s) { } } class C { void M() => Trace.WriteLine(\"x\"); }")]
-    public void TraceWrite_ignores_debug_write_if_and_a_user_trace_type(string source)
+    public void TraceWrite_ignores_debug_other_trace_methods_and_a_user_trace_type(string source)
     {
         var ctx = MatchFixtures.Context(source);
         SymbolPatterns.TraceWrite(ctx, MatchFixtures.Id);

@@ -945,7 +945,7 @@
   },
   {
     "id": "no-trace-write",
-    "message": "`Trace.Write` and `Trace.WriteLine` should not be used. Log through `ILogger` or a `TraceSource` instead."
+    "message": "Do not write diagnostics with `Trace.Write`, `WriteLine`, `WriteIf` or `WriteLineIf`: the output has no level, no structure and goes only to configured listeners, and a `...If` condition does by hand what a log level does. Log through `ILogger` or a `TraceSource` instead."
   },
   {
     "id": "no-type-on-type",

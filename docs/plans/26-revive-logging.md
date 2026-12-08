@@ -1,10 +1,12 @@
 # Plan 26: logging: a logger named for the wrong class, `Trace.WriteLineIf`
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 25 (previous plan in the revival chain); 15 (`no-trace-write` as plan 15 built it)
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 25 (previous plan in the revival chain); 15 (`no-trace-write` as plan 15 built it)
 
 ## Progress
 
-Not started.
+- **Step 1, `no-trace-write` widened:** `SymbolPatterns.TraceWriteMethods` gains `WriteIf` and `WriteLineIf`; the
+  pinned `WriteLineIf` case moved from ignored to reported, and `Debug.WriteIf`/`WriteLineIf`, `Trace.Flush` and
+  `Trace.TraceInformation` are pinned as ignored. Message reworded; fixture and counts unchanged. Self-scan 0.
 
 ## Goal
 

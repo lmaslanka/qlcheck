@@ -580,10 +580,11 @@ internal static class SymbolPatterns
 
     private const string TraceTypeName = "System.Diagnostics.Trace";
 
-    // WriteIf and WriteLineIf belong to no-trace-write-line-if; Debug.Write* is compiled out of release builds.
-    private static readonly HashSet<string> TraceWriteMethods = new(StringComparer.Ordinal) { "Write", "WriteLine" };
+    // WriteIf and WriteLineIf joined when no-trace-write-line-if was merged in (plan 26); Debug.Write* is compiled out
+    // of release builds.
+    private static readonly HashSet<string> TraceWriteMethods = new(StringComparer.Ordinal) { "Write", "WriteLine", "WriteIf", "WriteLineIf" };
 
-    // Trace.Write or Trace.WriteLine, any overload, however the call names the type.
+    // Trace.Write, WriteLine, WriteIf or WriteLineIf, any overload, however the call names the type.
     public static void TraceWrite(WalkContext ctx, string id)
     {
         foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
