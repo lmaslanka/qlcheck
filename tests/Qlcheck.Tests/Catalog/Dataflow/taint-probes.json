@@ -586,5 +586,101 @@
       "matching-lock-release"
     ],
     "source": "public class R { readonly object _g = new(); void M() { Monitor.Enter(_g); try { } finally { Monitor.Exit(_g); } } }"
+  },
+  "regex_timeout_static": {
+    "tag": "sink-coverage",
+    "expect": [
+      "regex-timeout"
+    ],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { public bool M() { var input = Console.ReadLine() ?? \"\"; return Regex.IsMatch(input, \"^a+$\"); } }"
+  },
+  "regex_timeout_local_instance": {
+    "tag": "sink-coverage",
+    "expect": [
+      "regex-timeout"
+    ],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { public bool M() { var input = Console.ReadLine() ?? \"\"; var r = new Regex(\"^a+$\"); return r.IsMatch(input); } }"
+  },
+  "regex_timeout_static_field": {
+    "tag": "sink-coverage",
+    "expect": [
+      "regex-timeout"
+    ],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { private static readonly Regex P = new(\"^a+$\"); public bool M() { var input = Console.ReadLine() ?? \"\"; return P.IsMatch(input); } }"
+  },
+  "regex_timeout_generated": {
+    "tag": "sink-coverage",
+    "expect": [
+      "regex-timeout"
+    ],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public partial class R { [GeneratedRegex(\"^a+$\")] private static partial Regex P(); public bool M() { var input = Console.ReadLine() ?? \"\"; return P().IsMatch(input); } }"
+  },
+  "regex_timeout_with_timeout": {
+    "tag": "sanitizer",
+    "expect": [],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { public bool M() { var input = Console.ReadLine() ?? \"\"; return Regex.IsMatch(input, \"^a+$\", RegexOptions.None, TimeSpan.FromSeconds(1)); } }"
+  },
+  "regex_timeout_nonbacktracking": {
+    "tag": "sanitizer",
+    "expect": [],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { public bool M() { var input = Console.ReadLine() ?? \"\"; return Regex.IsMatch(input, \"^a+$\", RegexOptions.NonBacktracking); } }"
+  },
+  "regex_timeout_infinite": {
+    "tag": "sanitizer",
+    "expect": [],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { public bool M() { var input = Console.ReadLine() ?? \"\"; var r = new Regex(\"^a+$\", RegexOptions.None, Regex.InfiniteMatchTimeout); return r.IsMatch(input); } }"
+  },
+  "regex_timeout_generated_with_timeout": {
+    "tag": "sanitizer",
+    "expect": [],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public partial class R { [GeneratedRegex(\"^a+$\", RegexOptions.None, 1000)] private static partial Regex P(); public bool M() { var input = Console.ReadLine() ?? \"\"; return P().IsMatch(input); } }"
+  },
+  "regex_timeout_injected": {
+    "tag": "source",
+    "expect": [],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { private readonly Regex _r; public R(Regex r) => _r = r; public bool M() { var input = Console.ReadLine() ?? \"\"; return _r.IsMatch(input); } }"
+  },
+  "regex_timeout_constant_input": {
+    "tag": "const",
+    "expect": [],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { public bool M() => Regex.IsMatch(\"aaa\", \"^a+$\"); }"
+  },
+  "regex_timeout_public_parameter": {
+    "tag": "source",
+    "expect": [],
+    "checks": [
+      "regex-timeout"
+    ],
+    "source": "public class R { public bool M(string input) => Regex.IsMatch(input, \"^a+$\"); }"
   }
 }

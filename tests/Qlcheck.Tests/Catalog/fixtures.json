@@ -1469,6 +1469,11 @@
     "good": "using System;\nusing System.Text.RegularExpressions;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        public bool Matches(string pattern, string input) => Regex.IsMatch(input, pattern, RegexOptions.None, TimeSpan.FromSeconds(1));\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "regex-timeout": {
+    "bad": "using System;\nusing System.Text.RegularExpressions;\n\nclass Prompt\n{\n    public bool Ask()\n    {\n        var answer = Console.ReadLine() ?? \"\";\n        return Regex.IsMatch(answer, \"^(a+)+$\");\n    }\n}\n",
+    "good": "using System;\nusing System.Text.RegularExpressions;\n\nclass Prompt\n{\n    public bool Ask()\n    {\n        var answer = Console.ReadLine() ?? \"\";\n        return Regex.IsMatch(answer, \"^(a+)+$\", RegexOptions.None, TimeSpan.FromSeconds(1));\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "release-lock-same-method": {
     "bad": "using System.Threading;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        private readonly object _gate = new();\n\n        public void Begin()\n        {\n            Monitor.Enter(_gate);\n        }\n    }\n}\n",
     "good": "using System.Threading;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        private readonly object _gate = new();\n\n        public void Update()\n        {\n            lock (_gate)\n            {\n                Begin();\n            }\n        }\n\n        private static void Begin()\n        {\n        }\n    }\n}\n",

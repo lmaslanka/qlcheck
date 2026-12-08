@@ -1188,6 +1188,10 @@
     "message": "Do not run an untrusted regular expression without a timeout."
   },
   {
+    "id": "regex-timeout",
+    "message": "Do not run a regular expression over untrusted input without a timeout: a backtracking pattern can take exponential time on crafted input."
+  },
+  {
     "id": "release-lock-same-method",
     "message": "Locks should be released within the same method."
   },

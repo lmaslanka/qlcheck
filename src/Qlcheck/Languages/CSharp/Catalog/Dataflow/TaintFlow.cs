@@ -39,14 +39,18 @@ internal sealed class TaintFlow
     // Variables assigned from Path.GetFullPath, flow-insensitively, for the StartsWith guard.
     private readonly HashSet<object> _fullPaths = [];
 
-    private TaintFlow(IReadOnlyList<Sink> sinks)
+    // The body's model: operations of the graph carry none, and a sink that traces a receiver reads the call as bound.
+    private readonly SemanticModel? _model;
+
+    private TaintFlow(IReadOnlyList<Sink> sinks, SemanticModel? model)
     {
         _sinks = sinks;
+        _model = model;
     }
 
     public static IReadOnlyList<SinkHit> Run(BodyGraph body, IReadOnlyList<Sink> sinks)
     {
-        var flow = new TaintFlow(sinks);
+        var flow = new TaintFlow(sinks, body.Graph.OriginalOperation.SemanticModel);
         if (!flow.Analyze(body.Graph, TaintModel.Seed(body.Owner)))
         {
             return [];
@@ -485,7 +489,7 @@ internal sealed class TaintFlow
         {
             var taint = Eval(argument.Value, state);
             taints.Add(taint);
-            Check(method, argument.Parameter?.Name, taint, invocation.Syntax, shell, instance: invocation.Instance);
+            Check(method, argument.Parameter?.Name, taint, invocation.Syntax, shell, call: invocation);
             if (method.MethodKind == MethodKind.LocalFunction && argument.Parameter is { } parameter)
             {
                 PassToLocalFunction(parameter.OriginalDefinition, taint);
@@ -546,8 +550,8 @@ internal sealed class TaintFlow
 
     // `shell` says whether the call starts a constant shell. For a property set it is not known
     // yet (null), so a sink that depends on the program waits on the receiver instead. `instance`
-    // is the call's receiver, for sinks that name one.
-    private void Check(ISymbol member, string? parameter, Taint taint, SyntaxNode at, bool? shell, object? receiver = null, IOperation? instance = null)
+    // is the call, for sinks that name its receiver or judge its bounds.
+    private void Check(ISymbol member, string? parameter, Taint taint, SyntaxNode at, bool? shell, object? receiver = null, IInvocationOperation? call = null)
     {
         if (taint.IsNone)
         {
@@ -555,7 +559,7 @@ internal sealed class TaintFlow
         }
 
         var target = Target(member, parameter);
-        var matching = _sinks.Where(sink => sink.Matches(member, parameter) && sink.ReceiverMatches(instance)).ToList();
+        var matching = _sinks.Where(sink => sink.Matches(member, parameter) && sink.ReceiverMatches(call?.Instance) && sink.BoundMatches(_model, call)).ToList();
         foreach (var sink in matching.Where(sink => sink.Program == ProgramKind.Any || shell is { } known && Expects(sink, known)))
         {
             Record(sink, at, target, taint);

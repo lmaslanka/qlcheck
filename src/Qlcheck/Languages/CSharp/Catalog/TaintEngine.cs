@@ -202,6 +202,15 @@ internal static class TaintEngine
         {
             PublicParameters = true,
         }),
+        Row.Flow("regex-timeout", CheckClass.Taint, new TaintSpec(
+            TaintLabel.Untrusted,
+            [
+                Sink.Call(
+                    "System.Text.RegularExpressions.Regex",
+                    "IsMatch|Match|Matches|Replace|Split|Count|EnumerateMatches|EnumerateSplits",
+                    "input").Without("matchTimeout").Unbounded(),
+            ],
+            "Pass a `matchTimeout` where the `Regex` is built or called, or use `RegexOptions.NonBacktracking`.")),
         Row.Flow("sql-injection", CheckClass.Taint, new TaintSpec(
             TaintLabel.Untrusted,
             [

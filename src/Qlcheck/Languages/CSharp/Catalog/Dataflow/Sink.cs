@@ -54,6 +54,15 @@ internal sealed record Sink(SinkKind Kind, string Type, string Member, string? P
 
     public Sink Without(string parameter) => this with { Excluded = parameter };
 
+    // The call must run a `Regex` with no bound on its work (plan 24a, D14): no `matchTimeout`, not `NonBacktracking`,
+    // and for an instance call a receiver traced to where it was built (`RegexCalls.IsUnbounded`).
+    public bool RequiresUnbounded { get; init; }
+
+    public Sink Unbounded() => this with { RequiresUnbounded = true };
+
+    public bool BoundMatches(SemanticModel? model, IInvocationOperation? call) =>
+        !RequiresUnbounded || model is not null && call is not null && RegexCalls.IsUnbounded(model, call);
+
     // The parameter must be declared with exactly this type (qualified metadata name):
     // `Process.Start(fileName, arguments)` takes a command line as a string and an argument list
     // as an IEnumerable<string>, and a string is itself an IEnumerable<char>.

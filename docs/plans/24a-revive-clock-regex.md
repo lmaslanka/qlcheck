@@ -47,6 +47,15 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (p
   argument drops it), as `RegexPattern`. `ValidRegexPattern` (Symbol) parses each with `Compiled` dropped and reports
   `ArgumentException`/`NotSupportedException` text as the detail; `[GeneratedRegex]` skipped. `MatchFixtures.ColumnOfLast`
   shared by tests. Self-scan 0.
+- **Step 8, `regex-timeout`:** Taint row over the `input` parameter of `Regex`'s matching methods,
+  `.Without("matchTimeout").Unbounded()`. `Sink.Unbounded`/`BoundMatches` call `RegexCalls.IsUnbounded`, which reads
+  the call again from the body's model (graph operations carry none and spill receivers into captures): a static call
+  with constant options without `NonBacktracking`, or a receiver traced through unwritten locals and read-only fields
+  to such a `new Regex(...)` or to a `[GeneratedRegex]` member without a timeout. `TaintFlow.Check` takes the call in
+  place of its receiver. 11 probes (4 reported, 7 not). D13 triage (shallow clones, 2026-12-08): entry points only,
+  0 Findings on Jellyfin and 0 on bitwarden/server; with public parameters counted, 8 and 6, all public string
+  helpers and validators taking their text on purpose (`StripHtml`, `RemoveDiacritics`, email and domain
+  validators), which confirms D13. Self-scan 0.
 
 ## Goal
 
