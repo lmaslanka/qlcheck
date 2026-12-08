@@ -3,7 +3,8 @@ using Qlcheck.Languages.CSharp.Catalog;
 
 namespace Qlcheck.Tests;
 
-// End to end through CSharpLanguage: each project's files are parsed with its own language version (plan 33).
+// End to end through CSharpLanguage: each project's files are parsed with its own language version (plan 33), and
+// walk rows see its target frameworks (plan 24a).
 public sealed class LanguageVersionRunTests : IDisposable
 {
     private const string Dereference = "null-dereference";
@@ -104,6 +105,16 @@ public sealed class LanguageVersionRunTests : IDisposable
     public void A_file_outside_any_project_defines_no_symbols()
     {
         Assert.Empty(Run("class C\n{\n#if DEBUG\n    public int Field;\n#endif\n}\n", PublicField));
+    }
+
+    [Theory]
+    [InlineData("net8.0", 1)]
+    [InlineData("net48", 0)]
+    public void The_project_target_frameworks_reach_the_walk_rows(string tfm, int expected)
+    {
+        Project(tfm);
+
+        Assert.Equal(expected, Run("class C { object M() => new System.DateTime(1970, 1, 1); }", "use-unix-epoch").Count);
     }
 
     private void Project(string tfm, string extra = "")

@@ -1408,6 +1408,10 @@
     "message": "`StringBuilder` data should be used."
   },
   {
+    "id": "use-unix-epoch",
+    "message": "Use `DateTime.UnixEpoch` (or `DateTimeOffset.UnixEpoch`) instead of building the epoch by hand. To turn Unix seconds or milliseconds into a date, use `DateTimeOffset.FromUnixTimeSeconds` or `FromUnixTimeMilliseconds`."
+  },
+  {
     "id": "utility-private-constructor",
     "message": "Utility classes should not have public constructors."
   },

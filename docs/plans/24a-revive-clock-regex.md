@@ -12,6 +12,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (p
   TargetFrameworks.Allow` (D4) with `NetCore21`, `NetCore30`, `Net6` (`ApiAvailability`); `CatalogRun` passes
   `settings.TargetFrameworks` through `CatalogWalker.Walk` to `WalkContext.TargetFrameworks` (empty for a loose
   file); `MatchFixtures.Context` takes them. Self-scan 0.
+- **Step 2, `use-unix-epoch`:** `UnixEpochPattern` (Symbol) reads the `IObjectCreationOperation` of `DateTime` and
+  `DateTimeOffset` (target-typed too): every argument, by parameter name, holds its part of the epoch (`kind` `Utc` or
+  `Unspecified`, D19; `offset` `TimeSpan.Zero`). Replacement `DateTime.UnixEpoch`/`DateTimeOffset.UnixEpoch`; gated on
+  `TargetFrameworks.NetCore21`. `LanguageVersionRunTests` shows a csproj's `net48` reaching the row end to end.
+  Self-scan 0.
 
 ## Goal
 
