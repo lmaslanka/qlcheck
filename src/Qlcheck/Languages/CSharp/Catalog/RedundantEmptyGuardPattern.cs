@@ -60,10 +60,10 @@ internal static class RedundantEmptyGuardPattern
     // tests `collection` for null, null when it is something else.
     private static bool? Guard(SemanticModel model, ExpressionSyntax condition, ExpressionSyntax collection)
     {
-        var current = Unparenthesized(condition);
+        var current = Shapes.Unwrapped(condition);
         if (current is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.LogicalAndExpression } and)
         {
-            return IsNullCheck(Unparenthesized(and.Left), collection) && IsEmptinessTest(model, Unparenthesized(and.Right), collection)
+            return IsNullCheck(Shapes.Unwrapped(and.Left), collection) && IsEmptinessTest(model, Shapes.Unwrapped(and.Right), collection)
                 ? true
                 : null;
         }
@@ -115,29 +115,9 @@ internal static class RedundantEmptyGuardPattern
             && LookupGuards.Same(conditional.Expression, collection);
     }
 
-    // The side of a comparison that is tested for being above zero: `c > 0`, `c != 0`, `c >= 1`, `0 < c`, `0 != c`,
-    // `1 <= c`.
-    private static ExpressionSyntax? CountSide(ExpressionSyntax expression)
-    {
-        if (expression is not BinaryExpressionSyntax binary)
-        {
-            return null;
-        }
-
-        var left = Unparenthesized(binary.Left);
-        var right = Unparenthesized(binary.Right);
-        return (binary.Kind(), Literal(left), Literal(right)) switch
-        {
-            (SyntaxKind.GreaterThanExpression or SyntaxKind.NotEqualsExpression, _, 0) => left,
-            (SyntaxKind.GreaterThanOrEqualExpression, _, 1) => left,
-            (SyntaxKind.LessThanExpression or SyntaxKind.NotEqualsExpression, 0, _) => right,
-            (SyntaxKind.LessThanOrEqualExpression, 1, _) => right,
-            _ => null,
-        };
-    }
-
-    private static int? Literal(ExpressionSyntax expression) =>
-        expression is LiteralExpressionSyntax { Token.Value: int value } ? value : null;
+    // The side of a comparison that is tested for being above zero: `c > 0`, `c != 0`, `c >= 1` and their mirrors.
+    private static ExpressionSyntax? CountSide(ExpressionSyntax expression) =>
+        expression is BinaryExpressionSyntax binary && SizeComparisons.Read(binary) is { Kind: SizeTestKind.NotEmpty } test ? test.Size : null;
 
     // A `Count` or `Length` property, or `Enumerable.Count()` with no predicate.
     private static bool IsCount(SemanticModel model, ExpressionSyntax count) =>
@@ -168,9 +148,6 @@ internal static class RedundantEmptyGuardPattern
         };
 
     private static bool IsNull(ExpressionSyntax expression) => expression.IsKind(SyntaxKind.NullLiteralExpression);
-
-    private static ExpressionSyntax Unparenthesized(ExpressionSyntax expression) =>
-        expression is ParenthesizedExpressionSyntax parenthesized ? Unparenthesized(parenthesized.Expression) : expression;
 
     // The loop's text, its later lines moved left by as much as the loop is indented past the `if`.
     private static string Dedented(CommonForEachStatementSyntax loop, IfStatementSyntax ifStatement)

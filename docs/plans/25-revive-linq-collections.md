@@ -1,11 +1,16 @@
 # Plan 25: LINQ and collections, the revivals
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 24b (previous in the revival chain); reuses plan 19's emptiness-test shape
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (previous in the revival chain); reuses plan 19's emptiness-test shape
 (`RedundantEmptyGuardPattern`) and plan 18's EF Core stubs
 
 ## Progress
 
-Not started.
+- **Step 1, `LinqCalls` and `SizeComparisons`:** `Queries/LinqCalls.cs` (`Resolve` → `LinqCall(Method, Owner)`, the
+  declared method from `ReducedFrom`, owners `Enumerable`/`Queryable`/`EntityFramework`; `IsIndexed` reads the delegate,
+  through `Expression<>`). The size query is named `SizeComparisons` (record `SizeTest`, enum `SizeTestKind`), not
+  `SizeTests`: qlcheck's `test-has-case` takes a class named `...Tests` for a test class. `RedundantEmptyGuardPattern`
+  reads its `NotEmpty` side and uses `Shapes.Unwrapped`. `EfCoreStubs` gained `CountAsync`, `LongCountAsync` and
+  `AnyAsync` here (step 5 needs them; the `LinqCalls` test does now). Self-scan 0.
 
 ## Goal
 
