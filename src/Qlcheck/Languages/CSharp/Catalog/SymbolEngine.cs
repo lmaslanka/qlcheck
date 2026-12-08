@@ -95,6 +95,7 @@ internal static class SymbolEngine
         Row.Handle("no-new-guid", CheckClass.Symbol, NewGuidPattern.Apply),
         Row.Handle("no-new-shared-part", CheckClass.Symbol, SymbolPatterns.NoNewSharedPart),
         Row.Handle("no-obsolete-base-type", CheckClass.Symbol, ObsoleteBaseTypePattern.Apply),
+        Row.Handle("no-overlapping-overload", CheckClass.Symbol, OverlappingOverloadPattern.Apply),
         Row.Handle("no-path-resolution", CheckClass.Symbol, SymbolPatterns.NoPathResolution),
         Row.Handle("no-plaintext-password", CheckClass.Symbol, PlaintextPasswordPattern.Apply),
         Row.Invoke("no-public-temp-file", CheckClass.Symbol, "GetTempPath"),

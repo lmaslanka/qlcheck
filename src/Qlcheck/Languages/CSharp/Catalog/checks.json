@@ -876,6 +876,10 @@
     "message": "Calculations should not overflow."
   },
   {
+    "id": "no-overlapping-overload",
+    "message": "These optional parameters can never be left out: a call without them binds to another overload with exactly the required parameters, so their defaults are never used. Remove the defaults, or merge the two overloads."
+  },
+  {
     "id": "no-path-resolution",
     "message": "OS commands should not rely on PATH resolution."
   },

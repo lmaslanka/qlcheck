@@ -1079,6 +1079,11 @@
     "good": "class Holder\n{\n    void M()\n    {\n        return;\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-overlapping-overload": {
+    "bad": "class Store\n{\n    public void Save(string path) => Save(path, true);\n\n    public void Save(string path, bool overwrite = false)\n    {\n    }\n}\n",
+    "good": "class Store\n{\n    public void Save(string path) => Save(path, true);\n\n    public void Save(string path, bool overwrite)\n    {\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "no-path-resolution": {
     "bad": "class C\n{\n    void M()\n    {\n        System.Diagnostics.Process.Start(\"notepad\");\n    }\n}\n",
     "good": "class Timer\n{\n    public void Start() { }\n}\n\nclass C\n{\n    void M()\n    {\n        new Timer().Start();\n    }\n}\n",

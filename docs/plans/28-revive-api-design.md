@@ -40,6 +40,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   `IArgumentOperation` with `ArgumentKind.Explicit`; its parameter's `ContainingSymbol` gives the sibling parameters,
   so reduced extension calls (the `this` parameter included) and `: base(...)` line up. The self-scan found the 6
   expected in `RelationshipPattern.Breach`; the lambda parameter is now `pattern` (D1). Self-scan 0.
+- **Step 10, `no-overlapping-overload`:** `OverlappingOverloadPattern` (Symbol) over method and constructor
+  declarations: the first `IsOptional` parameter gives the required count, and `ContainingType.GetMembers(name)` (all
+  parts, no bases) must hold another member of the same `MethodKind` and `Arity` whose parameters match the required
+  ones in type and ref kind. Self-scan 0.
 
 ## Goal
 
