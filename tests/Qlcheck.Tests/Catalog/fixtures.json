@@ -164,6 +164,11 @@
     "good": "class WidgetControllerTests\n{\n    void M()\n    {\n        Controller();\n    }\n\n    void Controller() { }\n}\n",
     "path": "Repo.cs"
   },
+  "coverage-exclusion-reason": {
+    "bad": "using System.Diagnostics.CodeAnalysis;\n\n[ExcludeFromCodeCoverage]\nclass Importer\n{\n    public int Count { get; set; }\n}\n",
+    "good": "using System.Diagnostics.CodeAnalysis;\n\n[ExcludeFromCodeCoverage(Justification = \"Data holder with no logic.\")]\nclass Importer\n{\n    public int Count { get; set; }\n}\n",
+    "path": "Repo.cs"
+  },
   "database-password": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        const string Connection = \"Server=db;User Id=sa;Password=Hunter2!;\";\n    }\n}\n",
     "good": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        const string Local = \"Server=db;Integrated Security=true;\";\n\n        string M()\n        {\n            return Environment.GetEnvironmentVariable(\"ConnectionStrings__Default\") ?? Local;\n        }\n    }\n}\n",

@@ -19,6 +19,7 @@ internal static class SyntaxEngine
         Row.Handle("const-not-static-readonly", CheckClass.Syntax, QuietPatterns.StaticReadonlyLiteral),
         Row.Handle("controller-base", CheckClass.Syntax, Patterns.BaseController),
         Row.Handle("controller-single-responsibility", CheckClass.Syntax, Patterns.ControllerMixedResponsibility),
+        Row.Handle("coverage-exclusion-reason", CheckClass.Syntax, ReasonAttributePatterns.CoverageExclusion),
         Row.Handle("datetime-kind", CheckClass.Syntax, Patterns.DateTimeMissingKind),
         Row.Handle("default-first-or-last", CheckClass.Syntax, StylePatterns.DefaultMiddle),
         Row.Handle("digit-separator", CheckClass.Syntax, StylePatterns.DigitSeparator),

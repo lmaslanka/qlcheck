@@ -14,6 +14,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
 - **Step 3, `obsolete-needs-reason`:** `ReasonAttributePatterns.Obsolete` (Syntax) reports `[Obsolete]` whose first
   argument without `Name =` is missing, a blank literal or `string.Empty` (`message:` counts as the message; a
   constant is a reason, D8). Self-scan 0.
+- **Step 4, `coverage-exclusion-reason`:** `ReasonAttributePatterns.CoverageExclusion` (Syntax) reports
+  `[ExcludeFromCodeCoverage]` with no `Justification =`, or a blank one (shared `IsBlank`, D8). Self-scan 0.
 
 ## Goal
 

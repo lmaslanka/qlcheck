@@ -144,6 +144,10 @@
     "message": "Report lines not covered by tests."
   },
   {
+    "id": "coverage-exclusion-reason",
+    "message": "Give `[ExcludeFromCodeCoverage]` a reason (`Justification = \"...\"`): the excluded code drops out of the `coverage` Check, and a reader cannot tell why. Exclude code only when the user agrees it needs no tests."
+  },
+  {
     "id": "database-password",
     "message": "Do not put a password in a connection string literal. Keep the connection string outside source control (user-secrets, or the environment variable `ConnectionStrings__<Name>`) and read it with `GetConnectionString`. Tell the user the database password must be rotated. You cannot rotate it yourself. If the user confirms it is not a real password, add `// qlcheck-ignore: database-password checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
