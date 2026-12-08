@@ -16,7 +16,37 @@ internal static class EfCoreStubs
 
             public class DbContext
             {
+                public virtual Infrastructure.DatabaseFacade Database => new();
+
                 public virtual object? Find(Type entityType, params object?[] keyValues) => null;
+            }
+
+            public static class RelationalQueryableExtensions
+            {
+                public static IQueryable<T> FromSqlRaw<T>(this DbSet<T> source, string sql, params object[] parameters) where T : class => source;
+
+                public static IQueryable<T> FromSql<T>(this DbSet<T> source, FormattableString sql) where T : class => source;
+
+                public static IQueryable<T> FromSqlInterpolated<T>(this DbSet<T> source, FormattableString sql) where T : class => source;
+            }
+
+            public static class RelationalDatabaseFacadeExtensions
+            {
+                public static int ExecuteSqlRaw(this Infrastructure.DatabaseFacade databaseFacade, string sql, params object[] parameters) => 0;
+
+                public static int ExecuteSqlRaw(this Infrastructure.DatabaseFacade databaseFacade, string sql, IEnumerable<object> parameters) => 0;
+
+                public static Task<int> ExecuteSqlRawAsync(this Infrastructure.DatabaseFacade databaseFacade, string sql, params object[] parameters) => Task.FromResult(0);
+
+                public static IQueryable<T> SqlQueryRaw<T>(this Infrastructure.DatabaseFacade databaseFacade, string sql, params object[] parameters) => Enumerable.Empty<T>().AsQueryable();
+
+                public static int ExecuteSql(this Infrastructure.DatabaseFacade databaseFacade, FormattableString sql) => 0;
+
+                public static int ExecuteSqlInterpolated(this Infrastructure.DatabaseFacade databaseFacade, FormattableString sql) => 0;
+
+                public static Task<int> ExecuteSqlAsync(this Infrastructure.DatabaseFacade databaseFacade, FormattableString sql, CancellationToken cancellationToken = default) => Task.FromResult(0);
+
+                public static IQueryable<T> SqlQuery<T>(this Infrastructure.DatabaseFacade databaseFacade, FormattableString sql) => Enumerable.Empty<T>().AsQueryable();
             }
 
             public abstract class DbSet<TEntity> : IQueryable<TEntity>
@@ -48,6 +78,13 @@ internal static class EfCoreStubs
                 public static Task<T?> SingleOrDefaultAsync<T>(this IQueryable<T> source, CancellationToken cancellationToken = default) => Task.FromResult(source.SingleOrDefault());
 
                 public static Task<T?> SingleOrDefaultAsync<T>(this IQueryable<T> source, Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default) => Task.FromResult(source.SingleOrDefault(predicate));
+            }
+        }
+
+        namespace Microsoft.EntityFrameworkCore.Infrastructure
+        {
+            public class DatabaseFacade
+            {
             }
         }
         """;

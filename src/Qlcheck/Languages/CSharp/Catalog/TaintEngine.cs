@@ -210,7 +210,7 @@ internal static class TaintEngine
                 Sink.Ctor("System.Data.Common.DbDataAdapter", "selectCommandText"),
                 Sink.Call("Dapper.SqlMapper", "Query*|Execute*", "sql").Unresolved("Connection"),
                 Sink.Call("Microsoft.EntityFrameworkCore.RelationalQueryableExtensions", "FromSqlRaw", "sql").Unresolved("Set"),
-                Sink.Call("Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions", "ExecuteSqlRaw*", "sql").Unresolved("Facade"),
+                Sink.Call("Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions", "ExecuteSqlRaw*|SqlQueryRaw", "sql").Unresolved("Facade"),
             ],
             "Pass it as a `DbParameter` instead of building the SQL text from it.")
         {

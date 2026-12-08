@@ -6,7 +6,11 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
 
 ## Progress
 
-Not started.
+- **Step 1, `sql-injection`: `SqlQueryRaw`:** the facade sink is `ExecuteSqlRaw*|SqlQueryRaw`, with the same
+  `Facade` name fallback. `EfCoreStubs` gained `DatabaseFacade`, `DbContext.Database` and both relational extension
+  classes; `EfRawSqlSinkTests` covers every EF sink (string methods reported, `FormattableString` methods and a
+  parameterized `SqlQueryRaw` not), and `UnresolvedSinkTests` the fallback for `ExecuteSqlRaw` and `SqlQueryRaw`.
+  Self-scan 0.
 
 ## Goal
 

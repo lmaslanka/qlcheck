@@ -21,6 +21,16 @@ public class UnresolvedSinkTests
         Assert.Equal([source.IndexOf(at, StringComparison.Ordinal) + 1], Run(Sql, source));
     }
 
+    [Theory]
+    [InlineData("facade.ExecuteSqlRaw(\"DELETE FROM T WHERE Id = \" + userId);")]
+    [InlineData("facade.SqlQueryRaw<int>(\"SELECT Id FROM T WHERE Name = \" + userId);")]
+    public void An_unresolved_database_facade_matches_its_raw_sql_methods_by_name(string body)
+    {
+        var source = $"public class R {{ public void M(string userId, DatabaseFacade facade) {{ {body} }} }}";
+
+        Assert.Equal([source.IndexOf("facade.", source.IndexOf('{', source.IndexOf("M(", StringComparison.Ordinal)), StringComparison.Ordinal) + 1], Run(Sql, source));
+    }
+
     [Fact]
     public void An_unresolved_logger_matches_only_its_template()
     {
