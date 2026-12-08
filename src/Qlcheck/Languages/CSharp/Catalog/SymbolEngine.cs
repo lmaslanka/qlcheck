@@ -109,6 +109,7 @@ internal static class SymbolEngine
         Row.Handle("robust-cipher", CheckClass.Symbol, WeakCipherPattern.Apply),
         Row.Invoke("secure-temp-file", CheckClass.Symbol, "GetTempFileName"),
         Row.Handle("simplify-type-check", CheckClass.Symbol, SymbolPatterns.SimplifyTypeCheck),
+        Row.Handle("single-key-attribute", CheckClass.Symbol, SingleKeyPattern.Apply),
         Row.Handle("stateless-azure-function", CheckClass.Symbol, QuietPatterns.AzureState),
         Row.Handle("static-field-inline-init", CheckClass.Symbol, StylePatterns.StaticNoInline),
         Row.Handle("static-if-no-instance", CheckClass.Symbol, StaticCandidatePattern.Apply),

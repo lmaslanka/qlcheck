@@ -13,8 +13,6 @@ internal static class Lookups
 
     private const string IdName = "Id";
 
-    private const string KeyAttribute = "System.ComponentModel.DataAnnotations.KeyAttribute";
-
     private static readonly HashSet<string> LinqTypes = new(StringComparer.Ordinal)
     {
         "System.Linq.Enumerable", "System.Linq.Queryable", "Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions",
@@ -89,7 +87,7 @@ internal static class Lookups
     public static bool IsKey(ITypeSymbol elementType, IPropertySymbol property) =>
         property.Name == IdName
         || property.Name == elementType.Name + IdName
-        || property.GetAttributes().Any(attribute => attribute.AttributeClass is { } type && Symbols.QualifiedName(type) == KeyAttribute);
+        || EntityKeys.HasKey(property);
 
     private static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
         expression switch

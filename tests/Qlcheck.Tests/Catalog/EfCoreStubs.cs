@@ -14,6 +14,12 @@ internal static class EfCoreStubs
             using System.Threading;
             using System.Threading.Tasks;
 
+            [AttributeUsage(AttributeTargets.Class)]
+            public sealed class PrimaryKeyAttribute : Attribute
+            {
+                public PrimaryKeyAttribute(string propertyName, params string[] additionalPropertyNames) { }
+            }
+
             public class DbContext
             {
                 public virtual Infrastructure.DatabaseFacade Database => new();

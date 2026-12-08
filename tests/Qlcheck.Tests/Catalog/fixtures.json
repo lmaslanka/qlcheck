@@ -1484,6 +1484,11 @@
     "good": "class Foo { }\nclass C\n{\n    bool M(object o) => o is Foo;\n}\n",
     "path": "Repo.cs"
   },
+  "single-key-attribute": {
+    "bad": "namespace Microsoft.EntityFrameworkCore\n{\n    [System.AttributeUsage(System.AttributeTargets.Class)]\n    public sealed class PrimaryKeyAttribute : System.Attribute\n    {\n        public PrimaryKeyAttribute(string propertyName, params string[] additionalPropertyNames) { }\n    }\n}\n\nnamespace Sample\n{\n    using System.ComponentModel.DataAnnotations;\n\n    public class OrderLine\n    {\n        [Key]\n        public int OrderId { get; set; }\n\n        [Key]\n        public int LineNumber { get; set; }\n    }\n}\n",
+    "good": "namespace Microsoft.EntityFrameworkCore\n{\n    [System.AttributeUsage(System.AttributeTargets.Class)]\n    public sealed class PrimaryKeyAttribute : System.Attribute\n    {\n        public PrimaryKeyAttribute(string propertyName, params string[] additionalPropertyNames) { }\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.EntityFrameworkCore;\n\n    [PrimaryKey(nameof(OrderId), nameof(LineNumber))]\n    public class OrderLine\n    {\n        public int OrderId { get; set; }\n\n        public int LineNumber { get; set; }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "sql-injection": {
     "bad": "using System.Data.Common;\n\nnamespace Sample\n{\n    public class Users\n    {\n        public void Delete(DbCommand command, string userId)\n        {\n            var query = \"DELETE FROM Users WHERE Id = '\" + userId + \"'\";\n            command.CommandText = query;\n            command.ExecuteNonQuery();\n        }\n    }\n}\n",
     "good": "using System.Data.Common;\n\nnamespace Sample\n{\n    public class Users\n    {\n        public void Delete(DbCommand command, string userId)\n        {\n            command.CommandText = \"DELETE FROM Users WHERE Id = @id\";\n            var parameter = command.CreateParameter();\n            parameter.ParameterName = \"@id\";\n            parameter.Value = userId;\n            command.Parameters.Add(parameter);\n            command.ExecuteNonQuery();\n        }\n    }\n}\n",

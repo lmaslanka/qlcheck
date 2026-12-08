@@ -1200,6 +1200,10 @@
     "message": "Runtime type checking should be simplified."
   },
   {
+    "id": "single-key-attribute",
+    "message": "Do not mark more than one property with `[Key]`: EF Core rejects it when it builds the model. Declare the composite key once, with `[PrimaryKey(nameof(A), nameof(B))]` on the class or `HasKey` in `OnModelCreating`, and remove the `[Key]` attributes."
+  },
+  {
     "id": "sql-injection",
     "message": "Do not build a database query from untrusted input."
   },

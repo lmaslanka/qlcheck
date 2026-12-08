@@ -35,6 +35,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   `[SupplyParameterFromQuery]` property that, after an array's element type and `Nullable<T>`, is not `string`,
   `bool`, `DateTime`, `decimal`, `double`, `float`, `int`, `long`, `Guid`, `DateOnly` or `TimeOnly` (D7;
   `DateTimeOffset` and `TimeSpan` reported). Self-scan 0.
+- **Step 10, `single-key-attribute`:** `Queries/EntityKeys.cs` (`HasKey`, `IsKeyType`, `PrimaryKey` up the base
+  chain, `InheritedKeyCount` over source bases); `Lookups.IsKey` uses it. `SingleKeyPattern` (Symbol) reports each
+  `[Key]` after the first, counting source-base keys, unless the class or a base has `[PrimaryKey]` (D10).
+  `EfCoreStubs` gains `PrimaryKeyAttribute`. Self-scan 0.
 
 ## Goal
 
