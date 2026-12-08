@@ -1,10 +1,12 @@
 # Plan 22: attribute-shape Checks, revived
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 34 (previous in the chain; plans 33 and 34 fix live bugs first; no code dependency)
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (previous in the chain; plans 33 and 34 fix live bugs first; no code dependency)
 
 ## Progress
 
-Not started.
+- **Step 1, `thread-static-on-static`:** `ThreadStaticPatterns.OnInstance` (Syntax) reports the `ThreadStatic`
+  attribute on a field with neither `static` nor `const`; generated files skipped. New `Shapes.AttributeNamed` (the
+  declaration's attribute by `Names.Attribute`), which `HasAttribute` now uses. Self-scan 0.
 
 ## Goal
 

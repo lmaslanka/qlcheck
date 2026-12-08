@@ -1244,6 +1244,10 @@
     "message": "Test method signatures should be correct."
   },
   {
+    "id": "thread-static-on-static",
+    "message": "`[ThreadStatic]` is ignored on an instance field: every thread that uses the object still shares the field. Make the field `static` if each thread needs its own value, or remove the attribute."
+  },
+  {
     "id": "throw-created-exception",
     "message": "Exceptions should not be created without being thrown."
   },

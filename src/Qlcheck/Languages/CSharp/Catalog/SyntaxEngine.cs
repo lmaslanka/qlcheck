@@ -160,6 +160,7 @@ internal static class SyntaxEngine
         Row.Test("test-has-assertion", CheckClass.Syntax, TestAssertionPattern.Apply),
         Row.Test("test-has-case", CheckClass.Syntax, TestPatterns.TestCase),
         Row.Test("test-signature", CheckClass.Syntax, TestPatterns.TestSignature),
+        Row.Handle("thread-static-on-static", CheckClass.Syntax, ThreadStaticPatterns.OnInstance),
         Row.Handle("throw-created-exception", CheckClass.Syntax, ExceptionPatterns.ThrowCreatedException),
         Row.Handle("tostring-not-null", CheckClass.Syntax, MemberShapePatterns.ToStringNotNull),
         Row.Handle("type-name-suffix", CheckClass.Syntax, ExceptionPatterns.MissingExceptionSuffix),
