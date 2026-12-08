@@ -18,6 +18,11 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
   `double.IsNaN(x)`/`!double.IsNaN(x)`/`float.IsNaN(x)`; no replacement when both sides are constant. Other
   comparisons keep the tolerance detail. The handler was split (`FloatOperandType`, `ReportFloatComparison`,
   `IsNanCall`) after the self-scan's complexity Findings on the first version. Self-scan 0.
+- **Step 4, `no-blocking-async-function`:** reported only where `QuietPatterns.IsAzureFunctionMember` holds:
+  `Wait`/`WaitAll`/`WaitAny` resolved on `System.Threading.Tasks.Task` (or a derived type) and the `Result` property
+  of `Task<T>`, by symbol. A helper in the Function class counts; a plain class, `GetAwaiter().GetResult()`, a user
+  `Wait`/`Result` and `SemaphoreSlim.Wait` do not. New message; `ReportCallsOnReceiver` removed; the bad fixture
+  stubs `FunctionAttribute`, the good one is the same `task.Wait()` in a plain class. Self-scan 0.
 
 ## Goal
 

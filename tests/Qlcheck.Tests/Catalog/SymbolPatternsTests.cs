@@ -433,20 +433,37 @@ public class SymbolPatternsTests
         Assert.Empty(ctx.Findings);
     }
 
-    [Fact]
-    public void NoBlockingAsyncFunction_reports_wait_on_a_task()
+    [Theory]
+    [InlineData("Function(\"Run\")", "void Run() => _task.Wait();")]
+    [InlineData("FunctionName(\"Run\")", "void Run() => _task.Wait();")]
+    [InlineData("Function(\"Run\")", "void Run() => _task.Wait(1000);")]
+    [InlineData("Function(\"Run\")", "int Run() => _value.Result;")]
+    [InlineData("Function(\"Run\")", "void Run() => Task.WaitAll(_task, _value);")]
+    [InlineData("Function(\"Run\")", "void Run() => Task.WaitAny(_task, _value);")]
+    [InlineData("Function(\"Run\")", "void Run() => Helper(); void Helper() => _task.Wait();")]
+    public void NoBlockingAsyncFunction_reports_a_blocking_wait_in_an_azure_function_class(string attribute, string members)
     {
-        var ctx = MatchFixtures.Context("class C { void M(System.Threading.Tasks.Task task) => task.Wait(); }");
-        SymbolPatterns.NoBlockingAsyncFunction(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
+        var finding = Assert.Single(RunFunctionClass(SymbolPatterns.NoBlockingAsyncFunction, attribute, members));
+
+        Assert.StartsWith("message", finding.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void NoBlockingAsyncFunction_ignores_an_unrelated_wait_method()
+    [Theory]
+    [InlineData("void Run() => _task.Wait();")]
+    [InlineData("int Run() => _value.Result;")]
+    public void NoBlockingAsyncFunction_ignores_blocking_outside_an_azure_function_class(string members)
     {
-        var ctx = MatchFixtures.Context("class Timer { public void Wait() { } } class C { void M(Timer t) => t.Wait(); }");
-        SymbolPatterns.NoBlockingAsyncFunction(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
+        Assert.Empty(RunFunctionClass(SymbolPatterns.NoBlockingAsyncFunction, null, members));
+    }
+
+    [Theory]
+    [InlineData("void Run() => _task.GetAwaiter().GetResult();")]
+    [InlineData("void Run() => new Timer().Wait();")]
+    [InlineData("int Run() => new Lazyish().Result;")]
+    [InlineData("void Run() => new System.Threading.SemaphoreSlim(1).Wait();")]
+    public void NoBlockingAsyncFunction_ignores_other_waits_in_an_azure_function_class(string members)
+    {
+        Assert.Empty(RunFunctionClass(SymbolPatterns.NoBlockingAsyncFunction, "Function(\"Run\")", members));
     }
 
     [Fact]
@@ -663,5 +680,32 @@ public class SymbolPatternsTests
         var ctx = MatchFixtures.Context("class Rope { public void Bind() { } } class C { void M(Rope r) => r.Bind(); }");
         SymbolPatterns.LdapAuthenticated(ctx, MatchFixtures.Id);
         Assert.Empty(ctx.Findings);
+    }
+
+    private static IReadOnlyList<Finding> RunFunctionClass(Action<WalkContext, string> apply, string? attribute, string members)
+    {
+        var marked = attribute is null ? members : $"[{attribute}] {members}";
+        var ctx = MatchFixtures.Context($$"""
+            using System.Threading.Tasks;
+
+            class FunctionAttribute : System.Attribute { public FunctionAttribute(string name) { } }
+
+            class FunctionNameAttribute : System.Attribute { public FunctionNameAttribute(string name) { } }
+
+            class Timer { public void Wait() { } }
+
+            class Lazyish { public int Result => 0; }
+
+            class C
+            {
+                private readonly Task _task = Task.CompletedTask;
+
+                private readonly Task<int> _value = Task.FromResult(1);
+
+                {{marked}}
+            }
+            """);
+        apply(ctx, MatchFixtures.Id);
+        return ctx.Findings;
     }
 }

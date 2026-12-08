@@ -620,8 +620,8 @@
     "path": "Repo.cs"
   },
   "no-blocking-async-function": {
-    "bad": "class C\n{\n    void M(System.Threading.Tasks.Task task) => task.Wait();\n}\n",
-    "good": "class Timer { public void Wait() { } }\nclass C\n{\n    void M(Timer t) => t.Wait();\n}\n",
+    "bad": "class FunctionAttribute : System.Attribute\n{\n    public FunctionAttribute(string name) { }\n}\n\nclass C\n{\n    [Function(\"Run\")]\n    void M(System.Threading.Tasks.Task task) => task.Wait();\n}\n",
+    "good": "class C\n{\n    void M(System.Threading.Tasks.Task task) => task.Wait();\n}\n",
     "path": "Repo.cs"
   },
   "no-boolean-literal-assert": {

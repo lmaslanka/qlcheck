@@ -509,7 +509,7 @@
   },
   {
     "id": "no-blocking-async-function",
-    "message": "Calls to `async` methods should not be blocking in Azure Functions."
+    "message": "Do not block on a task in an Azure Function: `.Wait()`, `.Result`, `Task.WaitAll` and `Task.WaitAny` hold a worker thread until the task finishes, which starves the Functions host under load. Make the method `async` and `await` the task (`await Task.WhenAll(...)` for several)."
   },
   {
     "id": "no-boolean-literal-assert",

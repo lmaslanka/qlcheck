@@ -110,21 +110,6 @@ internal static class SymbolPatterns
         }
     }
 
-    // `receiver.methodName(...)` where the receiver's own type derives from receiverTypeName. Unlike
-    // ReportCallsNamed this needs only the receiver's type, not the resolved method.
-    private static void ReportCallsOnReceiver(WalkContext ctx, string id, string methodName, string receiverTypeName)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
-        {
-            if (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member } invocation
-                && member.Name.Identifier.Text == methodName
-                && Symbols.DerivesFrom(Symbols.TypeOf(ctx, member.Expression), receiverTypeName))
-            {
-                ctx.Report(id, invocation);
-            }
-        }
-    }
-
     private const string ExitMethodName = "Exit";
 
     private const string EnvironmentTypeName = "Environment";
@@ -402,12 +387,36 @@ internal static class SymbolPatterns
     public static void NoBlockingAsync(WalkContext ctx, string id) =>
         ReportCallsNamed(ctx, id, GetResultMethodName, type => type.Name == TaskAwaiterTypeName);
 
-    private const string WaitMethodName = "Wait";
+    private const string TaskQualifiedName = "System.Threading.Tasks.Task";
 
-    private const string TaskTypeName = "Task";
+    private const string ResultTaskQualifiedName = "System.Threading.Tasks.Task`1";
 
-    public static void NoBlockingAsyncFunction(WalkContext ctx, string id) =>
-        ReportCallsOnReceiver(ctx, id, WaitMethodName, TaskTypeName);
+    private const string ResultPropertyName = "Result";
+
+    private static readonly string[] BlockingTaskMethods = ["Wait", "WaitAll", "WaitAny"];
+
+    // A blocking wait on a task inside an Azure Function class (plan 34, D1-D2): `Wait`, `Task.WaitAll`/`WaitAny`
+    // and `Task<T>.Result`, resolved by symbol. Elsewhere blocking is plan 31's `prefer-awaitable`, and
+    // `GetAwaiter().GetResult()` is `no-blocking-async` everywhere.
+    public static void NoBlockingAsyncFunction(WalkContext ctx, string id)
+    {
+        var waits = ctx.Nodes(SyntaxKind.InvocationExpression).Where(node => IsBlockingTaskCall(ctx, node));
+        var results = ctx.Nodes(SyntaxKind.SimpleMemberAccessExpression).Where(node => IsTaskResult(ctx, node));
+        foreach (var node in waits.Concat(results).Where(QuietPatterns.IsAzureFunctionMember))
+        {
+            ctx.Report(id, node);
+        }
+    }
+
+    private static bool IsBlockingTaskCall(WalkContext ctx, SyntaxNode invocation) =>
+        ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method
+        && BlockingTaskMethods.Contains(method.Name, StringComparer.Ordinal)
+        && Symbols.Is(method.ContainingType, TaskQualifiedName);
+
+    private static bool IsTaskResult(WalkContext ctx, SyntaxNode access) =>
+        access is MemberAccessExpressionSyntax { Name.Identifier.Text: ResultPropertyName }
+        && ctx.Model.GetSymbolInfo(access).Symbol is IPropertySymbol property
+        && Symbols.Is(property.ContainingType, ResultTaskQualifiedName);
 
     private const string SendAsyncMethodName = "SendAsync";
 
