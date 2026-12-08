@@ -19,6 +19,7 @@ internal static class SymbolEngine
         Row.Handle("catch-hides-failure", CheckClass.Symbol, CatchHidesFailurePattern.Apply),
         Row.Handle("check-stream-read", CheckClass.Symbol, SymbolPatterns.CheckStreamRead),
         Row.Handle("collection-size-compare", CheckClass.Symbol, SizeComparePattern.Apply),
+        Row.Handle("comparable-equals", CheckClass.Symbol, EqualityPatterns.ComparableEquals),
         Row.Handle("complete-assertion", CheckClass.Symbol, AssertPatterns.CompleteAssertion),
         Row.Handle("constant-log-template", CheckClass.Symbol, LogPatterns.ConstantLogTemplate),
         Row.Handle("constructor-non-virtual", CheckClass.Symbol, StylePatterns.VirtualFromCtor),

@@ -28,6 +28,25 @@ public sealed class OperatorPatternsTests
     }
 
     [Theory]
+    [InlineData("System.IComparable<T>", "public int CompareTo(T? other) => 0;")]
+    [InlineData("IComparable", "public int CompareTo(object? other) => 0;")]
+    public void NoEqualityOnReference_skips_a_comparable_class(string comparable, string compareTo)
+    {
+        var ctx = MatchFixtures.Context($$"""
+            using System;
+
+            class T : {{comparable}}
+            {
+                {{Equality}}
+                {{compareTo}}
+            }
+            """);
+        OperatorPatterns.NoEqualityOnReference(ctx, MatchFixtures.Id);
+
+        Assert.Empty(ctx.Findings);
+    }
+
+    [Theory]
     [InlineData("struct", Plus)]
     [InlineData("class", "public static T operator %(T left, T right) => left;")]
     public void OperatorsConsistent_reports_arithmetic_without_equality(string kind, string members)

@@ -139,6 +139,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            // explains why\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "comparable-equals": {
+    "bad": "using System;\n\npublic sealed class Version : IComparable<Version>\n{\n    public int Number { get; init; }\n\n    public int CompareTo(Version? other) => other is null ? 1 : Number.CompareTo(other.Number);\n}\n",
+    "good": "using System;\n\npublic sealed class Version : IComparable<Version>\n{\n    public int Number { get; init; }\n\n    public int CompareTo(Version? other) => other is null ? 1 : Number.CompareTo(other.Number);\n\n    public override bool Equals(object? obj) => obj is Version other && other.Number == Number;\n\n    public override int GetHashCode() => Number;\n\n    public static bool operator ==(Version? left, Version? right) => Equals(left, right);\n\n    public static bool operator !=(Version? left, Version? right) => !Equals(left, right);\n}\n",
+    "path": "Repo.cs"
+  },
   "complete-assertion": {
     "bad": "class Debug\n{\n    public static void Assert(bool condition) { }\n    public static void Assert(bool condition, string message) { }\n}\n\nclass C\n{\n    bool flag;\n    void M()\n    {\n        Debug.Assert(flag);\n    }\n}\n",
     "good": "class Debug\n{\n    public static void Assert(bool condition) { }\n    public static void Assert(bool condition, string message) { }\n}\n\nclass C\n{\n    bool flag;\n    void M()\n    {\n        Debug.Assert(flag, \"must hold\");\n    }\n}\n",

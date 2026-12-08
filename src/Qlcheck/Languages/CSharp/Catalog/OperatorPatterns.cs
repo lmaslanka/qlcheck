@@ -14,12 +14,22 @@ internal static class OperatorPatterns
         SyntaxKind.PlusToken, SyntaxKind.MinusToken, SyntaxKind.AsteriskToken, SyntaxKind.SlashToken, SyntaxKind.PercentToken,
     ];
 
-    // Like Sonar's S3875: a class that overloads `==`, so `==` no longer means reference equality for it.
+    private const string ComparableName = "IComparable";
+
+    // Like Sonar's S3875: a class that overloads `==`, so `==` no longer means reference equality for it. A class whose
+    // base list names `IComparable` or `IComparable<T>` is a value by design, and comparable-equals asks it for `==`
+    // (plan 27, D3).
     public static void NoEqualityOnReference(WalkContext ctx, string id)
     {
         foreach (var node in ctx.Nodes(SyntaxKind.ClassDeclaration))
         {
-            foreach (var op in Operators((ClassDeclarationSyntax)node).Where(op => op.OperatorToken.IsKind(SyntaxKind.EqualsEqualsToken)))
+            var declaration = (ClassDeclarationSyntax)node;
+            if (IsComparable(declaration))
+            {
+                continue;
+            }
+
+            foreach (var op in Operators(declaration).Where(op => op.OperatorToken.IsKind(SyntaxKind.EqualsEqualsToken)))
             {
                 ctx.Report(id, op.OperatorToken);
             }
@@ -41,6 +51,17 @@ internal static class OperatorPatterns
             }
         }
     }
+
+    private static bool IsComparable(ClassDeclarationSyntax declaration) =>
+        declaration.BaseList?.Types.Any(type => SimpleName(type.Type) == ComparableName) == true;
+
+    private static string? SimpleName(TypeSyntax type) =>
+        type switch
+        {
+            QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
+            SimpleNameSyntax simple => simple.Identifier.ValueText,
+            _ => null,
+        };
 
     private static IEnumerable<OperatorDeclarationSyntax> Operators(TypeDeclarationSyntax type) =>
         type.Members.OfType<OperatorDeclarationSyntax>();

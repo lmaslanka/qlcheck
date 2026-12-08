@@ -120,6 +120,10 @@
     "message": "Remove commented-out code."
   },
   {
+    "id": "comparable-equals",
+    "message": "This type defines an order (`IComparable`) but not a matching equality, so `CompareTo` can say two values are equal while `Equals` and `==` say they are not, and sorted and hashed collections disagree about them. Override `Equals(object)` and `GetHashCode` to agree with `CompareTo`, and define `==` and `!=`."
+  },
+  {
     "id": "complete-assertion",
     "message": "Assertions should be complete."
   },

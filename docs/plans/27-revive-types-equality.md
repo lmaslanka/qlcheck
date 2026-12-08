@@ -23,6 +23,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (c
   (a `record struct` is its own syntax kind), on the identifier of the part that declares the `Equals(object)`
   override; `IsRefLikeType` skips `ref struct`s, and a public `Equals(Self)` leaves it to `typed-equals-interface`.
   Self-scan 0.
+- **Step 6, `comparable-equals`:** `EqualityPatterns.ComparableEquals` (Symbol) over class and struct declarations
+  (records are other kinds) whose base list binds to `System.IComparable` or ``System.IComparable`1``; the members of
+  the type and its bases up to `object`/`ValueType` must include an `Equals(object)` override and user-defined
+  `op_Equality`/`op_Inequality`; detail "Missing: ...". D3: `no-equality-on-reference` (a Syntax row) skips a class
+  whose own base list names `IComparable` by simple name, generic or not. Self-scan 0.
 
 ## Goal
 

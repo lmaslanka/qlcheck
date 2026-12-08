@@ -15,6 +15,13 @@ internal static class EqualityPatterns
 
     private const string EquatableName = "System.IEquatable`1";
 
+    private static readonly HashSet<string> ComparableNames = new(StringComparer.Ordinal) { "System.IComparable", "System.IComparable`1" };
+
+    private static readonly (string Name, string Shown)[] EqualityOperators =
+    [
+        (WellKnownMemberNames.EqualityOperatorName, "`==`"), (WellKnownMemberNames.InequalityOperatorName, "`!=`"),
+    ];
+
     private const string ToleranceDetail = "Compare the difference with a tolerance instead.";
 
     // Like Sonar's S1244: `==` or `!=` on float or double operands, which rounding makes unreliable. A comparison
@@ -177,6 +184,64 @@ internal static class EqualityPatterns
     private static bool HasTypedEquals(INamedTypeSymbol type) =>
         type.GetMembers(EqualsName).OfType<IMethodSymbol>()
             .Any(method => method is { DeclaredAccessibility: Accessibility.Public, Parameters: [var parameter] } && SymbolEqualityComparer.Default.Equals(parameter.Type, type));
+
+    // comparable-equals (plan 27): a class or struct, not a record, that itself declares `IComparable` or
+    // `IComparable<T>` and lacks an `Equals(object)` override or user-defined `==`/`!=`, on the type or a base (not
+    // `object` or `ValueType`). Ordering operators are not required. Generated files are skipped. Finding on the
+    // identifier of the part whose base list names the interface; the detail lists what is missing.
+    public static void ComparableEquals(WalkContext ctx, string id)
+    {
+        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text))
+        {
+            return;
+        }
+
+        foreach (var node in ctx.Nodes(SyntaxKind.ClassDeclaration).Concat(ctx.Nodes(SyntaxKind.StructDeclaration)))
+        {
+            var declaration = (TypeDeclarationSyntax)node;
+            if (declaration.BaseList?.Types.Any(type => IsComparable(ctx.Model.GetTypeInfo(type.Type).Type)) == true
+                && ctx.Model.GetDeclaredSymbol(declaration) is { } type
+                && MissingEquality(type) is { Count: > 0 } missing)
+            {
+                ctx.Report(id, declaration.Identifier, $"Missing: {string.Join(", ", missing)}.");
+            }
+        }
+    }
+
+    private static bool IsComparable(ITypeSymbol? type) =>
+        type is not null && ComparableNames.Contains(Symbols.QualifiedName(type));
+
+    private static List<string> MissingEquality(INamedTypeSymbol type)
+    {
+        var members = OwnAndBaseMembers(type).ToList();
+        var missing = new List<string>();
+        if (!members.Exists(IsObjectEqualsOverride))
+        {
+            missing.Add("`Equals(object)`");
+        }
+
+        foreach (var (name, shown) in EqualityOperators)
+        {
+            if (!members.Exists(method => method is { MethodKind: MethodKind.UserDefinedOperator } && method.Name == name))
+            {
+                missing.Add(shown);
+            }
+        }
+
+        return missing;
+    }
+
+    // The methods of the type and its bases up to, not including, `object` and `ValueType`.
+    private static IEnumerable<IMethodSymbol> OwnAndBaseMembers(INamedTypeSymbol type)
+    {
+        for (var current = type; current is { SpecialType: not (SpecialType.System_Object or SpecialType.System_ValueType) }; current = current.BaseType)
+        {
+            foreach (var method in current.GetMembers().OfType<IMethodSymbol>())
+            {
+                yield return method;
+            }
+        }
+    }
 
     private static bool ShouldBeSealed(Compilation compilation, INamedTypeSymbol type) =>
         type is { IsSealed: false, IsAbstract: false, IsStatic: false, DeclaredAccessibility: not Accessibility.Private }
