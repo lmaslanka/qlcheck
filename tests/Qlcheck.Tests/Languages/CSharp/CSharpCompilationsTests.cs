@@ -317,7 +317,8 @@ public class CSharpCompilationsTests
 
             var compilation = CSharpCompilations.CreateForProject(AssemblyName, csproj, [tree]);
 
-            Assert.DoesNotContain(compilation.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+            // A Web SDK project is an Exe; CS5001 (no Main) has no location and marks no tree as broken.
+            Assert.DoesNotContain(compilation.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error && d.Location.IsInSource);
         }
         finally
         {

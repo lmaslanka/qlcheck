@@ -117,10 +117,23 @@ public sealed class NullablePatternTests : IDisposable
         Assert.Empty(Run("class C { }", csproj));
     }
 
-    private string Project(string body)
+    [Fact]
+    public void A_web_app_with_no_output_type_is_judged_in_its_top_level_program()
+    {
+        const string program = """
+            string? name = System.Environment.GetEnvironmentVariable("NAME");
+            System.Console.WriteLine(name.Length);
+            """;
+
+        var finding = Assert.Single(Run(program, Project(Enabled, "Microsoft.NET.Sdk.Web")));
+
+        Assert.Equal(Dereference, finding.Check);
+    }
+
+    private string Project(string body, string sdk = "Microsoft.NET.Sdk")
     {
         var csproj = Path.Combine(_dir.FullName, "Sample.csproj");
-        File.WriteAllText(csproj, $"<Project Sdk=\"Microsoft.NET.Sdk\">{body}</Project>");
+        File.WriteAllText(csproj, $"<Project Sdk=\"{sdk}\">{body}</Project>");
         return csproj;
     }
 

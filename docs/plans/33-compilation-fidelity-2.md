@@ -5,7 +5,13 @@ ADR 0011, which calls a missing project setting a fidelity bug)
 
 ## Progress
 
-Not started.
+- **Step 1, `OutputType` defaults per SDK:** `ProjectSettings.Sdks` keeps every SDK the project names (`Project/@Sdk`
+  entries, `<Sdk Name>`, `<Import Sdk>`, versions removed); `Sdk` is the first. A project naming
+  `Microsoft.NET.Sdk.Web`, `.Worker` or `.BlazorWebAssembly` (any case) reads `<OutputType>` from the csproj alone and
+  defaults to `Exe`; other SDKs keep the props-then-csproj value, else `Library`. A Web SDK project's top-level
+  `Program.cs` now gets its `null-dereference` (`NullablePatternTests`). One existing test changed:
+  `A_package_assembly_wins_over_the_pack_copy_of_the_same_file` compiles a Web SDK project with no `Main`, which now
+  gets CS5001 with no location, so it asserts no error *in source*, as `ErrorTrees` reads them. Self-scan 0.
 
 ## Goal
 

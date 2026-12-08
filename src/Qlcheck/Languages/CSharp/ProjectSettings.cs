@@ -58,6 +58,8 @@ internal sealed record ProjectSettings(
 
     private const string TrueValue = "true";
 
+    private const string ExeValue = "Exe";
+
     private const char ListSeparator = ';';
 
     private const char SdkVersionSeparator = '/';
@@ -70,12 +72,25 @@ internal sealed record ProjectSettings(
 
     private const int FirstAnnotatedNet = 5;
 
+    // SDKs whose own props set <OutputType>Exe</OutputType> unconditionally, after Directory.Build.props is
+    // imported: only the csproj can change it (plan 33).
+    private static readonly string[] AppSdks =
+    [
+        "Microsoft.NET.Sdk.Web",
+        "Microsoft.NET.Sdk.Worker",
+        "Microsoft.NET.Sdk.BlazorWebAssembly",
+    ];
+
     private const int FirstAnnotatedNetCoreApp = 3;
 
     // Whether the framework's own APIs carry nullable annotations for at least one target. Without
     // them, nullable warnings bound against qlcheck's net10 references would not match the build.
     // A project with no target listed is taken to be annotated.
     public bool HasNullableAnnotatedTarget => TargetFrameworks.Count == 0 || TargetFrameworks.Any(IsAnnotated);
+
+    // Every SDK the project names: each entry of Project/@Sdk, each <Sdk Name> and each <Import Sdk>, in
+    // that order, without versions. Sdk is the first of them.
+    public IReadOnlyList<string> Sdks { get; init; } = [];
 
     // The <AssemblyName> property, or null when the project keeps the default (the csproj file name).
     public string? AssemblyName { get; init; }
@@ -90,15 +105,20 @@ internal sealed record ProjectSettings(
         var props = FindDirectoryBuildProps(csproj);
         var documents = props is null ? [project] : new[] { XDocument.Load(props), project };
         var properties = ReadProperties(documents);
+        var sdks = SdksOf(project);
+        var outputType = sdks.Any(sdk => AppSdks.Contains(sdk, StringComparer.OrdinalIgnoreCase))
+            ? ReadProperties([project]).GetValueOrDefault(OutputTypeName, ExeValue)
+            : properties.GetValueOrDefault(OutputTypeName);
         return new ProjectSettings(
-            SdkOf(project),
+            sdks.FirstOrDefault() ?? string.Empty,
             NullableOf(properties.GetValueOrDefault(NullableName)),
-            OutputKindOf(properties.GetValueOrDefault(OutputTypeName)),
+            OutputKindOf(outputType),
             TargetFrameworksOf(properties),
             IsOn(properties.GetValueOrDefault(ImplicitUsingsName)),
             Items(documents, UsingName).SelectMany(UsingsOf).ToList(),
             FrameworkReferencesOf(Items(documents, FrameworkReferenceName)))
         {
+            Sdks = sdks,
             AssemblyName = properties.GetValueOrDefault(AssemblyNameName) is { Length: > 0 } name ? name : null,
             Properties = properties,
         };
@@ -149,20 +169,20 @@ internal sealed record ProjectSettings(
     private static bool HasCondition(XElement element) =>
         !string.IsNullOrWhiteSpace(element.Attribute(ConditionName)?.Value);
 
-    private static string SdkOf(XDocument project)
+    private static IReadOnlyList<string> SdksOf(XDocument project)
     {
-        var sdk = project.Root?.Attribute(SdkName)?.Value
-            ?? TopLevel(project)
-                .Where(element => element.Name.LocalName == SdkName)
-                .Select(element => element.Attribute(NameAttribute)?.Value)
-                .FirstOrDefault(name => name is not null)
-            ?? TopLevel(project)
-                .Where(element => element.Name.LocalName == ImportName)
-                .Select(element => element.Attribute(SdkName)?.Value)
-                .FirstOrDefault(name => name is not null)
-            ?? string.Empty;
-        var first = Split(sdk).FirstOrDefault() ?? string.Empty;
-        return first.Split(SdkVersionSeparator)[0].Trim();
+        var listed = Split(project.Root?.Attribute(SdkName)?.Value);
+        var elements = TopLevel(project)
+            .Where(element => element.Name.LocalName == SdkName)
+            .Select(element => element.Attribute(NameAttribute)?.Value);
+        var imports = TopLevel(project)
+            .Where(element => element.Name.LocalName == ImportName)
+            .Select(element => element.Attribute(SdkName)?.Value);
+        return listed.Concat(elements).Concat(imports)
+            .OfType<string>()
+            .Select(sdk => sdk.Split(SdkVersionSeparator)[0].Trim())
+            .Where(sdk => sdk.Length > 0)
+            .ToList();
     }
 
     private static NullableContextOptions NullableOf(string? value) =>

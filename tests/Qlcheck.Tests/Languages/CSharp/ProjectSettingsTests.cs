@@ -97,6 +97,60 @@ public class ProjectSettingsTests
         Assert.Equal(expected, settings.OutputKind);
     }
 
+    [Theory]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk.Web\"></Project>")]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk.Worker\"></Project>")]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk.BlazorWebAssembly\"></Project>")]
+    [InlineData("<Project Sdk=\"microsoft.net.sdk.web\"></Project>")]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk.Web/10.0.0\"></Project>")]
+    [InlineData("<Project><Sdk Name=\"Microsoft.NET.Sdk.Web\" /></Project>")]
+    [InlineData("<Project><Import Project=\"Sdk.props\" Sdk=\"Microsoft.NET.Sdk.Worker\" /></Project>")]
+    [InlineData("<Project Sdk=\"Microsoft.NET.Sdk.Razor; Microsoft.NET.Sdk.Web\"></Project>")]
+    public void Load_defaults_output_type_to_exe_for_the_app_sdks(string csproj)
+    {
+        Assert.Equal(OutputKind.ConsoleApplication, Load(csproj).OutputKind);
+    }
+
+    [Fact]
+    public void Load_lets_the_csproj_but_not_directory_build_props_make_an_app_sdk_project_a_library()
+    {
+        const string library = "<PropertyGroup><OutputType>Library</OutputType></PropertyGroup>";
+
+        var fromCsproj = Load($"<Project Sdk=\"{WebSdk}\">{library}</Project>");
+        var fromProps = Load($"<Project Sdk=\"{WebSdk}\"></Project>", $"<Project>{library}</Project>");
+
+        Assert.Equal(OutputKind.DynamicallyLinkedLibrary, fromCsproj.OutputKind);
+        Assert.Equal(OutputKind.ConsoleApplication, fromProps.OutputKind);
+    }
+
+    [Theory]
+    [InlineData("Microsoft.NET.Sdk")]
+    [InlineData("Microsoft.NET.Sdk.Razor")]
+    [InlineData("Aspire.AppHost.Sdk")]
+    [InlineData("MSTest.Sdk")]
+    public void Load_keeps_library_as_the_default_for_other_sdks(string sdk)
+    {
+        Assert.Equal(OutputKind.DynamicallyLinkedLibrary, Load($"<Project Sdk=\"{sdk}\"></Project>").OutputKind);
+    }
+
+    [Fact]
+    public void Load_reads_every_sdk_name_without_versions()
+    {
+        const string csproj = """
+            <Project Sdk="Microsoft.NET.Sdk.Razor/1.0; Microsoft.NET.Sdk.Web">
+              <Sdk Name="Aspire.AppHost.Sdk" Version="9.0.0" />
+              <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Worker" />
+            </Project>
+            """;
+
+        var settings = Load(csproj);
+
+        Assert.Equal("Microsoft.NET.Sdk.Razor", settings.Sdk);
+        Assert.Equal(
+            ["Microsoft.NET.Sdk.Razor", "Microsoft.NET.Sdk.Web", "Aspire.AppHost.Sdk", "Microsoft.NET.Sdk.Worker"],
+            settings.Sdks);
+    }
+
     [Fact]
     public void Load_reads_a_single_target_framework()
     {
