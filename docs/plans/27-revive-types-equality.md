@@ -19,6 +19,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (c
 - **Step 4, `suppress-finalize-needs-destructor`:** `SuppressFinalizePattern` (Symbol). The finalizer walk reads
   `WellKnownMemberNames.DestructorName` members with `MethodKind.Destructor` up to `object`; metadata `Finalize`
   overrides come through as destructors, so the `SafeHandle` case is skipped against the real reference. Self-scan 0.
+- **Step 5, `equatable-value-type`:** `EqualityPatterns.EquatableValueType` (Symbol) over `StructDeclaration` nodes
+  (a `record struct` is its own syntax kind), on the identifier of the part that declares the `Equals(object)`
+  override; `IsRefLikeType` skips `ref struct`s, and a public `Equals(Self)` leaves it to `typed-equals-interface`.
+  Self-scan 0.
 
 ## Goal
 

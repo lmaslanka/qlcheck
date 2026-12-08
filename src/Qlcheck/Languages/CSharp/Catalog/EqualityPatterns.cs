@@ -146,6 +146,38 @@ internal static class EqualityPatterns
         }
     }
 
+    // equatable-value-type (plan 27, D5): a struct, not a `record struct` or `ref struct`, whose declaration part holds
+    // `override bool Equals(object)` and which does not implement `IEquatable<Self>`. A struct with a public
+    // `Equals(Self)` is left to typed-equals-interface. Generated files are skipped. Finding on the identifier of the
+    // part holding the override.
+    public static void EquatableValueType(WalkContext ctx, string id)
+    {
+        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text))
+        {
+            return;
+        }
+
+        foreach (var node in ctx.Nodes(SyntaxKind.StructDeclaration))
+        {
+            var declaration = (StructDeclarationSyntax)node;
+            if (declaration.Members.OfType<MethodDeclarationSyntax>().Any(method => ctx.Model.GetDeclaredSymbol(method) is { } symbol && IsObjectEqualsOverride(symbol))
+                && ctx.Model.GetDeclaredSymbol(declaration) is { IsRefLikeType: false } type
+                && LacksTypedEquality(type))
+            {
+                ctx.Report(id, declaration.Identifier);
+            }
+        }
+    }
+
+    private static bool IsObjectEqualsOverride(IMethodSymbol method) =>
+        method is { Name: EqualsName, IsOverride: true, Parameters: [{ Type.SpecialType: SpecialType.System_Object }] };
+
+    private static bool LacksTypedEquality(INamedTypeSymbol type) => !IsEquatable(type) && !HasTypedEquals(type);
+
+    private static bool HasTypedEquals(INamedTypeSymbol type) =>
+        type.GetMembers(EqualsName).OfType<IMethodSymbol>()
+            .Any(method => method is { DeclaredAccessibility: Accessibility.Public, Parameters: [var parameter] } && SymbolEqualityComparer.Default.Equals(parameter.Type, type));
+
     private static bool ShouldBeSealed(Compilation compilation, INamedTypeSymbol type) =>
         type is { IsSealed: false, IsAbstract: false, IsStatic: false, DeclaredAccessibility: not Accessibility.Private }
         && IsEquatable(type)

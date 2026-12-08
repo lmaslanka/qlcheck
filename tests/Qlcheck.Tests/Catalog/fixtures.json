@@ -309,6 +309,11 @@
     "good": "using System;\n\npublic sealed class Money : IEquatable<Money>\n{\n    public decimal Amount { get; init; }\n\n    public bool Equals(Money? other) => other is not null && other.Amount == Amount;\n\n    public override bool Equals(object? obj) => Equals(obj as Money);\n\n    public override int GetHashCode() => Amount.GetHashCode();\n}\n",
     "path": "Repo.cs"
   },
+  "equatable-value-type": {
+    "bad": "public readonly struct Point\n{\n    public int X { get; init; }\n\n    public override bool Equals(object? obj) => obj is Point other && other.X == X;\n\n    public override int GetHashCode() => X;\n}\n",
+    "good": "using System;\n\npublic readonly struct Point : IEquatable<Point>\n{\n    public int X { get; init; }\n\n    public bool Equals(Point other) => other.X == X;\n\n    public override bool Equals(object? obj) => obj is Point other && Equals(other);\n\n    public override int GetHashCode() => X;\n}\n",
+    "path": "Repo.cs"
+  },
   "escape-field-keyword": {
     "bad": "class Counter\n{\n    private int field;\n\n    public int Value\n    {\n        get => field;\n    }\n}\n",
     "good": "class Counter\n{\n    private int field;\n\n    public int Value\n    {\n        get => this.field;\n    }\n}\n",
