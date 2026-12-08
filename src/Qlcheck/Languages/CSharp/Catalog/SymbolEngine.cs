@@ -100,7 +100,7 @@ internal static class SymbolEngine
         Row.Handle("redundant-type-test", CheckClass.Symbol, RedundantTypeTestPattern.Apply),
         Row.Invoke("restrict-cors", CheckClass.Symbol, "AllowAnyOrigin"),
         Row.Handle("reuse-client", CheckClass.Symbol, SymbolPatterns.ReuseClient),
-        Row.Handle("robust-cipher", CheckClass.Symbol, StylePatterns.CipherCreate),
+        Row.Handle("robust-cipher", CheckClass.Symbol, WeakCipherPattern.Apply),
         Row.Invoke("secure-temp-file", CheckClass.Symbol, "GetTempFileName"),
         Row.Handle("simplify-type-check", CheckClass.Symbol, SymbolPatterns.SimplifyTypeCheck),
         Row.Handle("stateless-azure-function", CheckClass.Symbol, QuietPatterns.AzureState),

@@ -23,6 +23,12 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
   of `Task<T>`, by symbol. A helper in the Function class counts; a plain class, `GetAwaiter().GetResult()`, a user
   `Wait`/`Result` and `SemaphoreSlim.Wait` do not. New message; `ReportCallsOnReceiver` removed; the bad fixture
   stubs `FunctionAttribute`, the good one is the same `task.Wait()` in a plain class. Self-scan 0.
+- **Step 5, `robust-cipher`:** `WeakCipherPattern` reports `Create` on `DES`, `TripleDES`, `RC2` or a derived type,
+  `new` of a derived type, and `SymmetricAlgorithm.Create`/`CryptoConfig.CreateFromName` with a constant name for
+  one of them; not `Aes`, `AesGcm`, `MD5`, a variable name or a user `DES`. Addition to the design: the self-scan's
+  `identical-method` on the two `Apply` bodies led to `Queries/CryptoFactories.cs` (the call-and-creation walk and
+  the constant-name test), which `WeakHashPattern` now uses too. `StylePatterns.CipherCreate`, `CreatesWeakCipher`
+  and their constants are gone; the MD5 test moved to `WeakCipherPatternTests`. New message. Self-scan 0.
 
 ## Goal
 

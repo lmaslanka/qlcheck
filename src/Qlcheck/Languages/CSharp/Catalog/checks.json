@@ -1129,7 +1129,7 @@
   },
   {
     "id": "robust-cipher",
-    "message": "Cipher algorithms should be robust."
+    "message": "DES, 3DES (`TripleDES`) and RC2 are broken or deprecated ciphers. Use AES: `Aes.Create()`, or `AesGcm` for authenticated encryption. If a protocol or existing data requires this cipher, tell the user; once they confirm, add `// qlcheck-ignore: robust-cipher checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
   {
     "id": "seal-attribute",

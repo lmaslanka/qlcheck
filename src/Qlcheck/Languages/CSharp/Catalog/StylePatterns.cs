@@ -30,12 +30,6 @@ internal static class StylePatterns
 
     private const string EqualsName = "Equals";
 
-    private const string CreateName = "Create";
-
-    private const string DesName = "DES";
-
-    private const string Rc2Name = "RC2";
-
     private const int MinSwitchSections = 3;
 
     private const int MinEqualsArgs = 3;
@@ -199,9 +193,6 @@ internal static class StylePatterns
 
     public static void EqualsWithoutComparison(WalkContext ctx, string id) =>
         KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, EqualsMissingComparison);
-
-    public static void CipherCreate(WalkContext ctx, string id) =>
-        KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, CreatesWeakCipher);
 
     // Every `unsafe`: the statement, the modifier on a type, member or local function, and a `using unsafe` alias.
     // A nested `unsafe` inside unsafe code counts too, as a separate decision to widen unsafe scope.
@@ -799,9 +790,6 @@ internal static class StylePatterns
 
         return member.Expression.ToString() == StringName && invocation.ArgumentList.Arguments.Count < MinEqualsArgs;
     }
-
-    private static bool CreatesWeakCipher(SyntaxNode node) =>
-        Names.Invocation(node) == CreateName && Names.InvocationType(node) is DesName or Rc2Name;
 
     private static string LineText(SyntaxToken token)
     {

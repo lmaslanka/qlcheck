@@ -54,15 +54,6 @@ public sealed class WeakHashPatternTests
         Assert.Equal((8, 19), (finding.Line, finding.Column));
     }
 
-    [Fact]
-    public void CipherCreate_does_not_report_md5_create()
-    {
-        var ctx = MatchFixtures.Context(
-            "using System.Security.Cryptography; class C { object M() => MD5.Create(); object N() => DES.Create(); }");
-        StylePatterns.CipherCreate(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
-    }
-
     private static IReadOnlyList<Finding> Run(string member)
     {
         var ctx = MatchFixtures.Context($$"""

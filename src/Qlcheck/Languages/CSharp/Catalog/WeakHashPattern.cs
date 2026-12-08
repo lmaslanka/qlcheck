@@ -1,6 +1,5 @@
 // Copyright (c) qlcheck contributors.
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Qlcheck.Languages.CSharp.Catalog.Queries;
 
@@ -47,24 +46,8 @@ internal static class WeakHashPattern
         "System.Security.Cryptography.SHA1Cng",
     };
 
-    public static void Apply(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
-        {
-            if (IsWeakCall(ctx, (InvocationExpressionSyntax)node))
-            {
-                ctx.Report(id, node);
-            }
-        }
-
-        foreach (var node in ctx.Nodes(SyntaxKind.ObjectCreationExpression).Concat(ctx.Nodes(SyntaxKind.ImplicitObjectCreationExpression)))
-        {
-            if (IsWeakType(Symbols.TypeOf(ctx, node)))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
+    public static void Apply(WalkContext ctx, string id) =>
+        CryptoFactories.Report(ctx, id, invocation => IsWeakCall(ctx, invocation), IsWeakType);
 
     private static bool IsWeakType(ITypeSymbol? type) => Symbols.Is(type, Md5Type) || Symbols.Is(type, Sha1Type);
 
@@ -82,17 +65,12 @@ internal static class WeakHashPattern
 
         return (method.Name, Symbols.QualifiedName(method.ContainingType)) switch
         {
-            (CreateMethod, HashAlgorithmType) or (CreateFromNameMethod, CryptoConfigType) => NamesWeakAlgorithm(ctx, invocation),
+            (CreateMethod, HashAlgorithmType) or (CreateFromNameMethod, CryptoConfigType) => CryptoFactories.NamesOneOf(ctx, invocation, WeakConfigNames),
             (CreateHashMethod, IncrementalHashType) => PassesWeakAlgorithmName(ctx, invocation),
             _ => false,
         };
     }
 
-    // The first argument is a constant string CryptoConfig maps to MD5 or SHA-1.
-    private static bool NamesWeakAlgorithm(WalkContext ctx, InvocationExpressionSyntax invocation) =>
-        invocation.ArgumentList.Arguments.FirstOrDefault() is { } argument
-        && ctx.Model.GetConstantValue(argument.Expression) is { HasValue: true, Value: string name }
-        && WeakConfigNames.Contains(name);
 
     // The first argument is HashAlgorithmName.MD5 or HashAlgorithmName.SHA1.
     private static bool PassesWeakAlgorithmName(WalkContext ctx, InvocationExpressionSyntax invocation) =>
