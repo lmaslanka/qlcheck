@@ -26,6 +26,12 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   `UnusedTypeParameterPattern` (Symbol) reads method and local-function type parameters (body present, not
   `DoesNothing`, not `IsDictated`) and those of non-visible classes, structs and records over every part, on the first
   part's list. Self-scan 0.
+- **Step 7, `parameter-name-matches-base`:** `BaseParameterNamePattern` (Symbol) over method and indexer
+  declarations. It resolves base declarations from symbols (overridden member, explicit and implicit interface members
+  by `FindImplementationForInterfaceMember`, `PartialDefinitionPart`) instead of making `OverridePatterns.Overrides`
+  internal, since that helper yields methods only and this row covers indexers too. Bases whose name lists disagree
+  give no Finding (D15). The self-scan found the 1 expected (`CSharpLanguage.Execute`'s `loaded`, now `files`, as
+  `ILanguage` names it). Self-scan 0.
 
 ## Goal
 

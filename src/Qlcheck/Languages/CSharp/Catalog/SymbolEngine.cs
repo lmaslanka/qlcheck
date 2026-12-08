@@ -114,6 +114,7 @@ internal static class SymbolEngine
         Row.Handle("options-validate-on-start", CheckClass.Symbol, OptionsValidateOnStartPattern.Apply),
         Row.Handle("override-does-more", CheckClass.Symbol, OverridePatterns.OverrideDoesMore),
         Row.Handle("override-keeps-defaults", CheckClass.Symbol, OverridePatterns.OverrideKeepsDefaults),
+        Row.Handle("parameter-name-matches-base", CheckClass.Symbol, BaseParameterNamePattern.Apply),
         Row.Handle("part-creation-policy", CheckClass.Symbol, SymbolPatterns.PartCreationPolicyNeedsExport),
         Row.Handle("pascal-case-member", CheckClass.Symbol, Patterns.PascalMember),
         Row.Handle("pascal-case-type", CheckClass.Symbol, Patterns.PascalType),

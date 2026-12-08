@@ -33,7 +33,7 @@ internal sealed class CSharpLanguage : ILanguage
         path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
     public RunResult Execute(
-        IReadOnlyList<SourceScan.LoadedSource> loaded,
+        IReadOnlyList<SourceScan.LoadedSource> files,
         IReadOnlyList<ICheck> checks,
         RunInputs inputs)
     {
@@ -45,11 +45,11 @@ internal sealed class CSharpLanguage : ILanguage
             }
         }
 
-        var findings = RunCatalog(loaded, checks, inputs);
+        var findings = RunCatalog(files, checks, inputs);
         var coverage = new List<CoverageFile>();
         if (checks.Any(check => check.Id == CoverageCheck.CheckId))
         {
-            var analysis = _analyzeCoverage(loaded);
+            var analysis = _analyzeCoverage(files);
             findings.AddRange(analysis.Findings);
             coverage.AddRange(analysis.Files);
         }

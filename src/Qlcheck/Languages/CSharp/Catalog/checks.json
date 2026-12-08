@@ -1104,6 +1104,10 @@
     "message": "Method overrides should not change parameter defaults."
   },
   {
+    "id": "parameter-name-matches-base",
+    "message": "This parameter's name differs from the overridden, implemented or partial declaration, so a call with a named argument compiles through one and fails through the other. Use the base declaration's name."
+  },
+  {
     "id": "params-on-override",
     "message": "An override should use `params` on the same parameter as the method it overrides."
   },
