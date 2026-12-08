@@ -369,6 +369,11 @@
     "good": "using System;\nusing System.IO;\n\nnamespace Sample\n{\n    public static class Program\n    {\n        public static void Main()\n        {\n            var name = Console.ReadLine() ?? string.Empty;\n            Console.WriteLine(File.Exists(Path.Combine(\"/data\", Path.GetFileName(name))));\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "filter-before-sort": {
+    "bad": "using System.Collections.Generic;\nusing System.Linq;\n\nclass Users\n{\n    public List<string> Active(IEnumerable<string> names) => names.OrderBy(name => name).Where(name => name.Length > 0).ToList();\n}\n",
+    "good": "using System.Collections.Generic;\nusing System.Linq;\n\nclass Users\n{\n    public List<string> Active(IEnumerable<string> names) => names.Where(name => name.Length > 0).OrderBy(name => name).ToList();\n}\n",
+    "path": "Repo.cs"
+  },
   "finalizer-no-throw": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        ~C()\n        {\n            throw new System.Exception();\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class C\n    {\n        ~C()\n        {\n            return;\n        }\n    }\n}\n",

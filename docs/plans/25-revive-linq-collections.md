@@ -28,6 +28,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   (D3); a predicate-less call on a receiver with an instance `Count`/`Length` property (its type, bases or interfaces)
   is skipped (D4). Replacement renames the call to `Any`/`AnyAsync`, keeping receiver and arguments, with `!` for
   `Empty`. Self-scan 0.
+- **Step 6, `filter-before-sort`:** `FilterBeforeSortPattern` (Symbol) reports a non-indexed `Enumerable.Where`
+  whose receiver ends in a run of `Enumerable` ordering calls, on the `Where` name, with the run's first ordering in
+  the detail. Self-scan 0.
 
 ## Goal
 

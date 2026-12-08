@@ -36,6 +36,7 @@ internal static class SymbolEngine
         Row.Handle("escape-field-keyword", CheckClass.Symbol, FieldKeywordPattern.Apply),
         Row.Handle("exception-loses-cause", CheckClass.Symbol, ExceptionLosesCausePattern.Apply),
         Row.Handle("export-implements-contract", CheckClass.Symbol, SymbolPatterns.ExportImplementsContract),
+        Row.Handle("filter-before-sort", CheckClass.Symbol, FilterBeforeSortPattern.Apply),
         Row.Handle("flags-attribute-only-flags", CheckClass.Symbol, FlagsPatterns.OnlyFlags),
         Row.Handle("flags-none", CheckClass.Symbol, FlagsPatterns.None),
         Row.Handle("hardcoded-credential", CheckClass.Symbol, SecretPatterns.Credential),

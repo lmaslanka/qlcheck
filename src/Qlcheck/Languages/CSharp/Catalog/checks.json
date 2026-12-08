@@ -308,6 +308,10 @@
     "message": "Do not let file access reveal whether a path exists to an untrusted caller."
   },
   {
+    "id": "filter-before-sort",
+    "message": "Filter before sorting: this `Where` runs after the `OrderBy`, so every element is sorted, including the ones it then drops. Move the `Where` before the `OrderBy`; the result is the same."
+  },
+  {
     "id": "finalizer-no-throw",
     "message": "Finalizers should not throw exceptions."
   },
