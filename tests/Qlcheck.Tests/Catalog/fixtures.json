@@ -439,6 +439,11 @@
     "good": "using System.Collections;\nusing System.Collections.Generic;\n\npublic sealed class Tags : IEnumerable<string>\n{\n    private readonly List<string> _tags = [];\n\n    public IEnumerator<string> GetEnumerator() => _tags.GetEnumerator();\n\n    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();\n}\n",
     "path": "Repo.cs"
   },
+  "generic-event-handler": {
+    "bad": "using System;\n\npublic sealed class Cart\n{\n    public event Action<string>? ItemAdded;\n\n    public void Add(string item) => ItemAdded?.Invoke(item);\n}\n",
+    "good": "using System;\n\npublic sealed class Cart\n{\n    public event EventHandler<string>? ItemAdded;\n\n    public void Add(string item) => ItemAdded?.Invoke(this, item);\n}\n",
+    "path": "Repo.cs"
+  },
   "hardcoded-credential": {
     "bad": "using System.Net;\n\nnamespace Sample\n{\n    class C\n    {\n        NetworkCredential M()\n        {\n            return new NetworkCredential(\"admin\", \"Hunter2!\");\n        }\n    }\n}\n",
     "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        const int PasswordLength = 12;\n\n        string M(IDictionary<string, string> config)\n        {\n            return config[\"Password\"];\n        }\n    }\n}\n",

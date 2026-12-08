@@ -32,6 +32,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (c
   record's `GetHashCode` override that are bare or follow `this.` (so `other._id` and `new Item()._id` are not
   reads of this object), skipping members the method assigns; auto-properties are recognised by
   `DataTypes.IsAutoProperty`, now public for this. Self-scan 0.
+- **Step 8, `generic-event-handler`:** `GenericEventHandlerPattern` (Symbol) over event fields (first variable's
+  symbol, one Finding per declaration) and event declarations. The "stubbed metadata `KeyEventHandler`" case uses the
+  real references instead: `PropertyChangedEventHandler` and `ConsoleCancelEventHandler` are metadata delegates of the
+  standard shape, so no stub assembly is needed. The override and interface-implementation tests assert the single
+  Finding lands on the base or interface declaration. Self-scan 0.
 
 ## Goal
 

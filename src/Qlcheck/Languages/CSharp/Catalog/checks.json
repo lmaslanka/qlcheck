@@ -364,6 +364,10 @@
     "message": "This public collection implements only the non-generic `IEnumerable`, so callers get `object` elements that need a cast, and value types are boxed. Implement `IEnumerable<T>` (or `ICollection<T>`, `IList<T>`), or derive from `Collection<T>`."
   },
   {
+    "id": "generic-event-handler",
+    "message": "Declare a public event as `EventHandler` or `EventHandler<T>`. Callers in other assemblies expect the `(object sender, T e)` shape; with `Action<T>` or a custom delegate their handlers fit only this event, and adding data later breaks them."
+  },
+  {
     "id": "hardcoded-credential",
     "message": "Do not hard-code a password. Read it from configuration kept outside source control: `dotnet user-secrets` in development, an environment variable or secret store in production. Do not move it into `appsettings.json`. The value is already in source control, so tell the user it must be rotated. You cannot rotate it yourself. If the user confirms it is not a real secret, add `// qlcheck-ignore: hardcoded-credential checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
