@@ -889,6 +889,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        bool M(int count)\n        {\n            return count != 2;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-is-this": {
+    "bad": "class Shape\n{\n    public double Area() => this is Circle circle ? circle.Radius * circle.Radius * 3.14 : 0;\n}\n\nclass Circle : Shape\n{\n    public double Radius { get; set; }\n}\n",
+    "good": "abstract class Shape\n{\n    public abstract double Area();\n}\n\nclass Circle : Shape\n{\n    public double Radius { get; set; }\n\n    public override double Area() => Radius * Radius * 3.14;\n}\n",
+    "path": "Repo.cs"
+  },
   "no-list-in-public-api": {
     "bad": "public class C\n{\n    public System.Collections.Generic.List<int> M() => null;\n}\n",
     "good": "public class C\n{\n    public System.Collections.Generic.IReadOnlyList<int> M() => null;\n}\n",

@@ -21,6 +21,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (p
   once per chain (the outermost, through parentheses), and `HasFlag` on one (D6); detail "`Color` has no
   `[Flags]`.". New `Symbols.WithoutNullable`, now also used by plan 22's `DateTimeKeyPattern` and
   `BlazorQueryParamPattern`. Self-scan 0.
+- **Step 5, `no-is-this`:** `IsThisPattern` (Symbol) starts from each `this` (through parentheses) tested by `is`,
+  `as`, an `is` pattern or a `switch` statement or expression, and reads the tested types from the top-level pattern
+  (type, declaration, recursive, `not`, `and`/`or`; property subpatterns ignored). Reported when one is a class
+  deriving from the containing type and not nested in it (D8). Finding on the `is`/`as` expression or the switch's
+  `this`. Self-scan 0.
 
 ## Goal
 

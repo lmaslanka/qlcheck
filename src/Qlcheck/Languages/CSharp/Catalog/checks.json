@@ -724,6 +724,10 @@
     "message": "Boolean checks should not be inverted."
   },
   {
+    "id": "no-is-this",
+    "message": "Do not test `this` for a derived type: the base class then has to know every subclass, and a new one is silently missed. Move the behaviour into a virtual or abstract member that each subclass overrides."
+  },
+  {
     "id": "no-list-in-public-api",
     "message": "`Generic.List` instances should not be part of public APIs."
   },

@@ -68,6 +68,7 @@ internal static class SymbolEngine
         Row.Invoke("no-get-executing-assembly", CheckClass.Symbol, "GetExecutingAssembly"),
         Row.Handle("no-hardcoded-jwt-secret", CheckClass.Symbol, SecretPatterns.JwtSecret),
         Row.Handle("no-interface-cast", CheckClass.Symbol, SymbolPatterns.NoInterfaceCast),
+        Row.Handle("no-is-this", CheckClass.Symbol, IsThisPattern.Apply),
         Row.Handle("no-lock-local", CheckClass.Symbol, Patterns.LockLocal),
         Row.Handle("no-new-shared-part", CheckClass.Symbol, SymbolPatterns.NoNewSharedPart),
         Row.Handle("no-path-resolution", CheckClass.Symbol, SymbolPatterns.NoPathResolution),
