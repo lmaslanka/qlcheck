@@ -9,6 +9,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   literals whose text, cut at the first `.` or `[` (D3), names no `InScope` parameter. Self-scan 0.
 - **Step 2, `use-value-keyword`:** `UseValueKeywordPattern` (Syntax) over `set`/`init`/`add`/`remove` accessors with
   a body; skips `{ }`, a block that is one `throw`, and `=> throw`. Self-scan 0.
+- **Step 3, `no-write-only-property`:** `WriteOnlyPropertyPattern` (Symbol) over property and indexer declarations,
+  `IsWriteOnly` and not an override, not `Symbols.ImplementsInterface`. Self-scan 0.
 
 ## Goal
 

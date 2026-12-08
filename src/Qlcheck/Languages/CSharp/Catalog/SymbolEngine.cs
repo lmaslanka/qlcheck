@@ -107,6 +107,7 @@ internal static class SymbolEngine
         Row.Handle("no-weak-hash", CheckClass.Symbol, WeakHashPattern.Apply),
         Row.Handle("no-weak-lock", CheckClass.Symbol, ResourcePatterns.WeakLock),
         Row.Handle("no-weak-lock-object", CheckClass.Symbol, ResourcePatterns.WeakLockObject),
+        Row.Handle("no-write-only-property", CheckClass.Symbol, WriteOnlyPropertyPattern.Apply),
         Row.Handle("normalize-uppercase", CheckClass.Symbol, SymbolPatterns.NormalizeUppercase),
         Row.Handle("null-forgiving-needs-nullable", CheckClass.Symbol, NullForgivingNeedsNullablePattern.Apply),
         Row.Handle("options-validate-on-start", CheckClass.Symbol, OptionsValidateOnStartPattern.Apply),

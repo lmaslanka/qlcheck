@@ -1024,6 +1024,10 @@
     "message": "Threads should not lock on objects with weak identity."
   },
   {
+    "id": "no-write-only-property",
+    "message": "This property can be set but not read, which callers do not expect. Add a getter, or replace the property with a method (`SetPassword(value)`)."
+  },
+  {
     "id": "non-nullable-uninitialized",
     "message": "Non-nullable fields and properties should be set before the constructor exits; initialize them, mark them `required`, or make them nullable."
   },
