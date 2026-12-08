@@ -41,35 +41,8 @@ internal static class UnreadPrivateFieldPattern
     private static bool HasExplicitLayout(INamedTypeSymbol type) =>
         type.GetAttributes().Any(attribute => attribute.AttributeClass is { } layout && Symbols.QualifiedName(layout) == StructLayoutName);
 
-    private static bool IsRead(WalkContext ctx, IFieldSymbol field)
-    {
-        foreach (var reference in field.ContainingType.DeclaringSyntaxReferences)
-        {
-            var model = reference.SyntaxTree == ctx.Tree ? ctx.Model : ctx.Model.Compilation.GetSemanticModel(reference.SyntaxTree);
-            var names = reference.GetSyntax().DescendantNodes()
-                .OfType<IdentifierNameSyntax>()
-                .Where(name => name.Identifier.Text == field.Name);
-            if (names.Any(name => SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(name).Symbol, field) && !IsWriteOnly(name)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsWriteOnly(IdentifierNameSyntax name)
-    {
-        SyntaxNode target = name.Parent is MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } member && member.Name == name ? member : name;
-        return target.Parent switch
-        {
-            AssignmentExpressionSyntax assignment when assignment.Left == target =>
-                assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || assignment.Parent is ExpressionStatementSyntax,
-            PostfixUnaryExpressionSyntax or PrefixUnaryExpressionSyntax when target.Parent.Parent is ExpressionStatementSyntax =>
-                target.Parent.IsKind(SyntaxKind.PostIncrementExpression) || target.Parent.IsKind(SyntaxKind.PostDecrementExpression)
-                || target.Parent.IsKind(SyntaxKind.PreIncrementExpression) || target.Parent.IsKind(SyntaxKind.PreDecrementExpression),
-            ArgumentSyntax argument => argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword),
-            _ => false,
-        };
-    }
+    // Assignments, `out` arguments and statement-level updates only write it (`MemberReferences`).
+    private static bool IsRead(WalkContext ctx, IFieldSymbol field) =>
+        MemberReferences.Of(field, ctx.Model.Compilation, ctx.Model)
+            .Any(reference => reference.Kind is not (MemberReferenceKind.Write or MemberReferenceKind.Out or MemberReferenceKind.StatementUpdate));
 }

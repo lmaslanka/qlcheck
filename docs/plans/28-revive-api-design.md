@@ -11,6 +11,12 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   a body; skips `{ }`, a block that is one `throw`, and `=> throw`. Self-scan 0.
 - **Step 3, `no-write-only-property`:** `WriteOnlyPropertyPattern` (Symbol) over property and indexer declarations,
   `IsWriteOnly` and not an override, not `Symbols.ImplementsInterface`. Self-scan 0.
+- **Step 4, `Queries/MemberReferences.cs`:** `MemberReferences.Of(member, compilation, current)` yields a
+  `MemberReference(Name, Model, Kind)` for each name binding to the member (by `OriginalDefinition`) in every part of
+  its type; `MemberReferenceKind` is `Read`, `Write`, `Out`, `Ref`, `StatementUpdate`, `ExpressionUpdate`,
+  `Deconstruction`, `NameOf`. Only a name after `this.` is classified by the member access around it, as
+  `UnreadPrivateFieldPattern.IsWriteOnly` did, so `other._f = 1` stays a read and unread-private-field's Findings do
+  not change; that pattern now reads "anything but `Write`, `Out` or `StatementUpdate`". Self-scan 0.
 
 ## Goal
 
