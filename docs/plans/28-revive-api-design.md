@@ -1,11 +1,12 @@
 # Plan 28: API design, the revivals
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 27 (previous in the revival chain; nothing in it is used here). Plans 12
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (previous in the revival chain; nothing in it is used here). Plans 12
 (the liveness pass in `UnusedAssignmentPattern`) and 19 (the redundant-code conventions) are done.
 
 ## Progress
 
-Not started.
+- **Step 1, `argument-exception-name`:** `ArgumentExceptionNamePattern` (Symbol) takes the `ParamNameArguments`
+  literals whose text, cut at the first `.` or `[` (D3), names no `InScope` parameter. Self-scan 0.
 
 ## Goal
 

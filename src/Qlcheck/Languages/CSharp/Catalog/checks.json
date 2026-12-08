@@ -20,6 +20,10 @@
     "message": "Remove this relationship. It tangles the architecture."
   },
   {
+    "id": "argument-exception-name",
+    "message": "The `paramName` here names no parameter of this member, so the exception points the caller at an argument that does not exist. Pass `nameof(...)` of the argument that is wrong; if no argument is wrong, throw `InvalidOperationException` instead."
+  },
+  {
     "id": "argument-injection",
     "message": "Do not pass untrusted input as an OS command argument."
   },
