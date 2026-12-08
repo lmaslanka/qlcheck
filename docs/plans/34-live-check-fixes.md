@@ -11,6 +11,8 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
   classes; `EfRawSqlSinkTests` covers every EF sink (string methods reported, `FormattableString` methods and a
   parameterized `SqlQueryRaw` not), and `UnresolvedSinkTests` the fallback for `ExecuteSqlRaw` and `SqlQueryRaw`.
   Self-scan 0.
+- **Step 2, ADR 0008 wording:** the `no-inline-suppression` sentence now says `[SuppressMessage]` hides no Finding and
+  `#pragma warning disable` hides the compiler-derived ones, as in design 2.
 
 ## Goal
 

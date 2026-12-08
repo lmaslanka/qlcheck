@@ -10,8 +10,13 @@ finding resurfaces even though the comment is still there, forcing a fresh look 
 permanent exemption; the code doesn't silently rot on a decision that might no longer hold
 (a cipher considered fine today may not be in five years). This differs from
 `no-inline-suppression`, a planned Check (not present today: its placeholder row was removed by
-plan 01) that would forbid permanently silencing a Check via `[SuppressMessage]` — a dated
-comment is a deferral with a forced re-review, not a silence.
+plan 01) that would report `[SuppressMessage]` attributes and `#pragma warning disable` directives.
+Neither is a qlcheck suppression. qlcheck does not read `[SuppressMessage]`, and the compiler
+ignores it for its own warnings, so it never hides a Finding; it silences only the project's
+analyzers. A `#pragma warning disable` does hide the Findings qlcheck takes from compiler
+diagnostics (the nine nullable ids behind `null-dereference` and its siblings, and `CS8019` behind
+`unused-using`), with no date and no review. A dated comment is the only way qlcheck itself
+silences a Finding, and it expires.
 
 Filtering happens once, in `CheckRun.Execute`, against the flat `Finding` list and each file's
 raw text — not inside individual Check predicates, not Roslyn-trivia-based — so it applies
