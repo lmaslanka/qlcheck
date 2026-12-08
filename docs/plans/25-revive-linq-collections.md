@@ -1,6 +1,6 @@
 # Plan 25: LINQ and collections, the revivals
 
-Status: Draft 2026-12-08 · Depends on: 24 (previous in the revival chain); reuses plan 19's emptiness-test shape
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 24b (previous in the revival chain); reuses plan 19's emptiness-test shape
 (`RedundantEmptyGuardPattern`) and plan 18's EF Core stubs
 
 ## Progress
@@ -273,7 +273,7 @@ Resolved:
 - **Plan 01 D3** (guards G1-G3: fixtures compile, no name-only rows, no empty-template good fixture) and **D9** (one
   theme file per plan, S-sized Checks first) apply.
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. Engine class for `no-collection-copy-property`.** Recommended: Symbol, like the other 11, resolving `ToList`,
   `ToArray` and `Clone` to `Enumerable`, `List<T>` and arrays. Alternative: Syntax as the write-up says, matching by

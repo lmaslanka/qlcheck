@@ -1,6 +1,6 @@
 # Plan 32: cryptography, the revivals
 
-Status: Draft 2026-12-08 · Depends on: 31 (chain order); 30 (its draft adds `Queries/SetValues.cs`, used for
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 31 (chain order); 30 (its draft adds `Queries/SetValues.cs`, used for
 `CipherMode.ECB`); 15 (`password-salt`'s fixed-value look-through and `Queries/FixedBytes.cs`, done)
 
 ## Progress
@@ -163,7 +163,7 @@ Resolved:
 - **`no-custom-crypto` and `no-insecure-random` dropped** (user, revival review 2026-12-05).
 - Plan 01 D9: one theme file per plan, smallest first.
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. The discarded `CheckSignature` result.** No live row reports `signed.CheckSignature(cert, true);`.
   Recommended: report it here, any overload, with its own detail; ignoring the result accepts every document.

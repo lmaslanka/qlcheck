@@ -1,6 +1,6 @@
 # Plan 27: types, equality and events, the revivals
 
-Status: Draft 2026-12-08 · Depends on: 26 (chain order); 08 (`Symbols.IsVisibleOutsideAssembly`, done)
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 26 (chain order); 08 (`Symbols.IsVisibleOutsideAssembly`, done)
 
 ## Progress
 
@@ -182,7 +182,7 @@ Resolved:
   (one theme file per plan, S-sized first). Plan 08: D2 (visibility is the compiler's), D3 (`InternalsVisibleTo`
   does not count).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. The merged id.** Recommended: `generic-event-handler`; it names the fix (CA1003, "use generic event handler
   instances"), and plain `EventHandler` is its non-generic form. Alternatives: `event-handler-signature` (accurate

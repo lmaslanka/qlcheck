@@ -1,6 +1,6 @@
 # Plan 28: API design, the revivals
 
-Status: Draft 2026-12-08 · Depends on: 27 (previous in the revival chain; nothing in it is used here). Plans 12
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 27 (previous in the revival chain; nothing in it is used here). Plans 12
 (the liveness pass in `UnusedAssignmentPattern`) and 19 (the redundant-code conventions) are done.
 
 ## Progress
@@ -284,7 +284,7 @@ Also resolved: `field-used-as-local` Deferred and 12 Checks Dropped (same review
 (revival = `checks.json` entry, engine row, fixture; fixtures compile; tests first) and its D9 (this is the one
 follow-up plan for `api-design.md`).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. `argument-order` on qlcheck itself.** The rough scan gives 6 Findings, all in `RelationshipPattern.cs:28-34`:
   `DottedNames.Matches(name, dependency.Source)` where the lambda parameter `name` holds a *pattern* and `Matches` is

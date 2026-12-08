@@ -1,6 +1,6 @@
 # Plan 30: security configuration, the twelve revivals
 
-Status: Draft 2026-12-08 · Depends on: 29 (previous in the revival chain; no code dependency)
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 29 (previous in the revival chain; no code dependency)
 
 ## Progress
 
@@ -274,7 +274,7 @@ Each "(user, revival review 2026-12-05)", rows #120-#131:
 
 Also: one theme file per plan, S-sized first (plan 01, D9); fixtures compile, framework types stubbed (plan 01, G1).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. Test files and generated code.** Recommended: all twelve rows skip both. Test code does not ship, and it
   legitimately uses accept-all certificates against a test server, `http://localhost`, and weak settings to test

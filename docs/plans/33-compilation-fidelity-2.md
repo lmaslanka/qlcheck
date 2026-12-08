@@ -1,6 +1,6 @@
 # Plan 33: compilation fidelity, round 2: SDK `OutputType` defaults and `<LangVersion>`
 
-Status: Draft 2026-12-08 · Depends on: 21 (previous plan in the chain), 00 (this extends its `ProjectSettings` and
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 21 (previous plan in the chain), 00 (this extends its `ProjectSettings` and
 ADR 0011, which calls a missing project setting a fidelity bug)
 
 ## Progress
@@ -252,7 +252,7 @@ None change.
 
 ## Decisions
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. Which target framework a multi-targeting project is parsed for.** Recommended: the one with the highest default
   language version (ties: the first listed). It matches the net10 references every compilation binds against (plan
@@ -269,7 +269,7 @@ Open (recommendation first):
 - **D3. Rows that suggest syntax newer than the project's language version.** For example, `switch-pattern` (switch
   expressions, C# 8) and `redundant-type-test`'s `is not null` (C# 9) give advice that breaks a `netstandard2.0`
   (C# 7.3) build. After this plan the tree's `Options.LanguageVersion` is right, so a row could gate on it.
-  Recommended: out of scope here, recorded as a follow-up next to plan 24's target-framework gate (its D4).
+  Recommended: out of scope here, recorded as a follow-up next to plan 24a's target-framework gate (its D4).
   Alternative: gate those rows here.
 - **D4. Test projects as `Exe`.** `Microsoft.NET.Test.Sdk` and `MSTest.Sdk` make test projects `Exe` from their
   targets. Recommended: leave them `Library`: no Finding changes either way (no top-level statements, and CS5001 has

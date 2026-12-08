@@ -1,7 +1,7 @@
 # Plan 31: async and threading: blocking waits, cancellation tokens, iterator validation, `ConfigureAwait`
 
-Status: Draft 2026-12-08 · Depends on: 30 (previous plan in the revival chain), 19 (`configure-await-false` skips
-the awaits `redundant-task-wrap` reports), 24 (the opt-in mechanism and `Queries/TargetFrameworks.cs`, D2-D3)
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 30 (previous plan in the revival chain), 19 (`configure-await-false` skips
+the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Queries/TargetFrameworks.cs`, D2-D3)
 
 ## Progress
 
@@ -72,7 +72,7 @@ Acceptance:
 - **Opt-in Checks:** `CatalogCheck.OptInIds` (`CatalogCheck.cs:8-11`) holds only `coverage`. `CheckDiscovery.TrySelect`
   adds an opt-in Check when its id is in `EnableIds` (`Run/CheckDiscovery.cs:40`), and only `--coverage` fills that
   list (`Cli/Cli.cs:101-102`). `--check <id>` runs only the named Checks. So today the only way to run an opt-in
-  catalog Check is alone or with other named ones (D3). Plan 24 brings back `testable-clock` as opt-in "next to
+  catalog Check is alone or with other named ones (D3). Plan 24a brings back `testable-clock` as opt-in "next to
   coverage" (plan 01, D6) and meets the same question first (its D2: `!id` in a `.qlcheck_disable` turns an opt-in
   Check on for a folder tree).
 - **"Library" is not known yet.** `ProjectSettings.OutputKindOf` (`ProjectSettings.cs:177-183`) maps an unset
@@ -86,7 +86,7 @@ Acceptance:
   (`CsprojReader.IsTestProject` serves only the `coverage` Check).
 - **Target framework:** compilations use the running runtime's references, not the project's target, and
   `ProjectSettings.TargetFrameworks` feeds only `HasNullableAnnotatedTarget`, so today a row cannot tell a .NET
-  Framework project (where delegate `BeginInvoke` works) from a .NET one. Plan 24 (its D4) proposes
+  Framework project (where delegate `BeginInvoke` works) from a .NET one. Plan 24a (its D4) adds
   `Queries/TargetFrameworks.cs` over the csproj target frameworks (D2).
 - **Helpers to reuse:** `Symbols.Is`/`QualifiedName` (`Queries/Symbols.cs:65`, `:78`), `LocalFacts.WrittenBetween`
   (`Queries/LocalFacts.cs:51`), `model.IsAccessible`, `ctx.ReportWith` for replacements.
@@ -187,17 +187,18 @@ Resolved:
 - **One theme file per plan, S-sized Checks first** (plan 01, D9); **fixtures compile and `good` is not an empty
   template** (plan 01, D3: guards G1 and G3).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. Id of the reworded `BeginInvoke` Check.** Recommended: `no-delegate-begin-invoke`, since the Check no longer
   asks for an `EndInvoke` and the id is not in use yet. Alternative: keep `begin-invoke-end-invoke`, matching the
   theme file and the review.
-- **D2. .NET Framework projects.** Recommended: when plan 24's `Queries/TargetFrameworks.cs` exists, skip a project
+- **D2. .NET Framework projects.** Recommended: when plan 24a's `Queries/TargetFrameworks.cs` exists, skip a project
   whose every target is .NET Framework (`net4x`), where the call works; report everywhere else, `netstandard`
   included, since such a library also runs on .NET. Without that query, report in every project. Alternative: report
   in every project anyway: on .NET Framework the APM pattern is still replaced by `Task.Run`.
-- **D3. How `configure-await-false` is turned on.** Recommended: the mechanism plan 24 settles on for
-  `testable-clock` (its D2 recommends `!configure-await-false` in a `.qlcheck_disable`), with no new code here.
+- **D3. How `configure-await-false` is turned on.** Recommended: the mechanism plan 24a settles on for
+  `testable-clock` (its D2, agreed: `!id` in a `.qlcheck_disable`, so here `!configure-await-false`), with no new
+  code here.
   Alternatives: a repeatable `--enable <id>` (`EnableIds` already reaches `CheckDiscovery`); or
   `--check configure-await-false` only, which runs it without the default Checks.
 - **D4. Overlap with `redundant-task-wrap`.** Recommended: skip the awaits it reports (`Task.FromResult`,
@@ -260,6 +261,6 @@ Open (recommendation first):
    does not report it; `--check configure-await-false` and the D3 mechanism do. Green: pattern, row
    (Symbol), `OptInIds`, message, fixtures, counts: catalog +1, enabled +0.
 7. **Self-scan and docs.** `./run .` and `./run --check configure-await-false .`, record both (expected 0); README
-   counts +6 (Symbol +5, Syntax +1; `configure-await-false` also in the opt-in row, as plan 24 lists `testable-clock`);
+   counts +6 (Symbol +5, Syntax +1; `configure-await-false` also in the opt-in row, as plan 24a lists `testable-clock`);
    the six section headings in `01-placeholders/async-threading.md` get "- revived by plan 31"; plans index row; plan
    done.

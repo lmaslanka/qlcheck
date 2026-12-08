@@ -1,6 +1,6 @@
 # Plan 29: ASP.NET Core and EF Core: routes, actions, request models, SQL text, migrations
 
-Status: Draft 2026-12-08 · Depends on: 28 (previous plan in the revival chain), 19 (`redundant-task-wrap`'s
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 28 (previous plan in the revival chain), 19 (`redundant-task-wrap`'s
 controller-action test moves into the shared `Controllers` query)
 
 ## Progress
@@ -244,7 +244,7 @@ Resolved:
 - **One theme file per plan, S-sized Checks first** (plan 01, D9); **fixtures compile and `good` is not an empty
   template** (plan 01, D3: guards G1 and G3).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. Recognising controllers.** Recommended: one `Queries/Controllers.cs` by qualified symbol (`ControllerBase` in
   the base chain; `[ApiController]` on the type, a base type or the assembly, all three allowed by the attribute), used

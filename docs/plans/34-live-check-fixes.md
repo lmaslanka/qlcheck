@@ -1,6 +1,6 @@
 # Plan 34: Live Check fixes
 
-Status: Draft 2026-12-08 · Depends on: 33 (chain order: 21 → 33 → 34 → 22); 03 (the taint sinks `sql-injection`
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 33 (chain order: 21 → 33 → 34 → 22); 03 (the taint sinks `sql-injection`
 gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope `reuse-client` already uses); 15
 (`WeakHashPattern`, the model for a symbol-based `robust-cipher`, and its D4: `robust-cipher` without MD5)
 
@@ -98,7 +98,7 @@ references EF Core Relational 10.0.0), unless noted.
   `x == float.NaN` each get that advice. A NaN comparison is always false (`!=` always true), so a tolerance cannot
   help; `double.IsNaN(x)` is the fix. `x is double.NaN` works (a constant pattern uses `Equals` semantics) and is not
   an `==`, so it is not reported.
-- Draft plan 24 revives `no-nan-compare` (design 5: `==`, `!=`, `<`, `<=`, `>`, `>=` with a `NaN` operand) and its D8
+- Plan 24b revives `no-nan-compare` (design 3: `==`, `!=`, `<`, `<=`, `>`, `>=` with a `NaN` operand) and its D8
   has `float-equality` stop reporting NaN comparisons when that row lands.
 
 ### 4. `no-blocking-async-function`
@@ -209,7 +209,7 @@ An `==`/`!=` whose operator takes `float` or `double` and where one operand has 
 double.NaN` all count) is reported with its own message (`ReportCustom`, see Messages) instead of the tolerance
 detail (D8). Replacement: `double.IsNaN(x)` for `==` and `!double.IsNaN(x)` for `!=`, with `float.IsNaN` when the
 operator takes `float` and `x` the other operand's text; none when both operands are constant. Other comparisons are
-unchanged. Relational operators (`x < double.NaN`) stay unreported until plan 24's `no-nan-compare`.
+unchanged. Relational operators (`x < double.NaN`) stay unreported until plan 24b's `no-nan-compare`.
 
 ### 4. `no-blocking-async-function`: Azure Functions only, every blocking wait
 
@@ -293,7 +293,7 @@ default.
 
 ## Decisions
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. `no-blocking-async-function`: narrow or reword.** Recommended: narrow it to members of Azure Function classes
   (`IsAzureFunctionMember`, as `reuse-client`), which is what its id and message say. A helper method in the
@@ -331,10 +331,10 @@ Open (recommendation first):
   `parameterName` of `[NotNullIfNotNull]` and `[CallerArgumentExpression]` (C# 11 allows `nameof` of a parameter
   there; rare in application code, and plan 28 would have to read them too).
 - **D8. `float-equality` and NaN until `no-nan-compare` lands.** Recommended: report NaN comparisons with the right
-  message and an `IsNaN` replacement now; plan 24 then moves this branch to `no-nan-compare` unchanged, and
+  message and an `IsNaN` replacement now; plan 24b then moves this branch to `no-nan-compare` unchanged, and
   `float-equality` skips NaN operands from then on. A NaN comparison is a real bug (the branch never runs), so it
   should not go unreported between plans. Alternative: `float-equality` stops reporting NaN comparisons now, and
-  nothing reports them until plan 24.
+  nothing reports them until plan 24b.
 
 ## Implementation steps (one commit each, test-first)
 
@@ -382,8 +382,9 @@ Open (recommendation first):
    `MatchesEnclosingParameter` removed; the fixture's bad case moves to a constructor.
 8. **Self-scan and docs.** `./run .` (expected 0; record and fix anything found). README class counts (345; Syntax
    161, Symbol 117). Plans index: a row for 34 between 21 and the revival table, and plan 22's "Depends on" becomes
-   34. Stale lines in the drafts: plan 22 step 14 keeps only "ADR 0008 says the Check exists"; plan 24 D8 becomes
-   "`no-nan-compare` takes over `float-equality`'s NaN branch (plan 34) and adds the relational operators"; plan 28's
+   34. Stale lines in the drafts: plan 22 step 14 keeps only "ADR 0008 says the Check exists"; plan 24b D8 reads
+   "`no-nan-compare` takes over `float-equality`'s NaN branch (plan 34) and adds the relational operators" (written
+   so at the plan 24 split, 2026-12-08: check it still does); plan 28's
    Current state and design 2 reuse `Queries/ParamNameArguments.cs`; plan 29's and plan 30's Current state, plan
    31's Current state and D6 (overlap only in Azure Function classes), and plan 32's Current state describe the fixed
    rows. Plan done.

@@ -1,6 +1,6 @@
 # Plan 26: logging: a logger named for the wrong class, `Trace.WriteLineIf`
 
-Status: Draft 2026-12-08 · Depends on: 25 (previous plan in the revival chain); 15 (`no-trace-write` as plan 15 built it)
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 25 (previous plan in the revival chain); 15 (`no-trace-write` as plan 15 built it)
 
 ## Progress
 
@@ -128,7 +128,7 @@ Resolved:
   `logger-matches-type` or `no-trace-write-line-if` keeps failing with `Unknown check:`.
 - **Fixtures compile and `good` is not an empty template** (plan 01, D3: guards G1 and G3).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. Where a created logger must go to be judged.** Recommended: only into a field or property of the containing
   type (initializer, `=` or `??=`): that is the class taking a logger for itself. A logger created for another class

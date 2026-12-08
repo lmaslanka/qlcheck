@@ -1,6 +1,6 @@
 # Plan 23: keywords and enums: a shadowed `field`, `[Flags]` enums, `this is Derived`
 
-Status: Draft 2026-12-08 · Depends on: 22 (previous plan in the revival chain)
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 22 (previous plan in the revival chain)
 
 ## Progress
 
@@ -189,7 +189,7 @@ Resolved:
 - **One theme file per plan, S-sized Checks first** (plan 01, D9); **fixtures compile and `good` is not an empty
   template** (plan 01, D3: guards G1 and G3).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. `escape-field-keyword` replacement.** Recommended: `@field`, which keeps the meaning the code had before C# 14
   for a member, a static, a local and a parameter alike, as the compiler's CS9258 text suggests. Alternative:

@@ -1,6 +1,6 @@
 # Plan 22: attribute-shape Checks, revived
 
-Status: Draft 2026-12-08 · Depends on: 34 (previous in the chain; plans 33 and 34 fix live bugs first; no code dependency)
+Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 34 (previous in the chain; plans 33 and 34 fix live bugs first; no code dependency)
 
 ## Progress
 
@@ -277,7 +277,7 @@ Resolved:
 - **Plan 01:** D9 (one theme per plan, S-sized first); the theme file's conventions (fixtures compile, G1; a name-only
   row needs G2's allowlist, which `Row.Handle` rows avoid).
 
-Open (recommendation first):
+Agreed with the recommendation (user, 2026-12-08):
 
 - **D1. `attribute-usage`: a usage inherited from a metadata base.** Recommended: any base type below
   `System.Attribute` with `[AttributeUsage]` counts, source or metadata (`FactAttribute`, `ActionFilterAttribute`,

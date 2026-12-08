@@ -27,27 +27,28 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 20 | [Lookups, the judgment calls](20-lookup-judgment-checks.md): `lookup-silent-fallback`, `catch-hides-failure` (self-scan stays 0) | 18 | none |
 | 21 | [`!` where nullable warnings are off](21-null-forgiving-needs-nullable.md): revives `null-forgiving-needs-nullable` (self-scan stays 0) | 19 | none |
 
-Bug fixes found while drafting the revival plans, drafted 2026-12-08. Draft; they land before plan 22.
+Bug fixes found while drafting the revival plans. Drafted and agreed 2026-12-08; they land before plan 22.
 
 | # | Plan | Depends on | ADR |
 |---|---|---|---|
 | 33 | [Compilation fidelity, round 2](33-compilation-fidelity-2.md): Web/Worker/BlazorWebAssembly SDKs default `OutputType` to Exe; parse with the project's `<LangVersion>` (and, open, its preprocessor symbols) | 21, 00 | 0011 (amended) |
 | 34 | [Live Check fixes](34-live-check-fixes.md): `no-blocking-async-function`, `restrict-cors`, `robust-cipher`, `sql-injection` (`SqlQueryRaw`), `prefer-nameof`, `float-equality` on NaN; ADR 0008 on `[SuppressMessage]` | 33, 03, 12, 15 | 0008 (corrected) |
 
-Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (one theme file each, plan 01 D9; `uri.md` revives nothing). All Draft.
+Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (one theme file each, plan 01 D9; `uri.md` revives nothing). All agreed 2026-12-08; plan 24 split into 24a and 24b (its D1).
 
 | # | Plan | Depends on | ADR |
 |---|---|---|---|
 | 22 | [Attributes](22-revive-attributes.md): 13 Checks (`attribute-usage`, `caller-info-last`, `obsolete-needs-reason`, `no-inline-suppression`, the `[ThreadStatic]` pair, EF and Blazor attributes) | 34 | none |
 | 23 | [Keywords and enums](23-revive-keywords-enums.md): 6 Checks (`escape-field-keyword`, four `[Flags]` Checks, `no-is-this`) | 22 | none |
-| 24 | [Expressions](24-revive-expressions.md): 16 Checks (the clock, regex, casts, numbers, strings); `testable-clock` opt-in; a target-framework gate | 23, 03 | none |
-| 25 | [LINQ and collections](25-revive-linq-collections.md): 12 Checks (`prefer-any`, `single-orderby`, array covariance, read-only collection properties) | 24, 19 | none |
+| 24a | [The clock and regex](24a-revive-clock-regex.md): 7 Checks (the clock, regex); `testable-clock` opt-in via `!id`; the target-framework gate | 23, 03 | none |
+| 24b | [Casts, numbers and strings](24b-revive-casts-numbers-strings.md): 9 Checks (casts, numbers, strings) | 24a | none |
+| 25 | [LINQ and collections](25-revive-linq-collections.md): 12 Checks (`prefer-any`, `single-orderby`, array covariance, read-only collection properties) | 24b, 19 | none |
 | 26 | [Logging](26-revive-logging.md): `logger-generic-matches-type`; `no-trace-write` gains `WriteIf`/`WriteLineIf` | 25, 15 | none |
 | 27 | [Types, equality and events](27-revive-types-equality.md): 8 Checks (#47-49 merged into one event Check) | 26, 08 | none |
 | 28 | [API design](28-revive-api-design.md): 12 Checks (`argument-order`, `auto-property`, `no-shadow`, a shared liveness pass) | 27, 12 | none |
 | 29 | [ASP.NET Core and EF Core](29-revive-aspnet-ef.md): 9 Checks (routes, actions, request models, SQL text, migrations); a shared `Controllers` query | 28, 19 | none |
 | 30 | [Security configuration](30-revive-security-config.md): 12 Checks (TLS, cookies, certificates, XXE, CSP, `hardcoded-ip`) | 29 | none |
-| 31 | [Async and threading](31-revive-async-threading.md): 6 Checks; `configure-await-false` opt-in | 30, 24, 19 | none |
+| 31 | [Async and threading](31-revive-async-threading.md): 6 Checks; `configure-await-false` opt-in | 30, 24a, 19 | none |
 | 32 | [Cryptography](32-revive-crypto.md): 4 Checks (`strong-crypto-key`, `unpredictable-iv`, `secure-cipher-mode`, `validate-xml-signature`) | 31, 30, 15 | none |
 
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.
