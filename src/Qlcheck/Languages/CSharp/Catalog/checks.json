@@ -748,6 +748,10 @@
     "message": "Blocks should not be synchronized on local variables."
   },
   {
+    "id": "no-nan-compare",
+    "message": "A comparison with `NaN` is always false (`!=` always true), even when the value is `NaN`. Use `double.IsNaN(x)` or `float.IsNaN(x)`."
+  },
+  {
     "id": "no-narrow-visibility",
     "message": "Inherited member visibility should not be decreased."
   },

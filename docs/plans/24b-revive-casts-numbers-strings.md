@@ -1,12 +1,14 @@
 # Plan 24b: casts, numbers and strings
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 24a (previous in the revival chain; its
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24a (previous in the revival chain; its
 `Queries/TargetFrameworks.cs` gate is used by `prefer-char-overload`, `prefer-range`, `prefer-string-create`); 34 (D8:
 the `float-equality` NaN branch `no-nan-compare` takes over)
 
 ## Progress
 
-Not started.
+- **Step 1, `no-nan-compare`:** `NanComparePattern` (Symbol) takes `float-equality`'s NaN branch (`FloatOperandType`,
+  `IsNan`, the `IsNaN` replacement) and adds the four relational operators without a replacement. `FloatEquality`
+  now skips a comparison with a NaN operand (D8); its NaN tests moved to `NanComparePatternTests`. Self-scan 0.
 
 ## Goal
 

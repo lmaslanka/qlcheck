@@ -4,8 +4,6 @@ namespace Qlcheck.Tests;
 
 public sealed class EqualityPatternsTests
 {
-    private const string NanMessage = "A comparison with `NaN` is always false (`!=` always true), even when the value is `NaN`. Use `double.IsNaN(x)` or `float.IsNaN(x)`.";
-
     [Theory]
     [InlineData("var r = ratio == 0.5;")]
     [InlineData("var r = ratio != other;")]
@@ -26,38 +24,13 @@ public sealed class EqualityPatternsTests
     }
 
     [Theory]
-    [InlineData("var r = ratio == double.NaN;", "double.IsNaN(ratio)")]
-    [InlineData("var r = ratio != double.NaN;", "!double.IsNaN(ratio)")]
-    [InlineData("var r = single == float.NaN;", "float.IsNaN(single)")]
-    [InlineData("var r = double.NaN == ratio;", "double.IsNaN(ratio)")]
-    [InlineData("var r = ratio == 0.0 / 0.0;", "double.IsNaN(ratio)")]
-    public void FloatEquality_gives_nan_comparisons_their_own_message_and_an_is_nan_replacement(string statement, string replacement)
+    [InlineData("var r = ratio == double.NaN;")]
+    [InlineData("var r = ratio != double.NaN;")]
+    [InlineData("var r = single == float.NaN;")]
+    [InlineData("var r = double.NaN == double.NaN;")]
+    public void FloatEquality_leaves_nan_comparisons_to_no_nan_compare(string statement)
     {
-        var finding = Assert.Single(Run(EqualityPatterns.FloatEquality, statement));
-
-        Assert.Equal(NanMessage, finding.Message);
-        Assert.Equal(replacement, finding.Replacement);
-    }
-
-    [Fact]
-    public void FloatEquality_reads_a_named_nan_constant()
-    {
-        var finding = Assert.Single(RunMembers(EqualityPatterns.FloatEquality, "class C", """
-            const double Missing = double.NaN;
-
-            bool M(double x) => x == Missing;
-            """));
-
-        Assert.Equal("double.IsNaN(x)", finding.Replacement);
-    }
-
-    [Fact]
-    public void FloatEquality_gives_no_replacement_when_both_sides_are_constant()
-    {
-        var finding = Assert.Single(Run(EqualityPatterns.FloatEquality, "var r = double.NaN == double.NaN;"));
-
-        Assert.Equal(NanMessage, finding.Message);
-        Assert.Null(finding.Replacement);
+        Assert.Empty(Run(EqualityPatterns.FloatEquality, statement));
     }
 
     [Fact]

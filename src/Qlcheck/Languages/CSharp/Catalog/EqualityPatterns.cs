@@ -15,59 +15,24 @@ internal static class EqualityPatterns
 
     private const string EquatableName = "System.IEquatable`1";
 
-    private const string NanMessage = "A comparison with `NaN` is always false (`!=` always true), even when the value is `NaN`. Use `double.IsNaN(x)` or `float.IsNaN(x)`.";
-
     private const string ToleranceDetail = "Compare the difference with a tolerance instead.";
 
-    private const string FloatKeyword = "float";
-
-    private const string DoubleKeyword = "double";
-
     // Like Sonar's S1244: `==` or `!=` on float or double operands, which rounding makes unreliable. A comparison
-    // with a constant NaN gets its own message and an `IsNaN` replacement (plan 34, D8): a tolerance cannot help.
+    // with a constant NaN is no-nan-compare's (plan 24b, D8): a tolerance cannot help there.
     public static void FloatEquality(WalkContext ctx, string id)
     {
         foreach (var kind in new[] { SyntaxKind.EqualsExpression, SyntaxKind.NotEqualsExpression })
         {
             foreach (var node in ctx.Nodes(kind))
             {
-                if (node is BinaryExpressionSyntax binary && FloatOperandType(ctx.Model, binary) is { } type)
+                if (node is BinaryExpressionSyntax binary
+                    && NanComparePattern.FloatOperandType(ctx.Model, binary) is not null
+                    && !NanComparePattern.HasNanOperand(ctx.Model, binary))
                 {
-                    ReportFloatComparison(ctx, id, binary, type);
+                    ctx.Report(id, binary, ToleranceDetail);
                 }
             }
         }
-    }
-
-    private static ITypeSymbol? FloatOperandType(SemanticModel model, BinaryExpressionSyntax binary) =>
-        model.GetSymbolInfo(binary).Symbol is IMethodSymbol { Parameters: [var left, _] }
-        && left.Type.SpecialType is SpecialType.System_Single or SpecialType.System_Double
-            ? left.Type
-            : null;
-
-    private static void ReportFloatComparison(WalkContext ctx, string id, BinaryExpressionSyntax binary, ITypeSymbol type)
-    {
-        var leftNan = IsNan(ctx.Model, binary.Left);
-        var rightNan = IsNan(ctx.Model, binary.Right);
-        if (!leftNan && !rightNan)
-        {
-            ctx.Report(id, binary, ToleranceDetail);
-            return;
-        }
-
-        var value = leftNan ? binary.Right : binary.Left;
-        ctx.ReportCustom(id, binary, NanMessage, leftNan && rightNan ? null : IsNanCall(binary, type, value));
-    }
-
-    private static bool IsNan(SemanticModel model, ExpressionSyntax operand) =>
-        model.GetConstantValue(operand) is { HasValue: true, Value: double or float } constant
-        && double.IsNaN(Convert.ToDouble(constant.Value, System.Globalization.CultureInfo.InvariantCulture));
-
-    private static string IsNanCall(BinaryExpressionSyntax binary, ITypeSymbol type, ExpressionSyntax value)
-    {
-        var keyword = type.SpecialType == SpecialType.System_Single ? FloatKeyword : DoubleKeyword;
-        var call = $"{keyword}.IsNaN({value.WithoutTrivia()})";
-        return binary.IsKind(SyntaxKind.NotEqualsExpression) ? $"!{call}" : call;
     }
 
     // `base.Equals(...)` or `base.GetHashCode()` inside an Equals or GetHashCode override, where the base method is
