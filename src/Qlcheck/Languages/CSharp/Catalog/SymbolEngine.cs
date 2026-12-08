@@ -51,6 +51,7 @@ internal static class SymbolEngine
         Row.Handle("lock-readonly-field", CheckClass.Symbol, ResourcePatterns.LockReadonlyField),
         Row.Handle("lookup-silent-fallback", CheckClass.Symbol, LookupSilentFallbackPattern.Apply),
         Row.Handle("no-base-equals", CheckClass.Symbol, EqualityPatterns.NoBaseEquals),
+        Row.Handle("no-bitwise-non-flags", CheckClass.Symbol, BitwiseNonFlagsPattern.Apply),
         Row.Handle("no-blocking-async", CheckClass.Symbol, SymbolPatterns.NoBlockingAsync),
         Row.Handle("no-blocking-async-function", CheckClass.Symbol, SymbolPatterns.NoBlockingAsyncFunction),
         Row.Handle("no-boolean-literal-assert", CheckClass.Symbol, AssertPatterns.NoBooleanLiteralAssert),

@@ -35,7 +35,7 @@ internal static class DateTimeKeyPattern
 
     private static bool IsTime(ITypeSymbol type)
     {
-        var value = type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable ? nullable.TypeArguments[0] : type;
+        var value = Symbols.WithoutNullable(type);
         return value.SpecialType == SpecialType.System_DateTime || Array.Exists(TimeTypes, name => Symbols.QualifiedName(value) == name);
     }
 

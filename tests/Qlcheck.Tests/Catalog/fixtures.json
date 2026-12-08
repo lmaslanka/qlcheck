@@ -654,6 +654,11 @@
     "good": "namespace Sample\n{\n    class Money\n    {\n        public decimal Amount { get; init; }\n\n        public override bool Equals(object? obj) => obj is Money other && other.Amount == Amount;\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-bitwise-non-flags": {
+    "bad": "enum Color\n{\n    Red,\n    Green,\n    Blue,\n}\n\nclass Palette\n{\n    public bool IsWarm(Color color) => (color & Color.Red) == Color.Red;\n}\n",
+    "good": "enum Color\n{\n    Red,\n    Green,\n    Blue,\n}\n\nclass Palette\n{\n    public bool IsWarm(Color color) => color == Color.Red;\n}\n",
+    "path": "Repo.cs"
+  },
   "no-blocking-async": {
     "bad": "class C\n{\n    int M(System.Runtime.CompilerServices.TaskAwaiter<int> awaiter) => awaiter.GetResult();\n}\n",
     "good": "class Widget { public int GetResult() => 0; }\nclass C\n{\n    int M(Widget w) => w.GetResult();\n}\n",

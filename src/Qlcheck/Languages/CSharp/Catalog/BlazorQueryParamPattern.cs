@@ -43,11 +43,7 @@ internal static class BlazorQueryParamPattern
 
     private static bool Supported(ITypeSymbol type)
     {
-        var element = type is IArrayTypeSymbol array ? array.ElementType : type;
-        if (element is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
-        {
-            element = nullable.TypeArguments[0];
-        }
+        var element = Symbols.WithoutNullable(type is IArrayTypeSymbol array ? array.ElementType : type);
 
         return Array.IndexOf(SpecialTypes, element.SpecialType) >= 0
             || Array.Exists(NamedTypes, name => Symbols.QualifiedName(element) == name);

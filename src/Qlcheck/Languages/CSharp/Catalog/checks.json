@@ -536,6 +536,10 @@
     "message": "`Equals` and `GetHashCode` should not call `base.Equals` or `base.GetHashCode` when the base uses reference equality."
   },
   {
+    "id": "no-bitwise-non-flags",
+    "message": "Do not combine or mask values of an enum without `[Flags]`: its members are sequential numbers, not bits, so `Red | Green` can equal another member. Add `[Flags]` and give each member its own bit, or compare values with `==`."
+  },
+  {
     "id": "no-blocking-async",
     "message": "Calls to `async` methods should not be blocking."
   },

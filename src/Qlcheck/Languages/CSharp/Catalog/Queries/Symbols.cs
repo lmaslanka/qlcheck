@@ -75,6 +75,10 @@ internal static class Symbols
         return type is not null && type.AllInterfaces.Any(item => QualifiedName(item) == qualifiedName);
     }
 
+    // T for a `Nullable<T>`, otherwise the type itself.
+    public static ITypeSymbol WithoutNullable(ITypeSymbol type) =>
+        type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable ? nullable.TypeArguments[0] : type;
+
     public static string QualifiedName(ITypeSymbol type)
     {
         var definition = type.OriginalDefinition;

@@ -16,6 +16,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (p
   sharing a bit). Skipped: all-ones (`FlagsEnums.AllBits`, D4), enums with a `...Mask` member (D5). Found while
   self-scanning: the live `loop-more-than-once` reports any `for` whose condition compares with the literal `0`
   (`for (...; rest != 0; ...)`), a false positive left for a later plan; the loop here is a `while`. Self-scan 0.
+- **Step 4, `no-bitwise-non-flags`:** `BitwiseNonFlagsPattern` (Symbol) reports `&`, `|`, `^` and their compound
+  assignments whose operation type is an enum (or `Nullable<>` of one) without `[Flags]` declared in source (D3),
+  once per chain (the outermost, through parentheses), and `HasFlag` on one (D6); detail "`Color` has no
+  `[Flags]`.". New `Symbols.WithoutNullable`, now also used by plan 22's `DateTimeKeyPattern` and
+  `BlazorQueryParamPattern`. Self-scan 0.
 
 ## Goal
 
