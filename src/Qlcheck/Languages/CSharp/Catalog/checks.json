@@ -40,6 +40,10 @@
     "message": "`async` methods should not return `void`."
   },
   {
+    "id": "attribute-usage",
+    "message": "Mark this attribute class with `[AttributeUsage]`: without it the attribute is allowed on every kind of declaration, so a misplaced use compiles and does nothing. State the targets it is meant for."
+  },
+  {
     "id": "azure-function-error-handling",
     "message": "Azure Functions should use Structured Error Handling."
   },

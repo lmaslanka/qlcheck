@@ -16,6 +16,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   constant is a reason, D8). Self-scan 0.
 - **Step 4, `coverage-exclusion-reason`:** `ReasonAttributePatterns.CoverageExclusion` (Syntax) reports
   `[ExcludeFromCodeCoverage]` with no `Justification =`, or a blank one (shared `IsBlank`, D8). Self-scan 0.
+- **Step 5, `attribute-usage`:** `AttributeUsagePattern` (Symbol) walks a non-abstract class's base chain and reports
+  it on reaching `System.Attribute` (exact name; `Symbols.Is` also matches derived types) with no
+  `[AttributeUsage]` on the way, source or metadata (D1, tested with `System.ComponentModel.DescriptionAttribute`).
+  Self-scan 0.
 
 ## Goal
 
