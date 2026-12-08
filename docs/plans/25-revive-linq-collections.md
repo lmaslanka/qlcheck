@@ -23,6 +23,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
 - **Step 4, `collection-size-compare`:** `SizeComparePattern` (Symbol) reports an `AlwaysTrue`/`AlwaysFalse`
   `SizeComparisons` read whose size side is a `LinqCalls` `Count`/`LongCount`, or a `Count`/`Length`/`LongLength`
   property declared on `string`, `Array`, a span or a type that is a collection by `Symbols.Is`. Self-scan 0.
+- **Step 5, `prefer-any`:** `PreferAnyPattern` (Symbol) reads an `Empty`/`NotEmpty` `SizeComparisons` size side
+  that is a `LinqCalls` `Count`/`LongCount` (`Enumerable`, `Queryable`) or an awaited EF `CountAsync`/`LongCountAsync`
+  (D3); a predicate-less call on a receiver with an instance `Count`/`Length` property (its type, bases or interfaces)
+  is skipped (D4). Replacement renames the call to `Any`/`AnyAsync`, keeping receiver and arguments, with `!` for
+  `Empty`. Self-scan 0.
 
 ## Goal
 

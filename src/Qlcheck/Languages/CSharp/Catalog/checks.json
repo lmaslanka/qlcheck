@@ -1072,6 +1072,10 @@
     "message": "Do not build a file path from untrusted input."
   },
   {
+    "id": "prefer-any",
+    "message": "Use `Any()` to test whether a sequence has elements: `Count()` goes through all of them (on a database query, a `COUNT` over every matching row), while `Any()` stops at the first."
+  },
+  {
     "id": "prefer-assembly-load",
     "message": "`Assembly.Load` should be used."
   },

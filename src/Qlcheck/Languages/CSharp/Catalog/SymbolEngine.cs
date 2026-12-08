@@ -104,6 +104,7 @@ internal static class SymbolEngine
         Row.Handle("pascal-case-member", CheckClass.Symbol, Patterns.PascalMember),
         Row.Handle("pascal-case-type", CheckClass.Symbol, Patterns.PascalType),
         Row.Handle("password-salt", CheckClass.Symbol, PasswordSaltPattern.Apply),
+        Row.Handle("prefer-any", CheckClass.Symbol, PreferAnyPattern.Apply),
         Row.Handle("prefer-assembly-load", CheckClass.Symbol, SymbolPatterns.PreferAssemblyLoad),
         Row.Handle("prefer-char-overload", CheckClass.Symbol, CharOverloadPattern.Apply),
         Row.Handle("prefer-generic", CheckClass.Symbol, PreferGenericPattern.Apply),

@@ -1324,6 +1324,11 @@
     "good": "using System;\nusing System.IO;\n\nnamespace Sample\n{\n    public static class Program\n    {\n        public static void Main()\n        {\n            var name = Console.ReadLine() ?? string.Empty;\n            var path = Path.GetFullPath(Path.Combine(\"/data\", name));\n            if (!path.StartsWith(\"/data/\", StringComparison.Ordinal))\n            {\n                throw new UnauthorizedAccessException();\n            }\n\n            Console.WriteLine(File.ReadAllText(path));\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-any": {
+    "bad": "using System.Collections.Generic;\nusing System.Linq;\n\nclass Orders\n{\n    public bool HasOpen(IEnumerable<string> states) => states.Count(state => state == \"open\") > 0;\n}\n",
+    "good": "using System.Collections.Generic;\nusing System.Linq;\n\nclass Orders\n{\n    public bool HasOpen(IEnumerable<string> states) => states.Any(state => state == \"open\");\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-assembly-load": {
     "bad": "class C\n{\n    void M()\n    {\n        System.Reflection.Assembly.LoadFrom(\"path\");\n    }\n}\n",
     "good": "class Loader\n{\n    public void LoadFrom(string path) { }\n}\n\nclass C\n{\n    void M()\n    {\n        new Loader().LoadFrom(\"path\");\n    }\n}\n",
