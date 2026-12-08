@@ -353,7 +353,7 @@ public class CSharpCompilationsTests
             var repoPath = Path.Combine(dir.FullName, "Repo.cs");
             var file = new SourceFile("Repo.cs", "using System.IO;\n\nclass C { }\n");
             var trees = new Dictionary<string, SyntaxTree> { [repoPath] = CSharpTrees.Parse(file) };
-            var checks = new List<CatalogCheck> { Catalog.Checks.First(check => check.Id == "unused-using") };
+            var checks = new List<CatalogCheck> { CheckCatalog.Checks.First(check => check.Id == "unused-using") };
 
             var findings = CatalogRun.Execute([new SourceScan.LoadedSource(repoPath, file)], csproj, trees, checks);
 
@@ -377,7 +377,7 @@ public class CSharpCompilationsTests
             var file = new SourceFile("Repo.cs", UsesGeneratedRegex);
             var trees = new Dictionary<string, SyntaxTree> { [repoPath] = CSharpTrees.Parse(file) };
 
-            var findings = CatalogRun.Execute([new SourceScan.LoadedSource(repoPath, file)], csproj, trees, Catalog.Checks);
+            var findings = CatalogRun.Execute([new SourceScan.LoadedSource(repoPath, file)], csproj, trees, CheckCatalog.Checks);
 
             Assert.NotEmpty(findings);
             Assert.All(findings, finding => Assert.Equal("Repo.cs", finding.File));

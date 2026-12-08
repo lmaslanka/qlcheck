@@ -14,7 +14,7 @@ public static class QlcheckApp
 
     public static ExitCode Run(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr)
     {
-        var options = Cli.Cli.TryParse(args, stderr);
+        var options = Cli.CommandLine.TryParse(args, stderr);
         if (options is null)
         {
             return ExitCode.Error;
@@ -74,7 +74,7 @@ public static class QlcheckApp
 
         var output = stdout;
         run = run with { Architecture = Applied(checks, architecture) };
-        Report.Report.Write(options, reported, checks, run, disabled.Disabled.ToList(), timer.Elapsed, output);
+        Report.ReportWriter.Write(options, reported, checks, run, disabled.Disabled.ToList(), timer.Elapsed, output);
         return run.Findings.Count == 0 ? ExitCode.Clean : ExitCode.Findings;
     }
 

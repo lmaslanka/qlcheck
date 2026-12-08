@@ -1,4 +1,4 @@
-using CliModule = Qlcheck.Cli.Cli;
+using CliModule = Qlcheck.Cli.CommandLine;
 
 namespace Qlcheck.Tests;
 

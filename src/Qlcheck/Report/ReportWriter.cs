@@ -7,7 +7,7 @@ using Qlcheck.Scan;
 
 namespace Qlcheck.Report;
 
-internal static class Report
+internal static class ReportWriter
 {
     private const int MinInnerWidth = 46;
 
@@ -44,7 +44,7 @@ internal static class Report
     };
 
     public static void Write(
-        Qlcheck.Cli.Cli.Options options,
+        Qlcheck.Cli.CommandLine.Options options,
         IReadOnlyList<SourceScan.LoadedSource> loaded,
         IReadOnlyList<ICheck> checks,
         RunResult run,

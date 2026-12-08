@@ -1,6 +1,6 @@
 namespace Qlcheck.Cli;
 
-internal static class Cli
+internal static class CommandLine
 {
     private const string Usage = "Usage: qlcheck [--human] [--stats] [--check <id>] [--coverage] [--uncommitted] <path>...";
 

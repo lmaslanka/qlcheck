@@ -69,7 +69,7 @@ public sealed class NullablePatternTests : IDisposable
     {
         var finding = Assert.Single(Run(PassesNullable));
 
-        Assert.StartsWith(Catalog.Messages[Argument], finding.Message, StringComparison.Ordinal);
+        Assert.StartsWith(CheckCatalog.Messages[Argument], finding.Message, StringComparison.Ordinal);
         Assert.Matches(@" \(CS8604: Possible null reference argument for parameter 't' in .*\.\)$", finding.Message);
     }
 
@@ -142,7 +142,7 @@ public sealed class NullablePatternTests : IDisposable
         var fullPath = Path.Combine(_dir.FullName, "Repo.cs");
         var file = new SourceFile("Repo.cs", source);
         var trees = new Dictionary<string, SyntaxTree> { [fullPath] = CSharpTrees.Parse(file) };
-        var checks = Catalog.Checks.Where(check => Ids.Contains(check.Id)).ToList();
+        var checks = CheckCatalog.Checks.Where(check => Ids.Contains(check.Id)).ToList();
         return CatalogRun.Execute([new SourceScan.LoadedSource(fullPath, file)], csproj, trees, checks);
     }
 }

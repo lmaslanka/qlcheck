@@ -7,6 +7,12 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (c
 - **Step 1, `no-anonymous-unsubscribe`:** `AnonymousUnsubscribePattern` (Syntax) reads `SubtractAssignmentExpression`
   nodes; the right side through `Shapes.Unwrapped` is an `AnonymousFunctionExpressionSyntax` (lambdas and anonymous
   methods) or a one-argument object creation of one. Self-scan 0.
+- **Step 2, `type-name-not-namespace`:** `TypeNameNamespacePattern` (Symbol) indexes the source namespaces of
+  `compilation.Assembly.GlobalNamespace` by simple name once per compilation (`ConditionalWeakTable`), and reports a
+  top-level `Arity: 0` type on its first declaration's identifier. `MatchFixtures.Context` gains `otherFiles` for the
+  second-file cases. The self-scan found the 3 expected; renamed per D8 (`Cli` → `CommandLine`, `Catalog` →
+  `CheckCatalog`, `Report` → `ReportWriter`, files moved with them, `ReportTests`' alias dropped, the layering rule's
+  text names `CommandLine.cs`). Self-scan 0.
 
 ## Goal
 

@@ -128,7 +128,7 @@ public sealed class LanguageVersionRunTests : IDisposable
     {
         var fullPath = Path.Combine(_dir.FullName, "Repo.cs");
         var loaded = new SourceScan.LoadedSource(fullPath, new SourceFile("Repo.cs", source));
-        var checks = Catalog.Checks.Where(check => check.Id == id).ToList();
+        var checks = CheckCatalog.Checks.Where(check => check.Id == id).ToList();
         return new CSharpLanguage().Execute([loaded], checks, RunInputs.None).Findings;
     }
 }

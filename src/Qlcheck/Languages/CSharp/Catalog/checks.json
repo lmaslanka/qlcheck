@@ -1448,6 +1448,10 @@
     "message": "`ToString()` method should not return null."
   },
   {
+    "id": "type-name-not-namespace",
+    "message": "This type has the same name as a namespace of this project, so code in that namespace's parent that writes the name gets the namespace, not the type, and must qualify it (`Report.Report.Write`) or fails with CS0118. Rename the type."
+  },
+  {
     "id": "type-name-suffix",
     "message": "Attribute, EventArgs, and Exception type names should end with the type being extended."
   },

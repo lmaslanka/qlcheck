@@ -21,7 +21,7 @@ public class CatalogRunTests
             var trees = new Dictionary<string, SyntaxTree> { [repoPath] = tree };
             var checks = new List<CatalogCheck>
             {
-                Catalog.Checks.First(check => check.Id == "no-public-field"),
+                CheckCatalog.Checks.First(check => check.Id == "no-public-field"),
             };
 
             var findings = CatalogRun.Execute([loaded], csproj, trees, checks);

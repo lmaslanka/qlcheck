@@ -1,10 +1,10 @@
-using ReportWriter = Qlcheck.Report.Report;
+using Qlcheck.Report;
 
 namespace Qlcheck.Tests;
 
 public class ReportTests
 {
-    private static Qlcheck.Cli.Cli.Options Options(bool human = false, bool stats = false) =>
+    private static Qlcheck.Cli.CommandLine.Options Options(bool human = false, bool stats = false) =>
         new(human, stats, false, [], [], []);
 
     [Fact]

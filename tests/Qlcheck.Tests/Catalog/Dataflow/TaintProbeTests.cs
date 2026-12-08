@@ -71,7 +71,7 @@ public class TaintProbeTests
     {
         var (file, tree, compilation) = Compile(name, probe);
         var selected = probe.Checks.ToHashSet(StringComparer.Ordinal);
-        var messages = probe.Checks.ToDictionary(id => id, id => Catalog.Messages[id], StringComparer.Ordinal);
+        var messages = probe.Checks.ToDictionary(id => id, id => CheckCatalog.Messages[id], StringComparer.Ordinal);
         return CatalogWalker.Walk(file, tree, compilation.GetSemanticModel(tree), selected, messages)
             .Select(finding => finding.Check)
             .Distinct()

@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
-internal static class Catalog
+internal static class CheckCatalog
 {
     private const string ResourceName = "Qlcheck.Languages.CSharp.Catalog.checks.json";
 
@@ -36,7 +36,7 @@ internal static class Catalog
 
     private static Stream Open()
     {
-        var stream = typeof(Catalog).Assembly.GetManifestResourceStream(ResourceName);
+        var stream = typeof(CheckCatalog).Assembly.GetManifestResourceStream(ResourceName);
         if (stream is null)
         {
             throw new InvalidOperationException(MissingResource);

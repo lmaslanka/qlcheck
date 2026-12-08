@@ -46,7 +46,7 @@ public class CheckRunTests
         var dir = Directory.CreateTempSubdirectory("qlcheck_checkrun_");
         try
         {
-            var magicLiteral = Catalog.Checks.Single(c => c.Id == "magic-literal");
+            var magicLiteral = CheckCatalog.Checks.Single(c => c.Id == "magic-literal");
             var csharpFullPath = Path.Combine(dir.FullName, CSharpPath);
             var findings = CheckRun.Execute(
                 [

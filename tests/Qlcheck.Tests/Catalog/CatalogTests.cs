@@ -9,9 +9,9 @@ namespace Qlcheck.Tests;
 
 public class CatalogTests
 {
-    private const int CatalogCount = 390;
+    private const int CatalogCount = 391;
 
-    private const int EnabledCatalogCount = 388;
+    private const int EnabledCatalogCount = 389;
 
     private const int HouseEnabledCount = 0;
 
@@ -98,7 +98,7 @@ public class CatalogTests
     public void Discovery_contains_catalog_ids_and_not_source_keys()
     {
         var ids = CheckDiscovery.All().Select(check => check.Id).ToList();
-        foreach (var check in Catalog.Checks)
+        foreach (var check in CheckCatalog.Checks)
         {
             Assert.Contains(check.Id, ids);
         }
@@ -127,7 +127,7 @@ public class CatalogTests
     [Fact]
     public void Every_catalog_row_is_implemented()
     {
-        Assert.Empty(Catalog.Checks.Where(check => !CatalogWalker.IsImplemented(check.Id)).Select(check => check.Id));
+        Assert.Empty(CheckCatalog.Checks.Where(check => !CatalogWalker.IsImplemented(check.Id)).Select(check => check.Id));
     }
 
     [Fact]
@@ -549,7 +549,7 @@ public class CatalogTests
         var tree = CSharpTrees.Parse(file);
         var compilation = CSharpCompilations.Create(FixtureAssembly, [tree]);
         var selected = new HashSet<string>(StringComparer.Ordinal) { id };
-        var messages = new Dictionary<string, string>(StringComparer.Ordinal) { [id] = Catalog.Messages[id] };
+        var messages = new Dictionary<string, string>(StringComparer.Ordinal) { [id] = CheckCatalog.Messages[id] };
 
         if (CatalogWalker.TryClass(id, out var sourceSet) && sourceSet == CheckClass.SourceSet)
         {

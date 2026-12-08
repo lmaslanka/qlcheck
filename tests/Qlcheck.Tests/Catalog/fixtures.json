@@ -1794,6 +1794,11 @@
     "good": "namespace Sample\n{\n    class Tag\n    {\n        public string? Name { get; init; }\n\n        public override string ToString()\n        {\n            if (Name is null)\n            {\n                return string.Empty;\n            }\n\n            return Name;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "type-name-not-namespace": {
+    "bad": "namespace Shop.Report\n{\n    public static class Report\n    {\n        public static string Title => \"Sales\";\n    }\n}\n",
+    "good": "namespace Shop.Report\n{\n    public static class ReportWriter\n    {\n        public static string Title => \"Sales\";\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "type-name-suffix": {
     "bad": "namespace Sample\n{\n    class Problem : Exception\n    {\n    }\n}\n",
     "good": "namespace Sample\n{\n    class ProblemException : Exception\n    {\n    }\n}\n",

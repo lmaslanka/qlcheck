@@ -5,7 +5,7 @@ namespace Qlcheck.Tests;
 
 public class CoverageReportTests
 {
-    private static ICheck Coverage => Catalog.Checks.Single(c => c.Id == CoverageCheck.CheckId);
+    private static ICheck Coverage => CheckCatalog.Checks.Single(c => c.Id == CoverageCheck.CheckId);
 
     private const string DisplayPath = "src/Foo.cs";
 
@@ -31,8 +31,8 @@ public class CoverageReportTests
         var coverage = new CoverageFile(DisplayPath, false, [new CoverageMethod(MethodName, [ReturnLine])]);
         using var stdout = new StringWriter();
 
-        Qlcheck.Report.Report.Write(
-            new Qlcheck.Cli.Cli.Options(false, false, false, [], [], [DisplayPath]),
+        Qlcheck.Report.ReportWriter.Write(
+            new Qlcheck.Cli.CommandLine.Options(false, false, false, [], [], [DisplayPath]),
             [loaded],
             [Coverage],
             new RunResult([finding], [coverage]),
@@ -54,8 +54,8 @@ public class CoverageReportTests
         var coverage = new CoverageFile(DisplayPath, false, []);
         using var stdout = new StringWriter();
 
-        Qlcheck.Report.Report.Write(
-            new Qlcheck.Cli.Cli.Options(false, false, false, [], [], [DisplayPath]),
+        Qlcheck.Report.ReportWriter.Write(
+            new Qlcheck.Cli.CommandLine.Options(false, false, false, [], [], [DisplayPath]),
             [loaded],
             [Coverage],
             new RunResult([], [coverage]),
@@ -75,8 +75,8 @@ public class CoverageReportTests
         var finding = Finding.At(CoverageCheck.CheckId, DisplayPath, ReturnLine, 1, CoverageCheck.UncoveredMessage);
         using var stdout = new StringWriter();
 
-        Qlcheck.Report.Report.Write(
-            new Qlcheck.Cli.Cli.Options(true, false, false, [], [], [DisplayPath]),
+        Qlcheck.Report.ReportWriter.Write(
+            new Qlcheck.Cli.CommandLine.Options(true, false, false, [], [], [DisplayPath]),
             [],
             [Coverage],
             new RunResult([finding], [new CoverageFile(DisplayPath, true, [])]),

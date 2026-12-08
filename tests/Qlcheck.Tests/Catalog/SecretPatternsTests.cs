@@ -241,7 +241,7 @@ public class SecretPatternsTests
         var file = new SourceFile(path, source);
         var tree = CSharpTrees.Parse(file);
         var model = CSharpCompilations.Create(AssemblyName, [tree]).GetSemanticModel(tree);
-        var messages = Ids.ToDictionary(id => id, id => Catalog.Messages[id], StringComparer.Ordinal);
+        var messages = Ids.ToDictionary(id => id, id => CheckCatalog.Messages[id], StringComparer.Ordinal);
         var ctx = WalkContext.Create(file, tree, model, messages);
         SecretPatterns.Credential(ctx, Credential);
         SecretPatterns.DatabasePassword(ctx, Database);

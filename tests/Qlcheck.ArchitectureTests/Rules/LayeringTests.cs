@@ -16,7 +16,7 @@ public sealed class LayeringTests
     private static readonly Rule L1 = new(
         "L1",
         "Cli depends on nothing else in qlcheck",
-        "Cli.cs only parses arguments into Options. Move any decision that needs Run/Report/Languages/Scan/Checks out of Cli and into QlcheckApp, the composition root.");
+        "CommandLine.cs only parses arguments into Options. Move any decision that needs Run/Report/Languages/Scan/Checks out of Cli and into QlcheckApp, the composition root.");
 
     private static readonly Rule L2 = new(
         "L2",

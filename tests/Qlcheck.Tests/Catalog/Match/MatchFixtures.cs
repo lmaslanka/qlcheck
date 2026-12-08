@@ -29,11 +29,13 @@ internal static class MatchFixtures
         string path = "Repo.cs",
         IReadOnlyList<string>? targetFrameworks = null,
         IReadOnlyDictionary<string, string>? properties = null,
-        IReadOnlyList<string>? alsoSelected = null)
+        IReadOnlyList<string>? alsoSelected = null,
+        IReadOnlyList<string>? otherFiles = null)
     {
         var file = new SourceFile(path, source);
         var tree = CSharpTrees.Parse(file);
-        var compilation = CSharpCompilations.Create("fixture", [tree]);
+        var others = (otherFiles ?? []).Select((other, i) => CSharpTrees.Parse(new SourceFile($"Other{i}.cs", other)));
+        var compilation = CSharpCompilations.Create("fixture", [tree, .. others]);
         var model = compilation.GetSemanticModel(tree);
         var messages = new Dictionary<string, string>(StringComparer.Ordinal) { [id] = Message };
         foreach (var other in alsoSelected ?? [])
