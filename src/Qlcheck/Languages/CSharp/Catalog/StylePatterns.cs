@@ -652,7 +652,7 @@ internal static class StylePatterns
 
     private static bool StaticWithoutInitializer(SyntaxNode node)
     {
-        if (!Shapes.HasModifier(node, SyntaxKind.StaticKeyword) || node is not FieldDeclarationSyntax member)
+        if (!Shapes.HasModifier(node, SyntaxKind.StaticKeyword) || node is not FieldDeclarationSyntax member || ThreadStaticPatterns.IsThreadStatic(member))
         {
             return false;
         }

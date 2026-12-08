@@ -999,6 +999,11 @@
     "good": "class Holder\n{\n    Holder()\n    {\n        return;\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-thread-static-initializer": {
+    "bad": "using System;\nusing System.Text;\n\nclass Holder\n{\n    [ThreadStatic]\n    private static StringBuilder buffer = new StringBuilder();\n\n    public static StringBuilder Buffer() => buffer;\n}\n",
+    "good": "using System;\nusing System.Text;\n\nclass Holder\n{\n    [ThreadStatic]\n    private static StringBuilder? buffer;\n\n    public static StringBuilder Buffer() => buffer ??= new StringBuilder();\n}\n",
+    "path": "Repo.cs"
+  },
   "no-thread-suspend": {
     "bad": "class C\n{\n    void M()\n    {\n        System.Threading.Thread.CurrentThread.Suspend();\n    }\n}\n",
     "good": "class Worker\n{\n    public void Suspend() { }\n}\n\nclass C\n{\n    void M()\n    {\n        new Worker().Suspend();\n    }\n}\n",

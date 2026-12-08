@@ -162,6 +162,14 @@ public class StylePatternsTests
     }
 
     [Fact]
+    public void StaticNoInline_ignores_a_thread_static_field()
+    {
+        var ctx = MatchFixtures.Context("class C { [System.ThreadStatic] static int x; static int y; }");
+        StylePatterns.StaticNoInline(ctx, MatchFixtures.Id);
+        Assert.Single(ctx.Findings);
+    }
+
+    [Fact]
     public void RedundantReturn_reports_trailing_bare_return()
     {
         var ctx = MatchFixtures.Context("class C { void M() { System.Console.WriteLine(); return; } }");

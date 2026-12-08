@@ -7,6 +7,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
 - **Step 1, `thread-static-on-static`:** `ThreadStaticPatterns.OnInstance` (Syntax) reports the `ThreadStatic`
   attribute on a field with neither `static` nor `const`; generated files skipped. New `Shapes.AttributeNamed` (the
   declaration's attribute by `Names.Attribute`), which `HasAttribute` now uses. Self-scan 0.
+- **Step 2, `no-thread-static-initializer`:** `ThreadStaticPatterns.Initializer` (Syntax) reports each `= value` of
+  a static `[ThreadStatic]` field (a second declarator's too); an instance field is row 1's. D14:
+  `StaticWithoutInitializer` skips `[ThreadStatic]` fields (`ThreadStaticPatterns.IsThreadStatic`), pinned in
+  `StylePatternsTests`. Self-scan 0.
 
 ## Goal
 

@@ -112,6 +112,7 @@ internal static class SyntaxEngine
         Row.Test("no-sleep-in-test", CheckClass.Syntax, TestPatterns.TestSleep),
         Row.Handle("no-tabs", CheckClass.Syntax, Patterns.Tabs),
         Row.Handle("no-this-from-constructor", CheckClass.Syntax, QuietPatterns.ThisEscapes),
+        Row.Handle("no-thread-static-initializer", CheckClass.Syntax, ThreadStaticPatterns.Initializer),
         Row.Handle("no-throw-in-finally", CheckClass.Syntax, QuietPatterns.ThrowFinally),
         Row.Handle("no-throw-in-getter", CheckClass.Syntax, QuietPatterns.ThrowGetter),
         Row.Trivia("no-todo", CheckClass.Syntax, "TODO"),

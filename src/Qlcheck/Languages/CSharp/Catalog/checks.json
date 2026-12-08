@@ -812,6 +812,10 @@
     "message": "`this` should not be exposed from constructors."
   },
   {
+    "id": "no-thread-static-initializer",
+    "message": "Do not initialize a `[ThreadStatic]` field inline: the initializer runs once, on the first thread only, and every other thread sees the default value. Initialize it where it is read (`counter ??= ...`), or use `ThreadLocal<T>` with a value factory."
+  },
+  {
     "id": "no-thread-suspend",
     "message": "`Thread.Resume` and `Thread.Suspend` should not be used."
   },
