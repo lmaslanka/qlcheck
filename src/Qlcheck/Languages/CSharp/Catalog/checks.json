@@ -944,6 +944,10 @@
     "message": "Variables should not be self-assigned."
   },
   {
+    "id": "no-shadow",
+    "message": "This variable has the same name as a field or property of the type, so inside its scope the name means the variable, and a later edit can easily use one for the other. Rename the variable."
+  },
+  {
     "id": "no-sleep-in-test",
     "message": "`Thread.Sleep` should not be used in tests."
   },

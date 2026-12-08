@@ -1164,6 +1164,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            value = other;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-shadow": {
+    "bad": "class Counter\n{\n    private int total;\n\n    public int Add(int[] values)\n    {\n        var total = 0;\n        foreach (var value in values)\n        {\n            total += value;\n        }\n\n        return total + this.total;\n    }\n}\n",
+    "good": "class Counter\n{\n    private int total;\n\n    public int Add(int[] values)\n    {\n        var sum = 0;\n        foreach (var value in values)\n        {\n            sum += value;\n        }\n\n        return sum + total;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "no-sleep-in-test": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            Sleep();\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            return;\n        }\n    }\n}\n",

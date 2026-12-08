@@ -44,6 +44,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   declarations: the first `IsOptional` parameter gives the required count, and `ContainingType.GetMembers(name)` (all
   parts, no bases) must hold another member of the same `MethodKind` and `Arity` whose parameters match the required
   ones in type and ref kind. Self-scan 0.
+- **Step 11, `no-shadow`:** `ShadowPattern` (Symbol) over declarators of locals (`for`/`using` too), `foreach`,
+  `catch`, single-variable designations and the parameters of lambdas, anonymous methods and local functions. Members
+  are looked up by exact name up the base chain (non-private in bases, not implicitly declared); instance members are
+  skipped when any enclosing symbol up to the type is static (D13). Self-scan 0.
 
 ## Goal
 
