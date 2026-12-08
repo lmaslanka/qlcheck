@@ -124,6 +124,7 @@ internal static class SymbolEngine
         Row.Handle("string-culture", CheckClass.Symbol, SymbolPatterns.StringCulture),
         Row.Handle("sum-overflow-check", CheckClass.Symbol, SymbolPatterns.SumOverflowCheck),
         Row.Handle("task-not-null", CheckClass.Symbol, Patterns.TaskReturnsNull),
+        Row.Handle("timezone-id-direct", CheckClass.Symbol, TimeZoneConverterPattern.Apply),
         Row.Handle("typed-equals-interface", CheckClass.Symbol, EqualityPatterns.TypedEqualsInterface),
         Row.Handle("unique-log-placeholder", CheckClass.Symbol, LogPatterns.UniqueLogPlaceholder),
         Row.Handle("unpredictable-random", CheckClass.Symbol, SymbolPatterns.UnpredictableRandom),

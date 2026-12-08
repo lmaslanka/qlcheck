@@ -17,6 +17,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (p
   `Unspecified`, D19; `offset` `TimeSpan.Zero`). Replacement `DateTime.UnixEpoch`/`DateTimeOffset.UnixEpoch`; gated on
   `TargetFrameworks.NetCore21`. `LanguageVersionRunTests` shows a csproj's `net48` reaching the row end to end.
   Self-scan 0.
+- **Step 3, `timezone-id-direct`:** `TimeZoneConverterPattern` (Symbol) reports calls of the six `TZConvert`
+  members with a BCL equivalent, by symbol, gated on `TargetFrameworks.Net6` and skipped when the project sets
+  `InvariantGlobalization` (D17). Addition to step 1: `WalkContext` now carries `ProjectFacts` (target frameworks and
+  build properties, `IsTrue`), built by `CatalogRun` from `ProjectSettings`; `ctx.TargetFrameworks` forwards to it.
+  Self-scan 0.
 
 ## Goal
 

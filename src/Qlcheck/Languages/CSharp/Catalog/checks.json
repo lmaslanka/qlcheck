@@ -1324,6 +1324,10 @@
     "message": "Exceptions should not be created without being thrown."
   },
   {
+    "id": "timezone-id-direct",
+    "message": "`TimeZoneConverter` is not needed on .NET 6+: `TimeZoneInfo.FindSystemTimeZoneById` accepts IANA and Windows ids, and `TryConvertIanaIdToWindowsId`/`TryConvertWindowsIdToIanaId` convert them. Keep it only if the app runs without ICU (globalization-invariant mode, or an older Windows)."
+  },
+  {
     "id": "too-many-logs",
     "message": "This block logs too often."
   },

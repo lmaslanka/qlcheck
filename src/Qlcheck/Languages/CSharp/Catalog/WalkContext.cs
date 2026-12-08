@@ -21,7 +21,7 @@ internal sealed class WalkContext
         SemanticModel model,
         IReadOnlyDictionary<string, string> messages,
         ILookup<SyntaxKind, SyntaxNode> byKind,
-        IReadOnlyList<string> targetFrameworks)
+        ProjectFacts project)
     {
         Path = path;
         Text = text;
@@ -30,7 +30,7 @@ internal sealed class WalkContext
         _messages = messages;
         _byKind = byKind;
         IsTestFile = TestPaths.IsTest(path);
-        TargetFrameworks = targetFrameworks;
+        Project = project;
         _dataflow = new Lazy<DataflowCache>(() => new DataflowCache(tree, model));
     }
 
@@ -44,8 +44,10 @@ internal sealed class WalkContext
 
     public bool IsTestFile { get; }
 
-    // The project's target frameworks (`<TargetFramework(s)>`); empty for a loose file (plan 24a).
-    public IReadOnlyList<string> TargetFrameworks { get; }
+    // The file's project: target frameworks and build properties; empty for a loose file (plan 24a).
+    public ProjectFacts Project { get; }
+
+    public IReadOnlyList<string> TargetFrameworks => Project.TargetFrameworks;
 
     public List<Finding> Findings { get; } = [];
 
@@ -57,10 +59,10 @@ internal sealed class WalkContext
         SyntaxTree tree,
         SemanticModel model,
         IReadOnlyDictionary<string, string> messages,
-        IReadOnlyList<string>? targetFrameworks = null)
+        ProjectFacts? project = null)
     {
         var byKind = tree.GetRoot().DescendantNodes().ToLookup(node => node.Kind());
-        return new WalkContext(file.Path, file.Text, tree, model, messages, byKind, targetFrameworks ?? []);
+        return new WalkContext(file.Path, file.Text, tree, model, messages, byKind, project ?? ProjectFacts.None);
     }
 
     public IEnumerable<SyntaxNode> Nodes(SyntaxKind kind) => _byKind[kind];

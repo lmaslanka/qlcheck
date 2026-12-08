@@ -1639,6 +1639,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            throw new InvalidOperationException(\"x\");\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "timezone-id-direct": {
+    "bad": "namespace TimeZoneConverter\n{\n    public static class TZConvert\n    {\n        public static System.TimeZoneInfo GetTimeZoneInfo(string windowsOrIanaTimeZoneId) => System.TimeZoneInfo.Utc;\n    }\n}\n\nnamespace Sample\n{\n    using System;\n    using TimeZoneConverter;\n\n    class Schedule\n    {\n        public TimeZoneInfo Zone(string id) => TZConvert.GetTimeZoneInfo(id);\n    }\n}\n",
+    "good": "namespace TimeZoneConverter\n{\n    public static class TZConvert\n    {\n        public static System.TimeZoneInfo GetTimeZoneInfo(string windowsOrIanaTimeZoneId) => System.TimeZoneInfo.Utc;\n    }\n}\n\nnamespace Sample\n{\n    using System;\n\n    class Schedule\n    {\n        public TimeZoneInfo Zone(string id) => TimeZoneInfo.FindSystemTimeZoneById(id);\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "too-many-logs": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            Log.Information(\"a\");\n            Log.Information(\"a\");\n            Log.Information(\"a\");\n            Log.Information(\"a\");\n            Log.Information(\"a\");\n            Log.Information(\"a\");\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            Log.Information(\"a\");\n        }\n    }\n}\n",

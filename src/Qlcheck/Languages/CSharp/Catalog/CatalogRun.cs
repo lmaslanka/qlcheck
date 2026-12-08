@@ -22,12 +22,13 @@ internal static class CatalogRun
         var compilation = Compile(sources, csproj, trees, settings);
         var selected = checks.Select(check => check.Id).ToHashSet(StringComparer.Ordinal);
         var messages = checks.ToDictionary(check => check.Id, check => check.Message, StringComparer.Ordinal);
+        var project = ProjectFacts.Of(settings);
         var findings = new List<Finding>();
         foreach (var source in sources)
         {
             var tree = trees[source.FullPath];
             var model = compilation.GetSemanticModel(tree);
-            findings.AddRange(CatalogWalker.Walk(source.File, tree, model, selected, messages, settings?.TargetFrameworks));
+            findings.AddRange(CatalogWalker.Walk(source.File, tree, model, selected, messages, project));
             if (collectDependencies is not null && architecture?.For(source.FullPath) is { } governing)
             {
                 collectDependencies(DependencyExtractor.Extract(model, source.File.Path).Select(dependency => new GovernedDependency(governing, dependency)));
