@@ -38,6 +38,7 @@ internal static class SyntaxEngine
         Row.Handle("field-private", CheckClass.Syntax, Patterns.FieldPrivate),
         Row.Handle("field-readonly", CheckClass.Syntax, StylePatterns.AssignedNotReadonly),
         Row.Handle("finalizer-no-throw", CheckClass.Syntax, Patterns.FinalizerThrow),
+        Row.Handle("flags-initialized", CheckClass.Syntax, FlagsPatterns.Initialized),
         Row.Handle("float-equality", CheckClass.Syntax, EqualityPatterns.FloatEquality),
         Row.Handle("format-provider-on-parse", CheckClass.Syntax, FormatProviderPatterns.ParseProvider),
         Row.Handle("format-string-valid", CheckClass.Syntax, FormatStringPattern.Apply),

@@ -1,10 +1,12 @@
 # Plan 23: keywords and enums: a shadowed `field`, `[Flags]` enums, `this is Derived`
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 22 (previous plan in the revival chain)
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (previous plan in the revival chain)
 
 ## Progress
 
-Not started.
+- **Step 1, `FlagsEnums` and `flags-initialized`:** `Queries/FlagsEnums.cs` (`IsFlags` by symbol, `Bits` masked to
+  the underlying size, `Defined`). `FlagsPatterns.Initialized` (Syntax) reports each member without a value after
+  the first (D2) in an enum with a `Flags` attribute. Self-scan 0 after rewriting three test literals.
 
 ## Goal
 
