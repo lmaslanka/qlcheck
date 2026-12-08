@@ -54,10 +54,9 @@ Acceptance:
 - **Live async rows:**
   - `no-blocking-async` (`SymbolEngine.cs:48`, `SymbolPatterns.cs:402-403`): every `TaskAwaiter.GetResult()` call,
     so `GetAwaiter().GetResult()` stays there (resolved).
-  - `no-blocking-async-function` (`SymbolEngine.cs:49`, `SymbolPatterns.cs:409-410`): every `x.Wait()` whose receiver
-    derives from a type named `Task`, anywhere, through `ReportCallsOnReceiver` (`SymbolPatterns.cs:115-126`). Its
-    message says "in Azure Functions" (`checks.json:511-512`), but nothing restricts it. It overlaps
-    `prefer-awaitable` on `.Wait()` (D6).
+  - `no-blocking-async-function` (plan 34, step 4): `Wait`, `WaitAll`, `WaitAny` and `Task<T>.Result`, by symbol, only
+    inside an Azure Function class (`QuietPatterns.IsAzureFunctionMember`). It overlaps `prefer-awaitable` only
+    there (D6).
   - `redundant-task-wrap` (`SymbolEngine.cs:98`, plan 19): `await Task.FromResult(e)`, `await Task.CompletedTask` and
     their `ValueTask` forms (D4).
   - `async-not-void`, `async-name-suffix` (`SymbolEngine.cs:11-12`), `consume-valuetask` (`:21`, `ValueTask.AsTask()`),
@@ -209,11 +208,10 @@ Agreed with the recommendation (user, 2026-12-08):
   `nunit.framework`, `Microsoft.VisualStudio.TestPlatform.TestFramework`, `TUnit.Core`), and the file is not a test
   file; computed once per compilation. Alternatives: `OutputKind` only (a test project still looks like a library,
   plan 33 D4); or `GetEntryPoint` (null for every library-kind compilation, so useless here).
-- **D6. `.Wait()` and `no-blocking-async-function`.** That row already reports every `Task.Wait()`, so a `.Wait()` in
-  an async method gets two Findings. Recommended: accept it (both fixes are `await`), as plan 19 did for
-  `no-null-and-is`, and record `no-blocking-async-function`'s mismatch between message and scope as a follow-up.
-  Alternatives: `prefer-awaitable` reports only `.Result`; or narrow `no-blocking-async-function` to Azure Functions
-  here, which changes a live Check outside this theme.
+- **D6. `.Wait()`/`.Result` and `no-blocking-async-function`.** Since plan 34 that row reports blocking waits only in
+  Azure Function classes, so an async member of a Function class that blocks gets two Findings. Recommended: accept
+  it (both fixes are `await`), as plan 19 did for `no-null-and-is`. The follow-up this decision first recorded (the
+  row's message/scope mismatch) was plan 34's step 4. Alternative: `prefer-awaitable` skips Function classes.
 - **D7. `await foreach` and `await using`.** Recommended: not in this plan; they need `ConfigureAwait` on the
   enumerable or the disposable, a different fix. Alternative: report them too.
 - **D8. `.Result` on a task already awaited.** `await Task.WhenAll(a, b); var x = a.Result;` is a common, non-blocking

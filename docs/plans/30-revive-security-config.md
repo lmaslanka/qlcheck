@@ -51,8 +51,8 @@ Acceptance:
   `hardcoded-ip` and `no-cleartext-protocol` stay C#-only. Config-file analogues are a follow-up (D17).
 - **Live security Checks.** No live row reports any shape here. Neighbours: `jwt-strong-signature`
   (`SymbolEngine.cs:37`) is the judgment-call message precedent for `csrf-enabled`; the secret rows
-  (`SymbolEngine.cs:22,33,34,59`) look at credentials, not addresses; `restrict-cors` (`SymbolEngine.cs:101`) is
-  a name-only `Row.Invoke` on `AllowAnyOrigin`, of the same family but outside this theme.
+  (`SymbolEngine.cs:22,33,34,59`) look at credentials, not addresses; `restrict-cors` (`CorsPattern`, plan 34
+  step 6) resolves `CorsPolicyBuilder` by symbol, of the same family but outside this theme.
   `hardcoded-ip` and `no-cleartext-protocol` are free: the review dropped `no-hardcoded-uri` (#143) because these two
   cover its risky literals. Literal overlaps: `magic-literal` (`SyntaxEngine.cs:52`) also fires on an address or URL
   repeated in one file; `no-constant-return` (`SyntaxEngine.cs:67`) also fires on a named method that always returns

@@ -1,6 +1,6 @@
 # Plan 34: Live Check fixes
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 33 (chain order: 21 → 33 → 34 → 22); 03 (the taint sinks `sql-injection`
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 33 (chain order: 21 → 33 → 34 → 22); 03 (the taint sinks `sql-injection`
 gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope `reuse-client` already uses); 15
 (`WeakHashPattern`, the model for a symbol-based `robust-cipher`, and its D4: `robust-cipher` without MD5)
 
@@ -43,6 +43,9 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
   any-literal rule (`Patterns.PreferNameof`, `MatchesEnclosingParameter`) is gone. Keys, labels, a message argument,
   a dotted name and a name of no parameter are not reported. The fixture's bad case is now a constructor. New
   message. Self-scan 0.
+- **Step 8, self-scan and docs:** `./run .` gives 0 Findings. README counts 345 (Syntax 161, Symbol 117). Plan 24b's
+  D8 already read as planned (written so at the split). Plans 22 (ADR step), 28 (`argument-exception-name` reuses
+  `ParamNameArguments`), 29, 30, 31 (Current state, D6) and 32 describe the fixed rows.
 
 ## Goal
 

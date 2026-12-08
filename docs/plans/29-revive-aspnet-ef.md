@@ -71,7 +71,7 @@ Acceptance:
   - `check-model-state` (`Patterns.cs:440`) and `controller-single-responsibility`: class name ends in `Controller`.
   The theme file's "name ends in `Controller` or has `ApiController`" matcher would be a fourth.
 - **Related live rows:** `sql-injection` (`TaintEngine.cs:205-218`) has `FromSqlRaw` and `ExecuteSqlRaw*` as sinks
-  (with a name fallback when EF does not resolve, `.Unresolved(...)`); it has no `SqlQueryRaw` sink.
+  (with a name fallback when EF does not resolve, `.Unresolved(...)`), and `SqlQueryRaw` since plan 34 (step 1).
   `check-model-state`, `controller-base`, `produces-response-type` (`SymbolPatterns.cs:176`),
   `options-validate-on-start` (plan 18) and `redundant-task-wrap` (plan 19) look at ASP.NET Core code, but none reports
   these shapes. `string-concat` skips any concatenation that looks like SQL (`StringConcatPattern.cs:42`, `:73`), so

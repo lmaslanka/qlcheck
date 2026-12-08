@@ -188,8 +188,8 @@ project found for `--coverage`).
 
 | Class | Checks | What it looks at |
 |---|---|---|
-| Syntax | 162 | Style, naming, structure — pure syntax tree shape |
-| Symbol | 116 | Anything needing type/symbol info — accessibility, overloads, member shape |
+| Syntax | 161 | Style, naming, structure — pure syntax tree shape |
+| Symbol | 117 | Anything needing type/symbol info — accessibility, overloads, member shape |
 | Taint | 27 | Dataflow within each method, over its control-flow graph, from an untrusted source (request input, console input, and for some Checks a public method's parameter) to a sink resolved by symbol |
 | Metric | 13 | Size/complexity thresholds (method length, nesting, parameter count) |
 | Flow | 11 | Control flow from the compiler's analysis (unreachable branches, loops that never end, locks not released on every path) |

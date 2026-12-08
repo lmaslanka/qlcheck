@@ -61,11 +61,11 @@ Per Check:
 
 - **`accessor-expected-field`.** Nothing normalizes field names today (no `TrimStart('_')`/`m_` helper in the
   catalog). `Shapes.cs:133` recognizes a get-only accessor list. No live row compares a property with its field.
-- **`argument-exception-name`.** The live `prefer-nameof` (`SyntaxEngine.cs:136`, `Patterns.cs:306`) reports
-  **any** string literal equal to a parameter name, but only inside a `MethodDeclaration`
-  (`MatchesEnclosingParameter`, `Patterns.cs:606`): not in constructors, local functions, lambdas or setters. The two
-  rows are disjoint (a literal naming a parameter vs one naming none); the "use `nameof`" half in a constructor is
-  reported by neither, and widening `prefer-nameof` is outside this plan.
+- **`argument-exception-name`.** Since plan 34 (step 7) the live `prefer-nameof` (`PreferNameofPattern`, Symbol)
+  reads exactly this row's sites, `Queries/ParamNameArguments.Literals`, and reports a literal that names a
+  parameter in `ParamNameArguments.InScope` (every enclosing function, indexer, `value` accessor and primary
+  constructor). This row takes the complement on the same sites: a literal that names none. Reuse both helpers, so
+  the two rows split every site exactly.
 - **`argument-order`.** `assert-argument-order` (`SymbolEngine.cs:9`, `AssertPatterns.cs:39`) reports
   `Assert.AreEqual` with a literal second argument only; it never reports two identifiers, so no overlap.
 - **`auto-property`.** `UnreadPrivateFieldPattern.IsRead` (`UnreadPrivateFieldPattern.cs:44`) already walks every
@@ -136,12 +136,13 @@ Finding on `F` in the accessor; detail "Expected `G`." No replacement (D6).
 
 ### 2. `argument-exception-name` (Symbol)
 
-An argument bound to a parameter named `paramName` of a constructor or static method declared on
-`System.ArgumentException` or a type derived from it (D4): `new ArgumentNullException("x")`,
+`Queries/ParamNameArguments.Literals` (plan 34): an argument bound to a parameter named `paramName` of a
+constructor or static method declared on `System.ArgumentException` or a type derived from it (D4):
+`new ArgumentNullException("x")`,
 `new ArgumentException(message, "x")`, `ArgumentOutOfRangeException.ThrowIfNegative(n, "x")`. Candidate when the
-argument is a string literal whose text names no parameter in scope: the enclosing method, constructor, operator,
-indexer or accessor (`value` in a setter), every enclosing lambda and local function, and the type's primary
-constructor. A dotted or indexed name (`"options.Url"`, `"items[0]"`) counts when the part before the first `.` or
+argument is a string literal whose text names no parameter in `ParamNameArguments.InScope`: the enclosing method,
+constructor, operator, indexer or accessor (`value` in a setter), every enclosing lambda and local function, and the
+type's primary constructor. A dotted or indexed name (`"options.Url"`, `"items[0]"`) counts when the part before the first `.` or
 `[` is a parameter (D3). `nameof(...)` and non-literal arguments are not looked at (review #57: `nameof` misuse is not
 this row's). Finding on the literal. No replacement.
 

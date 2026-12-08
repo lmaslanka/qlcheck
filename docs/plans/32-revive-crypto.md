@@ -38,8 +38,9 @@ Acceptance:
   dropped by the review.
 - **Live crypto Checks and overlap:**
   - `no-weak-hash` (`WeakHashPattern.cs`, plan 15): MD5 and SHA-1 only. No overlap.
-  - `robust-cipher` (`StylePatterns.cs:203`, `CreatesWeakCipher` `:803`): `DES.Create()` and `RC2.Create()` by name.
-    A DES object in ECB mode gives both Findings, with different fixes; accepted.
+  - `robust-cipher` (`WeakCipherPattern`, plan 34 step 5): DES, TripleDES and RC2 by symbol, their provider types
+    and constant CryptoConfig names. A DES or 3DES object in ECB mode gives both Findings, with different fixes;
+    accepted. `Queries/CryptoFactories.cs` (plan 34) has the factory-and-creation walk this plan's rows may reuse.
   - `password-salt` (`PasswordSaltPattern.cs`, plan 15): a constant salt in a key derivation. Its look-through
     (`IsFixed` `:68`, `IsWrittenOrPassedOn` `:90`: one local or one static readonly field with a fixed initializer,
     not written or passed on elsewhere in the file) is exactly the classifier `unpredictable-iv` needs, and
