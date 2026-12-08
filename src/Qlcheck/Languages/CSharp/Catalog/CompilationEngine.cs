@@ -3,6 +3,18 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 
 internal static class CompilationEngine
 {
+    // The compiler diagnostics each compiler-backed row reports. The rows read their ids here, and no-inline-suppression
+    // names the rows a `#pragma warning disable` hides, so the two cannot fall out of step (plan 22).
+    public static IReadOnlyDictionary<string, string[]> CompilerIds { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["non-nullable-uninitialized"] = ["CS8618"],
+        ["null-dereference"] = ["CS8602", "CS8605", "CS8670"],
+        ["nullable-argument"] = ["CS8604"],
+        ["nullable-assignment"] = ["CS8600", "CS8601", "CS8625"],
+        ["nullable-return"] = ["CS8603"],
+        ["unused-using"] = [UnusedUsingPattern.UnusedUsingDiagnostic],
+    };
+
     public static CompilationRow[] Rows { get; } =
     [
         new CompilationRow
@@ -15,31 +27,31 @@ internal static class CompilationEngine
         {
             Id = "non-nullable-uninitialized",
             Class = CheckClass.Compilation,
-            Apply = ctx => NullablePattern.Apply(ctx, "non-nullable-uninitialized", "CS8618"),
+            Apply = ctx => NullablePattern.Apply(ctx, "non-nullable-uninitialized", CompilerIds["non-nullable-uninitialized"]),
         },
         new CompilationRow
         {
             Id = "null-dereference",
             Class = CheckClass.Compilation,
-            Apply = ctx => NullablePattern.Apply(ctx, "null-dereference", "CS8602", "CS8605", "CS8670"),
+            Apply = ctx => NullablePattern.Apply(ctx, "null-dereference", CompilerIds["null-dereference"]),
         },
         new CompilationRow
         {
             Id = "nullable-argument",
             Class = CheckClass.Compilation,
-            Apply = ctx => NullablePattern.Apply(ctx, "nullable-argument", "CS8604"),
+            Apply = ctx => NullablePattern.Apply(ctx, "nullable-argument", CompilerIds["nullable-argument"]),
         },
         new CompilationRow
         {
             Id = "nullable-assignment",
             Class = CheckClass.Compilation,
-            Apply = ctx => NullablePattern.Apply(ctx, "nullable-assignment", "CS8600", "CS8601", "CS8625"),
+            Apply = ctx => NullablePattern.Apply(ctx, "nullable-assignment", CompilerIds["nullable-assignment"]),
         },
         new CompilationRow
         {
             Id = "nullable-return",
             Class = CheckClass.Compilation,
-            Apply = ctx => NullablePattern.Apply(ctx, "nullable-return", "CS8603"),
+            Apply = ctx => NullablePattern.Apply(ctx, "nullable-return", CompilerIds["nullable-return"]),
         },
         new CompilationRow
         {

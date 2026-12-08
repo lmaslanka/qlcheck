@@ -696,6 +696,10 @@
     "message": "Loops and recursions should not be infinite."
   },
   {
+    "id": "no-inline-suppression",
+    "message": "Do not silence a warning in source: fix the code it points at. If the user decides the warning does not apply here, keep the suppression only with their agreement and a dated `// qlcheck-ignore: no-inline-suppression checked-on:<YYYY-MM-DD>` comment above it (ADR 0008), so it is reviewed again in a year."
+  },
+  {
     "id": "no-interface-cast",
     "message": "`interface` instances should not be cast to concrete types."
   },

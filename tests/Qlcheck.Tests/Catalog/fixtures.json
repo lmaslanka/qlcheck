@@ -854,6 +854,11 @@
     "good": "using System;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        public void Poll(Func<bool> done)\n        {\n            for (;;)\n            {\n                if (done())\n                {\n                    return;\n                }\n\n                Console.WriteLine(\"tick\");\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-inline-suppression": {
+    "bad": "#nullable enable\n\nclass Holder\n{\n#pragma warning disable CS8602\n    public int Length(string? text) => text.Length;\n#pragma warning restore CS8602\n}\n",
+    "good": "#nullable enable\n\nclass Holder\n{\n    public int Length(string? text) => text?.Length ?? 0;\n}\n",
+    "path": "Repo.cs"
+  },
   "no-interface-cast": {
     "bad": "interface IFoo { }\nclass Foo : IFoo { }\nclass C\n{\n    void M(IFoo f)\n    {\n        var t = f.GetType();\n    }\n}\n",
     "good": "class Foo { }\nclass C\n{\n    void M(Foo f)\n    {\n        var t = f.GetType();\n    }\n}\n",

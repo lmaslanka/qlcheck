@@ -48,6 +48,13 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   (D9) that is the single key: a `[PrimaryKey]` naming only it (which also replaces `[Key]` and the convention);
   else the only `[Key]`, inherited ones counted; else `Id`/`<Class>Id` on a `DbSet` entity (`EntityTypes.IsEntity`).
   `EntityKeys.Names` reads the `[PrimaryKey]` list. Self-scan 0.
+- **Step 13, `no-inline-suppression`:** `CompilationEngine.CompilerIds` (row id → compiler ids) is the one list; the
+  nullable rows read their ids from it and `UnusedUsingPattern.UnusedUsingDiagnostic` is in it, and a test pins its
+  keys to the compiler-backed rows. `InlineSuppressionPattern` (Syntax) reports `[SuppressMessage]` and
+  `[UnconditionalSuppressMessage]` (D13), and a `#pragma warning disable` that is bare, lists such an id (`CS8602` or
+  `8602`), or says `nullable`, naming the hidden rows in the detail. Addition to the design: `disable nullable` turns
+  off every nullable warning (CS8600-CS8799), so it counts under the agreed "disables a diagnostic qlcheck reports".
+  Self-scan 0.
 
 ## Goal
 

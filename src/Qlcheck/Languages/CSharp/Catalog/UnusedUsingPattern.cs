@@ -6,7 +6,7 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 
 internal static class UnusedUsingPattern
 {
-    private const string UnusedUsingDiagnostic = "CS8019";
+    internal const string UnusedUsingDiagnostic = "CS8019";
 
     private static readonly HashSet<string> UnresolvedDiagnosticIds = new(StringComparer.Ordinal)
     {
