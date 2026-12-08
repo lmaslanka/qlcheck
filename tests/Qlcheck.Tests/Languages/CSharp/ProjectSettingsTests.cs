@@ -222,6 +222,62 @@ public class ProjectSettingsTests
         Assert.Equal(expected, settings.LanguageVersion);
     }
 
+    [Theory]
+    [InlineData("net10.0", "NET NET10_0 NETCOREAPP NET5_0_OR_GREATER NET10_0_OR_GREATER NETCOREAPP1_0_OR_GREATER NETCOREAPP3_1_OR_GREATER", "NET11_0_OR_GREATER NETSTANDARD")]
+    [InlineData("net8.0-windows", "NET NET8_0 NETCOREAPP NET8_0_OR_GREATER NETCOREAPP2_2_OR_GREATER", "NET9_0_OR_GREATER WINDOWS")]
+    [InlineData("netcoreapp3.1", "NETCOREAPP NETCOREAPP3_1 NETCOREAPP1_0_OR_GREATER NETCOREAPP3_1_OR_GREATER", "NET NET5_0_OR_GREATER")]
+    [InlineData("netstandard2.0", "NETSTANDARD NETSTANDARD2_0 NETSTANDARD1_0_OR_GREATER NETSTANDARD1_6_OR_GREATER NETSTANDARD2_0_OR_GREATER", "NETSTANDARD2_1_OR_GREATER NET")]
+    [InlineData("net48", "NETFRAMEWORK NET48 NET20_OR_GREATER NET472_OR_GREATER NET48_OR_GREATER", "NET481_OR_GREATER NETCOREAPP")]
+    [InlineData("net472", "NETFRAMEWORK NET472 NET462_OR_GREATER NET472_OR_GREATER", "NET48_OR_GREATER")]
+    public void Load_defines_the_framework_symbols_of_the_parse_framework(string tfm, string defined, string undefined)
+    {
+        var symbols = Load(Project($"<PropertyGroup><TargetFramework>{tfm}</TargetFramework></PropertyGroup>"))
+            .ParseOptions.PreprocessorSymbolNames.ToList();
+
+        Assert.Contains("TRACE", symbols);
+        Assert.Contains("DEBUG", symbols);
+        Assert.All(defined.Split(' '), symbol => Assert.Contains(symbol, symbols));
+        Assert.All(undefined.Split(' '), symbol => Assert.DoesNotContain(symbol, symbols));
+    }
+
+    [Theory]
+    [InlineData("", "$(DefineConstants);FOO", "TRACE FOO DEBUG", "")]
+    [InlineData("", "FOO", "FOO DEBUG", "TRACE")]
+    [InlineData("FOO", "", "FOO TRACE DEBUG", "")]
+    [InlineData("FOO", "$(DefineConstants);BAR", "FOO TRACE BAR DEBUG", "")]
+    [InlineData("FOO", "BAR", "BAR DEBUG", "FOO TRACE")]
+    [InlineData("", "$(DefineConstants);$(Other);1BAD;OK", "TRACE OK DEBUG", "$(Other) 1BAD")]
+    public void Load_composes_define_constants_as_the_sdk_does(string fromProps, string fromCsproj, string defined, string undefined)
+    {
+        static string Group(string value) =>
+            value.Length == 0 ? string.Empty : $"<PropertyGroup><DefineConstants>{value}</DefineConstants></PropertyGroup>";
+
+        var symbols = Load(Project(Group(fromCsproj)), $"<Project>{Group(fromProps)}</Project>")
+            .ParseOptions.PreprocessorSymbolNames.ToList();
+
+        Assert.Equal(defined.Split(' '), symbols);
+        Assert.All(undefined.Split(' ', StringSplitOptions.RemoveEmptyEntries), symbol => Assert.DoesNotContain(symbol, symbols));
+    }
+
+    [Fact]
+    public void Load_drops_the_framework_symbols_when_implicit_framework_defines_are_off()
+    {
+        var settings = Load(Project(
+            "<PropertyGroup><TargetFramework>net10.0</TargetFramework><DisableImplicitFrameworkDefines>true</DisableImplicitFrameworkDefines></PropertyGroup>"));
+
+        Assert.Equal(["TRACE", "DEBUG"], settings.ParseOptions.PreprocessorSymbolNames);
+    }
+
+    [Fact]
+    public void Load_defines_the_symbols_of_the_framework_a_multi_targeting_project_is_parsed_for()
+    {
+        var symbols = Load(Project("<PropertyGroup><TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks></PropertyGroup>"))
+            .ParseOptions.PreprocessorSymbolNames.ToList();
+
+        Assert.Contains("NET8_0", symbols);
+        Assert.DoesNotContain("NETSTANDARD2_0", symbols);
+    }
+
     [Fact]
     public void Load_reads_a_single_target_framework()
     {

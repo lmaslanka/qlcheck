@@ -10,6 +10,8 @@ public sealed class LanguageVersionRunTests : IDisposable
 
     private const string UnreadField = "unread-private-field";
 
+    private const string PublicField = "no-public-field";
+
     private const string FieldLocal = """
         class C
         {
@@ -77,6 +79,31 @@ public sealed class LanguageVersionRunTests : IDisposable
     public void A_file_outside_any_project_is_parsed_as_csharp_14()
     {
         Assert.Single(Run(FieldMember, UnreadField));
+    }
+
+    [Fact]
+    public void Code_under_if_debug_is_inspected_in_a_project()
+    {
+        Project("net10.0");
+
+        Assert.Single(Run("class C\n{\n#if DEBUG\n    public int Field;\n#endif\n}\n", PublicField));
+    }
+
+    [Theory]
+    [InlineData("net10.0", 4)]
+    [InlineData("netstandard2.0", 6)]
+    public void The_active_branch_follows_the_framework(string tfm, int line)
+    {
+        Project(tfm);
+        const string source = "class C\n{\n#if NET10_0_OR_GREATER\n    public int Modern;\n#else\n    public int Legacy;\n#endif\n}\n";
+
+        Assert.Equal(line, Assert.Single(Run(source, PublicField)).Line);
+    }
+
+    [Fact]
+    public void A_file_outside_any_project_defines_no_symbols()
+    {
+        Assert.Empty(Run("class C\n{\n#if DEBUG\n    public int Field;\n#endif\n}\n", PublicField));
     }
 
     private void Project(string tfm, string extra = "")

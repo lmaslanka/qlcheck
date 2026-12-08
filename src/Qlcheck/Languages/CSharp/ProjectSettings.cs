@@ -57,6 +57,16 @@ internal sealed record ProjectSettings(
 
     private const string LangVersionName = "LangVersion";
 
+    private const string DefineConstantsName = "DefineConstants";
+
+    private const string DisableImplicitFrameworkDefinesName = "DisableImplicitFrameworkDefines";
+
+    private const string InheritedDefines = "$(DefineConstants)";
+
+    private const string TraceSymbol = "TRACE";
+
+    private const string DebugSymbol = "DEBUG";
+
     private const string EnableValue = "enable";
 
     private const string TrueValue = "true";
@@ -93,7 +103,7 @@ internal sealed record ProjectSettings(
 
     private static readonly LanguageVersion Latest = LanguageVersion.Latest.MapSpecifiedToEffectiveVersion();
 
-    private static readonly Version NetStandardWithCSharp8 = new(2, 1);
+    private static readonly Version NetStandardWithCSharp8 = Version.Parse("2.1");
 
     // Whether the framework's own APIs carry nullable annotations for at least one target. Without
     // them, nullable warnings bound against qlcheck's net10 references would not match the build.
@@ -112,7 +122,12 @@ internal sealed record ProjectSettings(
     // language version, the first listed on a tie; null when no framework is read.
     public string? ParseFramework { get; init; }
 
-    public CSharpParseOptions ParseOptions => CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion);
+    // The preprocessor symbols of a Debug build of ParseFramework (plan 33, D2): the DefineConstants the props
+    // file and the csproj compose around the SDK's TRACE, then DEBUG and the framework symbols.
+    public IReadOnlyList<string> PreprocessorSymbols { get; init; } = [];
+
+    public CSharpParseOptions ParseOptions =>
+        CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion).WithPreprocessorSymbols(PreprocessorSymbols);
 
     // The <AssemblyName> property, or null when the project keeps the default (the csproj file name).
     public string? AssemblyName { get; init; }
@@ -125,7 +140,7 @@ internal sealed record ProjectSettings(
     {
         var project = XDocument.Load(csproj);
         var props = FindDirectoryBuildProps(csproj);
-        var documents = props is null ? [project] : new[] { XDocument.Load(props), project };
+        XDocument[] documents = props is null ? [project] : [XDocument.Load(props), project];
         var properties = ReadProperties(documents);
         var sdks = SdksOf(project);
         var frameworks = TargetFrameworksOf(properties);
@@ -145,6 +160,7 @@ internal sealed record ProjectSettings(
             Sdks = sdks,
             ParseFramework = parseFramework,
             LanguageVersion = LanguageVersionOf(properties.GetValueOrDefault(LangVersionName), parseFramework),
+            PreprocessorSymbols = SymbolsOf(documents, IsOn(properties.GetValueOrDefault(DisableImplicitFrameworkDefinesName)) ? null : parseFramework),
             AssemblyName = properties.GetValueOrDefault(AssemblyNameName) is { Length: > 0 } name ? name : null,
             Properties = properties,
         };
@@ -248,6 +264,40 @@ internal sealed record ProjectSettings(
         }
 
         return !name.StartsWith(NetPrefix, StringComparison.Ordinal);
+    }
+
+    // As the SDK composes them: the props file's DefineConstants, then TRACE (Microsoft.NET.Sdk.CSharp.props),
+    // then the csproj's, then the configuration and framework symbols (targets). A value without
+    // $(DefineConstants) replaces the list; an entry that is no identifier (another property) is dropped.
+    private static List<string> SymbolsOf(IReadOnlyList<XDocument> documents, string? framework)
+    {
+        var symbols = new List<string>();
+        for (var i = 0; i < documents.Count; i++)
+        {
+            if (i == documents.Count - 1)
+            {
+                symbols.Add(TraceSymbol);
+            }
+
+            foreach (var define in Unconditioned([documents[i]], PropertyGroupName).Where(element => element.Name.LocalName == DefineConstantsName))
+            {
+                var entries = Split(define.Value).ToList();
+                if (!entries.Contains(InheritedDefines, StringComparer.OrdinalIgnoreCase))
+                {
+                    symbols.Clear();
+                }
+
+                symbols.AddRange(entries.Where(entry => SyntaxFacts.IsValidIdentifier(entry)));
+            }
+        }
+
+        symbols.Add(DebugSymbol);
+        if (framework is not null)
+        {
+            symbols.AddRange(FrameworkSymbols.For(framework));
+        }
+
+        return symbols.Distinct(StringComparer.Ordinal).ToList();
     }
 
     // An unparsable <LangVersion> (`15` before Roslyn knows C# 15, a typo) gives the latest, as before.

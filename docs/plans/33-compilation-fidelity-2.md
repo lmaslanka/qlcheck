@@ -23,6 +23,16 @@ ADR 0011, which calls a missing project setting a fidelity bug)
   language version per compilation. End to end (`LanguageVersionRunTests`): on `net9.0` a local named `field` in an
   accessor leaves the file judged and `int field` read by `Value => field` is not `unread-private-field`; on
   `net10.0` it is; a `net8.0` ImplicitUsings project compiles. Self-scan 0.
+- **Step 3, preprocessor symbols:** `ProjectSettings.PreprocessorSymbols` joins `ParseOptions`. Change from the design,
+  after reading the SDK files: the order is the props file's `DefineConstants`, then `TRACE`
+  (`Microsoft.NET.Sdk.CSharp.props` runs after `Directory.Build.props`), then the csproj's, then `DEBUG` and the
+  framework symbols (targets). So a props file's replacing value keeps `TRACE`, and a csproj's drops it. Entries that
+  are not identifiers (another `$(Property)`) are dropped. `FrameworkSymbols` gives the family, version and
+  `_OR_GREATER` series from the SDK's known-version lists; `netX.0` gets every `NET5_0`..`NETX_0` and all seven
+  `NETCOREAPP` ones. End to end: `#if DEBUG` code is inspected in a project, not outside one; the
+  `NET10_0_OR_GREATER` branch is active on `net10.0`, its `#else` on `netstandard2.0`. The self-scan's 54
+  `magic-literal` Findings on the first version tables (`new Version(1, 0)`) went once they became `string[]` fields.
+  Self-scan 0.
 
 ## Goal
 
