@@ -1724,6 +1724,11 @@
     "good": "using System.Collections.Generic;\nusing System.Linq;\nclass C\n{\n    int M(List<int> items) => items.Sum();\n}\n",
     "path": "Repo.cs"
   },
+  "suppress-finalize-needs-destructor": {
+    "bad": "using System;\nusing System.IO;\n\npublic sealed class Archive : IDisposable\n{\n    private readonly Stream _stream = Stream.Null;\n\n    public void Dispose()\n    {\n        _stream.Dispose();\n        GC.SuppressFinalize(this);\n    }\n}\n",
+    "good": "using System;\nusing System.IO;\n\npublic sealed class Archive : IDisposable\n{\n    private readonly Stream _stream = Stream.Null;\n\n    public void Dispose()\n    {\n        _stream.Dispose();\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "switch-at-least-three": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            switch (value)\n            {\n                case 1:\n                    break;\n            }\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            switch (value)\n            {\n                case 1:\n                    break;\n                case 2:\n                    break;\n                default:\n                    break;\n            }\n        }\n    }\n}\n",

@@ -1392,6 +1392,10 @@
     "message": "Overflow checking should not be disabled for `Enumerable.Sum`."
   },
   {
+    "id": "suppress-finalize-needs-destructor",
+    "message": "Remove this `GC.SuppressFinalize(this)`: the type is sealed and neither it nor a base type has a finalizer, so there is nothing to suppress."
+  },
+  {
     "id": "switch-at-least-three",
     "message": "`switch` statements should have at least 3 `case` clauses."
   },

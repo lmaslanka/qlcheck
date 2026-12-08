@@ -147,6 +147,7 @@ internal static class SymbolEngine
         Row.Handle("static-init-order", CheckClass.Symbol, QuietPatterns.StaticOrder),
         Row.Handle("string-culture", CheckClass.Symbol, SymbolPatterns.StringCulture),
         Row.Handle("sum-overflow-check", CheckClass.Symbol, SymbolPatterns.SumOverflowCheck),
+        Row.Handle("suppress-finalize-needs-destructor", CheckClass.Symbol, SuppressFinalizePattern.Apply),
         Row.Handle("task-not-null", CheckClass.Symbol, Patterns.TaskReturnsNull),
         Row.Handle("testable-clock", CheckClass.Symbol, TestableClockPattern.Apply),
         Row.Handle("timezone-id-direct", CheckClass.Symbol, TimeZoneConverterPattern.Apply),

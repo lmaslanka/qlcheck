@@ -16,6 +16,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (c
 - **Step 3, `equatable-sealed`:** `EqualityPatterns.EquatableSealed` (Symbol) over class declarations, on the first
   part's identifier. The source-type walk moved out of `EntityTypes` into `Queries/SourceTypes.cs` (`All`), which
   also holds the derived-type index (`HasSubclass`, base `OriginalDefinition`s cached per compilation). Self-scan 0.
+- **Step 4, `suppress-finalize-needs-destructor`:** `SuppressFinalizePattern` (Symbol). The finalizer walk reads
+  `WellKnownMemberNames.DestructorName` members with `MethodKind.Destructor` up to `object`; metadata `Finalize`
+  overrides come through as destructors, so the `SafeHandle` case is skipped against the real reference. Self-scan 0.
 
 ## Goal
 
