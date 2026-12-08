@@ -45,7 +45,7 @@ Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (
 | 25 | [LINQ and collections](25-revive-linq-collections.md): 12 Checks (`prefer-any`, `single-orderby`, array covariance, read-only collection properties); self-scan stays 0 | 24b, 19 | none |
 | 26 | [Logging](26-revive-logging.md): `logger-generic-matches-type`; `no-trace-write` gains `WriteIf`/`WriteLineIf`; self-scan stays 0 | 25, 15 | none |
 | 27 | [Types, equality and events](27-revive-types-equality.md): 8 Checks (#47-49 merged into `generic-event-handler`); qlcheck's three namespace-named types renamed; self-scan stays 0 | 26, 08 | none |
-| 28 | [API design](28-revive-api-design.md): 12 Checks (`argument-order`, `auto-property`, `no-shadow`, a shared liveness pass) | 27, 12 | none |
+| 28 | [API design](28-revive-api-design.md): 12 Checks; the liveness pass shared as `Dataflow/Liveness.cs`, member references as `Queries/MemberReferences.cs`; self-scan stays 0 | 27, 12 | none |
 | 29 | [ASP.NET Core and EF Core](29-revive-aspnet-ef.md): 9 Checks (routes, actions, request models, SQL text, migrations); a shared `Controllers` query | 28, 19 | none |
 | 30 | [Security configuration](30-revive-security-config.md): 12 Checks (TLS, cookies, certificates, XXE, CSP, `hardcoded-ip`) | 29 | none |
 | 31 | [Async and threading](31-revive-async-threading.md): 6 Checks; `configure-await-false` opt-in | 30, 24a, 19 | none |

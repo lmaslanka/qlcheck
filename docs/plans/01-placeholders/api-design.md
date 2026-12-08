@@ -33,7 +33,7 @@ Conventions for every section (not repeated below):
 
 Removed here (the `Row.Invoke` placeholder on `ArgumentNullException` was DEAD). Its real implementation overlaps `null-dereference`, so the nullable plan (`../02-nullable.md`) owns its revival. What it should detect: A public method of a public type that dereferences a reference-type parameter (member access, indexer, `foreach`) with no prior null check, in a `#nullable disable` context.
 
-## `accessor-expected-field`
+## `accessor-expected-field` - revived by plan 28
 
 Original message: "Getters and setters should access the expected fields."  
 Removed row: `Row.Invoke` on `get` (SyntaxEngine.cs:26).
@@ -55,7 +55,7 @@ int _width, _height; public int Width { get => _width; set => _width = value; }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `argument-exception-name`
+## `argument-exception-name` - revived by plan 28
 
 Original message: "The name passed to `ArgumentException` must be a real parameter."  
 Removed row: `Row.Invoke` on `ArgumentException` (SyntaxEngine.cs:27).
@@ -77,7 +77,7 @@ void Pay(int amount) { throw new ArgumentOutOfRangeException(nameof(amount)); }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `argument-order`
+## `argument-order` - revived by plan 28
 
 Original message: "Arguments should be passed in the same order as the method parameters."  
 Removed row: `Row.Invoke` on `M` (SyntaxEngine.cs:28).
@@ -99,7 +99,7 @@ Move(x, y);
 
 **Fixtures.** bad = positive, good = negative.
 
-## `auto-property`
+## `auto-property` - revived by plan 28
 
 Original message: "Trivial properties should be auto-implemented."  
 Removed row: `Row.Invoke` on `get` (SyntaxEngine.cs:29).
@@ -234,7 +234,7 @@ Fetch();
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-ignored-initial-value`
+## `no-ignored-initial-value` - revived by plan 28
 
 Original message: "Method parameters, caught exceptions and foreach variables' initial values should not be ignored."  
 Removed row: `Row.Invoke` on `value` (SyntaxEngine.cs:148).
@@ -306,7 +306,7 @@ public void Connect() => Connect(30);  public void Connect(int timeout) { }
 **Open questions.**
 - Optional parameters are idiomatic in modern C#; is this rule wanted at all? Recommend: revive but only for public members of public types in library projects.
 
-## `no-overlapping-overload`
+## `no-overlapping-overload` - revived by plan 28
 
 Original message: "Method overloads with default parameter values should not overlap."  
 Removed row: `Row.Invoke` on `M` (SyntaxEngine.cs:170).
@@ -328,7 +328,7 @@ void Save(string p, bool force = false) { }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-shadow`
+## `no-shadow` - revived by plan 28
 
 Original message: "Local variables should not shadow class fields or properties."  
 Removed row: `Row.Invoke` on `value` (SyntaxEngine.cs:188).
@@ -375,7 +375,7 @@ class Outer { static int Limit; class Inner { int InnerLimit; } }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-write-only-property`
+## `no-write-only-property` - revived by plan 28
 
 Original message: "Write-only properties should not be used."  
 Removed row: `Row.Invoke` on `set` (SyntaxEngine.cs:202).
@@ -444,7 +444,7 @@ int Count(IEnumerable<int> items) { ... }
 **Open questions.**
 - Large analysis for modest value; consider dropping or limiting to `FileStream`/`MemoryStream` -> `Stream`. Recommend the limited version.
 
-## `parameter-name-matches-base`
+## `parameter-name-matches-base` - revived by plan 28
 
 Original message: "Parameter names should match base declaration and other partial definitions."  
 Removed row: `Row.Invoke` on `value` (SyntaxEngine.cs:210).
@@ -535,7 +535,7 @@ T Read<T>(string key, T fallback) { ... }
 **Open questions.**
 - Factory methods like `Create<T>()` and `GetService<T>()` are deliberate; exempt methods with zero parameters? Recommend yes.
 
-## `unassigned-member`
+## `unassigned-member` - revived by plan 28
 
 Original message: "Unassigned members should be removed."  
 Removed row: `Row.Invoke` on `value` (SyntaxEngine.cs:275).
@@ -560,7 +560,7 @@ class C { private readonly string _name = "x"; public string Name => _name; }
 **Open questions.**
 - Fields set via reflection/serializers ([JsonInclude], [DataMember]) - exempt attributed fields.
 
-## `unused-type-parameter`
+## `unused-type-parameter` - revived by plan 28
 
 Original message: "Unused type parameters should be removed."  
 Removed row: `Row.Invoke` on `T` (SyntaxEngine.cs:277).
@@ -582,7 +582,7 @@ void Log(string message) { Console.WriteLine(message); }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `use-value-keyword`
+## `use-value-keyword` - revived by plan 28
 
 Original message: "`value` contextual keyword should be used."  
 Removed row: `Row.Invoke` on `value` (SyntaxEngine.cs:281).

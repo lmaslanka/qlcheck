@@ -1,6 +1,6 @@
 # Plan 28: API design, the revivals
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (previous in the revival chain; nothing in it is used here). Plans 12
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (previous in the revival chain; nothing in it is used here). Plans 12
 (the liveness pass in `UnusedAssignmentPattern`) and 19 (the redundant-code conventions) are done.
 
 ## Progress
@@ -62,6 +62,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   with an `=` token and reports, for each by-value parameter of `BodyGraph.Owner` not live at block 0, the first simple
   store in source order. A parameter named in a lambda, local function, query, catch, filter or `finally` is skipped;
   that test moved from `UnusedAssignmentPattern` to `Liveness.IsOpaque`, shared by both rows. Self-scan 0.
+- **Step 15, self-scan and docs:** self-scan 0. README 413 checks (Syntax 170, Symbol 172, Flow 12, Compilation 8);
+  the twelve headings in `01-placeholders/api-design.md` marked revived; plans index row. Plan done.
 
 ## Goal
 
