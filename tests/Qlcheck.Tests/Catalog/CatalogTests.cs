@@ -9,9 +9,9 @@ namespace Qlcheck.Tests;
 
 public class CatalogTests
 {
-    private const int CatalogCount = 377;
+    private const int CatalogCount = 378;
 
-    private const int EnabledCatalogCount = 375;
+    private const int EnabledCatalogCount = 376;
 
     private const int HouseEnabledCount = 0;
 

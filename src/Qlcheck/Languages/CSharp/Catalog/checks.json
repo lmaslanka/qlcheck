@@ -1088,6 +1088,10 @@
     "message": "Overloads with a `CultureInfo` or an `IFormatProvider` parameter should be used."
   },
   {
+    "id": "prefer-generic",
+    "message": "Use a generic collection: `ArrayList`, `Hashtable`, `Queue`, `Stack`, `SortedList` and `CollectionBase` store `object`, so value types are boxed and every read needs a cast."
+  },
+  {
     "id": "prefer-isnullorempty",
     "message": "`string.IsNullOrEmpty` should be used."
   },

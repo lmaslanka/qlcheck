@@ -1344,6 +1344,11 @@
     "good": "using System.Globalization;\n\nnamespace Sample\n{\n    class C\n    {\n        string M(decimal price)\n        {\n            return price.ToString(\"N2\", CultureInfo.CurrentCulture);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-generic": {
+    "bad": "using System.Collections;\n\nclass Inbox\n{\n    private readonly Queue _pending = new Queue();\n\n    public int Count => _pending.Count;\n}\n",
+    "good": "using System.Collections.Generic;\n\nclass Inbox\n{\n    private readonly Queue<string> _pending = new Queue<string>();\n\n    public int Count => _pending.Count;\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-isnullorempty": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        bool M(string? name)\n        {\n            return name == null || name.Length == 0;\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class C\n    {\n        bool M(string? name)\n        {\n            return string.IsNullOrEmpty(name);\n        }\n    }\n}\n",

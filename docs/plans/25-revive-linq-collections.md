@@ -13,6 +13,13 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   `AnyAsync` here (step 5 needs them; the `LinqCalls` test does now). Self-scan 0.
 - **Step 2, `no-obsolete-base-type`:** `ObsoleteBaseTypePattern` (Symbol) maps the first base-list type of a class,
   by qualified name, to its detail. Self-scan 0.
+- **Step 3, `prefer-generic`:** `PreferGenericPattern` (Symbol) reports every outermost name in a declared type
+  (fields, events, properties, indexers, parameters, return types) and every creation that resolves to one of the six
+  types; members that override or implement (methods, properties, events only: a primary constructor's parameter
+  list belongs to its type) are skipped, and a field or property initializer creating its own declared type is left
+  to the declared type. A first run of the self-scan crashed on a top-level record's primary constructor
+  (`ImplementsInterface` on a type); fixed with a test. The self-scan now also checks that the JSON was written.
+  Self-scan 0.
 
 ## Goal
 
