@@ -612,6 +612,10 @@
     "message": "Exit methods should not be called."
   },
   {
+    "id": "no-expected-exception",
+    "message": "Do not use `[ExpectedException]`: the test passes if any line throws, the arrange step included. Assert the throw around the one call that should throw (`Assert.ThrowsExactly<T>(...)` in MSTest, `Assert.Throws<T>(...)` in NUnit)."
+  },
+  {
     "id": "no-explicit-foreach-cast",
     "message": "`Explicit` conversions of `foreach` loops should not be used."
   },

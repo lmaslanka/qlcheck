@@ -24,6 +24,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   `CallerInfoLastPattern` (Symbol) walks parameter lists of methods, constructors, operators, local functions,
   delegates and indexers and reports the first caller-info parameter before a plain one (`params` too, D3); overrides
   and interface implementations skipped, the base reported. Self-scan 0 after making the constants `internal`.
+- **Step 7, `no-expected-exception`:** `ExpectedExceptionPattern` (Symbol) reports an attribute whose type is or
+  derives from MSTest's `ExpectedExceptionBaseAttribute` (MSTest's own attribute included) or is NUnit 2's
+  `ExpectedExceptionAttribute`, in any file (D11). Tests alias MSTest as `MSTest`: an alias `MS` clashes with an `MS`
+  namespace in the platform references (CS0576). Self-scan 0.
 
 ## Goal
 

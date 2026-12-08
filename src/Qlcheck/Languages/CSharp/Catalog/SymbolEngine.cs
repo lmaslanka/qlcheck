@@ -55,6 +55,7 @@ internal static class SymbolEngine
         Row.Handle("no-double-dispose", CheckClass.Symbol, ResourcePatterns.NoDoubleDispose),
         Row.Handle("no-empty-nullable-access", CheckClass.Symbol, SymbolPatterns.NoEmptyNullableAccess),
         Row.Handle("no-exit", CheckClass.Symbol, SymbolPatterns.NoExit),
+        Row.Handle("no-expected-exception", CheckClass.Symbol, ExpectedExceptionPattern.Apply),
         Row.Handle("no-explicit-foreach-cast", CheckClass.Symbol, SymbolPatterns.NoExplicitForeachCast),
         Row.Invoke("no-gc-collect", CheckClass.Symbol, "Collect", "GC"),
         Row.Invoke("no-get-executing-assembly", CheckClass.Symbol, "GetExecutingAssembly"),
