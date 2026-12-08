@@ -194,6 +194,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        DateTime M() => new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "datetime-utc": {
+    "bad": "using System;\n\nclass Order\n{\n    public DateTime CreatedAt { get; set; }\n\n    public void Place() => CreatedAt = DateTime.Now;\n}\n",
+    "good": "using System;\n\nclass Order\n{\n    public DateTime CreatedAt { get; set; }\n\n    public void Place() => CreatedAt = DateTime.UtcNow;\n}\n",
+    "path": "Repo.cs"
+  },
   "default-first-or-last": {
     "bad": "class Holder\n{\n    void M(int value)\n    {\n        switch (value)\n        {\n            case 1:\n                break;\n            default:\n                break;\n            case 2:\n                break;\n        }\n    }\n}\n",
     "good": "class Holder\n{\n    void M(int value)\n    {\n        switch (value)\n        {\n            case 1:\n                break;\n            case 2:\n                break;\n            default:\n                break;\n        }\n    }\n}\n",

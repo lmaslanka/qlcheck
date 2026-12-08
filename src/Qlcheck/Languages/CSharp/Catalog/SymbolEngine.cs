@@ -23,6 +23,7 @@ internal static class SymbolEngine
         Row.Handle("constructor-non-virtual", CheckClass.Symbol, StylePatterns.VirtualFromCtor),
         Row.Handle("consume-valuetask", CheckClass.Symbol, SymbolPatterns.ConsumeValueTask),
         Row.Handle("database-password", CheckClass.Symbol, SecretPatterns.DatabasePassword),
+        Row.Handle("datetime-utc", CheckClass.Symbol, DateTimeUtcPattern.Apply),
         Row.Handle("discarded-include", CheckClass.Symbol, ResourcePatterns.DiscardedInclude),
         Row.Handle("disposable-finalizer", CheckClass.Symbol, ResourcePatterns.DisposableFinalizer),
         Row.Handle("disposable-members", CheckClass.Symbol, ResourcePatterns.DisposableMembers),
