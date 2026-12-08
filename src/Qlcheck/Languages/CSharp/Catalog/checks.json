@@ -912,6 +912,10 @@
     "message": "Methods with a non-nullable return type should not return a possibly null value."
   },
   {
+    "id": "obsolete-needs-reason",
+    "message": "Say why this member is obsolete and what to use instead (`[Obsolete(\"Use NewMethod instead.\")]`): the compiler shows that text to every caller."
+  },
+  {
     "id": "one-statement-per-line",
     "message": "Statements should be on separate lines."
   },

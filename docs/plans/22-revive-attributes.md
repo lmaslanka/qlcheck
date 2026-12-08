@@ -11,6 +11,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   a static `[ThreadStatic]` field (a second declarator's too); an instance field is row 1's. D14:
   `StaticWithoutInitializer` skips `[ThreadStatic]` fields (`ThreadStaticPatterns.IsThreadStatic`), pinned in
   `StylePatternsTests`. Self-scan 0.
+- **Step 3, `obsolete-needs-reason`:** `ReasonAttributePatterns.Obsolete` (Syntax) reports `[Obsolete]` whose first
+  argument without `Name =` is missing, a blank literal or `string.Empty` (`message:` counts as the message; a
+  constant is a reason, D8). Self-scan 0.
 
 ## Goal
 

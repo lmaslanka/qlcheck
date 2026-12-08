@@ -122,6 +122,7 @@ internal static class SyntaxEngine
         Row.Handle("no-useless-bitwise", CheckClass.Syntax, QuietPatterns.UselessBit),
         Row.Handle("no-useless-comparison", CheckClass.Syntax, QuietPatterns.UselessCompare),
         Row.Handle("no-useless-increment", CheckClass.Syntax, QuietPatterns.UselessIncrement),
+        Row.Handle("obsolete-needs-reason", CheckClass.Syntax, ReasonAttributePatterns.Obsolete),
         Row.Handle("one-statement-per-line", CheckClass.Syntax, Patterns.OneStatement),
         Row.Handle("one-type-per-file", CheckClass.Syntax, OneTypePerFilePattern.Apply),
         Row.Handle("one-variable-per-line", CheckClass.Syntax, QuietPatterns.TwoVars),

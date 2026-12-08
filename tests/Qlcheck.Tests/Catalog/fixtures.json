@@ -1124,6 +1124,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        string M(string? s)\n        {\n            return s ?? string.Empty;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "obsolete-needs-reason": {
+    "bad": "using System;\n\nclass Holder\n{\n    [Obsolete]\n    public void Send() { }\n\n    public void SendAsync() { }\n}\n",
+    "good": "using System;\n\nclass Holder\n{\n    [Obsolete(\"Use SendAsync instead.\")]\n    public void Send() { }\n\n    public void SendAsync() { }\n}\n",
+    "path": "Repo.cs"
+  },
   "one-statement-per-line": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            return; return;\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            return;\n        }\n    }\n}\n",
