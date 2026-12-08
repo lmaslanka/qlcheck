@@ -12,6 +12,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 25 (p
   type argument of the first generic name in the parameter's type (so `ILogger<X>?` works; an alias gives none).
   Replacement and detail via `ReportCustom`. `LoggingStubs` gains `ILoggerFactory` and `LoggerFactoryExtensions`; the
   fixtures carry their own one-interface stub. Self-scan 0.
+- **Step 3, `logger-generic-matches-type`, creation:** the pattern's second pass reads `CreateLogger<T>()` /
+  `CreateLogger(typeof(T))` on `LoggerFactoryExtensions` (through `ReducedFrom`) and a static one-`Type`-parameter
+  `GetLogger(typeof(T))`, when the call is a field or property initializer, or the right side of `=`/`??=` whose
+  target is a field or property of the innermost type declaration. `LoggingStubs` gains log4net's
+  `LogManager.GetLogger(Type)` and NLog's `GetLogger(string, Type)`. Self-scan 0.
 
 ## Goal
 

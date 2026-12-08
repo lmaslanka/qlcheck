@@ -1,6 +1,6 @@
 namespace Qlcheck.Tests;
 
-// Minimal Microsoft.Extensions.Logging, Serilog and NLog types, in their real namespaces: the platform references do
+// Minimal Microsoft.Extensions.Logging, Serilog, NLog and log4net types, in their real namespaces: the platform references do
 // not include them.
 internal static class LoggingStubs
 {
@@ -164,6 +164,23 @@ internal static class LoggingStubs
             public static class LogManager
             {
                 public static Logger GetCurrentClassLogger() => new();
+
+                public static Logger GetLogger(string name, Type loggerType) => new();
+            }
+        }
+
+        namespace log4net
+        {
+            using System;
+
+            public interface ILog
+            {
+                void Info(object message);
+            }
+
+            public static class LogManager
+            {
+                public static ILog GetLogger(Type type) => null!;
             }
         }
         """;

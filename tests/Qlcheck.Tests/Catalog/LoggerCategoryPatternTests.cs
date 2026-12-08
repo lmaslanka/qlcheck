@@ -44,6 +44,33 @@ public sealed class LoggerCategoryPatternTests
         Assert.Empty(Run(declaration).Findings);
     }
 
+    [Theory]
+    [InlineData("class OrderService { static readonly ILoggerFactory F = null!; readonly ILogger<UserService> _log = F.CreateLogger<UserService>(); }")]
+    [InlineData("class OrderService { readonly ILogger _log; public OrderService(ILoggerFactory f) => _log = f.CreateLogger(typeof(UserService)); }")]
+    [InlineData("class OrderService { ILogger? Log { get; set; } void Init(ILoggerFactory f) => Log ??= f.CreateLogger<UserService>(); }")]
+    [InlineData("class OrderService { static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(UserService)); }")]
+    public void Apply_reports_a_logger_created_for_another_class_and_stored_in_a_member(string declaration)
+    {
+        var (source, findings) = Run(declaration);
+
+        var finding = Assert.Single(findings);
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, "UserService"), finding.Column);
+        Assert.Equal("OrderService", finding.Replacement);
+    }
+
+    [Theory]
+    [InlineData("class OrderService { readonly ILogger _log; public OrderService(ILoggerFactory f) => _log = f.CreateLogger<OrderService>(); }")]
+    [InlineData("class OrderService { readonly ILogger _log; public OrderService(ILoggerFactory f) => _log = f.CreateLogger(\"Orders\"); }")]
+    [InlineData("class OrderService { readonly ILogger _log; public OrderService(ILoggerFactory f) => _log = f.CreateLogger(nameof(UserService)); }")]
+    [InlineData("class OrderService(ILogger<OrderService> log) { } class Startup { object Build(ILoggerFactory f) => new OrderService(f.CreateLogger<OrderService>()); }")]
+    [InlineData("class OrderService { void Run(ILoggerFactory f) { var log = f.CreateLogger<UserService>(); } }")]
+    [InlineData("class MyLogger { } class OrderService { static readonly NLog.Logger Log = NLog.LogManager.GetLogger(\"x\", typeof(MyLogger)); }")]
+    [InlineData("class Startup { readonly ILogger _log; public Startup(ILoggerFactory f) => _log = f.CreateLogger<Startup>(); public OrderService Build(ILoggerFactory f) => new(f.CreateLogger<OrderService>()); } class OrderService(ILogger<OrderService> log) { }")]
+    public void Apply_skips_matching_string_and_passed_on_loggers(string declaration)
+    {
+        Assert.Empty(Run(declaration).Findings);
+    }
+
     [Fact]
     public void Apply_skips_test_files()
     {
