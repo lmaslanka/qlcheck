@@ -21,8 +21,8 @@ internal static class FlagsEnums
         {
             null => 0,
             ulong value => value,
-            var value when IsUnsigned(value) => Convert.ToUInt64(value, CultureInfo.InvariantCulture) & Mask(member.ContainingType),
-            var value => unchecked((ulong)Convert.ToInt64(value, CultureInfo.InvariantCulture)) & Mask(member.ContainingType),
+            var value when IsUnsigned(value) => Convert.ToUInt64(value, CultureInfo.InvariantCulture) & AllBits(member.ContainingType),
+            var value => unchecked((ulong)Convert.ToInt64(value, CultureInfo.InvariantCulture)) & AllBits(member.ContainingType),
         };
 
     // The OR of every single-bit member's value.
@@ -35,7 +35,8 @@ internal static class FlagsEnums
 
     private static bool IsUnsigned(object value) => value is byte or ushort or uint;
 
-    private static ulong Mask(INamedTypeSymbol type) =>
+    // Every bit of the enum's underlying type: the value of `~0`, `-1` or `uint.MaxValue`.
+    public static ulong AllBits(INamedTypeSymbol type) =>
         type.EnumUnderlyingType?.SpecialType switch
         {
             SpecialType.System_Byte or SpecialType.System_SByte => byte.MaxValue,

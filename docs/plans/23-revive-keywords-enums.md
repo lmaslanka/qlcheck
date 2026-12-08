@@ -10,6 +10,12 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (p
 - **Step 2, `flags-none`:** `FlagsPatterns.None` (Symbol) reports the first zero-valued member of a `[Flags]` enum
   whose zero members include none named `None`. The enumeration of the file's `[Flags]` enums with their members is
   shared (`FlagsEnumsIn`) for step 3. Self-scan 0.
+- **Step 3, `flags-attribute-only-flags`:** `FlagsPatterns.OnlyFlags` (Symbol), per initialized non-zero member:
+  (a) bits no single-bit member defines, with the bits in the detail ("It uses bits 0x4 and 0x10, ..."); else (b)
+  several bits with no member named in the initializer, replacement the OR of the single-bit members (first of two
+  sharing a bit). Skipped: all-ones (`FlagsEnums.AllBits`, D4), enums with a `...Mask` member (D5). Found while
+  self-scanning: the live `loop-more-than-once` reports any `for` whose condition compares with the literal `0`
+  (`for (...; rest != 0; ...)`), a false positive left for a later plan; the loop here is a `while`. Self-scan 0.
 
 ## Goal
 

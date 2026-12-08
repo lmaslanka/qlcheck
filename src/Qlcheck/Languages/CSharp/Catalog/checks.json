@@ -300,6 +300,10 @@
     "message": "Finalizers should not throw exceptions."
   },
   {
+    "id": "flags-attribute-only-flags",
+    "message": "This `[Flags]` value is not a combination of the enum's single-bit members. Give every flag its own bit and write combined values as an OR of members (`Read | Write`). If the enum is not a set of flags, remove `[Flags]`."
+  },
+  {
     "id": "flags-initialized",
     "message": "Give each member of a `[Flags]` enum an explicit value. Without one it gets the previous value plus one, which is usually not a new bit (`Exec` after `Write = 2` is 3, so it means `Read | Write`)."
   },

@@ -33,6 +33,7 @@ internal static class SymbolEngine
         Row.Handle("double-dictionary-lookup", CheckClass.Symbol, DoubleDictionaryLookupPattern.Apply),
         Row.Handle("exception-loses-cause", CheckClass.Symbol, ExceptionLosesCausePattern.Apply),
         Row.Handle("export-implements-contract", CheckClass.Symbol, SymbolPatterns.ExportImplementsContract),
+        Row.Handle("flags-attribute-only-flags", CheckClass.Symbol, FlagsPatterns.OnlyFlags),
         Row.Handle("flags-none", CheckClass.Symbol, FlagsPatterns.None),
         Row.Handle("hardcoded-credential", CheckClass.Symbol, SecretPatterns.Credential),
         Row.Handle("hardcoded-secret", CheckClass.Symbol, SecretPatterns.Secret),
