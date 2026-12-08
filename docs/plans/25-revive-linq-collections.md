@@ -35,6 +35,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   non-indexed `Where`/`Select` and `ThenBy`/`ThenByDescending` (any `LinqCalls` owner) to an earlier ordering;
   reported on the later name with "Today this sorts like `Later(...).ThenBy(...)`" (`ThenByDescending` when the
   earlier one is descending). Self-scan 0.
+- **Step 8, `no-collection-copy-property`:** `CopyPropertyPattern` (Symbol) reads a property's returned expression
+  (expression body, `get =>`, or a single-`return` `get` block), through parentheses and casts: an `Enumerable`
+  `ToArray`/`ToList`, `List<T>.ToArray`/`ToList`, `Array.Clone`, or a one-argument `List`/`HashSet`/`Dictionary`
+  creation from an `IEnumerable`. The self-scan found the 2 D2 predicted (`CatalogWalker.ImplementedIds` and the
+  `CheckDiscoveryTests` stub's `Checks`); both now compute their list once. Self-scan 0.
 
 ## Goal
 

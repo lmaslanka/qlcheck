@@ -34,7 +34,7 @@ internal static class CatalogWalker
 
     public static bool TryClass(string id, out CheckClass group) => Classes.TryGetValue(id, out group);
 
-    public static IReadOnlyList<string> ImplementedIds => Implemented.OrderBy(id => id, StringComparer.Ordinal).ToList();
+    public static IReadOnlyList<string> ImplementedIds { get; } = Implemented.OrderBy(id => id, StringComparer.Ordinal).ToList();
 
     public static IReadOnlyList<Finding> Walk(
         SourceFile file,

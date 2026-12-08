@@ -580,6 +580,10 @@
     "message": "NullReferenceException should not be caught."
   },
   {
+    "id": "no-collection-copy-property",
+    "message": "This property builds a new collection on every read, so code such as `for (...) x.Items[i]` copies it each time round. Return the stored collection as a read-only type (`IReadOnlyList<T>`, `AsReadOnly()`), or make this a method (`GetItems()`) so callers can see the cost."
+  },
+  {
     "id": "no-compare-before-assign",
     "message": "Variables should not be checked against the values they're about to be assigned."
   },

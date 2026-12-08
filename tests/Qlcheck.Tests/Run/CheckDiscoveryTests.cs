@@ -66,7 +66,7 @@ public class CheckDiscoveryTests
     {
         public string Id => id;
 
-        public IReadOnlyList<ICheck> Checks => checkIds.Select(checkId => (ICheck)new StubCheck(checkId, id)).ToList();
+        public IReadOnlyList<ICheck> Checks { get; } = checkIds.Select(checkId => (ICheck)new StubCheck(checkId, id)).ToList();
 
         public bool Matches(string path) => false;
 

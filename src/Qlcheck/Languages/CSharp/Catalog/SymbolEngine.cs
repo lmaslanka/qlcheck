@@ -60,6 +60,7 @@ internal static class SymbolEngine
         Row.Handle("no-blocking-async", CheckClass.Symbol, SymbolPatterns.NoBlockingAsync),
         Row.Handle("no-blocking-async-function", CheckClass.Symbol, SymbolPatterns.NoBlockingAsyncFunction),
         Row.Handle("no-boolean-literal-assert", CheckClass.Symbol, AssertPatterns.NoBooleanLiteralAssert),
+        Row.Handle("no-collection-copy-property", CheckClass.Symbol, CopyPropertyPattern.Apply),
         Row.Invoke("no-dangerous-get-handle", CheckClass.Symbol, "DangerousGetHandle"),
         Row.Handle("no-datetime-now-timing", CheckClass.Symbol, NowTimingPattern.Apply),
         Row.Handle("no-datetime-primary-key", CheckClass.Symbol, DateTimeKeyPattern.Apply),
