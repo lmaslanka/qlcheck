@@ -1200,6 +1200,10 @@
     "message": "Do not run a regular expression over untrusted input without a timeout: a backtracking pattern can take exponential time on crafted input."
   },
   {
+    "id": "regular-number-pattern",
+    "message": "Group digits in threes: separators in irregular places (`1_00_000`) make the number easy to misread."
+  },
+  {
     "id": "release-lock-same-method",
     "message": "Locks should be released within the same method."
   },

@@ -11,6 +11,9 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
   now skips a comparison with a NaN operand (D8); its NaN tests moved to `NanComparePatternTests`. Self-scan 0.
 - **Step 2, `no-new-guid`:** `NewGuidPattern` (Symbol) reports an explicit or target-typed creation with no
   arguments and no initializer whose type is `System.Guid` by symbol. Self-scan 0.
+- **Step 3, `regular-number-pattern`:** `RegularNumberPattern` (Syntax) reads the integer part of each decimal
+  numeric token (hex and binary skipped); one with `_` whose groups are not 1-3 then 3s is reported on the literal with
+  the digits regrouped in threes and the rest (fraction, exponent, suffix) kept. Self-scan 0.
 
 ## Goal
 

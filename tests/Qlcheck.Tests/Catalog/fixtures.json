@@ -1484,6 +1484,11 @@
     "good": "using System;\nusing System.Text.RegularExpressions;\n\nclass Prompt\n{\n    public bool Ask()\n    {\n        var answer = Console.ReadLine() ?? \"\";\n        return Regex.IsMatch(answer, \"^(a+)+$\", RegexOptions.None, TimeSpan.FromSeconds(1));\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "regular-number-pattern": {
+    "bad": "class Limits\n{\n    public const int MaxRows = 1_00_000;\n}\n",
+    "good": "class Limits\n{\n    public const int MaxRows = 100_000;\n}\n",
+    "path": "Repo.cs"
+  },
   "release-lock-same-method": {
     "bad": "using System.Threading;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        private readonly object _gate = new();\n\n        public void Begin()\n        {\n            Monitor.Enter(_gate);\n        }\n    }\n}\n",
     "good": "using System.Threading;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        private readonly object _gate = new();\n\n        public void Update()\n        {\n            lock (_gate)\n            {\n                Begin();\n            }\n        }\n\n        private static void Begin()\n        {\n        }\n    }\n}\n",
