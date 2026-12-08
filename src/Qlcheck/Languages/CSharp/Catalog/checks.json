@@ -548,6 +548,10 @@
     "message": "Files should end with a newline."
   },
   {
+    "id": "no-array-for-params",
+    "message": "Do not build an array for a `params` parameter: pass the elements as separate arguments and the compiler builds it. For an empty array, omit the argument."
+  },
+  {
     "id": "no-assignment-in-expression",
     "message": "Assignments should not be made from within sub-expressions."
   },

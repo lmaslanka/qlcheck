@@ -669,6 +669,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-array-for-params": {
+    "bad": "class Logger\n{\n    public void Write(string format, params object[] args)\n    {\n    }\n\n    public void Started(string name, int port) => Write(\"{0} on {1}\", new object[] { name, port });\n}\n",
+    "good": "class Logger\n{\n    public void Write(string format, params object[] args)\n    {\n    }\n\n    public void Started(string name, int port) => Write(\"{0} on {1}\", name, port);\n}\n",
+    "path": "Repo.cs"
+  },
   "no-assignment-in-expression": {
     "bad": "class Holder\n{\n    void M(int value)\n    {\n        if ((value = 1) == 1)\n        {\n            return;\n        }\n    }\n}\n",
     "good": "class Holder\n{\n    void M(int value)\n    {\n        value = 1;\n    }\n}\n",

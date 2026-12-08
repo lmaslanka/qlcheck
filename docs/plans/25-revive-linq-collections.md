@@ -47,6 +47,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   visible outside the assembly by `INamedTypeSymbol.Interfaces` (declared only, D12): one that is or extends
   `IEnumerable` while `AllInterfaces` has no `IEnumerable<T>`; reported once, on the first declaration's identifier.
   Self-scan 0.
+- **Step 11, `no-array-for-params`:** `ArrayForParamsPattern` (Symbol) reads each `ArgumentSyntax` as an
+  `IArgumentOperation` with `ArgumentKind.Explicit` and a `params` parameter. A lone element is skipped when it is a
+  `null`/`default` literal (a target-typed `default` in `new object[] { default }` has type `object`, so the literal is
+  matched by syntax), has no type, or converts implicitly to the parameter type. The 5 spread calls in `src` are not
+  reported. Self-scan 0.
 
 ## Goal
 
