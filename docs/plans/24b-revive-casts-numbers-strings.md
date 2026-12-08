@@ -9,6 +9,8 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
 - **Step 1, `no-nan-compare`:** `NanComparePattern` (Symbol) takes `float-equality`'s NaN branch (`FloatOperandType`,
   `IsNan`, the `IsNaN` replacement) and adds the four relational operators without a replacement. `FloatEquality`
   now skips a comparison with a NaN operand (D8); its NaN tests moved to `NanComparePatternTests`. Self-scan 0.
+- **Step 2, `no-new-guid`:** `NewGuidPattern` (Symbol) reports an explicit or target-typed creation with no
+  arguments and no initializer whose type is `System.Guid` by symbol. Self-scan 0.
 
 ## Goal
 

@@ -949,6 +949,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            var n = flag ? 1 : 2;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-new-guid": {
+    "bad": "using System;\n\nclass Order\n{\n    public Guid Id { get; } = new Guid();\n}\n",
+    "good": "using System;\n\nclass Order\n{\n    public Guid Id { get; } = Guid.NewGuid();\n}\n",
+    "path": "Repo.cs"
+  },
   "no-new-shared-part": {
     "bad": "[System.ComponentModel.Composition.Export]\n[System.ComponentModel.Composition.PartCreationPolicy(System.ComponentModel.Composition.CreationPolicy.Shared)]\nclass Holder\n{\n}\n\nclass C\n{\n    void M()\n    {\n        var holder = new Holder();\n    }\n}\n",
     "good": "[System.ComponentModel.Composition.Export]\nclass Holder\n{\n}\n\nclass C\n{\n    void M()\n    {\n        var holder = new Holder();\n    }\n}\n",

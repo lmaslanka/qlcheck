@@ -74,6 +74,7 @@ internal static class SymbolEngine
         Row.Handle("no-is-this", CheckClass.Symbol, IsThisPattern.Apply),
         Row.Handle("no-lock-local", CheckClass.Symbol, Patterns.LockLocal),
         Row.Handle("no-nan-compare", CheckClass.Symbol, NanComparePattern.Apply),
+        Row.Handle("no-new-guid", CheckClass.Symbol, NewGuidPattern.Apply),
         Row.Handle("no-new-shared-part", CheckClass.Symbol, SymbolPatterns.NoNewSharedPart),
         Row.Handle("no-path-resolution", CheckClass.Symbol, SymbolPatterns.NoPathResolution),
         Row.Handle("no-plaintext-password", CheckClass.Symbol, PlaintextPasswordPattern.Apply),

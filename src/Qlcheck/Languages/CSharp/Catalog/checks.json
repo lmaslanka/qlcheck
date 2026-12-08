@@ -772,6 +772,10 @@
     "message": "Ternary operators should not be nested."
   },
   {
+    "id": "no-new-guid",
+    "message": "`new Guid()` is `Guid.Empty`, not a new identifier. Use `Guid.NewGuid()` for a new one, or `Guid.Empty` if the empty value is meant."
+  },
+  {
     "id": "no-new-shared-part",
     "message": "`Shared` parts should not be created with `new`."
   },
