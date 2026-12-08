@@ -39,6 +39,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   chain, `InheritedKeyCount` over source bases); `Lookups.IsKey` uses it. `SingleKeyPattern` (Symbol) reports each
   `[Key]` after the first, counting source-base keys, unless the class or a base has `[PrimaryKey]` (D10).
   `EfCoreStubs` gains `PrimaryKeyAttribute`. Self-scan 0.
+- **Step 11, `no-explicit-caller-info`:** `ExplicitCallerInfoPattern` (Symbol) reports an `IArgumentOperation` with
+  `ArgumentKind.Explicit` bound to a `[CallerMemberName]`, `[CallerFilePath]` or `[CallerLineNumber]` parameter
+  (constructor initializers too). Skipped: a parameter reference with the same caller-info attribute (forwarding;
+  one with another attribute or none is reported), `nameof` to `[CallerMemberName]`, `[CallerArgumentExpression]`
+  (D4), test files (D5). Self-scan 0.
 
 ## Goal
 

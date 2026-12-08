@@ -764,6 +764,11 @@
     "good": "namespace Microsoft.VisualStudio.TestTools.UnitTesting\n{\n    public abstract class ExpectedExceptionBaseAttribute : System.Attribute { }\n\n    public sealed class ExpectedExceptionAttribute : ExpectedExceptionBaseAttribute\n    {\n        public ExpectedExceptionAttribute(System.Type exceptionType) { }\n    }\n\n    public sealed class TestMethodAttribute : System.Attribute { }\n\n    public static class Assert\n    {\n        public static T ThrowsExactly<T>(System.Action action) where T : System.Exception => throw new System.NotImplementedException();\n    }\n}\n\nnamespace Sample\n{\n    using System;\n    using Microsoft.VisualStudio.TestTools.UnitTesting;\n\n    public class ParserTests\n    {\n        [TestMethod]\n        public void Rejects_letters()\n        {\n            Assert.ThrowsExactly<FormatException>(() => int.Parse(\"abc\"));\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-explicit-caller-info": {
+    "bad": "using System.Runtime.CompilerServices;\n\nclass Holder\n{\n    private int total;\n\n    public int Total\n    {\n        get => total;\n        set\n        {\n            total = value;\n            OnPropertyChanged(\"Total\");\n        }\n    }\n\n    private void OnPropertyChanged([CallerMemberName] string name = \"\") => System.Console.WriteLine(name);\n}\n",
+    "good": "using System.Runtime.CompilerServices;\n\nclass Holder\n{\n    private int total;\n\n    public int Total\n    {\n        get => total;\n        set\n        {\n            total = value;\n            OnPropertyChanged();\n        }\n    }\n\n    private void OnPropertyChanged([CallerMemberName] string name = \"\") => System.Console.WriteLine(name);\n}\n",
+    "path": "Repo.cs"
+  },
   "no-explicit-foreach-cast": {
     "bad": "using System.Collections;\nusing System.Linq;\nclass C\n{\n    void M(IEnumerable items)\n    {\n        foreach (var item in items.Cast<int>()) { }\n    }\n}\n",
     "good": "using System.Collections.Generic;\nclass C\n{\n    void M(IEnumerable<int> items)\n    {\n        foreach (var item in items) { }\n    }\n}\n",
