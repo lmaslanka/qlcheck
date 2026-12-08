@@ -56,6 +56,7 @@ internal static class SymbolEngine
         Row.Handle("log-template-syntax", CheckClass.Symbol, LogPatterns.LogTemplateSyntax),
         Row.Handle("lock-readonly-field", CheckClass.Symbol, ResourcePatterns.LockReadonlyField),
         Row.Handle("lookup-silent-fallback", CheckClass.Symbol, LookupSilentFallbackPattern.Apply),
+        Row.Handle("no-array-covariance", CheckClass.Symbol, ArrayCovariancePattern.Apply),
         Row.Handle("no-array-for-params", CheckClass.Symbol, ArrayForParamsPattern.Apply),
         Row.Handle("no-base-equals", CheckClass.Symbol, EqualityPatterns.NoBaseEquals),
         Row.Handle("no-bitwise-non-flags", CheckClass.Symbol, BitwiseNonFlagsPattern.Apply),

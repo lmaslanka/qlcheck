@@ -548,6 +548,10 @@
     "message": "Files should end with a newline."
   },
   {
+    "id": "no-array-covariance",
+    "message": "This treats an array as an array of a base type (`string[]` as `object[]`). It is still the original array, so storing any other kind of element in it throws `ArrayTypeMismatchException`. Use a read-only type (`IReadOnlyList<T>`, `IEnumerable<T>`), or create an array of the base type."
+  },
+  {
     "id": "no-array-for-params",
     "message": "Do not build an array for a `params` parameter: pass the elements as separate arguments and the compiler builds it. For an empty array, omit the argument."
   },

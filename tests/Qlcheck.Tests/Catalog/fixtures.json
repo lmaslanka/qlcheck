@@ -669,6 +669,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-array-covariance": {
+    "bad": "class Report\n{\n    public object[] Cells(string[] names) => names;\n}\n",
+    "good": "using System.Collections.Generic;\n\nclass Report\n{\n    public IReadOnlyList<object> Cells(string[] names) => names;\n}\n",
+    "path": "Repo.cs"
+  },
   "no-array-for-params": {
     "bad": "class Logger\n{\n    public void Write(string format, params object[] args)\n    {\n    }\n\n    public void Started(string name, int port) => Write(\"{0} on {1}\", new object[] { name, port });\n}\n",
     "good": "class Logger\n{\n    public void Write(string format, params object[] args)\n    {\n    }\n\n    public void Started(string name, int port) => Write(\"{0} on {1}\", name, port);\n}\n",

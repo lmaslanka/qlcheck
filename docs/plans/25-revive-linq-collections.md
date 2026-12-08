@@ -52,6 +52,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   `null`/`default` literal (a target-typed `default` in `new object[] { default }` has type `object`, so the literal is
   matched by syntax), has no type, or converts implicitly to the parameter type. The 5 spread calls in `src` are not
   reported. Self-scan 0.
+- **Step 12, `no-array-covariance`:** `ArrayCovariancePattern` (Symbol) visits every `ExpressionSyntax` but
+  `ArrayTypeSyntax`. A `new[] { names }` is a `string[][]` converted as a whole, so an element conversion needs an
+  explicitly typed `new object[][] { names }`; the test says so. Self-scan 0.
 
 ## Goal
 
