@@ -49,6 +49,11 @@
     "good": "using System;\n\n[AttributeUsage(AttributeTargets.Method)]\nsealed class AuditedAttribute : Attribute\n{\n}\n",
     "path": "Repo.cs"
   },
+  "auto-property": {
+    "bad": "class Person\n{\n    private int _age = 18;\n\n    public int Age\n    {\n        get => _age;\n        set => _age = value;\n    }\n}\n",
+    "good": "class Person\n{\n    public int Age { get; set; } = 18;\n}\n",
+    "path": "Repo.cs"
+  },
   "azure-function-error-handling": {
     "bad": "using System;\n\nnamespace Sample\n{\n    sealed class FunctionAttribute(string name) : Attribute\n    {\n        public string Name { get; } = name;\n    }\n\n    class Functions\n    {\n        [Function(\"Run\")]\n        public int Run(string input)\n        {\n            return int.Parse(input);\n        }\n    }\n}\n",
     "good": "using System;\n\nnamespace Sample\n{\n    sealed class FunctionAttribute(string name) : Attribute\n    {\n        public string Name { get; } = name;\n    }\n\n    class Functions\n    {\n        [Function(\"Run\")]\n        public int Run(string input)\n        {\n            try\n            {\n                return int.Parse(input);\n            }\n            catch (FormatException)\n            {\n                return -1;\n            }\n        }\n    }\n}\n",

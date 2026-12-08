@@ -17,6 +17,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   `Deconstruction`, `NameOf`. Only a name after `this.` is classified by the member access around it, as
   `UnreadPrivateFieldPattern.IsWriteOnly` did, so `other._f = 1` stays a read and unread-private-field's Findings do
   not change; that pattern now reads "anything but `Write`, `Out` or `StatementUpdate`". Self-scan 0.
+- **Step 5, `auto-property`:** `AutoPropertyPattern` (Symbol): `Wrapper` finds the field both accessors use (`F` or
+  `this.F`, one `return`/expression and one `F = value`), checks it is a plain backing field (private, not volatile,
+  no attributes, same static-ness, same type with nullability), and `MemberReferences` must place every reference
+  inside the two accessors. Self-scan 0.
 
 ## Goal
 

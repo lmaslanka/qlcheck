@@ -12,6 +12,7 @@ internal static class SymbolEngine
         Row.Handle("async-name-suffix", CheckClass.Symbol, Patterns.AsyncSuffix),
         Row.Handle("async-not-void", CheckClass.Symbol, Patterns.AsyncVoid),
         Row.Handle("attribute-usage", CheckClass.Symbol, AttributeUsagePattern.Apply),
+        Row.Handle("auto-property", CheckClass.Symbol, AutoPropertyPattern.Apply),
         Row.Handle("azure-function-error-handling", CheckClass.Symbol, AzureFunctionPattern.ErrorHandling),
         Row.Handle("azure-function-logs-failure", CheckClass.Symbol, LogPatterns.AzureFunctionLogsFailure),
         Row.Handle("blazor-query-param-type", CheckClass.Symbol, BlazorQueryParamPattern.Apply),

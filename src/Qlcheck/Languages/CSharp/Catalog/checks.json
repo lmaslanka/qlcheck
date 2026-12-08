@@ -48,6 +48,10 @@
     "message": "Mark this attribute class with `[AttributeUsage]`: without it the attribute is allowed on every kind of declaration, so a misplaced use compiles and does nothing. State the targets it is meant for."
   },
   {
+    "id": "auto-property",
+    "message": "This property only reads and writes a private field that nothing else uses. Make it an auto-property (`{ get; set; }`, with the field's initializer if it has one) and remove the field."
+  },
+  {
     "id": "azure-function-error-handling",
     "message": "Azure Functions should use Structured Error Handling."
   },
