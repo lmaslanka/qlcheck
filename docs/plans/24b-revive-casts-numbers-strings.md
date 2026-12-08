@@ -26,6 +26,11 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
   `string` call whose constant value has length 1: `IndexOf`/`Split` everywhere, `StartsWith`/`EndsWith`/`Contains`
   only when every target has `TargetFrameworks.NetCore21`. Replacement `SymbolDisplay.FormatLiteral` of the char for
   a literal argument, none for a named constant (D10). Self-scan 0.
+- **Step 7, `no-duplicate-cast`:** `DuplicateCastPattern` (Symbol) walks a stable cast's ancestors for earlier
+  tests: the `&&` conjuncts of an `if` condition (then-branch only), of the left side of `&&`, of a `?:` condition
+  (true arm only), and the `as` initializers of earlier statements in each enclosing block. A test matches when its
+  operand is `LookupGuards.Same`, its type is the same symbol, and `LocalFacts.WrittenBetween` finds no write.
+  Self-scan 0.
 
 ## Goal
 

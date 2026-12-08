@@ -612,6 +612,10 @@
     "message": "Doubled prefix operators `!!` and `~~` should not be used."
   },
   {
+    "id": "no-duplicate-cast",
+    "message": "This value was already tested for this type, so the cast repeats the test. Use a declaration pattern (`if (x is T t)`) and its variable, or the result of `as`."
+  },
+  {
     "id": "no-duplicate-condition",
     "message": "Sequential tests should not check the same condition."
   },

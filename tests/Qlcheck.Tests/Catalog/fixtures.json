@@ -749,6 +749,11 @@
     "good": "class Holder\n{\n    void M(bool flag)\n    {\n        var n = !flag;\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-duplicate-cast": {
+    "bad": "class Shape\n{\n}\n\nclass Circle : Shape\n{\n    public double Radius { get; set; }\n}\n\nclass Geometry\n{\n    public double RadiusOf(Shape shape) => shape is Circle ? ((Circle)shape).Radius : 0;\n}\n",
+    "good": "class Shape\n{\n}\n\nclass Circle : Shape\n{\n    public double Radius { get; set; }\n}\n\nclass Geometry\n{\n    public double RadiusOf(Shape shape) => shape is Circle circle ? circle.Radius : 0;\n}\n",
+    "path": "Repo.cs"
+  },
   "no-duplicate-condition": {
     "bad": "class Holder\n{\n    void M(bool flag)\n    {\n        if (flag)\n        {\n            return;\n        }\n\n        if (flag)\n        {\n            return;\n        }\n    }\n}\n",
     "good": "class Holder\n{\n    void M(bool flag, bool other)\n    {\n        if (flag)\n        {\n            return;\n        }\n\n        if (other)\n        {\n            return;\n        }\n    }\n}\n",
