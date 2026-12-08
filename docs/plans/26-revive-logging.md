@@ -7,6 +7,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 25 (p
 - **Step 1, `no-trace-write` widened:** `SymbolPatterns.TraceWriteMethods` gains `WriteIf` and `WriteLineIf`; the
   pinned `WriteLineIf` case moved from ignored to reported, and `Debug.WriteIf`/`WriteLineIf`, `Trace.Flush` and
   `Trace.TraceInformation` are pinned as ignored. Message reworded; fixture and counts unchanged. Self-scan 0.
+- **Step 2, `logger-generic-matches-type`, injection:** `LoggerCategoryPattern` (Symbol) reads `ILogger<T>`
+  parameters of instance and primary constructors (records' positional parameters included), with the Finding on the
+  type argument of the first generic name in the parameter's type (so `ILogger<X>?` works; an alias gives none).
+  Replacement and detail via `ReportCustom`. `LoggingStubs` gains `ILoggerFactory` and `LoggerFactoryExtensions`; the
+  fixtures carry their own one-interface stub. Self-scan 0.
 
 ## Goal
 

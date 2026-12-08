@@ -33,6 +33,18 @@ internal static class LoggingStubs
             {
             }
 
+            public interface ILoggerFactory
+            {
+                ILogger CreateLogger(string categoryName);
+            }
+
+            public static class LoggerFactoryExtensions
+            {
+                public static ILogger<T> CreateLogger<T>(this ILoggerFactory factory) => null!;
+
+                public static ILogger CreateLogger(this ILoggerFactory factory, Type type) => null!;
+            }
+
             public static class LoggerExtensions
             {
                 public static void LogDebug(this ILogger logger, string? message, params object?[] args)

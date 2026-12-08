@@ -472,6 +472,10 @@
     "message": "Log message template should be syntactically correct."
   },
   {
+    "id": "logger-generic-matches-type",
+    "message": "Name a logger after the class that uses it. This logger's category is another type, so its entries are filed, filtered and given levels under the wrong class; usually a copy-paste slip. Use the containing type: `ILogger<OrderService>` in `OrderService`, or `CreateLogger<OrderService>()`."
+  },
+  {
     "id": "lookup-silent-fallback",
     "message": "A missing result is handled here as if nothing happened. Ask the user whether this lookup is required or optional. Required: use `Single`, which throws when the object is missing. Optional: return something the caller can act on (`NotFound()`, a result type, or `null` from a method whose return type says it can be null)."
   },
