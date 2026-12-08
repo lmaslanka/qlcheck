@@ -30,7 +30,7 @@ Conventions for every section (not repeated below):
 | `no-recursive-inheritance` | Recursive generic base-type expansion. | The compiler already rejects circular inheritance; the generic-expansion variant (`class C<T> : B<C<C<T>>>`) is too rare to justify a check (see docs/fixes/no-fix-yet.md). |
 | `no-suppress-finalize` | Any `GC.SuppressFinalize(...)` call. | Advice (never call `GC.SuppressFinalize`) contradicts the standard Dispose pattern and CA1816; the legitimate concern is covered by `suppress-finalize-needs-destructor`. |
 
-## `comparable-equals`
+## `comparable-equals` - revived by plan 27
 
 Original message: "`Equals` and the comparison operators should be overridden when implementing `IComparable`."  
 Removed row: `Row.Invoke` on `CompareTo` (SymbolEngine.cs:32).
@@ -55,7 +55,7 @@ public class Money : IComparable<Money>, IEquatable<Money> { /* Equals, GetHashC
 **Open questions.**
 - Require all six operators, or only `Equals` + `==`/`!=`? Recommend `Equals` + `==`/`!=`; comparison operators optional.
 
-## `equatable-sealed`
+## `equatable-sealed` - revived by plan 27
 
 Original message: "Classes implementing `IEquatable<T>` should be sealed."  
 Removed row: `Row.Invoke` on `IEquatable` (SymbolEngine.cs:56).
@@ -77,7 +77,7 @@ public sealed class Point : IEquatable<Point> { public bool Equals(Point o) => t
 
 **Fixtures.** bad = positive, good = negative.
 
-## `equatable-value-type`
+## `equatable-value-type` - revived by plan 27
 
 Original message: "Value types should implement `IEquatable<T>`."  
 Removed row: `Row.Invoke` on `IEquatable` (SymbolEngine.cs:57).
@@ -102,7 +102,7 @@ struct Id : IEquatable<Id> { public int V; public bool Equals(Id o) => o.V == V;
 **Open questions.**
 - Fire on every struct without `IEquatable`, or only those overriding `Equals`? Recommend only those overriding `Equals` (CA1066 semantics).
 
-## `event-args`
+## `event-args` - merged into `generic-event-handler` by plan 27
 
 Original message: "Events should have proper arguments."  
 Removed row: `Row.Invoke` on `EventArgs` (SymbolEngine.cs:58).
@@ -127,7 +127,7 @@ public event EventHandler<ChangedEventArgs> Changed;
 **Open questions.**
 - `Action<T>` events are common and harmless in app code; restrict to public events on public types? Recommend yes.
 
-## `event-handler-signature`
+## `event-handler-signature` - merged into `generic-event-handler` by plan 27
 
 Original message: "Event Handlers should have the correct signature."  
 Removed row: `Row.Invoke` on `EventHandler` (SymbolEngine.cs:59).
@@ -152,7 +152,7 @@ public event EventHandler<ChangedEventArgs> Changed;
 **Open questions.**
 - Overlaps `event-args` heavily; merge them? Recommend merge into one check with the clearer message.
 
-## `generic-event-handler`
+## `generic-event-handler` - revived by plan 27
 
 Original message: "Generic event handlers should be used."  
 Removed row: `Row.Invoke` on `EventHandler` (SymbolEngine.cs:63).
@@ -174,7 +174,7 @@ public event EventHandler<OrderEventArgs> OrderPlaced;
 
 **Fixtures.** bad = positive, good = negative.
 
-## `hashcode-immutable`
+## `hashcode-immutable` - revived by plan 27
 
 Original message: "`GetHashCode` should not reference mutable fields."  
 Removed row: `Row.Invoke` on `GetHashCode` (SymbolEngine.cs:64).
@@ -196,7 +196,7 @@ class Key { public readonly int Id; public override int GetHashCode() => Id; }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-anonymous-unsubscribe`
+## `no-anonymous-unsubscribe` - revived by plan 27
 
 Original message: "Anonymous delegates should not be used to unsubscribe from Events."  
 Removed row: `Row.Invoke` on `Unsubscribe` (SymbolEngine.cs:84).
@@ -265,7 +265,7 @@ public class Native { private IntPtr _handle; }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `suppress-finalize-needs-destructor`
+## `suppress-finalize-needs-destructor` - revived by plan 27
 
 Original message: "`GC.SuppressFinalize` should not be invoked for types without destructors."  
 Removed row: `Row.Invoke` on `SuppressFinalize` (SymbolEngine.cs:175).
@@ -290,7 +290,7 @@ sealed class Res : IDisposable { public void Dispose() { } }
 **Open questions.**
 - `no-suppress-finalize` was removed (decision D5) because it contradicts CA1816; this check is the one that comes back for `GC.SuppressFinalize` misuse.
 
-## `type-name-not-namespace`
+## `type-name-not-namespace` - revived by plan 27
 
 Original message: "Type names should not match namespaces."  
 Removed row: `Row.Invoke` on `System` (SyntaxEngine.cs:272).

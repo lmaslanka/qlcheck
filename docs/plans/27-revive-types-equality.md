@@ -1,6 +1,6 @@
 # Plan 27: types, equality and events, the revivals
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (chain order); 08 (`Symbols.IsVisibleOutsideAssembly`, done)
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (chain order); 08 (`Symbols.IsVisibleOutsideAssembly`, done)
 
 ## Progress
 
@@ -37,6 +37,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (c
   real references instead: `PropertyChangedEventHandler` and `ConsoleCancelEventHandler` are metadata delegates of the
   standard shape, so no stub assembly is needed. The override and interface-implementation tests assert the single
   Finding lands on the base or interface declaration. Self-scan 0.
+- **Step 9, self-scan and docs:** self-scan 0 (the 3 `type-name-not-namespace` Findings were fixed in step 2). README
+  401 checks (Syntax 169, Symbol 163); the ten headings in `01-placeholders/types-equality.md` marked (eight revived,
+  `event-args` and `event-handler-signature` merged into `generic-event-handler`); plans index row. Plan done.
 
 ## Goal
 
