@@ -419,6 +419,11 @@
     "good": "namespace Sample\n{\n    class C<T1, T2>\n    {\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "generic-collection": {
+    "bad": "using System.Collections;\n\npublic sealed class Tags : IEnumerable\n{\n    private readonly string[] _tags = [];\n\n    public IEnumerator GetEnumerator() => _tags.GetEnumerator();\n}\n",
+    "good": "using System.Collections;\nusing System.Collections.Generic;\n\npublic sealed class Tags : IEnumerable<string>\n{\n    private readonly List<string> _tags = [];\n\n    public IEnumerator<string> GetEnumerator() => _tags.GetEnumerator();\n\n    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();\n}\n",
+    "path": "Repo.cs"
+  },
   "hardcoded-credential": {
     "bad": "using System.Net;\n\nnamespace Sample\n{\n    class C\n    {\n        NetworkCredential M()\n        {\n            return new NetworkCredential(\"admin\", \"Hunter2!\");\n        }\n    }\n}\n",
     "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        const int PasswordLength = 12;\n\n        string M(IDictionary<string, string> config)\n        {\n            return config[\"Password\"];\n        }\n    }\n}\n",

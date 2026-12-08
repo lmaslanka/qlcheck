@@ -39,6 +39,7 @@ internal static class SymbolEngine
         Row.Handle("filter-before-sort", CheckClass.Symbol, FilterBeforeSortPattern.Apply),
         Row.Handle("flags-attribute-only-flags", CheckClass.Symbol, FlagsPatterns.OnlyFlags),
         Row.Handle("flags-none", CheckClass.Symbol, FlagsPatterns.None),
+        Row.Handle("generic-collection", CheckClass.Symbol, GenericCollectionPattern.Apply),
         Row.Handle("hardcoded-credential", CheckClass.Symbol, SecretPatterns.Credential),
         Row.Handle("hardcoded-secret", CheckClass.Symbol, SecretPatterns.Secret),
         Row.Handle("http-client-factory", CheckClass.Symbol, SymbolPatterns.HttpClientFactoryCreate),

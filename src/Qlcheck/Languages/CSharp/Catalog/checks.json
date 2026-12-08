@@ -348,6 +348,10 @@
     "message": "A type has more than 2 type parameters, or a method has more than 3."
   },
   {
+    "id": "generic-collection",
+    "message": "This public collection implements only the non-generic `IEnumerable`, so callers get `object` elements that need a cast, and value types are boxed. Implement `IEnumerable<T>` (or `ICollection<T>`, `IList<T>`), or derive from `Collection<T>`."
+  },
+  {
     "id": "hardcoded-credential",
     "message": "Do not hard-code a password. Read it from configuration kept outside source control: `dotnet user-secrets` in development, an environment variable or secret store in production. Do not move it into `appsettings.json`. The value is already in source control, so tell the user it must be rotated. You cannot rotate it yourself. If the user confirms it is not a real secret, add `// qlcheck-ignore: hardcoded-credential checked-on:<YYYY-MM-DD>` on this line or the line above."
   },

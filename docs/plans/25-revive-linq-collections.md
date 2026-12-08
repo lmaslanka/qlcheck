@@ -43,6 +43,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
 - **Step 9, `prefer-linked-list-ends`:** `LinkedListEndsPattern` (Symbol) reports a one-parameter `Enumerable`
   `First`/`Last` whose source (extension receiver or static first argument) is a `LinkedList<T>`; the replacement
   adds `!` when `GetNullableContext(...).WarningsEnabled()` at the call (D14). Self-scan 0.
+- **Step 10, `generic-collection`:** `GenericCollectionPattern` (Symbol) judges classes, structs and interfaces
+  visible outside the assembly by `INamedTypeSymbol.Interfaces` (declared only, D12): one that is or extends
+  `IEnumerable` while `AllInterfaces` has no `IEnumerable<T>`; reported once, on the first declaration's identifier.
+  Self-scan 0.
 
 ## Goal
 
