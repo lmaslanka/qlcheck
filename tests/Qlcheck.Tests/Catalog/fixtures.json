@@ -54,6 +54,11 @@
     "good": "interface ILogger { void LogError(string message); }\n\nclass Holder\n{\n    [FunctionName(\"Run\")]\n    public void Run(ILogger logger)\n    {\n        try\n        {\n            DoWork();\n        }\n        catch (System.Exception ex)\n        {\n            logger.LogError(ex.Message);\n        }\n    }\n\n    void DoWork() { }\n}\n",
     "path": "Repo.cs"
   },
+  "blazor-query-param-type": {
+    "bad": "namespace Microsoft.AspNetCore.Components\n{\n    [System.AttributeUsage(System.AttributeTargets.Property)]\n    public sealed class SupplyParameterFromQueryAttribute : System.Attribute\n    {\n    }\n}\n\nnamespace Sample\n{\n    using System;\n    using Microsoft.AspNetCore.Components;\n\n    public class Orders\n    {\n        [SupplyParameterFromQuery]\n        public DateTimeOffset? Since { get; set; }\n    }\n}\n",
+    "good": "namespace Microsoft.AspNetCore.Components\n{\n    [System.AttributeUsage(System.AttributeTargets.Property)]\n    public sealed class SupplyParameterFromQueryAttribute : System.Attribute\n    {\n    }\n}\n\nnamespace Sample\n{\n    using System;\n    using Microsoft.AspNetCore.Components;\n\n    public class Orders\n    {\n        [SupplyParameterFromQuery]\n        public DateTime? Since { get; set; }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "brace-at-line-start": {
     "bad": "class Holder\n{\n    void M()\n    {\n        return; }\n}\n",
     "good": "class Holder\n{\n    void M()\n    {\n        return;\n    }\n}\n",

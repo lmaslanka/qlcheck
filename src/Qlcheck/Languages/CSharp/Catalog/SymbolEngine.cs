@@ -13,6 +13,7 @@ internal static class SymbolEngine
         Row.Handle("attribute-usage", CheckClass.Symbol, AttributeUsagePattern.Apply),
         Row.Handle("azure-function-error-handling", CheckClass.Symbol, AzureFunctionPattern.ErrorHandling),
         Row.Handle("azure-function-logs-failure", CheckClass.Symbol, LogPatterns.AzureFunctionLogsFailure),
+        Row.Handle("blazor-query-param-type", CheckClass.Symbol, BlazorQueryParamPattern.Apply),
         Row.Handle("caller-info-last", CheckClass.Symbol, CallerInfoLastPattern.Apply),
         Row.Handle("cartesian-explosion", CheckClass.Symbol, ResourcePatterns.CartesianExplosion),
         Row.Handle("catch-hides-failure", CheckClass.Symbol, CatchHidesFailurePattern.Apply),

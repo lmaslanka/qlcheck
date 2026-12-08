@@ -52,6 +52,10 @@
     "message": "Azure Functions should log all failures."
   },
   {
+    "id": "blazor-query-param-type",
+    "message": "Blazor cannot bind a query parameter of this type and throws when the page receives it. Use `string`, `bool`, `int`, `long`, `float`, `double`, `decimal`, `Guid`, `DateTime`, `DateOnly` or `TimeOnly`, a nullable form, or an array of one of them."
+  },
+  {
     "id": "brace-at-line-start",
     "message": "A close curly brace should be located at the beginning of a line."
   },

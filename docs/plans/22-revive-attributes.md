@@ -31,6 +31,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
 - **Step 8, `js-invokable-public`:** `JsInvokablePattern` (Symbol) reports a `[JSInvokable]` method that is an
   explicit interface implementation, not public, generic, or static in a type that is not public all the way out
   (D6), with the reason as detail ("`M` is static and `Holder` is not public."). Self-scan 0.
+- **Step 9, `blazor-query-param-type`:** `BlazorQueryParamPattern` (Symbol) reports the type of a
+  `[SupplyParameterFromQuery]` property that, after an array's element type and `Nullable<T>`, is not `string`,
+  `bool`, `DateTime`, `decimal`, `double`, `float`, `int`, `long`, `Guid`, `DateOnly` or `TimeOnly` (D7;
+  `DateTimeOffset` and `TimeSpan` reported). Self-scan 0.
 
 ## Goal
 
