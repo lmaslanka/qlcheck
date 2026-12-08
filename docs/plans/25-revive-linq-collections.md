@@ -1,6 +1,6 @@
 # Plan 25: LINQ and collections, the revivals
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (previous in the revival chain); reuses plan 19's emptiness-test shape
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (previous in the revival chain); reuses plan 19's emptiness-test shape
 (`RedundantEmptyGuardPattern`) and plan 18's EF Core stubs
 
 ## Progress
@@ -60,6 +60,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   `DataTypesTests`. `ReadonlyCollectionPropertyPattern` (Symbol) visits `set` accessors; an interface implementation is
   found by `FindImplementationForInterfaceMember` over same-named interface members. The tests' helper interface and
   abstract base are data types, so they are not reported themselves. Self-scan 0.
+- **Step 14, self-scan and docs:** self-scan 0; the only Findings the new rows raised on qlcheck were step 8's 2,
+  fixed there. README 392 checks (Symbol 155); the 12 headings in `01-placeholders/linq-collections.md` marked; plans
+  index row. Plan done.
 
 ## Goal
 

@@ -27,7 +27,7 @@ Conventions for every section (not repeated below):
 |---|---|---|
 | `prefer-first-not-or-default` | `FirstOrDefault()` on a collection known to be non-empty. | Requires knowing a collection is non-empty, which needs whole-program reasoning; any heuristic produces bad advice. |
 
-## `collection-size-compare`
+## `collection-size-compare` - revived by plan 25
 
 Original message: "Collection sizes and array length comparisons should make sense."  
 Removed row: `Row.Invoke` on `Count on Enumerable` (SyntaxEngine.cs:35).
@@ -49,7 +49,7 @@ if (items.Count > 0) { Run(); }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `filter-before-sort`
+## `filter-before-sort` - revived by plan 25
 
 Original message: "The collection should be filtered before sorting by using `Where` before `OrderBy`."  
 Removed row: `Row.Invoke` on `OrderBy on Enumerable` (SyntaxEngine.cs:67).
@@ -71,7 +71,7 @@ var r = users.Where(u => u.Active).OrderBy(u => u.Name);
 
 **Fixtures.** bad = positive, good = negative.
 
-## `generic-collection`
+## `generic-collection` - revived by plan 25
 
 Original message: "Collections should implement the generic interface."  
 Removed row: `Row.Invoke` on `ICollection` (SymbolEngine.cs:62).
@@ -93,7 +93,7 @@ public class Bag : IEnumerable<int> { ... }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-array-covariance`
+## `no-array-covariance` - revived by plan 25
 
 Original message: "Array covariance should not be used."  
 Removed row: `Row.Invoke` on `Copy` (SyntaxEngine.cs:105).
@@ -115,7 +115,7 @@ IReadOnlyList<object> items = new string[3];
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-array-for-params`
+## `no-array-for-params` - revived by plan 25
 
 Original message: "Arrays should not be created for params parameters."  
 Removed row: `Row.Invoke` on `ToArray on Enumerable` (SyntaxEngine.cs:106).
@@ -137,7 +137,7 @@ Log("x", a, b);
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-collection-copy-property`
+## `no-collection-copy-property` - revived by plan 25
 
 Original message: "Properties should not make collection or array copies."  
 Removed row: `Row.Invoke` on `ToArray on Enumerable` (SyntaxEngine.cs:114).
@@ -206,7 +206,7 @@ var grid = new int[3][];
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-obsolete-base-type`
+## `no-obsolete-base-type` - revived by plan 25
 
 Original message: "Types should not extend outdated base types."  
 Removed row: `Row.Invoke` on `ArrayList` (SymbolEngine.cs:107).
@@ -250,7 +250,7 @@ public void Draw(int[][] cells) { }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `prefer-any`
+## `prefer-any` - revived by plan 25
 
 Original message: "`Any()` should be used to test for emptiness."  
 Removed row: `Row.Invoke` on `Count on Enumerable` (SyntaxEngine.cs:214).
@@ -297,7 +297,7 @@ var u = users.Find(x => x.Id == id);
 **Open questions.**
 - Performance-only; skip in `IQueryable`-adjacent code automatically by receiver type. Fine.
 
-## `prefer-generic`
+## `prefer-generic` - revived by plan 25
 
 Original message: "Generics should be used when appropriate."  
 Removed row: `Row.Invoke` on `ArrayList` (SymbolEngine.cs:145).
@@ -344,7 +344,7 @@ var last = list[^1];
 
 **Fixtures.** bad = positive, good = negative.
 
-## `prefer-linked-list-ends`
+## `prefer-linked-list-ends` - revived by plan 25
 
 Original message: "`First` and `Last` properties of `LinkedList` should be used instead of the `First()` and `Last()` extension methods."  
 Removed row: `Row.Invoke` on `First on LinkedList` (SyntaxEngine.cs:224).
@@ -366,7 +366,7 @@ var head = queue.First!.Value;
 
 **Fixtures.** bad = positive, good = negative.
 
-## `readonly-collection-property`
+## `readonly-collection-property` - revived by plan 25
 
 Original message: "Collection properties should be readonly."  
 Removed row: `Row.Invoke` on `IList` (SyntaxEngine.cs:235).
@@ -416,7 +416,7 @@ foreach (var c in name) { Use(c); }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `single-orderby`
+## `single-orderby` - revived by plan 25
 
 Original message: "Multiple `OrderBy` calls should not be used."  
 Removed row: `Row.Invoke` on `OrderBy on Enumerable` (SyntaxEngine.cs:258).
