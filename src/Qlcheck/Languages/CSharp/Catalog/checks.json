@@ -1308,6 +1308,10 @@
     "message": "Do not mark more than one property with `[Key]`: EF Core rejects it when it builds the model. Declare the composite key once, with `[PrimaryKey(nameof(A), nameof(B))]` on the class or `HasKey` in `OnModelCreating`, and remove the `[Key]` attributes."
   },
   {
+    "id": "single-orderby",
+    "message": "A second `OrderBy` makes its key the primary sort: in memory the earlier key only breaks ties, and a database query may drop it. Write one `OrderBy` followed by `ThenBy`. If the earlier key was meant to be primary, ask the user before changing it: that changes the order of the results."
+  },
+  {
     "id": "sql-injection",
     "message": "Do not build a database query from untrusted input."
   },

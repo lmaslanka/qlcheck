@@ -18,9 +18,7 @@ public sealed class PreferGenericPatternTests
     {
         var (source, findings) = Run(member);
 
-        var finding = Assert.Single(findings);
-        Assert.Equal($"{MatchFixtures.Message} {detail}", finding.Message);
-        Assert.Equal(MatchFixtures.ColumnOfLast(source, reported), finding.Column);
+        MatchFixtures.AssertSingleAt(source, findings, reported, detail);
     }
 
     [Theory]

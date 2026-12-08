@@ -15,6 +15,14 @@ internal static class MatchFixtures
         return at - source.LastIndexOf('\n', at);
     }
 
+    // The one Finding: the message with the detail after it, at the column of the last occurrence of reported.
+    internal static void AssertSingleAt(string source, IReadOnlyList<Finding> findings, string reported, string detail)
+    {
+        var finding = Assert.Single(findings);
+        Assert.Equal($"{Message} {detail}", finding.Message);
+        Assert.Equal(ColumnOfLast(source, reported), finding.Column);
+    }
+
     internal static WalkContext Context(
         string source,
         string id = Id,

@@ -31,6 +31,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
 - **Step 6, `filter-before-sort`:** `FilterBeforeSortPattern` (Symbol) reports a non-indexed `Enumerable.Where`
   whose receiver ends in a run of `Enumerable` ordering calls, on the `Where` name, with the run's first ordering in
   the detail. Self-scan 0.
+- **Step 7, `single-orderby`:** `SingleOrderByPattern` (Symbol) walks an ordering call's receiver back through
+  non-indexed `Where`/`Select` and `ThenBy`/`ThenByDescending` (any `LinqCalls` owner) to an earlier ordering;
+  reported on the later name with "Today this sorts like `Later(...).ThenBy(...)`" (`ThenByDescending` when the
+  earlier one is descending). Self-scan 0.
 
 ## Goal
 
