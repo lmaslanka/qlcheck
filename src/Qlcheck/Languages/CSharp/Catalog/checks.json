@@ -380,6 +380,10 @@
     "message": "Strings or integral types should be used for indexers."
   },
   {
+    "id": "indexof-not-positive",
+    "message": "This test misses a match at index 0: `IndexOf` returns 0 when the value starts with what it looks for. Use `>= 0` (or `Contains`) to test for a match. If \"found, but not at the start\" is meant, store the index in a named local and compare that."
+  },
+  {
     "id": "inheritance-depth",
     "message": "An inheritance chain is deeper than 5. Flatten it."
   },

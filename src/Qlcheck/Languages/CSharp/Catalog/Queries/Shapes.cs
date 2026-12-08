@@ -190,4 +190,20 @@ internal static class Shapes
             .OfType<AttributeListSyntax>()
             .SelectMany(list => list.Attributes)
             .FirstOrDefault(attribute => Names.Attribute(attribute) == name);
+
+    // The expression with every parenthesis around it.
+    public static ExpressionSyntax Outermost(ExpressionSyntax expression)
+    {
+        var current = expression;
+        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized;
+        }
+
+        return current;
+    }
+
+    // The expression inside any parentheses.
+    public static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
+        expression is ParenthesizedExpressionSyntax parenthesized ? Unwrapped(parenthesized.Expression) : expression;
 }

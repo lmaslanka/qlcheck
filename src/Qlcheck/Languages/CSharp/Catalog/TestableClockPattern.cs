@@ -71,7 +71,7 @@ internal static class TestableClockPattern
     // `=> DateTime.Now` or `{ return DateTime.Now; }` as the body of a member (not a lambda).
     private static bool IsWholeBody(ExpressionSyntax access)
     {
-        var value = Clock.Outermost(access);
+        var value = Shapes.Outermost(access);
         return value.Parent switch
         {
             ArrowExpressionClauseSyntax => true,

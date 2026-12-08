@@ -18,7 +18,7 @@ internal static class Clock
 
     // The clock property the expression reads, through parentheses, or null.
     public static ClockRead? Read(SemanticModel model, ExpressionSyntax expression) =>
-        Unwrapped(expression) is MemberAccessExpressionSyntax access && model.GetSymbolInfo(access).Symbol is IPropertySymbol { IsStatic: true } property
+        Shapes.Unwrapped(expression) is MemberAccessExpressionSyntax access && model.GetSymbolInfo(access).Symbol is IPropertySymbol { IsStatic: true } property
             ? Of(property)
             : null;
 
@@ -26,7 +26,7 @@ internal static class Clock
     // written between its declaration and this use.
     public static (ClockRead Read, ExpressionSyntax Access)? Traced(SemanticModel model, ExpressionSyntax expression)
     {
-        var value = Unwrapped(expression);
+        var value = Shapes.Unwrapped(expression);
         if (Read(model, value) is { } read)
         {
             return (read, value);
@@ -40,23 +40,8 @@ internal static class Clock
             return null;
         }
 
-        return (initial, Unwrapped(initializer));
+        return (initial, Shapes.Unwrapped(initializer));
     }
-
-    // The expression with every parenthesis around it.
-    public static ExpressionSyntax Outermost(ExpressionSyntax expression)
-    {
-        var current = expression;
-        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized;
-        }
-
-        return current;
-    }
-
-    public static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
-        expression is ParenthesizedExpressionSyntax parenthesized ? Unwrapped(parenthesized.Expression) : expression;
 
     private static ClockRead? Of(IPropertySymbol property)
     {

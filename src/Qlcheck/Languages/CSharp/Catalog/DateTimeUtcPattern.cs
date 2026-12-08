@@ -46,7 +46,7 @@ internal static class DateTimeUtcPattern
     // Where the value goes: the access itself, or each later read of a local declared from it.
     private static IEnumerable<ExpressionSyntax> Uses(WalkContext ctx, ExpressionSyntax access)
     {
-        var value = Clock.Outermost(access);
+        var value = Shapes.Outermost(access);
         if (value.Parent is not EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
             || ctx.Model.GetDeclaredSymbol(declarator) is not ILocalSymbol local)
         {
@@ -59,7 +59,7 @@ internal static class DateTimeUtcPattern
             .Where(name => name.SpanStart > declarator.Span.End
                 && SymbolEqualityComparer.Default.Equals(ctx.Model.GetSymbolInfo(name).Symbol, local)
                 && Clock.Traced(ctx.Model, name) is not null)
-            .Select(Clock.Outermost);
+            .Select(Shapes.Outermost);
     }
 
     private static bool Records(WalkContext ctx, ExpressionSyntax value) =>

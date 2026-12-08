@@ -35,7 +35,7 @@ internal static class NowTimingPattern
             var subtraction = (BinaryExpressionSyntax)node;
             if (Timing(ctx, subtraction.Left, subtraction.Right) is { } start)
             {
-                yield return (subtraction, Clock.Unwrapped(subtraction.Left), start);
+                yield return (subtraction, Shapes.Unwrapped(subtraction.Left), start);
             }
         }
 
@@ -44,7 +44,7 @@ internal static class NowTimingPattern
             if (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: SubtractMethod } member, ArgumentList.Arguments: [var argument] }
                 && Timing(ctx, member.Expression, argument.Expression) is { } start)
             {
-                yield return (node, Clock.Unwrapped(member.Expression), start);
+                yield return (node, Shapes.Unwrapped(member.Expression), start);
             }
         }
     }
@@ -52,7 +52,7 @@ internal static class NowTimingPattern
     // The start local's clock read, when `now - start` measures elapsed time.
     private static ExpressionSyntax? Timing(WalkContext ctx, ExpressionSyntax now, ExpressionSyntax start) =>
         IsMoment(Clock.Read(ctx.Model, now))
-        && Clock.Unwrapped(start) is IdentifierNameSyntax
+        && Shapes.Unwrapped(start) is IdentifierNameSyntax
         && Clock.Traced(ctx.Model, start) is { } traced
         && IsMoment(traced.Read)
             ? traced.Access

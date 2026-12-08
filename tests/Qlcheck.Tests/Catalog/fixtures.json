@@ -459,6 +459,11 @@
     "good": "class Holder\n{\n    int this[int index] => 1;\n}\n",
     "path": "Repo.cs"
   },
+  "indexof-not-positive": {
+    "bad": "class Roles\n{\n    public bool IsAdmin(string name) => name.IndexOf(\"admin\", System.StringComparison.Ordinal) > 0;\n}\n",
+    "good": "class Roles\n{\n    public bool IsAdmin(string name) => name.IndexOf(\"admin\", System.StringComparison.Ordinal) >= 0;\n}\n",
+    "path": "Repo.cs"
+  },
   "inheritance-depth": {
     "bad": "namespace Sample\n{\nclass A0 { }\nclass A1 : A0 { }\nclass A2 : A1 { }\nclass A3 : A2 { }\nclass A4 : A3 { }\nclass A5 : A4 { }\nclass A6 : A5 { }\n}\n",
     "good": "namespace Sample\n{\n    class A0 { }\n    class A1 : A0 { }\n}\n",
