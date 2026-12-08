@@ -1639,6 +1639,11 @@
     "good": "namespace Sample\n{\n    class WidgetTests\n    {\n        [Fact]\n        void M()\n        {\n            return;\n        }\n    }\n}\n",
     "path": "SampleTests.cs"
   },
+  "testable-clock": {
+    "bad": "using System;\n\nclass Invoice\n{\n    public DateTimeOffset IssuedAt { get; private set; }\n\n    public void Issue() => IssuedAt = DateTimeOffset.UtcNow;\n}\n",
+    "good": "using System;\n\nclass Invoice(TimeProvider clock)\n{\n    public DateTimeOffset IssuedAt { get; private set; }\n\n    public void Issue() => IssuedAt = clock.GetUtcNow();\n}\n",
+    "path": "Repo.cs"
+  },
   "thread-static-on-static": {
     "bad": "using System;\n\nclass Holder\n{\n    [ThreadStatic]\n    private int depth;\n\n    public int Next() => ++depth;\n}\n",
     "good": "using System;\n\nclass Holder\n{\n    [ThreadStatic]\n    private static int depth;\n\n    public int Next() => ++depth;\n}\n",

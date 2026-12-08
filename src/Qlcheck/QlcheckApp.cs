@@ -35,7 +35,7 @@ public static class QlcheckApp
             languages = LanguageDiscovery.All();
             loaded = SourceScan.Load(options.Paths, path => languages.Any(language => language.Matches(path)));
             reported = options.Uncommitted ? OnlyUncommitted(loaded, options.Paths) : loaded;
-            disabled = DisableFiles.Load(options.Paths, loaded.Select(source => source.FullPath));
+            disabled = DisableFiles.Load(options.Paths, loaded.Select(source => source.FullPath), CheckDiscovery.OptIn());
             architecture = ArchitectureFiles.Load(options.Paths, loaded.Select(source => source.FullPath));
         }
         catch (CaughtException ex)
@@ -49,6 +49,7 @@ public static class QlcheckApp
             return ExitCode.Error;
         }
 
+        checks = CheckDiscovery.WithOptedIn(checks, options.CheckIds, disabled.Entries);
         disabled = disabled.Without([.. options.CheckIds, .. options.EnableIds]);
         checks = Running(checks, loaded, disabled);
 
@@ -56,7 +57,7 @@ public static class QlcheckApp
         RunResult run;
         try
         {
-            run = reported.Count == 0 ? new RunResult([], []) : CheckRun.Execute(loaded, checks, languages, disabled, new RunInputs(architecture));
+            run = reported.Count == 0 ? new RunResult([], []) : CheckRun.Execute(loaded, checks, languages, disabled, new RunInputs(architecture, disabled));
         }
         catch (CaughtException ex)
         {

@@ -44,7 +44,7 @@ internal static class CatalogWalker
         IReadOnlyDictionary<string, string> messages,
         ProjectFacts? project = null)
     {
-        var ctx = WalkContext.Create(file, tree, model, messages, project);
+        var ctx = WalkContext.Create(file, tree, model, messages, project, selected);
         SyntaxEngine.Apply(ctx, selected);
         SymbolEngine.Apply(ctx, selected);
         FlowEngine.Apply(ctx, selected);

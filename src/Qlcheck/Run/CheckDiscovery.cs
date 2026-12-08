@@ -25,6 +25,26 @@ public static class CheckDiscovery
         return checks;
     }
 
+    // The Checks off by default: an opt-in one runs only when asked for by name, or turned on by `!id` in a
+    // `.qlcheck_disable` (plan 24a, D2).
+    internal static IReadOnlyList<string> OptIn() => All().Where(check => !check.EnabledByDefault).Select(check => check.Id).ToList();
+
+    // The selection plus every opt-in Check a `!id` line turns on somewhere; Checks asked for by name stay alone.
+    internal static IReadOnlyList<ICheck> WithOptedIn(
+        IReadOnlyList<ICheck> checks,
+        IReadOnlyList<string> checkIds,
+        IReadOnlyList<DisableFiles.Entry> entries)
+    {
+        if (checkIds.Count > 0)
+        {
+            return checks;
+        }
+
+        var named = entries.Where(entry => entry.Enable).Select(entry => entry.Check).ToHashSet(StringComparer.Ordinal);
+        var added = All().Where(check => !check.EnabledByDefault && named.Contains(check.Id) && !checks.Contains(check));
+        return [.. checks.Concat(added).OrderBy(check => check.Id, StringComparer.Ordinal)];
+    }
+
     internal static bool TrySelect(
         IReadOnlyList<string> checkIds,
         IReadOnlyList<string> enableIds,

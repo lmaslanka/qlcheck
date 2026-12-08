@@ -13,10 +13,11 @@ internal static class CatalogRun
         string? csproj,
         IReadOnlyDictionary<string, SyntaxTree> trees,
         IReadOnlyList<CatalogCheck> checks,
-        ArchitectureFiles? architecture = null,
+        RunInputs? inputs = null,
         Action<IEnumerable<GovernedDependency>>? collectDependencies = null,
         ProjectSettings? settings = null)
     {
+        var disabled = inputs?.Disabled;
         var sources = group.ToList();
         settings ??= string.IsNullOrEmpty(csproj) ? null : ProjectSettings.Load(csproj);
         var compilation = Compile(sources, csproj, trees, settings);
@@ -28,8 +29,9 @@ internal static class CatalogRun
         {
             var tree = trees[source.FullPath];
             var model = compilation.GetSemanticModel(tree);
-            findings.AddRange(CatalogWalker.Walk(source.File, tree, model, selected, messages, project));
-            if (collectDependencies is not null && architecture?.For(source.FullPath) is { } governing)
+            var here = disabled is null ? selected : Here(selected, disabled.DisabledAt(source.FullPath));
+            findings.AddRange(CatalogWalker.Walk(source.File, tree, model, here, messages, project));
+            if (collectDependencies is not null && inputs?.Architecture.For(source.FullPath) is { } governing)
             {
                 collectDependencies(DependencyExtractor.Extract(model, source.File.Path).Select(dependency => new GovernedDependency(governing, dependency)));
             }
@@ -43,6 +45,11 @@ internal static class CatalogRun
 
         return findings;
     }
+
+    // The walk rows that run on one file: a row disabled there is skipped, and the others see it as not selected
+    // (plan 24a, D3).
+    private static IReadOnlySet<string> Here(IReadOnlySet<string> selected, IReadOnlySet<string> off) =>
+        off.Count == 0 ? selected : selected.Where(id => !off.Contains(id)).ToHashSet(StringComparer.Ordinal);
 
     // The run-wide Checks, once per run over every loaded file, across Compilations (plan 04, D3).
     public static IReadOnlyList<Finding> ExecuteSourceSet(

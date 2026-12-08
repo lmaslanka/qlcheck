@@ -43,6 +43,18 @@ internal static class Clock
         return (initial, Unwrapped(initializer));
     }
 
+    // The expression with every parenthesis around it.
+    public static ExpressionSyntax Outermost(ExpressionSyntax expression)
+    {
+        var current = expression;
+        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized;
+        }
+
+        return current;
+    }
+
     public static ExpressionSyntax Unwrapped(ExpressionSyntax expression) =>
         expression is ParenthesizedExpressionSyntax parenthesized ? Unwrapped(parenthesized.Expression) : expression;
 

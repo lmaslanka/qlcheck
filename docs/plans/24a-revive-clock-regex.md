@@ -30,6 +30,17 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (p
 - **Step 5, `no-datetime-now-timing`:** `NowTimingPattern` (Symbol) reports `-` and one-argument `.Subtract` whose
   left side reads `Now`/`UtcNow` (either type) and whose right side is a local `Clock.Traced` to such a read (D6;
   fields, parameters, rewritten locals and `Today` not). Self-scan 0.
+- **Step 6, opt-in selection and `testable-clock`:** D2: `DisableFiles.Load` takes the opt-in ids
+  (`CheckDiscovery.OptIn`) as disabled at the root, and `CheckDiscovery.WithOptedIn` selects an opt-in Check named by
+  any `!id` line (not with `--check`). D3: `RunInputs` carries the `DisableFiles`; `CatalogRun` gives each file's walk
+  only the rows not disabled there (`DisableFiles.DisabledAt`), and `WalkContext.IsSelected` reads that per-file set.
+  Refinement of the plan's design, same intent: `datetime-utc` and `no-datetime-now-timing` go silent only where
+  `testable-clock` runs, so a folder outside the `!testable-clock` tree keeps their Findings (`OptInRunTests`).
+  `CatalogRun.Execute` takes `RunInputs` in place of `ArchitectureFiles` (parameter count). `TestableClockPattern`
+  (Symbol) reports every `Clock.Read` outside test files, top-level statements, static `Main`, `Program`/`Startup`,
+  `TimeProvider` subclasses and whole-body clock members (D7); the detail is the `GetUtcNow()` or `GetTimestamp()`
+  fix from `DateTimeUtcPattern.IsRecorded` / `NowTimingPattern.Timings`. `Clock.Outermost` shared. Catalog +1,
+  enabled +0. Self-scan 0; `--check testable-clock` finds 1 (`Run/Suppressions.cs:36`).
 
 ## Goal
 

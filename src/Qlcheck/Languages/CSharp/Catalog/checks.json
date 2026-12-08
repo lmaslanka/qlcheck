@@ -1324,6 +1324,10 @@
     "message": "Test method signatures should be correct."
   },
   {
+    "id": "testable-clock",
+    "message": "Do not read the system clock directly: inject a `TimeProvider` (.NET 8+, or the `Microsoft.Bcl.TimeProvider` package) and call `GetUtcNow()`, so tests can control time and instants stay in UTC."
+  },
+  {
     "id": "thread-static-on-static",
     "message": "`[ThreadStatic]` is ignored on an instance field: every thread that uses the object still shares the field. Make the field `static` if each thread needs its own value, or remove the attribute."
   },

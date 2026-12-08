@@ -12,6 +12,8 @@ internal sealed class WalkContext
 
     private readonly ILookup<SyntaxKind, SyntaxNode> _byKind;
 
+    private readonly IReadOnlySet<string> _selected;
+
     private readonly Lazy<DataflowCache> _dataflow;
 
     internal WalkContext(
@@ -21,7 +23,8 @@ internal sealed class WalkContext
         SemanticModel model,
         IReadOnlyDictionary<string, string> messages,
         ILookup<SyntaxKind, SyntaxNode> byKind,
-        ProjectFacts project)
+        ProjectFacts project,
+        IReadOnlySet<string> selected)
     {
         Path = path;
         Text = text;
@@ -31,6 +34,7 @@ internal sealed class WalkContext
         _byKind = byKind;
         IsTestFile = TestPaths.IsTest(path);
         Project = project;
+        _selected = selected;
         _dataflow = new Lazy<DataflowCache>(() => new DataflowCache(tree, model));
     }
 
@@ -59,11 +63,23 @@ internal sealed class WalkContext
         SyntaxTree tree,
         SemanticModel model,
         IReadOnlyDictionary<string, string> messages,
-        ProjectFacts? project = null)
+        ProjectFacts? project = null,
+        IReadOnlySet<string>? selected = null)
     {
         var byKind = tree.GetRoot().DescendantNodes().ToLookup(node => node.Kind());
-        return new WalkContext(file.Path, file.Text, tree, model, messages, byKind, project ?? ProjectFacts.None);
+        return new WalkContext(
+            file.Path,
+            file.Text,
+            tree,
+            model,
+            messages,
+            byKind,
+            project ?? ProjectFacts.None,
+            selected ?? messages.Keys.ToHashSet(StringComparer.Ordinal));
     }
+
+    // Whether a Check runs on this file: selected for the run and not disabled here (plan 24a, D3).
+    public bool IsSelected(string id) => _selected.Contains(id);
 
     public IEnumerable<SyntaxNode> Nodes(SyntaxKind kind) => _byKind[kind];
 

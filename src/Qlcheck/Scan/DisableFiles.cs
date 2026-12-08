@@ -1,7 +1,8 @@
 namespace Qlcheck.Scan;
 
 // Disabled checks per folder, from every .qlcheck_disable between the git root and that folder
-// (ADR 0010). A file lists one check id per line; `!id` turns a check back on below that folder.
+// (ADR 0010). A file lists one check id per line; `!id` turns a check back on below that folder. An opt-in check
+// starts disabled at the root, so `!id` is also how a folder tree turns one on (plan 24a, D2).
 internal sealed class DisableFiles
 {
     private const string FileNameValue = ".qlcheck_disable";
@@ -13,6 +14,8 @@ internal sealed class DisableFiles
     private const string TopUnder = ".";
 
     private const string UnderSeparator = "/";
+
+    private static readonly IReadOnlySet<string> NoneDisabled = new HashSet<string>(StringComparer.Ordinal);
 
     private readonly IReadOnlyDictionary<string, IReadOnlySet<string>> _byDirectory;
 
@@ -31,7 +34,10 @@ internal sealed class DisableFiles
 
     public IEnumerable<Entry> Disabled => Entries.Where(entry => !entry.Enable);
 
-    public static DisableFiles Load(IReadOnlyList<string> scanPaths, IEnumerable<string> fullPaths)
+    public static DisableFiles Load(
+        IReadOnlyList<string> scanPaths,
+        IEnumerable<string> fullPaths,
+        IReadOnlyCollection<string>? offByDefault = null)
     {
         var roots = scanPaths
             .Select(RepoRoot.ScanDirectory)
@@ -49,7 +55,7 @@ internal sealed class DisableFiles
             }
 
             var boundary = BoundaryFor(roots, dir);
-            var disabled = new HashSet<string>(StringComparer.Ordinal);
+            var disabled = new HashSet<string>(offByDefault ?? [], StringComparer.Ordinal);
             foreach (var folder in RepoRoot.Chain(boundary, dir))
             {
                 if (!files.TryGetValue(folder, out var entries))
@@ -72,8 +78,11 @@ internal sealed class DisableFiles
         return new DisableFiles(all, byDirectory);
     }
 
-    public bool IsDisabled(string check, string fullPath) =>
-        _byDirectory.TryGetValue(DirectoryOf(fullPath), out var disabled) && disabled.Contains(check);
+    public bool IsDisabled(string check, string fullPath) => DisabledAt(fullPath).Contains(check);
+
+    // The checks disabled for one file.
+    public IReadOnlySet<string> DisabledAt(string fullPath) =>
+        _byDirectory.TryGetValue(DirectoryOf(fullPath), out var disabled) ? disabled : NoneDisabled;
 
     // Ids asked for by name override every file, so they are dropped here.
     public DisableFiles Without(IReadOnlyCollection<string> checks)

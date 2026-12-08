@@ -11,7 +11,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // operand of a comparison or `-` whose other side is a `DateTime` that is not itself a clock read (that is
 // no-datetime-now-timing's). Directly, or through a local declared from it and not written before the use. Display,
 // components, other method arguments, `UtcNow`, `Today` and `DateTimeOffset.Now` are not reported. Generated files
-// are skipped. Finding on the `DateTime.Now` access.
+// are skipped, and the row is silent where testable-clock runs, whose detail carries the fix (D3). Finding on the
+// `DateTime.Now` access.
 internal static class DateTimeUtcPattern
 {
     private static readonly SyntaxKind[] Comparisons =
@@ -23,7 +24,7 @@ internal static class DateTimeUtcPattern
 
     public static void Apply(WalkContext ctx, string id)
     {
-        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text))
+        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text) || ctx.IsSelected(TestableClockPattern.Id))
         {
             return;
         }
@@ -31,17 +32,21 @@ internal static class DateTimeUtcPattern
         foreach (var node in ctx.Nodes(SyntaxKind.SimpleMemberAccessExpression))
         {
             var access = (ExpressionSyntax)node;
-            if (Clock.Read(ctx.Model, access) == ClockRead.DateTimeNow && Uses(ctx, access).Any(use => Records(ctx, use)))
+            if (IsRecorded(ctx, access))
             {
                 ctx.Report(id, access);
             }
         }
     }
 
+    // A `DateTime.Now` access whose value records an instant.
+    internal static bool IsRecorded(WalkContext ctx, ExpressionSyntax access) =>
+        Clock.Read(ctx.Model, access) == ClockRead.DateTimeNow && Uses(ctx, access).Any(use => Records(ctx, use));
+
     // Where the value goes: the access itself, or each later read of a local declared from it.
     private static IEnumerable<ExpressionSyntax> Uses(WalkContext ctx, ExpressionSyntax access)
     {
-        var value = Outermost(access);
+        var value = Clock.Outermost(access);
         if (value.Parent is not EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
             || ctx.Model.GetDeclaredSymbol(declarator) is not ILocalSymbol local)
         {
@@ -54,7 +59,7 @@ internal static class DateTimeUtcPattern
             .Where(name => name.SpanStart > declarator.Span.End
                 && SymbolEqualityComparer.Default.Equals(ctx.Model.GetSymbolInfo(name).Symbol, local)
                 && Clock.Traced(ctx.Model, name) is not null)
-            .Select(Outermost);
+            .Select(Clock.Outermost);
     }
 
     private static bool Records(WalkContext ctx, ExpressionSyntax value) =>
@@ -72,15 +77,4 @@ internal static class DateTimeUtcPattern
     // The other side of a comparison is a `DateTime` that is not a clock read.
     private static bool IsRecordedInstant(WalkContext ctx, ExpressionSyntax other) =>
         ctx.Model.GetTypeInfo(other).Type?.SpecialType == SpecialType.System_DateTime && Clock.Traced(ctx.Model, other) is null;
-
-    private static ExpressionSyntax Outermost(ExpressionSyntax expression)
-    {
-        var current = expression;
-        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized;
-        }
-
-        return current;
-    }
 }

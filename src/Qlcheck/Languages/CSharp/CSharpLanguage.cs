@@ -45,7 +45,7 @@ internal sealed class CSharpLanguage : ILanguage
             }
         }
 
-        var findings = RunCatalog(loaded, checks, inputs.Architecture);
+        var findings = RunCatalog(loaded, checks, inputs);
         var coverage = new List<CoverageFile>();
         if (checks.Any(check => check.Id == CoverageCheck.CheckId))
         {
@@ -60,7 +60,7 @@ internal sealed class CSharpLanguage : ILanguage
     private static List<Finding> RunCatalog(
         IReadOnlyList<SourceScan.LoadedSource> loaded,
         IReadOnlyList<ICheck> checks,
-        ArchitectureFiles architecture)
+        RunInputs inputs)
     {
         var catalog = checks.OfType<CatalogCheck>().ToList();
         var findings = new List<Finding>();
@@ -71,7 +71,7 @@ internal sealed class CSharpLanguage : ILanguage
 
         // Dependencies are extracted only when an architecture Check runs and a file declares one (D4).
         var selected = catalog.Select(check => check.Id).ToHashSet(StringComparer.Ordinal);
-        var dependencies = ArchitectureEngine.Selects(selected) && architecture.Files.Count > 0 ? new List<GovernedDependency>() : null;
+        var dependencies = ArchitectureEngine.Selects(selected) && inputs.Architecture.Files.Count > 0 ? new List<GovernedDependency>() : null;
         var groups = loaded.GroupBy(source => CSharpCompilations.FindCsproj(source.FullPath) ?? string.Empty).ToList();
         var settings = groups
             .Where(group => group.Key.Length > 0)
@@ -85,7 +85,7 @@ internal sealed class CSharpLanguage : ILanguage
                 csproj,
                 trees,
                 catalog,
-                architecture,
+                inputs,
                 dependencies is null ? null : dependencies.AddRange,
                 csproj is null ? null : settings[csproj]));
         }
