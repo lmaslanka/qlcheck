@@ -1314,6 +1314,11 @@
     "good": "class Loader\n{\n    public void LoadFrom(string path) { }\n}\n\nclass C\n{\n    void M()\n    {\n        new Loader().LoadFrom(\"path\");\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-char-overload": {
+    "bad": "class Paths\n{\n    public bool IsRooted(string path) => path.StartsWith(\"/\");\n}\n",
+    "good": "class Paths\n{\n    public bool IsRooted(string path) => path.StartsWith('/');\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-contains": {
     "bad": "using System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(int[] items, int value)\n        {\n            return items.Any(x => x == value);\n        }\n    }\n}\n",
     "good": "using System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(int[] items, int value)\n        {\n            return items.Contains(value) || items.Any(x => x > value);\n        }\n    }\n}\n",

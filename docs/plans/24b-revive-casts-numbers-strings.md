@@ -22,6 +22,10 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
   `CurrentCulture` of an interpolated literal and `((FormattableString)$"...").ToString(provider)`, gated on
   `TargetFrameworks.Net6`; the detail spells out the `string.Create` call (or "the interpolated string itself").
   Self-scan 0.
+- **Step 6, `prefer-char-overload`:** `CharOverloadPattern` (Symbol) reports the single argument of an instance
+  `string` call whose constant value has length 1: `IndexOf`/`Split` everywhere, `StartsWith`/`EndsWith`/`Contains`
+  only when every target has `TargetFrameworks.NetCore21`. Replacement `SymbolDisplay.FormatLiteral` of the char for
+  a literal argument, none for a named constant (D10). Self-scan 0.
 
 ## Goal
 

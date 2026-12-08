@@ -1064,6 +1064,10 @@
     "message": "`Assembly.Load` should be used."
   },
   {
+    "id": "prefer-char-overload",
+    "message": "Pass a `char`, not a one-character string: the `char` overload is faster and always ordinal, while `StartsWith`, `EndsWith` and `IndexOf` with a string compare in the current culture."
+  },
+  {
     "id": "prefer-contains",
     "message": "`Contains` should be used instead of `Any` for simple equality checks."
   },
