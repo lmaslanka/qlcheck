@@ -294,6 +294,11 @@
     "good": "namespace Sample\n{\n    enum Color\n    {\n        Red,\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "escape-field-keyword": {
+    "bad": "class Counter\n{\n    private int field;\n\n    public int Value\n    {\n        get => field;\n    }\n}\n",
+    "good": "class Counter\n{\n    private int field;\n\n    public int Value\n    {\n        get => this.field;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "exception-loses-cause": {
     "bad": "using System;\n\nnamespace Sample\n{\n    class Parser\n    {\n        int Parse(string text)\n        {\n            try\n            {\n                return int.Parse(text);\n            }\n            catch (FormatException ex)\n            {\n                throw new InvalidOperationException(ex.Message);\n            }\n        }\n    }\n}\n",
     "good": "using System;\n\nnamespace Sample\n{\n    class Parser\n    {\n        int Parse(string text)\n        {\n            try\n            {\n                return int.Parse(text);\n            }\n            catch (FormatException ex)\n            {\n                throw new InvalidOperationException($\"Not a number: {text}\", ex);\n            }\n        }\n    }\n}\n",

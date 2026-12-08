@@ -26,6 +26,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (p
   (type, declaration, recursive, `not`, `and`/`or`; property subpatterns ignored). Reported when one is a class
   deriving from the containing type and not nested in it (D8). Finding on the `is`/`as` expression or the switch's
   `this`. Self-scan 0.
+- **Step 6, `escape-field-keyword`:** `FieldKeywordPattern` (Symbol) reports a `FieldExpressionSyntax` where
+  `LookupSymbols(position, "field")` finds a member (own or inherited), local or parameter, with replacement `@field`
+  (D1) and a detail naming it ("Before C# 14 it was the field `C.field`."); a C# 13 tree has no `FieldExpression`, so
+  nothing is reported there. Self-scan 0.
 
 ## Goal
 

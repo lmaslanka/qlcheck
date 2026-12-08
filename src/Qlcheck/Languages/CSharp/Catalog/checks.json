@@ -248,6 +248,10 @@
     "message": "Enumeration type names should not have `Flags` or `Enum` suffixes."
   },
   {
+    "id": "escape-field-keyword",
+    "message": "Since C# 14, `field` in a property accessor means the property's backing field, not the member, local or parameter named `field` it meant before. Write `@field` (or `this.field`) to keep the old meaning, or rename that symbol if the backing field is meant."
+  },
+  {
     "id": "exception-loses-cause",
     "message": "Pass the caught exception as the inner exception (`new XException(message, ex)`). This throw drops the original exception's type, message and stack trace. If the catch has no variable, name it first: `catch (IOException ex)`."
   },
