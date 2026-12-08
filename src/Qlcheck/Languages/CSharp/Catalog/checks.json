@@ -584,6 +584,10 @@
     "message": "`SafeHandle.DangerousGetHandle` should not be called."
   },
   {
+    "id": "no-datetime-now-timing",
+    "message": "Do not measure elapsed time with the system clock: it jumps when the clock is adjusted (and at daylight saving for `Now`) and has coarse resolution. Use `Stopwatch.StartNew()` and `Elapsed`."
+  },
+  {
     "id": "no-datetime-primary-key",
     "message": "Do not use a date or time as a primary key: two rows written in the same instant collide, and the value changes with precision and time zone. Use a generated key (`int`, `long` or `Guid`) and keep the time as its own column, with a unique index if it must be unique."
   },

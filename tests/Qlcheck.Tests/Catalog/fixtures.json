@@ -714,6 +714,11 @@
     "good": "using System;\nusing System.Runtime.InteropServices;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(SafeHandle handle)\n        {\n            return handle.IsInvalid;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-datetime-now-timing": {
+    "bad": "using System;\n\nclass Job\n{\n    public TimeSpan Run(Action work)\n    {\n        var started = DateTime.UtcNow;\n        work();\n        return DateTime.UtcNow - started;\n    }\n}\n",
+    "good": "using System;\nusing System.Diagnostics;\n\nclass Job\n{\n    public TimeSpan Run(Action work)\n    {\n        var watch = Stopwatch.StartNew();\n        work();\n        return watch.Elapsed;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "no-datetime-primary-key": {
     "bad": "using System;\nusing System.ComponentModel.DataAnnotations;\n\npublic class Reading\n{\n    [Key]\n    public DateTime TakenAt { get; set; }\n\n    public double Value { get; set; }\n}\n",
     "good": "using System;\nusing System.ComponentModel.DataAnnotations;\n\npublic class Reading\n{\n    [Key]\n    public long Id { get; set; }\n\n    public DateTime TakenAt { get; set; }\n\n    public double Value { get; set; }\n}\n",

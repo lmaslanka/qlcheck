@@ -27,6 +27,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (p
   `LocalFacts.WrittenBetween`). `DateTimeUtcPattern` (Symbol) reports a `DateTime.Now` access whose value (directly or
   through such a local) is assigned to a field or property, initializes one, goes to a constructor, or meets a
   non-clock `DateTime` in a comparison or `-`. The `testable-clock` silence (D3) comes with step 6. Self-scan 0.
+- **Step 5, `no-datetime-now-timing`:** `NowTimingPattern` (Symbol) reports `-` and one-argument `.Subtract` whose
+  left side reads `Now`/`UtcNow` (either type) and whose right side is a local `Clock.Traced` to such a read (D6;
+  fields, parameters, rewritten locals and `Today` not). Self-scan 0.
 
 ## Goal
 
