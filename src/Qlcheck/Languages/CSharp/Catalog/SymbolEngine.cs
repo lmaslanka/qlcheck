@@ -45,6 +45,7 @@ internal static class SymbolEngine
         Row.Handle("generic-collection", CheckClass.Symbol, GenericCollectionPattern.Apply),
         Row.Handle("hardcoded-credential", CheckClass.Symbol, SecretPatterns.Credential),
         Row.Handle("hardcoded-secret", CheckClass.Symbol, SecretPatterns.Secret),
+        Row.Handle("hashcode-immutable", CheckClass.Symbol, MutableHashCodePattern.Apply),
         Row.Handle("http-client-factory", CheckClass.Symbol, SymbolPatterns.HttpClientFactoryCreate),
         Row.Handle("indexof-not-positive", CheckClass.Symbol, IndexOfPositivePattern.Apply),
         Row.Handle("invoke-event", CheckClass.Symbol, StylePatterns.UninvokedEvent),

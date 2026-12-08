@@ -23,7 +23,8 @@ internal static class DataTypes
             _ => false,
         };
 
-    private static bool IsAutoProperty(IPropertySymbol property) =>
+    // Every declaration of the property has accessors without bodies and no expression body.
+    public static bool IsAutoProperty(IPropertySymbol property) =>
         property.DeclaringSyntaxReferences.All(reference => reference.GetSyntax() is PropertyDeclarationSyntax { ExpressionBody: null, AccessorList: { } accessors }
             && accessors.Accessors.All(accessor => accessor.Body is null && accessor.ExpressionBody is null));
 }

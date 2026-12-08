@@ -28,6 +28,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (c
   the type and its bases up to `object`/`ValueType` must include an `Equals(object)` override and user-defined
   `op_Equality`/`op_Inequality`; detail "Missing: ...". D3: `no-equality-on-reference` (a Syntax row) skips a class
   whose own base list names `IComparable` by simple name, generic or not. Self-scan 0.
+- **Step 7, `hashcode-immutable`:** `MutableHashCodePattern` (Symbol) reads the `IdentifierName`s of a class's or
+  record's `GetHashCode` override that are bare or follow `this.` (so `other._id` and `new Item()._id` are not
+  reads of this object), skipping members the method assigns; auto-properties are recognised by
+  `DataTypes.IsAutoProperty`, now public for this. Self-scan 0.
 
 ## Goal
 

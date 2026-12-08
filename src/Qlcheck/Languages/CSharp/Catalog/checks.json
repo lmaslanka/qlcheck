@@ -372,6 +372,10 @@
     "message": "Do not hard-code a secret such as an API key, token or private key. Read it from configuration kept outside source control: `dotnet user-secrets` in development, an environment variable or secret store in production. Do not move it into `appsettings.json`. The value is already in source control, so tell the user it must be revoked and rotated. You cannot do that yourself. If the user confirms it is not a real secret, add `// qlcheck-ignore: hardcoded-secret checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
   {
+    "id": "hashcode-immutable",
+    "message": "`GetHashCode` reads a member that can change after the object is created. If it changes while the object is in a `HashSet` or is a `Dictionary` key, the object can no longer be found. Make the members it reads `readonly` or `init`-only, or hash only members that never change."
+  },
+  {
     "id": "http-client-factory",
     "message": "You should pool HTTP connections with HttpClientFactory."
   },

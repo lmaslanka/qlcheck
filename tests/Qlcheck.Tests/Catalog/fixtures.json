@@ -449,6 +449,11 @@
     "good": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        const string TokenTypeName = \"JwtSecurityTokenHandler\";\n\n        string M()\n        {\n            return Environment.GetEnvironmentVariable(\"API_TOKEN\") ?? TokenTypeName;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "hashcode-immutable": {
+    "bad": "public sealed class Customer\n{\n    public int Id { get; set; }\n\n    public override bool Equals(object? obj) => obj is Customer other && other.Id == Id;\n\n    public override int GetHashCode() => Id;\n}\n",
+    "good": "public sealed class Customer\n{\n    public int Id { get; init; }\n\n    public override bool Equals(object? obj) => obj is Customer other && other.Id == Id;\n\n    public override int GetHashCode() => Id;\n}\n",
+    "path": "Repo.cs"
+  },
   "http-client-factory": {
     "bad": "interface IHttpClientFactory\n{\n    object CreateClient();\n}\n\nclass C\n{\n    void M(IHttpClientFactory factory)\n    {\n        factory.CreateClient();\n    }\n}\n",
     "good": "class Builder\n{\n    public Builder CreateClient() => this;\n}\n\nclass C\n{\n    void M(Builder b)\n    {\n        b.CreateClient();\n    }\n}\n",
