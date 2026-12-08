@@ -15,8 +15,7 @@ public sealed class NowTimingPatternTests
         var (source, findings) = Run(member);
 
         var finding = Assert.Single(findings);
-        var at = source.LastIndexOf(reported, StringComparison.Ordinal);
-        Assert.Equal(at - source.LastIndexOf('\n', at), finding.Column);
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, reported), finding.Column);
     }
 
     [Theory]

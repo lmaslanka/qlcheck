@@ -8,6 +8,13 @@ internal static class MatchFixtures
 
     internal const string Message = "message";
 
+    // The 1-based column of the last occurrence of text in source.
+    internal static int ColumnOfLast(string source, string text)
+    {
+        var at = source.LastIndexOf(text, StringComparison.Ordinal);
+        return at - source.LastIndexOf('\n', at);
+    }
+
     internal static WalkContext Context(
         string source,
         string id = Id,

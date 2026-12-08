@@ -41,6 +41,12 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (p
   `TimeProvider` subclasses and whole-body clock members (D7); the detail is the `GetUtcNow()` or `GetTimestamp()`
   fix from `DateTimeUtcPattern.IsRecorded` / `NowTimingPattern.Timings`. `Clock.Outermost` shared. Catalog +1,
   enabled +0. Self-scan 0; `--check testable-clock` finds 1 (`Run/Suppressions.cs:36`).
+- **Step 7, `RegexCalls` and `valid-regex`:** `Queries/RegexCalls.cs`: `Calls` (invocations, object creations and
+  attributes through `IAttributeOperation`, with target and arguments) and `Constants` (a constant string bound to a
+  `[StringSyntax("Regex")]` parameter, with the options from the parameter the attribute names; a non-constant options
+  argument drops it), as `RegexPattern`. `ValidRegexPattern` (Symbol) parses each with `Compiled` dropped and reports
+  `ArgumentException`/`NotSupportedException` text as the detail; `[GeneratedRegex]` skipped. `MatchFixtures.ColumnOfLast`
+  shared by tests. Self-scan 0.
 
 ## Goal
 

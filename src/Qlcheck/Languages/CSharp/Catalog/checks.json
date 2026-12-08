@@ -1436,6 +1436,10 @@
     "message": "Name the entity and the key in this exception's message, for example `$\"Order {orderId} not found\"`, so the failure can be traced to the data. If the object must exist, `Single` is enough."
   },
   {
+    "id": "valid-regex",
+    "message": "This regular expression is not valid, so the call throws when it runs. Fix the pattern."
+  },
+  {
     "id": "validate-public-arguments",
     "message": "Arguments of public methods should be validated against null."
   },

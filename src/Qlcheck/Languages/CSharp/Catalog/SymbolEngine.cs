@@ -141,6 +141,7 @@ internal static class SymbolEngine
         Row.Handle("use-return-value", CheckClass.Symbol, DiscardedValuePatterns.UseReturnValue),
         Row.Handle("use-unix-epoch", CheckClass.Symbol, UnixEpochPattern.Apply),
         Row.Handle("vague-lookup-exception", CheckClass.Symbol, VagueLookupExceptionPattern.Apply),
+        Row.Handle("valid-regex", CheckClass.Symbol, ValidRegexPattern.Apply),
     ];
 
     public static void Apply(WalkContext ctx, IReadOnlySet<string> selected)
