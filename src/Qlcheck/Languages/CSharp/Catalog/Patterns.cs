@@ -303,17 +303,6 @@ internal static class Patterns
         }
     }
 
-    public static void PreferNameof(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.StringLiteralExpression))
-        {
-            if (node is LiteralExpressionSyntax literal && MatchesEnclosingParameter(literal))
-            {
-                ctx.Report(id, node);
-            }
-        }
-    }
-
     public static void ConsoleWriteLine(WalkContext ctx, string id)
     {
         foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
@@ -601,25 +590,6 @@ internal static class Patterns
 
         return Shapes.Enclosing(node, SyntaxKind.MethodDeclaration) is MethodDeclarationSyntax method
             && method.Identifier.Text == MainMethodName;
-    }
-
-    private static bool MatchesEnclosingParameter(LiteralExpressionSyntax literal)
-    {
-        if (Shapes.Enclosing(literal, SyntaxKind.MethodDeclaration) is not MethodDeclarationSyntax method)
-        {
-            return false;
-        }
-
-        var text = literal.Token.ValueText;
-        foreach (var parameter in method.ParameterList.Parameters)
-        {
-            if (parameter.Identifier.Text == text)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static bool IsUsing(SyntaxNode node)

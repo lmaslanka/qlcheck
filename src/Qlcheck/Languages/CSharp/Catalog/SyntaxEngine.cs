@@ -133,7 +133,6 @@ internal static class SyntaxEngine
         Row.Handle("prefer-format-provider", CheckClass.Syntax, FormatProviderPatterns.PreferProvider),
         Row.Handle("prefer-isnullorempty", CheckClass.Syntax, EqualityPatterns.PreferIsNullOrEmpty),
         Row.Handle("prefer-linq", CheckClass.Syntax, PreferLinqPattern.Apply),
-        Row.Handle("prefer-nameof", CheckClass.Syntax, Patterns.PreferNameof),
         Row.Handle("prefer-property", CheckClass.Syntax, MemberShapePatterns.PreferProperty),
         Row.Handle("prefer-string-comparison", CheckClass.Syntax, StylePatterns.EqualsWithoutComparison),
         Row.Handle("prefer-trueforall", CheckClass.Syntax, CollectionMethodPattern.TrueForAll),

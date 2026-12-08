@@ -35,6 +35,14 @@ gains one); 12 (`QuietPatterns.IsAzureFunctionMember`, the Azure Function scope 
   `AllowCredentials()` in the same chain, or on the same local or parameter in the same function body, switches to
   the throws or the credentials message (`ReportCustom`, no suppression route). The row left `NameOnlyAllowlist`;
   the fixture's stub already had what it needs. New base message. Self-scan 0 after splitting `Apply`.
+- **Step 7, `prefer-nameof`:** `Queries/ParamNameArguments.cs` gives the sites (`Literals`: a string literal whose
+  `IArgumentOperation` binds to `paramName` of a constructor or static method of `ArgumentException` or a derived
+  type) and `InScope` (name and written form of every parameter walking out to the type, `value` in
+  set/init/add/remove accessors, primary-constructor parameters). `PreferNameofPattern` reports a site literal naming
+  one, replacement `nameof(...)` as written (`nameof(@class)`). The row moved to `SymbolEngine` (Symbol class); the
+  any-literal rule (`Patterns.PreferNameof`, `MatchesEnclosingParameter`) is gone. Keys, labels, a message argument,
+  a dotted name and a name of no parameter are not reported. The fixture's bad case is now a constructor. New
+  message. Self-scan 0.
 
 ## Goal
 

@@ -85,6 +85,7 @@ internal static class SymbolEngine
         Row.Handle("pascal-case-type", CheckClass.Symbol, Patterns.PascalType),
         Row.Handle("password-salt", CheckClass.Symbol, PasswordSaltPattern.Apply),
         Row.Handle("prefer-assembly-load", CheckClass.Symbol, SymbolPatterns.PreferAssemblyLoad),
+        Row.Handle("prefer-nameof", CheckClass.Symbol, PreferNameofPattern.Apply),
         Row.Handle("prefer-set-min-max", CheckClass.Symbol, SymbolPatterns.SetMinMax),
         Row.Handle("prefer-single", CheckClass.Symbol, PreferSinglePattern.Apply),
         Row.Handle("produces-response-type", CheckClass.Symbol, SymbolPatterns.ProducesResponseType),

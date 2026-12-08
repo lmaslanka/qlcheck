@@ -997,7 +997,7 @@
   },
   {
     "id": "prefer-nameof",
-    "message": "`nameof` should be used."
+    "message": "This string names a parameter. Use `nameof(...)`, which the compiler checks and a rename updates."
   },
   {
     "id": "prefer-property",
