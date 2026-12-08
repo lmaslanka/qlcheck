@@ -36,6 +36,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   moved to `Queries/Accessors.cs` (`Returned`, `AssignedFromValue`, `FieldName`), shared by both rows. A setter with
   other statements counts when its one write of a field of the type (`=` target or `ref` argument) takes `value`
   (D5). Names compare after dropping `m_`/`s_`/`t_`/`_`, upper-cased. Self-scan 0.
+- **Step 9, `argument-order`:** `ArgumentOrderPattern` (Symbol) reads each unnamed identifier `ArgumentSyntax` as an
+  `IArgumentOperation` with `ArgumentKind.Explicit`; its parameter's `ContainingSymbol` gives the sibling parameters,
+  so reduced extension calls (the `this` parameter included) and `: base(...)` line up. The self-scan found the 6
+  expected in `RelationshipPattern.Breach`; the lambda parameter is now `pattern` (D1). Self-scan 0.
 
 ## Goal
 

@@ -8,6 +8,7 @@ internal static class SymbolEngine
     [
         Row.Handle("accessor-expected-field", CheckClass.Symbol, AccessorFieldPattern.Apply),
         Row.Handle("argument-exception-name", CheckClass.Symbol, ArgumentExceptionNamePattern.Apply),
+        Row.Handle("argument-order", CheckClass.Symbol, ArgumentOrderPattern.Apply),
         Row.Handle("assert-argument-order", CheckClass.Symbol, AssertPatterns.AssertArgumentOrder),
         Row.Handle("assert-no-side-effect", CheckClass.Symbol, AssertPatterns.AssertNoSideEffect),
         Row.Handle("async-name-suffix", CheckClass.Symbol, Patterns.AsyncSuffix),

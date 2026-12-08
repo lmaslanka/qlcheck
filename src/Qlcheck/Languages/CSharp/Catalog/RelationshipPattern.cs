@@ -25,13 +25,13 @@ internal static class RelationshipPattern
         switch (constraint.Kind)
         {
             case ConstraintKind.MustNotUse:
-                var source = constraint.Sources.FirstOrDefault(name => DottedNames.Matches(name, dependency.Source) && !DottedNames.Matches(name, dependency.Target));
-                return source is not null && constraint.Targets.Any(name => DottedNames.Matches(name, dependency.Target))
+                var source = constraint.Sources.FirstOrDefault(pattern => DottedNames.Matches(pattern, dependency.Source) && !DottedNames.Matches(pattern, dependency.Target));
+                return source is not null && constraint.Targets.Any(pattern => DottedNames.Matches(pattern, dependency.Target))
                     ? $"`{source}` must not use `{dependency.Target}` {place}. Move this code to a component that may use it, or move `{SimpleName(dependency.Target)}` into one `{source}` may use."
                     : null;
             case ConstraintKind.OnlyUsedBy:
-                var restricted = constraint.Targets.Any(name => DottedNames.Matches(name, dependency.Target) && !DottedNames.Matches(name, dependency.Source));
-                return restricted && !constraint.Sources.Any(name => DottedNames.Matches(name, dependency.Source))
+                var restricted = constraint.Targets.Any(pattern => DottedNames.Matches(pattern, dependency.Target) && !DottedNames.Matches(pattern, dependency.Source));
+                return restricted && !constraint.Sources.Any(pattern => DottedNames.Matches(pattern, dependency.Source))
                     ? $"Only {Names(constraint.Sources)} may use `{dependency.Target}` {place}. Call one of them instead."
                     : null;
             default:
