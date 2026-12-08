@@ -104,6 +104,10 @@
     "message": "Collections should not be passed as arguments to their own methods."
   },
   {
+    "id": "collection-size-compare",
+    "message": "This size test always has the same result: a `Count` or `Length` is never negative. Compare with the size you meant (`> 0` for \"has elements\", `== 0` for \"empty\"), or remove the test."
+  },
+  {
     "id": "command-argument-injection",
     "message": "Validate OS command arguments taken from untrusted input."
   },

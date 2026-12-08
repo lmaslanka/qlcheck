@@ -20,6 +20,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   to the declared type. A first run of the self-scan crashed on a top-level record's primary constructor
   (`ImplementsInterface` on a type); fixed with a test. The self-scan now also checks that the JSON was written.
   Self-scan 0.
+- **Step 4, `collection-size-compare`:** `SizeComparePattern` (Symbol) reports an `AlwaysTrue`/`AlwaysFalse`
+  `SizeComparisons` read whose size side is a `LinqCalls` `Count`/`LongCount`, or a `Count`/`Length`/`LongLength`
+  property declared on `string`, `Array`, a span or a type that is a collection by `Symbols.Is`. Self-scan 0.
 
 ## Goal
 
