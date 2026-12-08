@@ -1,6 +1,6 @@
 # Plan 22: attribute-shape Checks, revived
 
-Status: Draft 2026-12-08 · Depends on: 21 (previous in the chain; no code dependency)
+Status: Draft 2026-12-08 · Depends on: 34 (previous in the chain; plans 33 and 34 fix live bugs first; no code dependency)
 
 ## Progress
 

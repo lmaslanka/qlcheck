@@ -27,11 +27,18 @@ Agreed 2026-10-29. Each plan states its dependencies and records its resolved de
 | 20 | [Lookups, the judgment calls](20-lookup-judgment-checks.md): `lookup-silent-fallback`, `catch-hides-failure` (self-scan stays 0) | 18 | none |
 | 21 | [`!` where nullable warnings are off](21-null-forgiving-needs-nullable.md): revives `null-forgiving-needs-nullable` (self-scan stays 0) | 19 | none |
 
+Bug fixes found while drafting the revival plans, drafted 2026-12-08. Draft; they land before plan 22.
+
+| # | Plan | Depends on | ADR |
+|---|---|---|---|
+| 33 | [Compilation fidelity, round 2](33-compilation-fidelity-2.md): Web/Worker/BlazorWebAssembly SDKs default `OutputType` to Exe; parse with the project's `<LangVersion>` (and, open, its preprocessor symbols) | 21, 00 | 0011 (amended) |
+| 34 | [Live Check fixes](34-live-check-fixes.md): `no-blocking-async-function`, `restrict-cors`, `robust-cipher`, `sql-injection` (`SqlQueryRaw`), `prefer-nameof`, `float-equality` on NaN; ADR 0008 on `[SuppressMessage]` | 33, 03, 12, 15 | 0008 (corrected) |
+
 Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (one theme file each, plan 01 D9; `uri.md` revives nothing). All Draft.
 
 | # | Plan | Depends on | ADR |
 |---|---|---|---|
-| 22 | [Attributes](22-revive-attributes.md): 13 Checks (`attribute-usage`, `caller-info-last`, `obsolete-needs-reason`, `no-inline-suppression`, the `[ThreadStatic]` pair, EF and Blazor attributes) | 21 | none |
+| 22 | [Attributes](22-revive-attributes.md): 13 Checks (`attribute-usage`, `caller-info-last`, `obsolete-needs-reason`, `no-inline-suppression`, the `[ThreadStatic]` pair, EF and Blazor attributes) | 34 | none |
 | 23 | [Keywords and enums](23-revive-keywords-enums.md): 6 Checks (`escape-field-keyword`, four `[Flags]` Checks, `no-is-this`) | 22 | none |
 | 24 | [Expressions](24-revive-expressions.md): 16 Checks (the clock, regex, casts, numbers, strings); `testable-clock` opt-in; a target-framework gate | 23, 03 | none |
 | 25 | [LINQ and collections](25-revive-linq-collections.md): 12 Checks (`prefer-any`, `single-orderby`, array covariance, read-only collection properties) | 24, 19 | none |
