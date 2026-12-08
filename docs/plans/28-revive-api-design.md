@@ -32,6 +32,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   internal, since that helper yields methods only and this row covers indexers too. Bases whose name lists disagree
   give no Finding (D15). The self-scan found the 1 expected (`CSharpLanguage.Execute`'s `loaded`, now `files`, as
   `ILanguage` names it). Self-scan 0.
+- **Step 8, `accessor-expected-field`:** `AccessorFieldPattern` (Symbol). The accessor shapes `auto-property` reads
+  moved to `Queries/Accessors.cs` (`Returned`, `AssignedFromValue`, `FieldName`), shared by both rows. A setter with
+  other statements counts when its one write of a field of the type (`=` target or `ref` argument) takes `value`
+  (D5). Names compare after dropping `m_`/`s_`/`t_`/`_`, upper-cased. Self-scan 0.
 
 ## Goal
 

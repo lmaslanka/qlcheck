@@ -9,6 +9,11 @@
     "good": "namespace Sample\n{\n    abstract class C\n    {\n        protected C()\n        {\n            return;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "accessor-expected-field": {
+    "bad": "class Frame\n{\n    private int _width;\n    private int _height;\n\n    public int Width\n    {\n        get => _height;\n        set => _width = value;\n    }\n\n    public int Height\n    {\n        get => _height;\n        set => _height = value;\n    }\n}\n",
+    "good": "class Frame\n{\n    private int _width;\n    private int _height;\n\n    public int Width\n    {\n        get => _width;\n        set => _width = value;\n    }\n\n    public int Height\n    {\n        get => _height;\n        set => _height = value;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "allocation-dos": {
     "bad": "using System;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        public byte[] Buffer()\n        {\n            var size = int.Parse(Console.ReadLine() ?? \"0\");\n            return new byte[size * 2];\n        }\n    }\n}\n",
     "good": "using System;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        public byte[] Buffer()\n        {\n            var size = int.Parse(Console.ReadLine() ?? \"0\");\n            return new byte[Math.Min(size, 4096) * 2];\n        }\n    }\n}\n",

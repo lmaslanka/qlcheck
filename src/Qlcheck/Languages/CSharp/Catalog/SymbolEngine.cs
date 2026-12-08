@@ -6,6 +6,7 @@ internal static class SymbolEngine
 {
     public static WalkRow[] Rows { get; } =
     [
+        Row.Handle("accessor-expected-field", CheckClass.Symbol, AccessorFieldPattern.Apply),
         Row.Handle("argument-exception-name", CheckClass.Symbol, ArgumentExceptionNamePattern.Apply),
         Row.Handle("assert-argument-order", CheckClass.Symbol, AssertPatterns.AssertArgumentOrder),
         Row.Handle("assert-no-side-effect", CheckClass.Symbol, AssertPatterns.AssertNoSideEffect),

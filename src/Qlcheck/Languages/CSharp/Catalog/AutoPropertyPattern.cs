@@ -14,8 +14,6 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // field must go too.
 internal static class AutoPropertyPattern
 {
-    private const string ValueName = "value";
-
     public static void Apply(WalkContext ctx, string id)
     {
         if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text))
@@ -36,10 +34,10 @@ internal static class AutoPropertyPattern
     // The field the property's two accessors read and assign, when it is a plain backing field.
     private static (IFieldSymbol Field, AccessorDeclarationSyntax Getter, AccessorDeclarationSyntax Setter)? Wrapper(SemanticModel model, PropertyDeclarationSyntax declaration)
     {
-        if (Accessors(declaration) is not var (getter, setter)
+        if (Pair(declaration) is not var (getter, setter)
             || model.GetDeclaredSymbol(declaration) is not { IsAbstract: false } property
-            || Returned(getter) is not { } read
-            || Assigned(setter) is not { } written)
+            || Accessors.Returned(getter) is not { } read
+            || Accessors.AssignedFromValue(setter) is not { } written)
         {
             return null;
         }
@@ -51,41 +49,13 @@ internal static class AutoPropertyPattern
                 : null;
     }
 
-    private static (AccessorDeclarationSyntax Getter, AccessorDeclarationSyntax Setter)? Accessors(PropertyDeclarationSyntax declaration) =>
+    private static (AccessorDeclarationSyntax Getter, AccessorDeclarationSyntax Setter)? Pair(PropertyDeclarationSyntax declaration) =>
         !declaration.Modifiers.Any(SyntaxKind.PartialKeyword)
         && declaration.AccessorList?.Accessors is [var first, var second]
         && first.IsKind(SyntaxKind.GetAccessorDeclaration)
         && second.Kind() is SyntaxKind.SetAccessorDeclaration or SyntaxKind.InitAccessorDeclaration
             ? (first, second)
             : null;
-
-    // `F` in `get => F` or `get { return F; }`, `this.F` included.
-    private static ExpressionSyntax? Returned(AccessorDeclarationSyntax getter) =>
-        FieldName(getter switch
-        {
-            { ExpressionBody.Expression: var expression } => expression,
-            { Body.Statements: [ReturnStatementSyntax { Expression: { } returned }] } => returned,
-            _ => null,
-        });
-
-    // `F` in `set => F = value` or `set { F = value; }`.
-    private static ExpressionSyntax? Assigned(AccessorDeclarationSyntax setter) =>
-        (setter switch
-        {
-            { ExpressionBody.Expression: var expression } => expression,
-            { Body.Statements: [ExpressionStatementSyntax { Expression: var statement }] } => statement,
-            _ => null,
-        }) is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Right: IdentifierNameSyntax { Identifier.ValueText: ValueName } } assignment
-            ? FieldName(assignment.Left)
-            : null;
-
-    private static ExpressionSyntax? FieldName(ExpressionSyntax? expression) =>
-        expression switch
-        {
-            IdentifierNameSyntax name => name,
-            MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } member => member.Name,
-            _ => null,
-        };
 
     private static bool IsPlainBackingField(IFieldSymbol field, IPropertySymbol property) =>
         field is { DeclaredAccessibility: Accessibility.Private, IsVolatile: false }

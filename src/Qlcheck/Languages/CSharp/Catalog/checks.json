@@ -8,6 +8,10 @@
     "message": "`abstract` classes should not have `public` constructors."
   },
   {
+    "id": "accessor-expected-field",
+    "message": "This accessor uses the field of another property while a field named for this property exists. This is usually a copy-paste mistake: use the property's own field."
+  },
+  {
     "id": "allocation-dos",
     "message": "Do not size an allocation from untrusted input."
   },
