@@ -59,10 +59,12 @@ Acceptance:
   (`SyntaxEngine.cs:29-31`, declarations only), `no-useless-bitwise` (`SyntaxEngine.cs:121`, `x & x` by text),
   `redundant-type-test` (`SymbolEngine.cs:100`, a test for the value's own type or a base) and `simplify-type-check`
   (`SymbolEngine.cs:105`, `GetType() == typeof(T)`). None reports these shapes.
-- **qlcheck parses every file as C# 14.** `CSharpTrees.Parse` (`CSharpTrees.cs:9`) passes no parse options and
-  nothing reads `<LangVersion>` (no match in `src/`). So `field` inside a property accessor is always a
+- **Each project parses with its own language version** (plan 33: `<LangVersion>`, else the target framework's
+  default; files outside a project as C# 14). In a C# 14 project `field` inside a property accessor is always a
   `FieldExpressionSyntax`, never an `IdentifierName`: the theme file's matcher (Syntax engine, `IdentifierName`
-  `field` under an accessor) would find nothing. Checked with Roslyn 5.9 (qlcheck's version), 2026-12-08:
+  `field` under an accessor) would find nothing. In a C# 13 or older project it is an `IdentifierName` that binds to
+  the member, which is correct there, so the row finds nothing in such projects either: it reports only where the
+  meaning has really changed. Checked with Roslyn 5.9 (qlcheck's version), 2026-12-08, for C# 14:
 
   | In a property accessor | Parsed as | Binds to | C# 14 compiler |
   |---|---|---|---|
@@ -108,7 +110,7 @@ Shared for all six: generated code is skipped (`GeneratedFiles.IsGenerated`, as 
 - **Skipped:** `this.field` and `@field` (they parse as `IdentifierName` and bind to the member); `field` with no
   symbol of that name in scope (the intended C# 14 keyword); `field` outside property accessors (indexers, methods).
 - **Compile errors:** judged anyway. The binding is fixed by syntax, and the local and lambda-parameter shapes are
-  CS9273 errors under C# 14 though they compile in the project's own older language version.
+  CS9273 errors in a C# 14 project: real build errors, the shapes this row explains.
 - **Finding** on the `field` token, replacement `@field` (D1); the detail names the symbol it meant ("the field
   `Shape.field`", "the local `field`").
 
@@ -244,7 +246,8 @@ Agreed with the recommendation (user, 2026-12-08):
 6. **`escape-field-keyword`.** Red: `get => field` with a field, a property, a method or an inherited protected field
    named `field`; a local and a lambda parameter named `field` (the file has CS9273 errors and is still judged); the
    replacement is `@field` and the detail names the symbol. Not reported: `this.field`, `@field`, `field` with no
-   symbol of that name, a method parameter `field` outside accessors, a generated file. Green: pattern, row (Symbol),
+   symbol of that name, a method parameter `field` outside accessors, a generated file, the same code in a `net9.0`
+   (C# 13) project. Green: pattern, row (Symbol),
    message, fixtures (`bad` with a member `field`, `good` with `this.field`), counts +1.
 7. **Self-scan and docs.** `./run .` and record the count (expected 0); README counts +6 (Symbol +5, Syntax +1); the
    six section headings in `01-placeholders/keywords-enums.md` get "- revived by plan 23"; plans index row; plan done.

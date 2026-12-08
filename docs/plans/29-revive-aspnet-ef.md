@@ -95,10 +95,8 @@ Acceptance:
   matcher ("no constant value and not a `new`") would report `string.Empty`, `Guid.Empty`, `TimeSpan.Zero` and
   `DateTime.MinValue` (D4); `no-backslash-route`'s matcher would report a regex constraint such as
   `{id:regex(^\\d+$)}`.
-- **Web app `Program.cs` has a compile error today:** `ProjectSettings.OutputKindOf` (`ProjectSettings.cs:177-183`)
-  maps an unset `<OutputType>` to a library, but the Web and Worker SDKs default it to `Exe`
-  (`Microsoft.NET.Sdk.Web.ProjectSystem.props:16`). Top-level statements then give CS8805, though the calls in them
-  still bind (checked 2026-12-08). Minimal-API `Map*` calls live there (D9).
+- **Web app `Program.cs` compiles as an `Exe`** since plan 33 (the Web and Worker SDKs default `OutputType` to `Exe`),
+  so its top-level statements no longer get CS8805. Minimal-API `Map*` calls live there (D9).
 
 ## Design
 
@@ -280,10 +278,9 @@ Agreed with the recommendation (user, 2026-12-08):
   handler parameters only when they carry a binding attribute, since a complex minimal-API parameter without one is
   often a DI service (a `DbContext`, a repository). Alternatives: every complex minimal-API parameter; or controllers
   only.
-- **D9. Files with compile errors.** A web app's `Program.cs` has CS8805 today (see Current state). Recommended: these
-  rows do not skip a file with errors (they read bound calls and literals, which still bind), and the Web/Worker SDK
-  `OutputType` default goes to a plan 00 follow-up, since it affects every row that does skip such files. Alternative:
-  fix `ProjectSettings` here as a first step.
+- **D9. Files with compile errors.** Recommended: these rows do not skip a file with errors (they read bound calls and
+  literals, which still bind). The Web/Worker SDK `OutputType` default this decision first sent to a follow-up was
+  fixed by plan 33 (step 1). Alternative: skip such files like the nullable rows.
 - **D10. `sql-keyword-whitespace` and `StringBuilder`.** Recommended: `+` chains only, as planned. Alternative: also
   consecutive `Append("...")` calls on one builder, the same bug in another shape (`AppendLine` adds a newline, so it
   is never glued).

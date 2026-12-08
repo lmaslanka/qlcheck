@@ -1,6 +1,6 @@
 # Plan 33: compilation fidelity, round 2: SDK `OutputType` defaults and `<LangVersion>`
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 21 (previous plan in the chain), 00 (this extends its `ProjectSettings` and
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 21 (previous plan in the chain), 00 (this extends its `ProjectSettings` and
 ADR 0011, which calls a missing project setting a fidelity bug)
 
 ## Progress
@@ -33,6 +33,10 @@ ADR 0011, which calls a missing project setting a fidelity bug)
   `NET10_0_OR_GREATER` branch is active on `net10.0`, its `#else` on `netstandard2.0`. The self-scan's 54
   `magic-literal` Findings on the first version tables (`new Version(1, 0)`) went once they became `string[]` fields.
   Self-scan 0.
+- **Step 4, self-scan and docs:** `./run .` gives 0 Findings; catalog unchanged (345). ADR 0011's "Build properties"
+  bullet is amended; README "Compilations mirror the build" names `LangVersion`, `DefineConstants` and the SDK
+  `OutputType` default. Plans 23 (`escape-field-keyword` reports only in C# 14 projects), 29 (D9) and 31 (D5's
+  "library") no longer describe the old behaviour.
 
 ## Goal
 

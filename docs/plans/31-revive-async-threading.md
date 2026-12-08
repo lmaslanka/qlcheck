@@ -75,9 +75,10 @@ Acceptance:
   catalog Check is alone or with other named ones (D3). Plan 24a brings back `testable-clock` as opt-in "next to
   coverage" (plan 01, D6) and meets the same question first (its D2: `!id` in a `.qlcheck_disable` turns an opt-in
   Check on for a folder tree).
-- **"Library" is not known yet.** `ProjectSettings.OutputKindOf` (`ProjectSettings.cs:177-183`) maps an unset
-  `<OutputType>` to a library, but the Web and Worker SDKs default it to `Exe`; files outside a csproj compile as a
-  library (`CSharpCompilations.cs:22-29`). `Compilation.GetEntryPoint` returns null for any library-kind compilation,
+- **"Library" from `OutputKind`.** Since plan 33 a Web, Worker or BlazorWebAssembly project with no `<OutputType>`
+  compiles as an `Exe`, as its SDK builds it; files outside a csproj compile as a library
+  (`CSharpCompilations.cs:22-29`). Test projects stay libraries (plan 33, D4), though their test SDK builds them as
+  `Exe`, so D5's test-framework clause is still needed. `Compilation.GetEntryPoint` returns null for any library-kind compilation,
   even one with a `static Main` (checked with Roslyn 5.9, 2026-12-08), so it cannot tell an app from a library here
   (D5). A compilation holds every loaded file of the project, `--uncommitted` included (it filters Findings, not
   files: `QlcheckApp.cs:37`).
@@ -206,8 +207,8 @@ Agreed with the recommendation (user, 2026-12-08):
 - **D5. What "library" means.** Recommended: the compilation's `OutputKind` is a library, no tree in it has a
   top-level statement or a `static Main`, it references no test framework (`xunit.core`, `xunit.v3.core`,
   `nunit.framework`, `Microsoft.VisualStudio.TestPlatform.TestFramework`, `TUnit.Core`), and the file is not a test
-  file; computed once per compilation. Alternatives: `OutputKind` only (a web app without `<OutputType>` looks like a
-  library today); or `GetEntryPoint` (null for every library-kind compilation, so useless here).
+  file; computed once per compilation. Alternatives: `OutputKind` only (a test project still looks like a library,
+  plan 33 D4); or `GetEntryPoint` (null for every library-kind compilation, so useless here).
 - **D6. `.Wait()` and `no-blocking-async-function`.** That row already reports every `Task.Wait()`, so a `.Wait()` in
   an async method gets two Findings. Recommended: accept it (both fixes are `await`), as plan 19 did for
   `no-null-and-is`, and record `no-blocking-async-function`'s mismatch between message and scope as a follow-up.

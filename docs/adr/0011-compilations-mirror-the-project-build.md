@@ -7,6 +7,12 @@ fidelity bug, not an accepted limit. Three things changed:
 - **Build properties.** `<Nullable>` and `<OutputType>` (plus the target framework, `ImplicitUsings`,
   `<Using>` and `<FrameworkReference>` items) are read from the csproj and the nearest
   `Directory.Build.props`. Files outside any csproj compile as a nullable-enabled library.
+  Amended by plan 33: the Web, Worker and BlazorWebAssembly SDKs default `OutputType` to `Exe`, and
+  only the csproj can change it, as their props do. Each project's files are parsed with its own
+  `<LangVersion>` (else the target framework's default) and the preprocessor symbols of a Debug build
+  (`TRACE`, `DEBUG`, `<DefineConstants>`, the framework symbols). A multi-targeting project is parsed
+  for the target with the newest default language version. Files outside any csproj parse with the
+  latest version and no symbols.
 - **Global usings.** The newest `obj/**/<csproj file name>.GlobalUsings.g.cs` is loaded when it is at
   least as new as the csproj. Otherwise the same list is synthesized from the SDK defaults and
   `<Using>` items. The tree is a *context tree*: compiled, never walked or reported. Compilation
