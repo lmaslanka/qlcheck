@@ -40,6 +40,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   `ToArray`/`ToList`, `List<T>.ToArray`/`ToList`, `Array.Clone`, or a one-argument `List`/`HashSet`/`Dictionary`
   creation from an `IEnumerable`. The self-scan found the 2 D2 predicted (`CatalogWalker.ImplementedIds` and the
   `CheckDiscoveryTests` stub's `Checks`); both now compute their list once. Self-scan 0.
+- **Step 9, `prefer-linked-list-ends`:** `LinkedListEndsPattern` (Symbol) reports a one-parameter `Enumerable`
+  `First`/`Last` whose source (extension receiver or static first argument) is a `LinkedList<T>`; the replacement
+  adds `!` when `GetNullableContext(...).WarningsEnabled()` at the call (D14). Self-scan 0.
 
 ## Goal
 

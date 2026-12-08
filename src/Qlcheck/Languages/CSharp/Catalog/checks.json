@@ -1112,6 +1112,10 @@
     "message": "`string.IsNullOrEmpty` should be used."
   },
   {
+    "id": "prefer-linked-list-ends",
+    "message": "Use the `First` or `Last` property of the `LinkedList<T>` (`.Value` of the node) instead of `First()`/`Last()`: `Last()` walks the whole list. The property is null on an empty list, where `First()`/`Last()` throw."
+  },
+  {
     "id": "prefer-linq",
     "message": "A loop that only adds items should be one bulk add or a collection built from its source."
   },

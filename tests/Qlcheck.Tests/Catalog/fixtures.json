@@ -1374,6 +1374,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        bool M(string? name)\n        {\n            return string.IsNullOrEmpty(name);\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-linked-list-ends": {
+    "bad": "using System.Collections.Generic;\nusing System.Linq;\n\nclass History\n{\n    private readonly LinkedList<string> _pages = new();\n\n    public string Current() => _pages.Last();\n}\n",
+    "good": "using System.Collections.Generic;\n\nclass History\n{\n    private readonly LinkedList<string> _pages = new();\n\n    public string Current() => _pages.Last!.Value;\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-linq": {
     "bad": "class Holder\n{\n    void M(int[] source, System.Collections.Generic.List<int> items)\n    {\n        foreach (var item in source)\n        {\n            items.Add(item);\n        }\n    }\n}\n",
     "good": "class Holder\n{\n    void M(int[] source)\n    {\n        foreach (var item in source)\n        {\n            return;\n        }\n    }\n}\n",
