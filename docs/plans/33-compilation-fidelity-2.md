@@ -12,6 +12,17 @@ ADR 0011, which calls a missing project setting a fidelity bug)
   `Program.cs` now gets its `null-dereference` (`NullablePatternTests`). One existing test changed:
   `A_package_assembly_wins_over_the_pack_copy_of_the_same_file` compiles a Web SDK project with no `Main`, which now
   gets CS5001 with no location, so it asserts no error *in source*, as `ErrorTrees` reads them. Self-scan 0.
+- **Step 2, `<LangVersion>` and per-project parse options:** `ProjectSettings.LanguageVersion` is the effective
+  version: an unconditioned `<LangVersion>` (Roslyn's `TryParse`; `default`/`latest`/`latestMajor` and an unparsable
+  value give C# 14), else the default of `ParseFramework`, else C# 14. `ParseFramework` is D1's choice
+  (`MaxBy` of the default version, so the first listed wins a tie). `RunCatalog` groups by csproj, loads each
+  `ProjectSettings` once and parses each group with `settings.ParseOptions` (a new `Parse` helper, after the
+  self-scan's `method-complexity` on `RunCatalog`); `CatalogRun.Execute` and `CreateForProject` take the settings
+  (optional, loaded when absent). Change from the design: the global-usings tree parses with the **scanned trees'**
+  options, not `settings.ParseOptions`, so a caller that parsed its trees itself (the tests do) still gets one
+  language version per compilation. End to end (`LanguageVersionRunTests`): on `net9.0` a local named `field` in an
+  accessor leaves the file judged and `int field` read by `Value => field` is not `unread-private-field`; on
+  `net10.0` it is; a `net8.0` ImplicitUsings project compiles. Self-scan 0.
 
 ## Goal
 

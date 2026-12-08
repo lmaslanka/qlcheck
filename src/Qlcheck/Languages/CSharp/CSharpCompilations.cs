@@ -29,11 +29,18 @@ internal static class CSharpCompilations
             SdkGenerators.For(null));
 
     // The project's global usings join the scanned trees as a context tree: bound against, never reported.
-    public static Compilation CreateForProject(string assemblyName, string csproj, IEnumerable<SyntaxTree> trees)
+    // The global-usings tree parses with the scanned trees' options: a compilation takes one language version.
+    public static Compilation CreateForProject(
+        string assemblyName,
+        string csproj,
+        IEnumerable<SyntaxTree> trees,
+        ProjectSettings? settings = null)
     {
-        var settings = ProjectSettings.Load(csproj);
-        var globalUsings = ImplicitUsingsTree.For(csproj, settings);
-        var all = globalUsings is null ? trees : trees.Append(globalUsings);
+        settings ??= ProjectSettings.Load(csproj);
+        var scanned = trees.ToList();
+        var options = scanned.FirstOrDefault()?.Options as CSharpParseOptions ?? settings.ParseOptions;
+        var globalUsings = ImplicitUsingsTree.For(csproj, settings, options);
+        var all = globalUsings is null ? scanned : scanned.Append(globalUsings);
         var references = Merge(PlatformReferences.Value, ProjectReferences.Load(csproj), SharedFrameworks.For(settings));
         return CreateWith(assemblyName, all, references, settings.Nullable, settings.OutputKind, SdkGenerators.For(settings));
     }

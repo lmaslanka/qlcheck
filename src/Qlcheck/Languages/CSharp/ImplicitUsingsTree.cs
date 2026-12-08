@@ -49,12 +49,13 @@ internal static class ImplicitUsingsTree
         .. ExtensionsUsings,
     ];
 
-    public static SyntaxTree? For(string csproj, ProjectSettings settings)
+    public static SyntaxTree? For(string csproj, ProjectSettings settings, CSharpParseOptions? options = null)
     {
+        options ??= settings.ParseOptions;
         var generated = FindGenerated(csproj);
         if (generated is not null)
         {
-            return CSharpSyntaxTree.ParseText(File.ReadAllText(generated), path: generated);
+            return CSharpSyntaxTree.ParseText(File.ReadAllText(generated), options, path: generated);
         }
 
         if (!settings.ImplicitUsings && settings.Usings.Count == 0)
@@ -66,7 +67,7 @@ internal static class ImplicitUsingsTree
             Path.GetDirectoryName(csproj) ?? string.Empty,
             ObjDir,
             Path.GetFileNameWithoutExtension(csproj) + SynthesizedSuffix);
-        return CSharpSyntaxTree.ParseText(Synthesize(settings), path: path);
+        return CSharpSyntaxTree.ParseText(Synthesize(settings), options, path: path);
     }
 
     // The generated file is named after the csproj file, not AssemblyName. It is trusted only when it

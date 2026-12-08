@@ -1,4 +1,5 @@
 // Copyright (c) qlcheck contributors.
+using Microsoft.CodeAnalysis;
 using Qlcheck.Checks;
 using Qlcheck.Languages.CSharp.Catalog;
 using Qlcheck.Languages.CSharp.Checks.Coverage;
@@ -71,11 +72,22 @@ internal sealed class CSharpLanguage : ILanguage
         // Dependencies are extracted only when an architecture Check runs and a file declares one (D4).
         var selected = catalog.Select(check => check.Id).ToHashSet(StringComparer.Ordinal);
         var dependencies = ArchitectureEngine.Selects(selected) && architecture.Files.Count > 0 ? new List<GovernedDependency>() : null;
-        var trees = loaded.ToDictionary(source => source.FullPath, source => CSharpTrees.Parse(source.File));
-        foreach (var group in loaded.GroupBy(source => CSharpCompilations.FindCsproj(source.FullPath) ?? string.Empty))
+        var groups = loaded.GroupBy(source => CSharpCompilations.FindCsproj(source.FullPath) ?? string.Empty).ToList();
+        var settings = groups
+            .Where(group => group.Key.Length > 0)
+            .ToDictionary(group => group.Key, group => ProjectSettings.Load(group.Key), StringComparer.Ordinal);
+        var trees = Parse(groups, settings);
+        foreach (var group in groups)
         {
             var csproj = string.IsNullOrEmpty(group.Key) ? null : group.Key;
-            findings.AddRange(CatalogRun.Execute(group, csproj, trees, catalog, architecture, dependencies is null ? null : dependencies.AddRange));
+            findings.AddRange(CatalogRun.Execute(
+                group,
+                csproj,
+                trees,
+                catalog,
+                architecture,
+                dependencies is null ? null : dependencies.AddRange,
+                csproj is null ? null : settings[csproj]));
         }
 
         findings.AddRange(CatalogRun.ExecuteSourceSet(loaded, trees, catalog));
@@ -85,5 +97,23 @@ internal sealed class CSharpLanguage : ILanguage
         }
 
         return findings;
+    }
+
+    // Each project's files parse with its own language version (plan 33); files outside any project with the latest.
+    private static Dictionary<string, SyntaxTree> Parse(
+        IEnumerable<IGrouping<string, SourceScan.LoadedSource>> groups,
+        Dictionary<string, ProjectSettings> settings)
+    {
+        var trees = new Dictionary<string, SyntaxTree>(StringComparer.Ordinal);
+        foreach (var group in groups)
+        {
+            var options = settings.GetValueOrDefault(group.Key)?.ParseOptions;
+            foreach (var source in group)
+            {
+                trees[source.FullPath] = CSharpTrees.Parse(source.File, options);
+            }
+        }
+
+        return trees;
     }
 }

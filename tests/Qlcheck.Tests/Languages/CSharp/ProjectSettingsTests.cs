@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Qlcheck.Tests;
 
@@ -149,6 +150,76 @@ public class ProjectSettingsTests
         Assert.Equal(
             ["Microsoft.NET.Sdk.Razor", "Microsoft.NET.Sdk.Web", "Aspire.AppHost.Sdk", "Microsoft.NET.Sdk.Worker"],
             settings.Sdks);
+    }
+
+    [Theory]
+    [InlineData("net48", LanguageVersion.CSharp7_3)]
+    [InlineData("netstandard2.0", LanguageVersion.CSharp7_3)]
+    [InlineData("netcoreapp2.1", LanguageVersion.CSharp7_3)]
+    [InlineData("netstandard2.1", LanguageVersion.CSharp8)]
+    [InlineData("netcoreapp3.1", LanguageVersion.CSharp8)]
+    [InlineData("net5.0", LanguageVersion.CSharp9)]
+    [InlineData("net8.0", LanguageVersion.CSharp12)]
+    [InlineData("net8.0-windows", LanguageVersion.CSharp12)]
+    [InlineData("net9.0", LanguageVersion.CSharp13)]
+    [InlineData("net10.0", LanguageVersion.CSharp14)]
+    [InlineData("net11.0", LanguageVersion.CSharp14)]
+    public void Load_defaults_the_language_version_from_the_target_framework(string tfm, LanguageVersion expected)
+    {
+        var settings = Load(Project($"<PropertyGroup><TargetFramework>{tfm}</TargetFramework></PropertyGroup>"));
+
+        Assert.Equal(expected, settings.LanguageVersion);
+        Assert.Equal(expected, settings.ParseOptions.LanguageVersion);
+    }
+
+    [Fact]
+    public void Load_uses_the_latest_language_version_with_no_target_framework()
+    {
+        Assert.Equal(LanguageVersion.CSharp14, Load(Project(string.Empty)).LanguageVersion);
+    }
+
+    [Theory]
+    [InlineData("13", LanguageVersion.CSharp13)]
+    [InlineData("13.0", LanguageVersion.CSharp13)]
+    [InlineData("7.3", LanguageVersion.CSharp7_3)]
+    [InlineData("Preview", LanguageVersion.Preview)]
+    [InlineData("default", LanguageVersion.CSharp14)]
+    [InlineData("latest", LanguageVersion.CSharp14)]
+    [InlineData("latestMajor", LanguageVersion.CSharp14)]
+    [InlineData("15", LanguageVersion.CSharp14)]
+    [InlineData("bogus", LanguageVersion.CSharp14)]
+    public void Load_reads_an_explicit_lang_version_over_the_framework_default(string value, LanguageVersion expected)
+    {
+        var settings = Load(Project(
+            $"<PropertyGroup><TargetFramework>net8.0</TargetFramework><LangVersion>{value}</LangVersion></PropertyGroup>"));
+
+        Assert.Equal(expected, settings.LanguageVersion);
+    }
+
+    [Fact]
+    public void Load_inherits_lang_version_from_directory_build_props_and_ignores_conditioned_ones()
+    {
+        const string props = "<Project><PropertyGroup><LangVersion>12</LangVersion></PropertyGroup></Project>";
+        const string conditioned = """
+            <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+            <PropertyGroup Condition="'$(X)' == 'y'"><LangVersion>9</LangVersion></PropertyGroup>
+            """;
+
+        Assert.Equal(LanguageVersion.CSharp12, Load(Project(conditioned), props).LanguageVersion);
+        Assert.Equal(
+            LanguageVersion.CSharp13,
+            Load(Project("<PropertyGroup><LangVersion>13</LangVersion></PropertyGroup>"), props).LanguageVersion);
+    }
+
+    [Theory]
+    [InlineData("net8.0;net10.0", LanguageVersion.CSharp14)]
+    [InlineData("net10.0;netstandard2.0", LanguageVersion.CSharp14)]
+    [InlineData("netstandard2.0;net8.0", LanguageVersion.CSharp12)]
+    public void Load_parses_a_multi_targeting_project_for_its_newest_language_version(string tfms, LanguageVersion expected)
+    {
+        var settings = Load(Project($"<PropertyGroup><TargetFrameworks>{tfms}</TargetFrameworks></PropertyGroup>"));
+
+        Assert.Equal(expected, settings.LanguageVersion);
     }
 
     [Fact]

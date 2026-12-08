@@ -14,10 +14,12 @@ internal static class CatalogRun
         IReadOnlyDictionary<string, SyntaxTree> trees,
         IReadOnlyList<CatalogCheck> checks,
         ArchitectureFiles? architecture = null,
-        Action<IEnumerable<GovernedDependency>>? collectDependencies = null)
+        Action<IEnumerable<GovernedDependency>>? collectDependencies = null,
+        ProjectSettings? settings = null)
     {
         var sources = group.ToList();
-        var compilation = Compile(sources, csproj, trees);
+        settings ??= string.IsNullOrEmpty(csproj) ? null : ProjectSettings.Load(csproj);
+        var compilation = Compile(sources, csproj, trees, settings);
         var selected = checks.Select(check => check.Id).ToHashSet(StringComparer.Ordinal);
         var messages = checks.ToDictionary(check => check.Id, check => check.Message, StringComparer.Ordinal);
         var findings = new List<Finding>();
@@ -33,7 +35,7 @@ internal static class CatalogRun
         }
 
         var reportable = sources.Select(source => trees[source.FullPath]).ToHashSet();
-        var annotated = string.IsNullOrEmpty(csproj) || ProjectSettings.Load(csproj).HasNullableAnnotatedTarget;
+        var annotated = settings?.HasNullableAnnotatedTarget ?? true;
         var compilationCtx = new CompilationContext(compilation, reportable, messages, annotated);
         CompilationEngine.Apply(compilationCtx, selected);
         findings.AddRange(compilationCtx.Findings);
@@ -62,7 +64,8 @@ internal static class CatalogRun
     private static Compilation Compile(
         IReadOnlyList<SourceScan.LoadedSource> sources,
         string? csproj,
-        IReadOnlyDictionary<string, SyntaxTree> trees)
+        IReadOnlyDictionary<string, SyntaxTree> trees,
+        ProjectSettings? settings)
     {
         var name = string.IsNullOrEmpty(csproj)
             ? AdhocCompilationName
@@ -73,6 +76,6 @@ internal static class CatalogRun
             return CSharpCompilations.Create(name, syntax);
         }
 
-        return CSharpCompilations.CreateForProject(name, csproj, syntax);
+        return CSharpCompilations.CreateForProject(name, csproj, syntax, settings);
     }
 }

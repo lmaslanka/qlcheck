@@ -1,6 +1,7 @@
 // Copyright (c) qlcheck contributors.
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Qlcheck.Languages.CSharp;
 
@@ -54,6 +55,8 @@ internal sealed record ProjectSettings(
 
     private const string ImplicitUsingsName = "ImplicitUsings";
 
+    private const string LangVersionName = "LangVersion";
+
     private const string EnableValue = "enable";
 
     private const string TrueValue = "true";
@@ -83,6 +86,15 @@ internal sealed record ProjectSettings(
 
     private const int FirstAnnotatedNetCoreApp = 3;
 
+    // netX.0 defaults to C# 9 + (X - 5) (Microsoft.CSharp.Core.targets).
+    private const int FirstNetMajor = 5;
+
+    private const int FirstNetLanguage = 9;
+
+    private static readonly LanguageVersion Latest = LanguageVersion.Latest.MapSpecifiedToEffectiveVersion();
+
+    private static readonly Version NetStandardWithCSharp8 = new(2, 1);
+
     // Whether the framework's own APIs carry nullable annotations for at least one target. Without
     // them, nullable warnings bound against qlcheck's net10 references would not match the build.
     // A project with no target listed is taken to be annotated.
@@ -91,6 +103,16 @@ internal sealed record ProjectSettings(
     // Every SDK the project names: each entry of Project/@Sdk, each <Sdk Name> and each <Import Sdk>, in
     // that order, without versions. Sdk is the first of them.
     public IReadOnlyList<string> Sdks { get; init; } = [];
+
+    // The language version the project's files are parsed with: <LangVersion>, else the default of the
+    // framework they are parsed for (ParseFramework), else the latest, as the effective version (plan 33).
+    public LanguageVersion LanguageVersion { get; init; } = Latest;
+
+    // The target framework the project's files are parsed for (plan 33, D1): the one with the newest default
+    // language version, the first listed on a tie; null when no framework is read.
+    public string? ParseFramework { get; init; }
+
+    public CSharpParseOptions ParseOptions => CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion);
 
     // The <AssemblyName> property, or null when the project keeps the default (the csproj file name).
     public string? AssemblyName { get; init; }
@@ -106,6 +128,8 @@ internal sealed record ProjectSettings(
         var documents = props is null ? [project] : new[] { XDocument.Load(props), project };
         var properties = ReadProperties(documents);
         var sdks = SdksOf(project);
+        var frameworks = TargetFrameworksOf(properties);
+        var parseFramework = frameworks.Count == 0 ? null : frameworks.MaxBy(DefaultLanguageVersion);
         var outputType = sdks.Any(sdk => AppSdks.Contains(sdk, StringComparer.OrdinalIgnoreCase))
             ? ReadProperties([project]).GetValueOrDefault(OutputTypeName, ExeValue)
             : properties.GetValueOrDefault(OutputTypeName);
@@ -113,12 +137,14 @@ internal sealed record ProjectSettings(
             sdks.FirstOrDefault() ?? string.Empty,
             NullableOf(properties.GetValueOrDefault(NullableName)),
             OutputKindOf(outputType),
-            TargetFrameworksOf(properties),
+            frameworks,
             IsOn(properties.GetValueOrDefault(ImplicitUsingsName)),
             Items(documents, UsingName).SelectMany(UsingsOf).ToList(),
             FrameworkReferencesOf(Items(documents, FrameworkReferenceName)))
         {
             Sdks = sdks,
+            ParseFramework = parseFramework,
+            LanguageVersion = LanguageVersionOf(properties.GetValueOrDefault(LangVersionName), parseFramework),
             AssemblyName = properties.GetValueOrDefault(AssemblyNameName) is { Length: > 0 } name ? name : null,
             Properties = properties,
         };
@@ -222,6 +248,46 @@ internal sealed record ProjectSettings(
         }
 
         return !name.StartsWith(NetPrefix, StringComparison.Ordinal);
+    }
+
+    // An unparsable <LangVersion> (`15` before Roslyn knows C# 15, a typo) gives the latest, as before.
+    private static LanguageVersion LanguageVersionOf(string? langVersion, string? framework)
+    {
+        if (!string.IsNullOrEmpty(langVersion))
+        {
+            return LanguageVersionFacts.TryParse(langVersion, out var version) ? version.MapSpecifiedToEffectiveVersion() : Latest;
+        }
+
+        return framework is null ? Latest : DefaultLanguageVersion(framework);
+    }
+
+    // The SDK's default for a target framework; a platform suffix (`net8.0-windows`) changes nothing.
+    private static LanguageVersion DefaultLanguageVersion(string tfm)
+    {
+        var name = tfm.Split('-')[0].ToLowerInvariant();
+        if (name.StartsWith(NetCoreAppPrefix, StringComparison.Ordinal))
+        {
+            return MajorOf(name[NetCoreAppPrefix.Length..]) >= FirstAnnotatedNetCoreApp ? LanguageVersion.CSharp8 : LanguageVersion.CSharp7_3;
+        }
+
+        if (name.StartsWith(NetStandardPrefix, StringComparison.Ordinal))
+        {
+            return Version.TryParse(name[NetStandardPrefix.Length..], out var version) && version >= NetStandardWithCSharp8
+                ? LanguageVersion.CSharp8
+                : LanguageVersion.CSharp7_3;
+        }
+
+        if (name.StartsWith(NetPrefix, StringComparison.Ordinal) && name.Contains('.', StringComparison.Ordinal))
+        {
+            var major = MajorOf(name[NetPrefix.Length..]);
+            if (major >= FirstNetMajor)
+            {
+                var number = (FirstNetLanguage + major - FirstNetMajor).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                return LanguageVersionFacts.TryParse(number, out var version) ? version : Latest;
+            }
+        }
+
+        return LanguageVersion.CSharp7_3;
     }
 
     private static int MajorOf(string version) =>
