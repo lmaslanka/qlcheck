@@ -48,6 +48,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   `catch`, single-variable designations and the parameters of lambdas, anonymous methods and local functions. Members
   are looked up by exact name up the base chain (non-private in bases, not implicitly declared); instance members are
   skipped when any enclosing symbol up to the type is static (D13). Self-scan 0.
+- **Step 12, `unassigned-member`:** `UnassignedMemberPattern` is a `CompilationRow` (Compilation class, D8): fields
+  from CS0649 on reportable, error-free, non-generated trees; auto-properties (`DataTypes.IsAutoProperty`, no
+  initializer, not partial) with no `MemberReferences` write kind; both filtered to private, attribute-free,
+  non-entity members (D10). CS0649 joins `CompilationEngine.CompilerIds`, so `no-inline-suppression` names this row for
+  a `#pragma` that hides it; its "all rows" test case gained the id. Self-scan 0.
 
 ## Goal
 

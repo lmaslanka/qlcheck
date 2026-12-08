@@ -4,7 +4,7 @@ namespace Qlcheck.Tests;
 
 public sealed class InlineSuppressionPatternTests
 {
-    private const string AllRows = "`non-nullable-uninitialized`, `null-dereference`, `nullable-argument`, `nullable-assignment`, `nullable-return`, `unused-using`";
+    private const string AllRows = "`non-nullable-uninitialized`, `null-dereference`, `nullable-argument`, `nullable-assignment`, `nullable-return`, `unassigned-member`, `unused-using`";
 
     private const string NullableRows = "`non-nullable-uninitialized`, `null-dereference`, `nullable-argument`, `nullable-assignment`, `nullable-return`";
 

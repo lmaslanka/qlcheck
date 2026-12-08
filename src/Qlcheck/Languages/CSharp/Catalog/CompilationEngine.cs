@@ -12,6 +12,7 @@ internal static class CompilationEngine
         ["nullable-argument"] = ["CS8604"],
         ["nullable-assignment"] = ["CS8600", "CS8601", "CS8625"],
         ["nullable-return"] = ["CS8603"],
+        ["unassigned-member"] = [UnassignedMemberPattern.NeverAssignedId],
         ["unused-using"] = [UnusedUsingPattern.UnusedUsingDiagnostic],
     };
 
@@ -52,6 +53,12 @@ internal static class CompilationEngine
             Id = "nullable-return",
             Class = CheckClass.Compilation,
             Apply = ctx => NullablePattern.Apply(ctx, "nullable-return", CompilerIds["nullable-return"]),
+        },
+        new CompilationRow
+        {
+            Id = "unassigned-member",
+            Class = CheckClass.Compilation,
+            Apply = ctx => UnassignedMemberPattern.Apply(ctx, "unassigned-member"),
         },
         new CompilationRow
         {

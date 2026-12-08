@@ -1516,6 +1516,10 @@
     "message": "Classes that provide `Equals(<T>)` should implement `IEquatable<T>`."
   },
   {
+    "id": "unassigned-member",
+    "message": "Nothing assigns this private member, so it always holds its default value (`null`, `0`, `false`). Assign it where it should be set, or remove it and use the default directly."
+  },
+  {
     "id": "unchanged-is-const",
     "message": "Unchanged variables should be marked as `const`."
   },

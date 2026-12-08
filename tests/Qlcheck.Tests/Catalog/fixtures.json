@@ -1879,6 +1879,11 @@
     "good": "using System;\n\nnamespace Sample\n{\n    sealed class Money : IEquatable<Money>\n    {\n        public decimal Amount { get; init; }\n\n        public bool Equals(Money? other) => other is not null && other.Amount == Amount;\n\n        public override bool Equals(object? obj) => Equals(obj as Money);\n\n        public override int GetHashCode() => Amount.GetHashCode();\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "unassigned-member": {
+    "bad": "class Timer\n{\n    private int _interval;\n\n    public int Interval() => _interval;\n}\n",
+    "good": "class Timer\n{\n    private readonly int _interval;\n\n    public Timer(int interval) => _interval = interval;\n\n    public int Interval() => _interval;\n}\n",
+    "path": "Repo.cs"
+  },
   "unchanged-is-const": {
     "bad": "class Holder\n{\n    void M()\n    {\n        int value = 1;\n        return;\n    }\n}\n",
     "good": "class Holder\n{\n    void M()\n    {\n        const int value = 1;\n        return;\n    }\n}\n",
