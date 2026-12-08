@@ -11,6 +11,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
   `SizeTests`: qlcheck's `test-has-case` takes a class named `...Tests` for a test class. `RedundantEmptyGuardPattern`
   reads its `NotEmpty` side and uses `Shapes.Unwrapped`. `EfCoreStubs` gained `CountAsync`, `LongCountAsync` and
   `AnyAsync` here (step 5 needs them; the `LinqCalls` test does now). Self-scan 0.
+- **Step 2, `no-obsolete-base-type`:** `ObsoleteBaseTypePattern` (Symbol) maps the first base-list type of a class,
+  by qualified name, to its detail. Self-scan 0.
 
 ## Goal
 

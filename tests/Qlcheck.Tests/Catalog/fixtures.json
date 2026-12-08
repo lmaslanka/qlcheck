@@ -984,6 +984,11 @@
     "good": "class Holder\n{\n    void M(object value)\n    {\n        var n = value == null;\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-obsolete-base-type": {
+    "bad": "using System;\n\nclass QuotaExceededException : ApplicationException\n{\n    public QuotaExceededException(string message)\n        : base(message)\n    {\n    }\n}\n",
+    "good": "using System;\n\nclass QuotaExceededException : Exception\n{\n    public QuotaExceededException(string message)\n        : base(message)\n    {\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "no-overflow": {
     "bad": "class Holder\n{\n    void M()\n    {\n        unchecked\n        {\n        }\n    }\n}\n",
     "good": "class Holder\n{\n    void M()\n    {\n        return;\n    }\n}\n",

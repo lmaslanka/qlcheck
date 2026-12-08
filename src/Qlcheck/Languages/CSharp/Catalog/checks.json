@@ -800,6 +800,10 @@
     "message": "Generic parameters not constrained to reference types should not be compared to `null`."
   },
   {
+    "id": "no-obsolete-base-type",
+    "message": "Do not derive from this outdated base type: the non-generic collection bases predate generics, and `ApplicationException` adds nothing to `Exception`."
+  },
+  {
     "id": "no-overflow",
     "message": "Calculations should not overflow."
   },
