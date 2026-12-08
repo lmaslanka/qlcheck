@@ -1104,6 +1104,10 @@
     "message": "Overloads with a `StringComparison` parameter should be used."
   },
   {
+    "id": "prefer-string-create",
+    "message": "Do not format through `FormattableString`: it allocates the format object and boxes every argument. Use `string.Create` with the culture instead."
+  },
+  {
     "id": "prefer-trueforall",
     "message": "The collection-specific `TrueForAll` method should be used instead of the `All` extension."
   },

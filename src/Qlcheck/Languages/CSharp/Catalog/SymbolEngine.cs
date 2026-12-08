@@ -105,6 +105,7 @@ internal static class SymbolEngine
         Row.Handle("prefer-nameof", CheckClass.Symbol, PreferNameofPattern.Apply),
         Row.Handle("prefer-set-min-max", CheckClass.Symbol, SymbolPatterns.SetMinMax),
         Row.Handle("prefer-single", CheckClass.Symbol, PreferSinglePattern.Apply),
+        Row.Handle("prefer-string-create", CheckClass.Symbol, StringCreatePattern.Apply),
         Row.Handle("produces-response-type", CheckClass.Symbol, SymbolPatterns.ProducesResponseType),
         Row.Handle("redundant-cast", CheckClass.Symbol, RedundantCastPattern.Apply),
         Row.Handle("redundant-contains-guard", CheckClass.Symbol, RedundantContainsGuardPattern.Apply),

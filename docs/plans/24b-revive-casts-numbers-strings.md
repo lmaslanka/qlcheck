@@ -18,6 +18,10 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
   `0 <`/`1 <=` whose call side (through parentheses) is `IndexOf` on `string`, `List<T>`, `Array` or
   `MemoryExtensions`, by the containing type's original definition. `Clock.Unwrapped`/`Outermost` moved to `Shapes`.
   Self-scan 0.
+- **Step 5, `prefer-string-create`:** `StringCreatePattern` (Symbol) reports `FormattableString.Invariant`/
+  `CurrentCulture` of an interpolated literal and `((FormattableString)$"...").ToString(provider)`, gated on
+  `TargetFrameworks.Net6`; the detail spells out the `string.Create` call (or "the interpolated string itself").
+  Self-scan 0.
 
 ## Goal
 

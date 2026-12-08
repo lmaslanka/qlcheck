@@ -1364,6 +1364,11 @@
     "good": "class Holder\n{\n    void M(string left, string right)\n    {\n        var same = string.Equals(left, right, System.StringComparison.Ordinal);\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-string-create": {
+    "bad": "using System;\n\nclass Report\n{\n    public string Line(int count) => FormattableString.Invariant($\"{count} rows\");\n}\n",
+    "good": "using System.Globalization;\n\nclass Report\n{\n    public string Line(int count) => string.Create(CultureInfo.InvariantCulture, $\"{count} rows\");\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-trueforall": {
     "bad": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(List<int> items, int value)\n        {\n            return items.All(x => x > value);\n        }\n    }\n}\n",
     "good": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(List<int> items, IEnumerable<int> values, int value)\n        {\n            return items.TrueForAll(x => x > value) || values.All(x => x > value);\n        }\n    }\n}\n",
