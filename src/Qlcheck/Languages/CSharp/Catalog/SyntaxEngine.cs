@@ -174,6 +174,7 @@ internal static class SyntaxEngine
         Row.Handle("unchanged-is-const", CheckClass.Syntax, QuietPatterns.LocalCouldBeConst),
         Row.Handle("use-created-object", CheckClass.Syntax, DiscardedValuePatterns.UseCreatedObject),
         Row.Handle("use-stringbuilder", CheckClass.Syntax, Patterns.ConcatInLoop),
+        Row.Handle("use-value-keyword", CheckClass.Syntax, UseValueKeywordPattern.Apply),
         Row.Handle("utility-private-constructor", CheckClass.Syntax, StylePatterns.UtilityPublicCtor),
         Row.Handle("variant-type-parameter", CheckClass.Syntax, QuietPatterns.InvariantParam),
     ];

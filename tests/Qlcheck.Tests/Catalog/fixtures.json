@@ -1929,6 +1929,11 @@
     "good": "using System;\n\nclass Clock\n{\n    public DateTime FromSeconds(long seconds) => DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime;\n}\n",
     "path": "Repo.cs"
   },
+  "use-value-keyword": {
+    "bad": "class Volume\n{\n    private int _level;\n\n    public int Level\n    {\n        get => _level;\n        set => _level = 10;\n    }\n}\n",
+    "good": "class Volume\n{\n    private int _level;\n\n    public int Level\n    {\n        get => _level;\n        set => _level = value;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "utility-private-constructor": {
     "bad": "class Holder\n{\n    public Holder()\n    {\n    }\n\n    public static void M()\n    {\n        return;\n    }\n}\n",
     "good": "static class Holder\n{\n    public static void M()\n    {\n        return;\n    }\n}\n",

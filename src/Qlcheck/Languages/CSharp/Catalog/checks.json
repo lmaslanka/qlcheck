@@ -1556,6 +1556,10 @@
     "message": "Use `DateTime.UnixEpoch` (or `DateTimeOffset.UnixEpoch`) instead of building the epoch by hand. To turn Unix seconds or milliseconds into a date, use `DateTimeOffset.FromUnixTimeSeconds` or `FromUnixTimeMilliseconds`."
   },
   {
+    "id": "use-value-keyword",
+    "message": "This accessor never uses `value`, so what the caller passes is ignored. Use `value`; if the member should not be settable, remove the accessor."
+  },
+  {
     "id": "utility-private-constructor",
     "message": "Utility classes should not have public constructors."
   },
