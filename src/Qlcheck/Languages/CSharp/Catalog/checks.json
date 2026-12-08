@@ -1244,6 +1244,10 @@
     "message": "DES, 3DES (`TripleDES`) and RC2 are broken or deprecated ciphers. Use AES: `Aes.Create()`, or `AesGcm` for authenticated encryption. If a protocol or existing data requires this cipher, tell the user; once they confirm, add `// qlcheck-ignore: robust-cipher checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
   {
+    "id": "safe-cast",
+    "message": "This conversion can never succeed: no value of the source type can be of the target type. Fix the types or remove the conversion."
+  },
+  {
     "id": "seal-attribute",
     "message": "Non-abstract attributes should be sealed."
   },

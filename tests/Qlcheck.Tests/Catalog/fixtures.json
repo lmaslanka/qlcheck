@@ -1539,6 +1539,11 @@
     "good": "using System.Security.Cryptography;\n\nclass Holder\n{\n    void M()\n    {\n        var cipher = Aes.Create();\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "safe-cast": {
+    "bad": "class Counter\n{\n    public long Read(int count)\n    {\n        object boxed = count;\n        return (long)(object)count + (long)boxed;\n    }\n}\n",
+    "good": "class Counter\n{\n    public long Read(int count)\n    {\n        object boxed = count;\n        return count + (int)boxed;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "seal-attribute": {
     "bad": "using System;\n\npublic class MarkAttribute : Attribute\n{\n}\n",
     "good": "using System;\n\npublic sealed class MarkAttribute : Attribute\n{\n}\n",

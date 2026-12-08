@@ -36,6 +36,14 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
   `global::System.MemoryExtensions.AsSpan(s, <same arguments>)` in its place (qualified, so the file's usings do not
   matter); reported when the chosen overload's parameter at that position is `ReadOnlySpan<char>`. Gated on
   `TargetFrameworks.NetCore30`; replacement `s.AsSpan(...)`. Self-scan 0.
+- **Step 9, `safe-cast`:** `Queries/RuntimeConversions.cs` (`CanBe`): value types by the unboxing rules (itself, an
+  enum with the same underlying type, or a boxing conversion), reference types by `CSharpCompilation.ClassifyConversion`
+  without user-defined conversions, a `struct`- or class-constrained type parameter by its constraint; `object`,
+  `dynamic`, `ValueType`, `Enum`, open type parameters and error types not judged. `SafeCastPattern` (Symbol) judges
+  casts and `as` whose operand is `(object)x`/`x as object` or a type parameter, and `Enumerable.Cast`/`OfType` by
+  the single `IEnumerable<T>` element type. One test expectation was mine to fix: `(Operand)(object)token` with a
+  user-defined `Token -> Operand` operator always throws (operators do not run on `object`), so it is reported.
+  Self-scan 0.
 
 ## Goal
 
