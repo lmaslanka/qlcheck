@@ -9,8 +9,8 @@ one finding — but only for one year from `checked-on` (`Run/Suppressions.cs`).
 finding resurfaces even though the comment is still there, forcing a fresh look rather than a
 permanent exemption; the code doesn't silently rot on a decision that might no longer hold
 (a cipher considered fine today may not be in five years). This differs from
-`no-inline-suppression`, a planned Check (not present today: its placeholder row was removed by
-plan 01) that would report `[SuppressMessage]` attributes and `#pragma warning disable` directives.
+`no-inline-suppression` (plan 22), a Check that reports `[SuppressMessage]` attributes and the
+`#pragma warning disable` directives that hide qlcheck's compiler-backed Findings.
 Neither is a qlcheck suppression. qlcheck does not read `[SuppressMessage]`, and the compiler
 ignores it for its own warnings, so it never hides a Finding; it silences only the project's
 analyzers. A `#pragma warning disable` does hide the Findings qlcheck takes from compiler

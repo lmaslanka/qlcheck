@@ -38,7 +38,7 @@ Conventions for every section (not repeated below):
 | `service-and-operation-contract` | `[ServiceContract]` interface without `[OperationContract]` members, or the reverse. | WCF server is not part of modern .NET. |
 | `validate-on-deserialize` | Serializable type whose deserialization ctor/callback performs no validation. | Message ("validate data") is not decidable statically and targets legacy formatter callbacks. |
 
-## `attribute-usage`
+## `attribute-usage` - revived by plan 22
 
 Original message: "Custom attributes should be marked with `System.AttributeUsageAttribute`."  
 Removed row: `Row.Invoke` on `AttributeUsage` (SymbolEngine.cs:21).
@@ -64,7 +64,7 @@ class TagAttribute : Attribute { }
 **Open questions.**
 - Should an abstract attribute base be exempt? (recommend yes)
 
-## `blazor-query-param-type`
+## `blazor-query-param-type` - revived by plan 22
 
 Original message: "This Blazor query parameter type is not supported. Change it."  
 Removed row: `Row.Invoke` on `SupplyParameterFromQuery` (SymbolEngine.cs:25).
@@ -86,7 +86,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative. Fixture declares a stub `namespace Microsoft.AspNetCore.Components { class SupplyParameterFromQueryAttribute : System.Attribute { } }`.
 
-## `caller-info-last`
+## `caller-info-last` - revived by plan 22
 
 Original message: "Caller information parameters should come at the end of the parameter list."  
 Removed row: `Row.Invoke` on `CallerMemberName` (SymbolEngine.cs:26).
@@ -108,7 +108,7 @@ void Log(string message, [CallerMemberName] string caller = "") { }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `coverage-exclusion-reason`
+## `coverage-exclusion-reason` - revived by plan 22
 
 Original message: "`ExcludeFromCodeCoverage` attributes should include a justification."  
 Removed row: `Row.Invoke` on `ExcludeFromCodeCoverage` (SymbolEngine.cs:41).
@@ -177,7 +177,7 @@ void Run([Optional, DefaultParameterValue(5)] int retries) { }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `js-invokable-public`
+## `js-invokable-public` - revived by plan 22
 
 Original message: "`JSInvokable` attribute should only be used on public methods."  
 Removed row: `Row.Invoke` on `JSInvokable` (SymbolEngine.cs:68).
@@ -199,7 +199,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative. Fixture declares a stub `JSInvokableAttribute`.
 
-## `no-datetime-primary-key`
+## `no-datetime-primary-key` - revived by plan 22
 
 Original message: "Date and time should not be used as a type for primary keys."  
 Removed row: `Row.Invoke` on `Key` (SymbolEngine.cs:94).
@@ -224,7 +224,7 @@ class Reading { [Key] public int Id { get; set; } public DateTime TakenAt { get;
 **Open questions.**
 - Should the `Id` naming convention count without `[Key]`? It may flag non-EF types; recommend only when the type is referenced from a `DbSet<T>` in the same file, else `[Key]` only.
 
-## `no-expected-exception`
+## `no-expected-exception` - revived by plan 22
 
 Original message: "``ExpectedException`` should not be used."  
 Removed row: `Row.Invoke` on `ExpectedException` (SyntaxEngine.cs:135).
@@ -246,7 +246,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative. Stub `ExpectedExceptionAttribute`/`TestMethodAttribute` in the fixture.
 
-## `no-explicit-caller-info`
+## `no-explicit-caller-info` - revived by plan 22
 
 Original message: "Caller information arguments should not be provided explicitly."  
 Removed row: `Row.Invoke` on `CallerMemberName` (SymbolEngine.cs:99).
@@ -268,7 +268,7 @@ Log("msg");
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-inline-suppression`
+## `no-inline-suppression` - revived by plan 22
 
 Original message: "Do not suppress a finding in source."  
 Removed row: `Row.Invoke` on `SuppressMessage` (SyntaxEngine.cs:151).
@@ -317,7 +317,7 @@ void Read([Optional] int value) { }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-thread-static-initializer`
+## `no-thread-static-initializer` - revived by plan 22
 
 Original message: "`ThreadStatic` fields should not be initialized."  
 Removed row: `Row.Invoke` on `ThreadStatic` (SymbolEngine.cs:118).
@@ -339,7 +339,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `obsolete-needs-reason`
+## `obsolete-needs-reason` - revived by plan 22
 
 Original message: "`Obsolete` attributes should include explanations."  
 Removed row: `Row.Invoke` on `Obsolete` (SymbolEngine.cs:131).
@@ -427,7 +427,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `single-key-attribute`
+## `single-key-attribute` - revived by plan 22
 
 Original message: "Multiple ``Key`` attributes should not be used to define a composite key."  
 Removed row: `Row.Invoke` on `Key` (SymbolEngine.cs:166).
@@ -478,7 +478,7 @@ Negative (no finding):
 **Open questions.**
 - WinForms types are not in the platform TPA set on Linux; fixture needs a stub `System.Windows.Forms.Application` - acceptable?
 
-## `thread-static-on-static`
+## `thread-static-on-static` - revived by plan 22
 
 Original message: "`ThreadStatic` should not be used on non-static fields."  
 Removed row: `Row.Invoke` on `ThreadStatic` (SymbolEngine.cs:177).

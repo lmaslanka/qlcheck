@@ -1,6 +1,6 @@
 # Plan 22: attribute-shape Checks, revived
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (previous in the chain; plans 33 and 34 fix live bugs first; no code dependency)
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (previous in the chain; plans 33 and 34 fix live bugs first; no code dependency)
 
 ## Progress
 
@@ -55,6 +55,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   `8602`), or says `nullable`, naming the hidden rows in the detail. Addition to the design: `disable nullable` turns
   off every nullable warning (CS8600-CS8799), so it counts under the agreed "disables a diagnostic qlcheck reports".
   Self-scan 0.
+- **Step 14, self-scan and docs:** `./run .` gives 0 Findings (no step needed a suppression). README 358 Checks
+  (Syntax 166, Symbol 125). `01-placeholders/attributes.md`: the 13 headings say "revived by plan 22". ADR 0008 says
+  `no-inline-suppression` exists and what it reports. Plans index row.
 
 ## Goal
 
