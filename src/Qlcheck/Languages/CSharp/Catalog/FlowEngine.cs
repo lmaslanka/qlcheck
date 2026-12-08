@@ -14,6 +14,7 @@ internal static class FlowEngine
         Row.Handle("loop-more-than-once", CheckClass.Flow, StylePatterns.ForOnce),
         Row.Handle("loop-must-change-counter", CheckClass.Flow, StylePatterns.ForNoCounter),
         Row.Handle("matching-lock-release", CheckClass.Flow, LockFlowMatch.ModeMismatch),
+        Row.Handle("no-ignored-initial-value", CheckClass.Flow, IgnoredInitialValuePattern.Apply),
         Row.Handle("no-infinite-loop", CheckClass.Flow, Reach.InfiniteLoop),
         Row.Handle("reachable-branch", CheckClass.Flow, Reach.UnreachableBranch),
         Row.Handle("release-lock-same-method", CheckClass.Flow, LockFlowMatch.NeverReleased),

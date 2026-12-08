@@ -788,6 +788,10 @@
     "message": "Generic exceptions should not be ignored."
   },
   {
+    "id": "no-ignored-initial-value",
+    "message": "This parameter is overwritten on every path before anything reads it, so the value the caller passes is ignored. Use a local variable for the new value, or remove the parameter."
+  },
+  {
     "id": "no-ignored-test",
     "message": "Tests should not be ignored."
   },

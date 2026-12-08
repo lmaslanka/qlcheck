@@ -1,5 +1,6 @@
 // Copyright (c) qlcheck contributors.
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -39,6 +40,12 @@ internal static class Liveness
 
         return new LivenessResult(dead, liveIn);
     }
+
+    // A name inside a lambda, local function, query, catch, filter or `finally`: the graph has no edge from every
+    // statement into those, so callers leave the symbols named there alone.
+    public static bool IsOpaque(SyntaxNode name) =>
+        name.Ancestors().Any(ancestor => ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or QueryExpressionSyntax
+            or CatchClauseSyntax or CatchFilterClauseSyntax or FinallyClauseSyntax);
 
     private static HashSet<ISymbol> LiveOut(BasicBlock block, HashSet<ISymbol>[] liveIn)
     {

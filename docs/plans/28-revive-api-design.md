@@ -58,6 +58,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 27 (p
   initializer, not partial) with no `MemberReferences` write kind; both filtered to private, attribute-free,
   non-entity members (D10). CS0649 joins `CompilationEngine.CompilerIds`, so `no-inline-suppression` names this row for
   a `#pragma` that hides it; its "all rows" test case gained the id. Self-scan 0.
+- **Step 14, `no-ignored-initial-value`:** `IgnoredInitialValuePattern` (Flow) runs `Liveness.Analyze` on each body
+  with an `=` token and reports, for each by-value parameter of `BodyGraph.Owner` not live at block 0, the first simple
+  store in source order. A parameter named in a lambda, local function, query, catch, filter or `finally` is skipped;
+  that test moved from `UnusedAssignmentPattern` to `Liveness.IsOpaque`, shared by both rows. Self-scan 0.
 
 ## Goal
 

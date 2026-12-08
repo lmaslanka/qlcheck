@@ -56,7 +56,7 @@ internal static class UnusedAssignmentPattern
             if (ctx.Model.GetSymbolInfo(name).Symbol is ILocalSymbol local)
             {
                 named.Add(local);
-                if (local is { IsRef: true } or { IsUsing: true } or { IsConst: true } || IsOpaque(name))
+                if (local is { IsRef: true } or { IsUsing: true } or { IsConst: true } || Liveness.IsOpaque(name))
                 {
                     excluded.Add(local);
                 }
@@ -73,8 +73,4 @@ internal static class UnusedAssignmentPattern
 
         return excluded;
     }
-
-    private static bool IsOpaque(SyntaxNode name) =>
-        name.Ancestors().Any(ancestor => ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or QueryExpressionSyntax
-            or CatchClauseSyntax or CatchFilterClauseSyntax or FinallyClauseSyntax);
 }

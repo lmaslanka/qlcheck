@@ -969,6 +969,11 @@
     "good": "class Holder\n{\n    void M()\n    {\n        try\n        {\n        }\n        catch\n        {\n            return;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-ignored-initial-value": {
+    "bad": "class Exporter\n{\n    public void Save(string path)\n    {\n        path = \"/tmp/export.csv\";\n        System.Console.WriteLine(path);\n    }\n}\n",
+    "good": "class Exporter\n{\n    public void Save(string path)\n    {\n        var target = path.Length == 0 ? \"/tmp/export.csv\" : path;\n        System.Console.WriteLine(target);\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "no-ignored-test": {
     "bad": "namespace Sample\n{\n    class WidgetTests\n    {\n        [Ignore]\n        void M()\n        {\n            return;\n        }\n    }\n}\n",
     "good": "namespace Sample\n{\n    class WidgetTests\n    {\n        [Fact]\n        void M()\n        {\n            return;\n        }\n    }\n}\n",
