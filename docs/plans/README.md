@@ -39,7 +39,7 @@ Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (
 | # | Plan | Depends on | ADR |
 |---|---|---|---|
 | 22 | [Attributes](22-revive-attributes.md): 13 Checks (`attribute-usage`, `caller-info-last`, `obsolete-needs-reason`, `no-inline-suppression`, the `[ThreadStatic]` pair, EF and Blazor attributes; self-scan stays 0) | 34 | none |
-| 23 | [Keywords and enums](23-revive-keywords-enums.md): 6 Checks (`escape-field-keyword`, four `[Flags]` Checks, `no-is-this`) | 22 | none |
+| 23 | [Keywords and enums](23-revive-keywords-enums.md): 6 Checks (`escape-field-keyword`, four `[Flags]` Checks, `no-is-this`; self-scan stays 0) | 22 | none |
 | 24a | [The clock and regex](24a-revive-clock-regex.md): 7 Checks (the clock, regex); `testable-clock` opt-in via `!id`; the target-framework gate | 23, 03 | none |
 | 24b | [Casts, numbers and strings](24b-revive-casts-numbers-strings.md): 9 Checks (casts, numbers, strings) | 24a | none |
 | 25 | [LINQ and collections](25-revive-linq-collections.md): 12 Checks (`prefer-any`, `single-orderby`, array covariance, read-only collection properties) | 24b, 19 | none |

@@ -65,7 +65,7 @@ class @extension { }  // locals: var extension = Path.GetExtension(p); stays cle
 
 **Fixtures.** bad = positive, good = negative.
 
-## `escape-field-keyword`
+## `escape-field-keyword` - revived by plan 23
 
 Original message: "Identifiers should not conflict with the C# 14 `field` contextual keyword."  
 Removed row: `Row.Ident` on `field` (SyntaxEngine.cs:57).
@@ -131,7 +131,7 @@ var f = (@scoped s) => s;
 
 **Fixtures.** bad = positive, good = negative.
 
-## `flags-attribute-only-flags`
+## `flags-attribute-only-flags` - revived by plan 23
 
 Original message: "Non-flags enums should not be marked with `FlagsAttribute`."  
 Removed row: `Row.Invoke` on `Flags` (SyntaxEngine.cs:69).
@@ -153,7 +153,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `flags-initialized`
+## `flags-initialized` - revived by plan 23
 
 Original message: "Flags enumerations should explicitly initialize all their members."  
 Removed row: `Row.Invoke` on `Flags` (SyntaxEngine.cs:70).
@@ -175,7 +175,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `flags-none`
+## `flags-none` - revived by plan 23
 
 Original message: "Flags enumerations zero-value members should be named `None`."  
 Removed row: `Row.Invoke` on `None` (SyntaxEngine.cs:71).
@@ -197,7 +197,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-bitwise-non-flags`
+## `no-bitwise-non-flags` - revived by plan 23
 
 Original message: "Non-flags enums should not be used in bitwise operations."  
 Removed row: `Row.Invoke` on `HasFlag` (SyntaxEngine.cs:110).
@@ -219,7 +219,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-is-this`
+## `no-is-this` - revived by plan 23
 
 Original message: "`is` should not be used with `this`."  
 Removed row: `Row.Invoke` on `ReferenceEquals` (SyntaxEngine.cs:153).

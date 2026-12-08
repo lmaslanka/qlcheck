@@ -1,6 +1,6 @@
 # Plan 23: keywords and enums: a shadowed `field`, `[Flags]` enums, `this is Derived`
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (previous plan in the revival chain)
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (previous plan in the revival chain)
 
 ## Progress
 
@@ -30,6 +30,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (p
   `LookupSymbols(position, "field")` finds a member (own or inherited), local or parameter, with replacement `@field`
   (D1) and a detail naming it ("Before C# 14 it was the field `C.field`."); a C# 13 tree has no `FieldExpression`, so
   nothing is reported there. Self-scan 0.
+- **Step 7, self-scan and docs:** `./run .` gives 0 Findings. README 364 Checks (Syntax 167, Symbol 130). The six
+  headings in `01-placeholders/keywords-enums.md` say "revived by plan 23". Plans index row.
 
 ## Goal
 
