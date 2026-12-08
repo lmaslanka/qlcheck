@@ -1,6 +1,6 @@
 # Plan 24b: casts, numbers and strings
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24a (previous in the revival chain; its
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24a (previous in the revival chain; its
 `Queries/TargetFrameworks.cs` gate is used by `prefer-char-overload`, `prefer-range`, `prefer-string-create`); 34 (D8:
 the `float-equality` NaN branch `no-nan-compare` takes over)
 
@@ -44,6 +44,8 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
   the single `IEnumerable<T>` element type. One test expectation was mine to fix: `(Operand)(object)token` with a
   user-defined `Token -> Operand` operator always throws (operators do not run on `object`), so it is reported.
   Self-scan 0.
+- **Step 10, self-scan and docs:** self-scan 0. README 380 checks (Syntax 168, Symbol 143); the nine headings in
+  `01-placeholders/expressions.md` marked; plans index row. Plan done.
 
 ## Goal
 

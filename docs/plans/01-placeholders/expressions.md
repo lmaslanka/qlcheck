@@ -52,7 +52,7 @@ order.CreatedAt = DateTime.UtcNow;
 **Open questions.**
 - Resolved by decision D6: `datetime-utc` and `no-datetime-now-timing` come back default-on, `testable-clock` comes back opt-in, `prefer-datetimeoffset` stays dropped.
 
-## `indexof-not-positive`
+## `indexof-not-positive` - revived by plan 24b
 
 Original message: "`IndexOf` checks should not be for positive numbers."  
 Removed row: `Row.Invoke` on `IndexOf` (SyntaxEngine.cs:89).
@@ -96,7 +96,7 @@ var sw = Stopwatch.StartNew(); Work(); var elapsed = sw.Elapsed;
 
 **Fixtures.** bad = positive, good = negative. See docs/fixes/datetime-kind.md, which already scoped `datetime-kind` away from this expression.
 
-## `no-duplicate-cast`
+## `no-duplicate-cast` - revived by plan 24b
 
 Original message: "Duplicate casts should not be made."  
 Removed row: `Row.Invoke` on `ChangeType` (SyntaxEngine.cs:124).
@@ -118,7 +118,7 @@ if (shape is Circle c) { var r = c.Radius; }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-nan-compare`
+## `no-nan-compare` - revived by plan 24b
 
 Original message: "`NaN` should not be used in comparisons."  
 Removed row: `Row.Invoke` on `IsNaN` (SyntaxEngine.cs:158).
@@ -140,7 +140,7 @@ if (double.IsNaN(value)) { Reset(); }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-new-guid`
+## `no-new-guid` - revived by plan 24b
 
 Original message: "`new Guid()` should not be used."  
 Removed row: `Row.Invoke` on `Guid` (SyntaxEngine.cs:164).
@@ -162,7 +162,7 @@ var id = Guid.NewGuid();  // or Guid.Empty if that is meant
 
 **Fixtures.** bad = positive, good = negative.
 
-## `prefer-char-overload`
+## `prefer-char-overload` - revived by plan 24b
 
 Original message: "`StartsWith` and `EndsWith` overloads that take a `char` should be used instead of the ones that take a `string`."  
 Removed row: `Row.Invoke` on `StartsWith on string` (SyntaxEngine.cs:215).
@@ -184,7 +184,7 @@ if (path.StartsWith('/')) { }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `prefer-range`
+## `prefer-range` - revived by plan 24b
 
 Original message: "Start index should be used instead of calling Substring."  
 Removed row: `Row.Invoke` on `Substring` (SyntaxEngine.cs:229).
@@ -209,7 +209,7 @@ var n = int.Parse(text.AsSpan(3));
 **Open questions.**
 - The message mentions "start index"; is the intent span overloads (CA1846) or range syntax (IDE0057)? Recommend CA1846 semantics.
 
-## `prefer-string-create`
+## `prefer-string-create` - revived by plan 24b
 
 Original message: "`string.Create` should be used instead of `FormattableString`."  
 Removed row: `Row.Invoke` on `FormattableString` (SyntaxEngine.cs:231).
@@ -280,7 +280,7 @@ var ok = Regex.IsMatch(input, pattern, RegexOptions.None, TimeSpan.FromSeconds(1
 **Open questions.**
 - Fire on constant patterns with constant input? Recommend: only when the input is not a constant (patterns are usually constant).
 
-## `regular-number-pattern`
+## `regular-number-pattern` - revived by plan 24b
 
 Original message: "Number patterns should be regular."  
 Removed row: `Row.Invoke` on `Match on Regex` (SyntaxEngine.cs:245).
@@ -302,7 +302,7 @@ const int Max = 100_000;
 
 **Fixtures.** bad = positive, good = negative.
 
-## `safe-cast`
+## `safe-cast` - revived by plan 24b
 
 Original message: "Invalid casts should be avoided."  
 Removed row: `Row.Invoke` on `ChangeType` (SyntaxEngine.cs:249).
