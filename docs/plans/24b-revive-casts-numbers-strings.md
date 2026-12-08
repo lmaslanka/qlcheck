@@ -31,6 +31,11 @@ the `float-equality` NaN branch `no-nan-compare` takes over)
   (true arm only), and the `as` initializers of earlier statements in each enclosing block. A test matches when its
   operand is `LookupGuards.Same`, its type is the same symbol, and `LocalFacts.WrittenBetween` finds no write.
   Self-scan 0.
+- **Step 8, `prefer-range`:** `PreferRangePattern` (Symbol) takes a `string.Substring` call that is a positional
+  argument of a method call and binds the call again speculatively with
+  `global::System.MemoryExtensions.AsSpan(s, <same arguments>)` in its place (qualified, so the file's usings do not
+  matter); reported when the chosen overload's parameter at that position is `ReadOnlySpan<char>`. Gated on
+  `TargetFrameworks.NetCore30`; replacement `s.AsSpan(...)`. Self-scan 0.
 
 ## Goal
 

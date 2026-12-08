@@ -1100,6 +1100,10 @@
     "message": "Properties should be preferred."
   },
   {
+    "id": "prefer-range",
+    "message": "This method has an overload that takes a `ReadOnlySpan<char>`: pass `AsSpan(...)` instead of allocating a substring."
+  },
+  {
     "id": "prefer-set-min-max",
     "message": "`Min/Max` properties of `Set` types should be used instead of the `Enumerable` extension methods."
   },

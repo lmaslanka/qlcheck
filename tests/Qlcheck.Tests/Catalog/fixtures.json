@@ -1359,6 +1359,11 @@
     "good": "namespace Sample\n{\n    public class Counter\n    {\n        private int count;\n\n        public int Count => count;\n\n        public int GetCount(int scale)\n        {\n            return count * scale;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-range": {
+    "bad": "class Codes\n{\n    public int Number(string code) => int.Parse(code.Substring(3), System.Globalization.CultureInfo.InvariantCulture);\n}\n",
+    "good": "using System;\n\nclass Codes\n{\n    public int Number(string code) => int.Parse(code.AsSpan(3), System.Globalization.CultureInfo.InvariantCulture);\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-set-min-max": {
     "bad": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        int M()\n        {\n            var s = new HashSet<int> { 1, 2 };\n            return s.Min();\n        }\n    }\n}\n",
     "good": "using System.Collections.Generic;\nusing System.Linq;\n\nnamespace Sample\n{\n    class C\n    {\n        int M()\n        {\n            var list = new List<int> { 1, 2 };\n            return list.Min();\n        }\n    }\n}\n",

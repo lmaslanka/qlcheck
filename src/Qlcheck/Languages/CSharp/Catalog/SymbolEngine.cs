@@ -105,6 +105,7 @@ internal static class SymbolEngine
         Row.Handle("prefer-assembly-load", CheckClass.Symbol, SymbolPatterns.PreferAssemblyLoad),
         Row.Handle("prefer-char-overload", CheckClass.Symbol, CharOverloadPattern.Apply),
         Row.Handle("prefer-nameof", CheckClass.Symbol, PreferNameofPattern.Apply),
+        Row.Handle("prefer-range", CheckClass.Symbol, PreferRangePattern.Apply),
         Row.Handle("prefer-set-min-max", CheckClass.Symbol, SymbolPatterns.SetMinMax),
         Row.Handle("prefer-single", CheckClass.Symbol, PreferSinglePattern.Apply),
         Row.Handle("prefer-string-create", CheckClass.Symbol, StringCreatePattern.Apply),
