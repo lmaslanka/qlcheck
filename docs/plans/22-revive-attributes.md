@@ -28,6 +28,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   derives from MSTest's `ExpectedExceptionBaseAttribute` (MSTest's own attribute included) or is NUnit 2's
   `ExpectedExceptionAttribute`, in any file (D11). Tests alias MSTest as `MSTest`: an alias `MS` clashes with an `MS`
   namespace in the platform references (CS0576). Self-scan 0.
+- **Step 8, `js-invokable-public`:** `JsInvokablePattern` (Symbol) reports a `[JSInvokable]` method that is an
+  explicit interface implementation, not public, generic, or static in a type that is not public all the way out
+  (D6), with the reason as detail ("`M` is static and `Holder` is not public."). Self-scan 0.
 
 ## Goal
 

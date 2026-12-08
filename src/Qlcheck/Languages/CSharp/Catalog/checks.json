@@ -376,6 +376,10 @@
     "message": "Events should be invoked."
   },
   {
+    "id": "js-invokable-public",
+    "message": "JavaScript cannot call this `[JSInvokable]` method, so the call fails at runtime. Blazor finds only public, non-generic methods, and a static one also needs a public containing type."
+  },
+  {
     "id": "jwt-strong-signature",
     "message": "JWT signing/verification detected. Do not silently change or approve the algorithm yourself: report it to the user and ask whether the cipher is currently considered strong. If the user confirms it is fine, add `// qlcheck-ignore: jwt-strong-signature checked-on:<YYYY-MM-DD>` on this line or the line above to suppress this finding for one year, after which it resurfaces for re-evaluation."
   },

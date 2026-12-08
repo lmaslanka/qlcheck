@@ -36,6 +36,7 @@ internal static class SymbolEngine
         Row.Handle("hardcoded-secret", CheckClass.Symbol, SecretPatterns.Secret),
         Row.Handle("http-client-factory", CheckClass.Symbol, SymbolPatterns.HttpClientFactoryCreate),
         Row.Handle("invoke-event", CheckClass.Symbol, StylePatterns.UninvokedEvent),
+        Row.Handle("js-invokable-public", CheckClass.Symbol, JsInvokablePattern.Apply),
         Row.Handle("jwt-strong-signature", CheckClass.Symbol, SymbolPatterns.JwtSigning),
         Row.Handle("ldap-authenticated", CheckClass.Symbol, SymbolPatterns.LdapAuthenticated),
         Row.Handle("log-argument-position", CheckClass.Symbol, LogPatterns.LogArgumentPosition),
