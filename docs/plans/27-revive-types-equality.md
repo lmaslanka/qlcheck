@@ -1,10 +1,12 @@
 # Plan 27: types, equality and events, the revivals
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 26 (chain order); 08 (`Symbols.IsVisibleOutsideAssembly`, done)
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 26 (chain order); 08 (`Symbols.IsVisibleOutsideAssembly`, done)
 
 ## Progress
 
-Not started.
+- **Step 1, `no-anonymous-unsubscribe`:** `AnonymousUnsubscribePattern` (Syntax) reads `SubtractAssignmentExpression`
+  nodes; the right side through `Shapes.Unwrapped` is an `AnonymousFunctionExpressionSyntax` (lambdas and anonymous
+  methods) or a one-argument object creation of one. Self-scan 0.
 
 ## Goal
 

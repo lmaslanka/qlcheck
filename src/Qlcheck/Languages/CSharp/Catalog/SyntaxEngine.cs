@@ -60,6 +60,7 @@ internal static class SyntaxEngine
         Row.Handle("multiline-needs-braces", CheckClass.Syntax, Patterns.MultilineWithoutBraces),
         Row.Handle("named-namespace", CheckClass.Syntax, Patterns.NamedNamespace),
         Row.Handle("newline-at-eof", CheckClass.Syntax, Patterns.Newline),
+        Row.Handle("no-anonymous-unsubscribe", CheckClass.Syntax, AnonymousUnsubscribePattern.Apply),
         Row.Handle("no-assignment-in-expression", CheckClass.Syntax, QuietPatterns.AssignInExpr),
         Row.Handle("no-async-identifier", CheckClass.Syntax, StylePatterns.AsyncIdentifier),
         Row.Handle("no-catch-exception", CheckClass.Syntax, ExceptionPatterns.CatchException),

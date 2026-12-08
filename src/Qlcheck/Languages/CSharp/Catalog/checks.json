@@ -552,6 +552,10 @@
     "message": "Files should end with a newline."
   },
   {
+    "id": "no-anonymous-unsubscribe",
+    "message": "This `-=` removes nothing: the lambda makes a new delegate that was never subscribed, so the original handler stays attached and keeps its target alive. Keep the handler in a field or local, or use a method, and subscribe and unsubscribe with that same delegate."
+  },
+  {
     "id": "no-array-covariance",
     "message": "This treats an array as an array of a base type (`string[]` as `object[]`). It is still the original array, so storing any other kind of element in it throws `ArrayTypeMismatchException`. Use a read-only type (`IReadOnlyList<T>`, `IEnumerable<T>`), or create an array of the base type."
   },

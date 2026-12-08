@@ -674,6 +674,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-anonymous-unsubscribe": {
+    "bad": "using System;\n\nclass Screen\n{\n    public event EventHandler? Closed;\n\n    public void Detach() => Closed -= (sender, e) => Console.WriteLine(\"closed\");\n}\n",
+    "good": "using System;\n\nclass Screen\n{\n    public event EventHandler? Closed;\n\n    public void Detach() => Closed -= OnClosed;\n\n    private void OnClosed(object? sender, EventArgs e) => Console.WriteLine(\"closed\");\n}\n",
+    "path": "Repo.cs"
+  },
   "no-array-covariance": {
     "bad": "class Report\n{\n    public object[] Cells(string[] names) => names;\n}\n",
     "good": "using System.Collections.Generic;\n\nclass Report\n{\n    public IReadOnlyList<object> Cells(string[] names) => names;\n}\n",
