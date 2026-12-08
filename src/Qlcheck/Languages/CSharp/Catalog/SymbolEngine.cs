@@ -120,6 +120,7 @@ internal static class SymbolEngine
         Row.Handle("prefer-single", CheckClass.Symbol, PreferSinglePattern.Apply),
         Row.Handle("prefer-string-create", CheckClass.Symbol, StringCreatePattern.Apply),
         Row.Handle("produces-response-type", CheckClass.Symbol, SymbolPatterns.ProducesResponseType),
+        Row.Handle("readonly-collection-property", CheckClass.Symbol, ReadonlyCollectionPropertyPattern.Apply),
         Row.Handle("redundant-cast", CheckClass.Symbol, RedundantCastPattern.Apply),
         Row.Handle("redundant-contains-guard", CheckClass.Symbol, RedundantContainsGuardPattern.Apply),
         Row.Handle("redundant-empty-guard", CheckClass.Symbol, RedundantEmptyGuardPattern.Apply),

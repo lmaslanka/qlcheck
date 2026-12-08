@@ -55,6 +55,11 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 24b (
 - **Step 12, `no-array-covariance`:** `ArrayCovariancePattern` (Symbol) visits every `ExpressionSyntax` but
   `ArrayTypeSyntax`. A `new[] { names }` is a `string[][]` converted as a whole, so an element conversion needs an
   explicitly typed `new object[][] { names }`; the test says so. Self-scan 0.
+- **Step 13, `readonly-collection-property`:** `Queries/DataTypes.cs` (`IsData`: a record, or only implicitly
+  declared members, constructors, constants, nested types and auto-properties, read from every declaring syntax) with
+  `DataTypesTests`. `ReadonlyCollectionPropertyPattern` (Symbol) visits `set` accessors; an interface implementation is
+  found by `FindImplementationForInterfaceMember` over same-named interface members. The tests' helper interface and
+  abstract base are data types, so they are not reported themselves. Self-scan 0.
 
 ## Goal
 

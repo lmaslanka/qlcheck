@@ -1459,6 +1459,11 @@
     "good": "using System;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        public void Log(string message, bool verbose)\n        {\n            if (verbose)\n            {\n                Console.WriteLine(message);\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "readonly-collection-property": {
+    "bad": "using System.Collections.Generic;\n\npublic class Order\n{\n    public List<string> Lines { get; set; } = [];\n\n    public int Count() => Lines.Count;\n}\n",
+    "good": "using System.Collections.Generic;\n\npublic class Order\n{\n    public List<string> Lines { get; } = [];\n\n    public int Count() => Lines.Count;\n}\n",
+    "path": "Repo.cs"
+  },
   "readonly-field-assignment": {
     "bad": "interface ICounter { int Count { get; set; } }\n\nclass Holder<T> where T : ICounter\n{\n    readonly T state;\n\n    Holder(T state) { this.state = state; }\n\n    void M()\n    {\n        state.Count = 1;\n    }\n}\n",
     "good": "interface IFoo { }\n\nclass Holder\n{\n    readonly IFoo foo;\n\n    Holder(IFoo foo) { this.foo = foo; }\n}\n",
