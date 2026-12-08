@@ -256,6 +256,10 @@
     "message": "Enumeration type names should not have `Flags` or `Enum` suffixes."
   },
   {
+    "id": "equatable-sealed",
+    "message": "Seal this class: it implements `IEquatable<T>`, and a subclass that adds state cannot keep `Equals` symmetric (`a.Equals(b)` true, `b.Equals(a)` false). If it is meant to be subclassed, make it a record, whose generated equality compares the runtime type."
+  },
+  {
     "id": "escape-field-keyword",
     "message": "Since C# 14, `field` in a property accessor means the property's backing field, not the member, local or parameter named `field` it meant before. Write `@field` (or `this.field`) to keep the old meaning, or rename that symbol if the backing field is meant."
   },

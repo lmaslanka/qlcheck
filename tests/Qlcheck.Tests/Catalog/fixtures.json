@@ -304,6 +304,11 @@
     "good": "namespace Sample\n{\n    enum Color\n    {\n        Red,\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "equatable-sealed": {
+    "bad": "using System;\n\npublic class Money : IEquatable<Money>\n{\n    public decimal Amount { get; init; }\n\n    public bool Equals(Money? other) => other is not null && other.Amount == Amount;\n\n    public override bool Equals(object? obj) => Equals(obj as Money);\n\n    public override int GetHashCode() => Amount.GetHashCode();\n}\n",
+    "good": "using System;\n\npublic sealed class Money : IEquatable<Money>\n{\n    public decimal Amount { get; init; }\n\n    public bool Equals(Money? other) => other is not null && other.Amount == Amount;\n\n    public override bool Equals(object? obj) => Equals(obj as Money);\n\n    public override int GetHashCode() => Amount.GetHashCode();\n}\n",
+    "path": "Repo.cs"
+  },
   "escape-field-keyword": {
     "bad": "class Counter\n{\n    private int field;\n\n    public int Value\n    {\n        get => field;\n    }\n}\n",
     "good": "class Counter\n{\n    private int field;\n\n    public int Value\n    {\n        get => this.field;\n    }\n}\n",

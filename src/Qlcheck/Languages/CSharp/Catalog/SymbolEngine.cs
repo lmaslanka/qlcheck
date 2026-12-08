@@ -33,6 +33,7 @@ internal static class SymbolEngine
         Row.Handle("dispose-implements-interface", CheckClass.Symbol, ResourcePatterns.DisposeImplementsInterface),
         Row.Handle("dispose-own-members", CheckClass.Symbol, ResourcePatterns.DisposeOwnMembers),
         Row.Handle("double-dictionary-lookup", CheckClass.Symbol, DoubleDictionaryLookupPattern.Apply),
+        Row.Handle("equatable-sealed", CheckClass.Symbol, EqualityPatterns.EquatableSealed),
         Row.Handle("escape-field-keyword", CheckClass.Symbol, FieldKeywordPattern.Apply),
         Row.Handle("exception-loses-cause", CheckClass.Symbol, ExceptionLosesCausePattern.Apply),
         Row.Handle("export-implements-contract", CheckClass.Symbol, SymbolPatterns.ExportImplementsContract),

@@ -124,6 +124,33 @@ internal static class EqualityPatterns
         return null;
     }
 
+    // equatable-sealed (plan 27, D4): a class implementing `IEquatable<Self>` that is not sealed (on any part),
+    // abstract, static, a record or `private` (seal-private-class reports those), and that no source type derives from
+    // (sealing would not compile). Generated files are skipped. Finding on the identifier of the first declaration.
+    public static void EquatableSealed(WalkContext ctx, string id)
+    {
+        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text))
+        {
+            return;
+        }
+
+        foreach (var node in ctx.Nodes(SyntaxKind.ClassDeclaration))
+        {
+            var declaration = (ClassDeclarationSyntax)node;
+            if (ctx.Model.GetDeclaredSymbol(declaration) is { } type
+                && type.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() == declaration
+                && ShouldBeSealed(ctx.Model.Compilation, type))
+            {
+                ctx.Report(id, declaration.Identifier);
+            }
+        }
+    }
+
+    private static bool ShouldBeSealed(Compilation compilation, INamedTypeSymbol type) =>
+        type is { IsSealed: false, IsAbstract: false, IsStatic: false, DeclaredAccessibility: not Accessibility.Private }
+        && IsEquatable(type)
+        && !SourceTypes.HasSubclass(compilation, type);
+
     private static bool IsEquatable(INamedTypeSymbol type) =>
         type.AllInterfaces.Any(item => Symbols.QualifiedName(item) == EquatableName && SymbolEqualityComparer.Default.Equals(item.TypeArguments[0], type));
 

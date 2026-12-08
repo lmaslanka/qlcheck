@@ -31,7 +31,7 @@ internal static class EntityTypes
     }
 
     private static HashSet<ITypeSymbol> BuildIndex(Compilation compilation) =>
-        SourceTypes(compilation.Assembly.GlobalNamespace)
+        SourceTypes.All(compilation)
             .Where(IsDbContext)
             .SelectMany(context => context.GetMembers().OfType<IPropertySymbol>())
             .Select(property => property.Type)
@@ -42,20 +42,4 @@ internal static class EntityTypes
 
     private static bool IsDbContext(INamedTypeSymbol type) =>
         type.BaseType is not null && Symbols.Is(type.BaseType, DbContextType);
-
-    private static IEnumerable<INamedTypeSymbol> SourceTypes(INamespaceSymbol ns)
-    {
-        foreach (var type in ns.GetTypeMembers().SelectMany(Nested))
-        {
-            yield return type;
-        }
-
-        foreach (var child in ns.GetNamespaceMembers().SelectMany(SourceTypes))
-        {
-            yield return child;
-        }
-    }
-
-    private static IEnumerable<INamedTypeSymbol> Nested(INamedTypeSymbol type) =>
-        type.GetTypeMembers().SelectMany(Nested).Prepend(type);
 }
