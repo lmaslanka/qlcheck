@@ -560,6 +560,10 @@
     "message": "`SafeHandle.DangerousGetHandle` should not be called."
   },
   {
+    "id": "no-datetime-primary-key",
+    "message": "Do not use a date or time as a primary key: two rows written in the same instant collide, and the value changes with precision and time zone. Use a generated key (`int`, `long` or `Guid`) and keep the time as its own column, with a unique index if it must be unique."
+  },
+  {
     "id": "no-debug-in-production",
     "message": "Debugging features should not be enabled in production."
   },

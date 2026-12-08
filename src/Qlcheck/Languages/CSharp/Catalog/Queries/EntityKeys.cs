@@ -32,6 +32,14 @@ internal static class EntityKeys
         return null;
     }
 
+    // The property names a `[PrimaryKey]` lists: its first argument and the `params` rest.
+    public static IReadOnlyList<string> Names(AttributeData primaryKey) =>
+        primaryKey.ConstructorArguments
+            .SelectMany(argument => argument.Kind == TypedConstantKind.Array ? argument.Values : [argument])
+            .Select(value => value.Value)
+            .OfType<string>()
+            .ToList();
+
     // The `[Key]` properties the type inherits from base types declared in source.
     public static int InheritedKeyCount(INamedTypeSymbol type)
     {

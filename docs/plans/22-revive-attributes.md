@@ -44,6 +44,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   (constructor initializers too). Skipped: a parameter reference with the same caller-info attribute (forwarding;
   one with another attribute or none is reported), `nameof` to `[CallerMemberName]`, `[CallerArgumentExpression]`
   (D4), test files (D5). Self-scan 0.
+- **Step 12, `no-datetime-primary-key`:** `DateTimeKeyPattern` (Symbol) reports the type of a date or time property
+  (D9) that is the single key: a `[PrimaryKey]` naming only it (which also replaces `[Key]` and the convention);
+  else the only `[Key]`, inherited ones counted; else `Id`/`<Class>Id` on a `DbSet` entity (`EntityTypes.IsEntity`).
+  `EntityKeys.Names` reads the `[PrimaryKey]` list. Self-scan 0.
 
 ## Goal
 
