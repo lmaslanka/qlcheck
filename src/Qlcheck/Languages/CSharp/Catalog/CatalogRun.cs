@@ -27,7 +27,7 @@ internal static class CatalogRun
         {
             var tree = trees[source.FullPath];
             var model = compilation.GetSemanticModel(tree);
-            findings.AddRange(CatalogWalker.Walk(source.File, tree, model, selected, messages));
+            findings.AddRange(CatalogWalker.Walk(source.File, tree, model, selected, messages, settings?.TargetFrameworks));
             if (collectDependencies is not null && architecture?.For(source.FullPath) is { } governing)
             {
                 collectDependencies(DependencyExtractor.Extract(model, source.File.Path).Select(dependency => new GovernedDependency(governing, dependency)));

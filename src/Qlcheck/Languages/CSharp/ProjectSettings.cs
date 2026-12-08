@@ -79,12 +79,6 @@ internal sealed record ProjectSettings(
 
     private const string NetPrefix = "net";
 
-    private const string NetCoreAppPrefix = "netcoreapp";
-
-    private const string NetStandardPrefix = "netstandard";
-
-    private const int FirstAnnotatedNet = 5;
-
     // SDKs whose own props set <OutputType>Exe</OutputType> unconditionally, after Directory.Build.props is
     // imported: only the csproj can change it (plan 33).
     private static readonly string[] AppSdks =
@@ -102,8 +96,6 @@ internal sealed record ProjectSettings(
     private const int FirstNetLanguage = 9;
 
     private static readonly LanguageVersion Latest = LanguageVersion.Latest.MapSpecifiedToEffectiveVersion();
-
-    private static readonly Version NetStandardWithCSharp8 = Version.Parse("2.1");
 
     // Whether the framework's own APIs carry nullable annotations for at least one target. Without
     // them, nullable warnings bound against qlcheck's net10 references would not match the build.
@@ -244,27 +236,11 @@ internal sealed record ProjectSettings(
             _ => OutputKind.DynamicallyLinkedLibrary,
         };
 
-    // net5.0 and later, and netcoreapp3.x; not netstandard*, net4x (`net48`) or netcoreapp1-2.
-    private static bool IsAnnotated(string tfm)
-    {
-        var name = tfm.Split('-')[0].ToLowerInvariant();
-        if (name.StartsWith(NetStandardPrefix, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        if (name.StartsWith(NetCoreAppPrefix, StringComparison.Ordinal))
-        {
-            return MajorOf(name[NetCoreAppPrefix.Length..]) >= FirstAnnotatedNetCoreApp;
-        }
-
-        if (name.StartsWith(NetPrefix, StringComparison.Ordinal) && name.Contains('.', StringComparison.Ordinal))
-        {
-            return MajorOf(name[NetPrefix.Length..]) >= FirstAnnotatedNet;
-        }
-
-        return !name.StartsWith(NetPrefix, StringComparison.Ordinal);
-    }
+    // net5.0 and later, and netcoreapp3.x; not netstandard*, net4x (`net48`) or netcoreapp1-2. A moniker outside
+    // the .NET lines (no `net` prefix) counts as annotated.
+    private static bool IsAnnotated(string tfm) =>
+        TargetFramework.Parse(tfm) is { Family: FrameworkFamily.NetCore, Version.Major: >= FirstAnnotatedNetCoreApp }
+        || !tfm.StartsWith(NetPrefix, StringComparison.OrdinalIgnoreCase);
 
     // As the SDK composes them: the props file's DefineConstants, then TRACE (Microsoft.NET.Sdk.CSharp.props),
     // then the csproj's, then the configuration and framework symbols (targets). A value without
@@ -312,38 +288,20 @@ internal sealed record ProjectSettings(
     }
 
     // The SDK's default for a target framework; a platform suffix (`net8.0-windows`) changes nothing.
-    private static LanguageVersion DefaultLanguageVersion(string tfm)
+    private static LanguageVersion DefaultLanguageVersion(string tfm) =>
+        TargetFramework.Parse(tfm) switch
+        {
+            { Family: FrameworkFamily.NetCore, Version.Major: >= FirstNetMajor and var major } => NetLanguageVersion(major),
+            { Family: FrameworkFamily.NetCore, Version.Major: >= FirstAnnotatedNetCoreApp } => LanguageVersion.CSharp8,
+            { Family: FrameworkFamily.NetStandard, Version: var version } when version >= TargetFramework.NetStandard21.Version => LanguageVersion.CSharp8,
+            _ => LanguageVersion.CSharp7_3,
+        };
+
+    private static LanguageVersion NetLanguageVersion(int major)
     {
-        var name = tfm.Split('-')[0].ToLowerInvariant();
-        if (name.StartsWith(NetCoreAppPrefix, StringComparison.Ordinal))
-        {
-            return MajorOf(name[NetCoreAppPrefix.Length..]) >= FirstAnnotatedNetCoreApp ? LanguageVersion.CSharp8 : LanguageVersion.CSharp7_3;
-        }
-
-        if (name.StartsWith(NetStandardPrefix, StringComparison.Ordinal))
-        {
-            return Version.TryParse(name[NetStandardPrefix.Length..], out var version) && version >= NetStandardWithCSharp8
-                ? LanguageVersion.CSharp8
-                : LanguageVersion.CSharp7_3;
-        }
-
-        if (name.StartsWith(NetPrefix, StringComparison.Ordinal) && name.Contains('.', StringComparison.Ordinal))
-        {
-            var major = MajorOf(name[NetPrefix.Length..]);
-            if (major >= FirstNetMajor)
-            {
-                var number = (FirstNetLanguage + major - FirstNetMajor).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                return LanguageVersionFacts.TryParse(number, out var version) ? version : Latest;
-            }
-        }
-
-        return LanguageVersion.CSharp7_3;
+        var number = (FirstNetLanguage + major - FirstNetMajor).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return LanguageVersionFacts.TryParse(number, out var version) ? version : Latest;
     }
-
-    private static int MajorOf(string version) =>
-        int.TryParse(version.Split('.')[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var major)
-            ? major
-            : 0;
 
     private static IReadOnlyList<string> TargetFrameworksOf(Dictionary<string, string> properties)
     {

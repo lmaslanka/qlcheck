@@ -1,0 +1,22 @@
+// Copyright (c) qlcheck contributors.
+namespace Qlcheck.Languages.CSharp.Catalog.Queries;
+
+// Where an API exists, by target framework (plan 24a, D4). Compilations bind against qlcheck's own references, so a
+// row that suggests an API first asks whether every target of the project has it. A loose file (no csproj, no TFM)
+// counts as current; a moniker this reader does not know has nothing.
+internal static class TargetFrameworks
+{
+    // .NET Core 2.1 and .NET Standard 2.1: `DateTime.UnixEpoch`, the `char` overloads of `string`.
+    public static ApiAvailability NetCore21 { get; } = new(TargetFramework.NetStandard21.Version, TargetFramework.NetStandard21.Version);
+
+    // .NET Core 3.0: ranges over strings and arrays.
+    public static ApiAvailability NetCore30 { get; } = new(Version.Parse("3.0"), null);
+
+    // .NET 6: `TimeZoneInfo` IANA conversion, `string.Create` with a handler.
+    public static ApiAvailability Net6 { get; } = new(Version.Parse("6.0"), null);
+
+    public static bool Allow(WalkContext ctx, ApiAvailability api) => Allow(ctx.TargetFrameworks, api);
+
+    public static bool Allow(IReadOnlyList<string> targetFrameworks, ApiAvailability api) =>
+        targetFrameworks.All(tfm => TargetFramework.Parse(tfm) is { } framework && api.Has(framework));
+}

@@ -1,12 +1,17 @@
 # Plan 24a: the clock and regex
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 23 (previous in the revival chain); 03 (the taint engine
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 23 (previous in the revival chain); 03 (the taint engine
 `regex-timeout` adds a sink condition to); 11 (SDK generators: `[GeneratedRegex]` members bind, which `valid-regex` and
 `regex-timeout` read)
 
 ## Progress
 
-Not started.
+- **Step 1, target frameworks on `WalkContext`:** `TargetFramework.Parse` (`Languages/CSharp/TargetFramework.cs`,
+  family and version, platform suffix dropped) is now the one TFM reader: `ProjectSettings.IsAnnotated`,
+  `DefaultLanguageVersion` and `FrameworkSymbols.For` use it (their tests unchanged and green). `Queries/
+  TargetFrameworks.Allow` (D4) with `NetCore21`, `NetCore30`, `Net6` (`ApiAvailability`); `CatalogRun` passes
+  `settings.TargetFrameworks` through `CatalogWalker.Walk` to `WalkContext.TargetFrameworks` (empty for a loose
+  file); `MatchFixtures.Context` takes them. Self-scan 0.
 
 ## Goal
 

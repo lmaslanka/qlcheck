@@ -8,12 +8,6 @@ namespace Qlcheck.Languages.CSharp;
 // symbols (WINDOWS, ANDROID) are not modelled.
 internal static class FrameworkSymbols
 {
-    private const string NetPrefix = "net";
-
-    private const string NetCoreAppPrefix = "netcoreapp";
-
-    private const string NetStandardPrefix = "netstandard";
-
     private const string Net = "NET";
 
     private const string NetCoreApp = "NETCOREAPP";
@@ -25,10 +19,6 @@ internal static class FrameworkSymbols
     private const string OrGreater = "_OR_GREATER";
 
     private const int FirstNetMajor = 5;
-
-    private const int ShortFrameworkDigits = 2;
-
-    private const int LongFrameworkDigits = 3;
 
     // The SDK's known versions (Microsoft.NET.SupportedTargetFrameworks.props).
     private static readonly string[] NetCoreAppNames = ["1.0", "1.1", "2.0", "2.1", "2.2", "3.0", "3.1"];
@@ -45,36 +35,17 @@ internal static class FrameworkSymbols
     private static readonly Version[] NetFrameworkVersions = Parse(NetFrameworkNames);
 
     // Nothing for a framework the SDK gives no symbols (or one this reader does not know).
-    public static IReadOnlyList<string> For(string tfm)
-    {
-        var name = tfm.Split('-')[0].ToLowerInvariant();
-        if (name.StartsWith(NetCoreAppPrefix, StringComparison.Ordinal))
+    public static IReadOnlyList<string> For(string tfm) =>
+        TargetFramework.Parse(tfm) switch
         {
-            return Version.TryParse(name[NetCoreAppPrefix.Length..], out var version) ? NetCoreAppSymbols(version) : [];
-        }
-
-        if (name.StartsWith(NetStandardPrefix, StringComparison.Ordinal))
-        {
-            return Version.TryParse(name[NetStandardPrefix.Length..], out var version)
-                ? [NetStandard, NetStandard + Underscored(version), .. Series(NetStandard, NetStandardVersions, version, Underscored)]
-                : [];
-        }
-
-        if (!name.StartsWith(NetPrefix, StringComparison.Ordinal))
-        {
-            return [];
-        }
-
-        var rest = name[NetPrefix.Length..];
-        if (rest.Contains('.', StringComparison.Ordinal))
-        {
-            return Version.TryParse(rest, out var version) && version.Major >= FirstNetMajor ? NetSymbols(version) : [];
-        }
-
-        return FrameworkVersionOf(rest) is { } framework
-            ? [NetFramework, Net + Joined(framework), .. Series(Net, NetFrameworkVersions, framework, Joined)]
-            : [];
-    }
+            { Family: FrameworkFamily.NetCore, Version: var version } when version.Major >= FirstNetMajor => NetSymbols(version),
+            { Family: FrameworkFamily.NetCore, Version: var version } => NetCoreAppSymbols(version),
+            { Family: FrameworkFamily.NetStandard, Version: var version } =>
+                [NetStandard, NetStandard + Underscored(version), .. Series(NetStandard, NetStandardVersions, version, Underscored)],
+            { Family: FrameworkFamily.NetFramework, Version: var version } =>
+                [NetFramework, Net + Joined(version), .. Series(Net, NetFrameworkVersions, version, Joined)],
+            _ => [],
+        };
 
     private static List<string> NetCoreAppSymbols(Version version) =>
         [NetCoreApp, NetCoreApp + Underscored(version), .. Series(NetCoreApp, NetCoreAppVersions, version, Underscored)];
@@ -95,17 +66,6 @@ internal static class FrameworkSymbols
 
     private static IEnumerable<string> Series(string family, Version[] known, Version version, Func<Version, string> format) =>
         known.Where(candidate => candidate <= version).Select(candidate => family + format(candidate) + OrGreater);
-
-    // net48 is 4.8, net472 is 4.7.2, net20 is 2.0.
-    private static Version? FrameworkVersionOf(string digits)
-    {
-        if (digits.Length is < ShortFrameworkDigits or > LongFrameworkDigits || !digits.All(char.IsAsciiDigit))
-        {
-            return null;
-        }
-
-        return Version.Parse(string.Join('.', digits.ToCharArray()));
-    }
 
     private static Version[] Parse(string[] versions) =>
         versions.Select(version => Version.Parse(version)).ToArray();

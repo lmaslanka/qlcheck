@@ -41,9 +41,10 @@ internal static class CatalogWalker
         SyntaxTree tree,
         SemanticModel model,
         IReadOnlySet<string> selected,
-        IReadOnlyDictionary<string, string> messages)
+        IReadOnlyDictionary<string, string> messages,
+        IReadOnlyList<string>? targetFrameworks = null)
     {
-        var ctx = WalkContext.Create(file, tree, model, messages);
+        var ctx = WalkContext.Create(file, tree, model, messages, targetFrameworks);
         SyntaxEngine.Apply(ctx, selected);
         SymbolEngine.Apply(ctx, selected);
         FlowEngine.Apply(ctx, selected);
