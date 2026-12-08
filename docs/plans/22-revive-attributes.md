@@ -20,6 +20,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 34 (p
   it on reaching `System.Attribute` (exact name; `Symbols.Is` also matches derived types) with no
   `[AttributeUsage]` on the way, source or metadata (D1, tested with `System.ComponentModel.DescriptionAttribute`).
   Self-scan 0.
+- **Step 6, `caller-info-last`:** `Queries/CallerInfo.cs` (`Of`/`Has`, the four attributes by symbol).
+  `CallerInfoLastPattern` (Symbol) walks parameter lists of methods, constructors, operators, local functions,
+  delegates and indexers and reports the first caller-info parameter before a plain one (`params` too, D3); overrides
+  and interface implementations skipped, the base reported. Self-scan 0 after making the constants `internal`.
 
 ## Goal
 

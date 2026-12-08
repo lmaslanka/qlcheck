@@ -64,6 +64,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            if (flag)\n            {\n                return;\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "caller-info-last": {
+    "bad": "using System;\nusing System.Runtime.CompilerServices;\n\nclass Holder\n{\n    public void Log(string message, [CallerMemberName] string caller = \"\", params object[] values)\n    {\n        Console.WriteLine($\"{caller}: {string.Format(message, values)}\");\n    }\n}\n",
+    "good": "using System;\nusing System.Runtime.CompilerServices;\n\nclass Holder\n{\n    public void Log(string message, object[] values, [CallerMemberName] string caller = \"\")\n    {\n        Console.WriteLine($\"{caller}: {string.Format(message, values)}\");\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "cartesian-explosion": {
     "bad": "using System.Linq;\n\nstatic class Ext\n{\n    public static IQueryable<T> Include<T>(this IQueryable<T> source, string path) => source;\n}\n\nclass C\n{\n    void M(IQueryable<int> query)\n    {\n        var q = query.Include(\"A\").Include(\"B\");\n    }\n}\n",
     "good": "using System.Linq;\n\nstatic class Ext\n{\n    public static IQueryable<T> Include<T>(this IQueryable<T> source, string path) => source;\n}\n\nclass C\n{\n    void M(IQueryable<int> query)\n    {\n        var q = query.Include(\"A\");\n    }\n}\n",

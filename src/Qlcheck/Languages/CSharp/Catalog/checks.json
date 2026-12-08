@@ -60,6 +60,10 @@
     "message": "Control structures should use curly braces."
   },
   {
+    "id": "caller-info-last",
+    "message": "Move caller-information parameters to the end of the parameter list: a positional argument meant for a later parameter fills this one instead, and the caller information is lost."
+  },
+  {
     "id": "cartesian-explosion",
     "message": "This query can multiply rows. Shape it so it does not."
   },
