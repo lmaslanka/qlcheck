@@ -1,11 +1,16 @@
 # Plan 29: ASP.NET Core and EF Core: routes, actions, request models, SQL text, migrations
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 28 (previous plan in the revival chain), 19 (`redundant-task-wrap`'s
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 28 (previous plan in the revival chain), 19 (`redundant-task-wrap`'s
 controller-action test moves into the shared `Controllers` query)
 
 ## Progress
 
-Not started.
+- **Step 1, `Controllers` and `RouteTemplates`:** `Queries/Controllers.cs` (`IsController`, `IsApiController` with
+  type, base and assembly attributes, `IsAction`) and `Queries/RouteTemplates.cs` (`RouteTemplate(Expression, Value,
+  Site, Owner, Handler)`); `redundant-task-wrap` now uses `Controllers.IsAction` (its tests are unchanged). Two
+  corrections from the 10.0 reference pack: `MapGroup`'s string parameter is `prefix`, not `pattern`, and
+  `[AcceptVerbs]` takes its template through the named `Route` property, not a constructor argument; both are read.
+  New `tests/Qlcheck.Tests/Catalog/AspNetCoreStubs.cs`. Self-scan 0.
 
 ## Goal
 

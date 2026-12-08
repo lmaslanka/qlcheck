@@ -1,0 +1,116 @@
+namespace Qlcheck.Tests;
+
+// Minimal ASP.NET Core types for fixtures and pattern tests, in the real namespaces and with the real parameter names
+// (checked against the 10.0 reference pack): the platform references do not include ASP.NET Core.
+internal static class AspNetCoreStubs
+{
+    internal const string Source = """
+        namespace Microsoft.AspNetCore.Mvc.Routing
+        {
+            public interface IRouteTemplateProvider { string? Template { get; } }
+            public interface IActionHttpMethodProvider { }
+            public abstract class HttpMethodAttribute : System.Attribute, IRouteTemplateProvider, IActionHttpMethodProvider
+            {
+                protected HttpMethodAttribute() { }
+                protected HttpMethodAttribute(string template) => Template = template;
+                public string? Template { get; }
+                public string? Name { get; set; }
+            }
+        }
+
+        namespace Microsoft.AspNetCore.Mvc.ModelBinding
+        {
+            [System.AttributeUsage(System.AttributeTargets.Property | System.AttributeTargets.Parameter)]
+            public sealed class BindRequiredAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Property | System.AttributeTargets.Parameter)]
+            public sealed class BindNeverAttribute : System.Attribute { }
+        }
+
+        namespace Microsoft.AspNetCore.Mvc
+        {
+            using Microsoft.AspNetCore.Mvc.Routing;
+
+            public interface IActionResult { }
+            public sealed class OkResult : IActionResult { }
+            public abstract class ControllerBase
+            {
+                public Microsoft.AspNetCore.Http.HttpContext HttpContext { get; } = new();
+                public Microsoft.AspNetCore.Http.HttpRequest Request => HttpContext.Request;
+                public OkResult Ok() => new();
+                public OkResult Ok(object? value) => new();
+            }
+            public abstract class Controller : ControllerBase { }
+            [System.AttributeUsage(System.AttributeTargets.Assembly | System.AttributeTargets.Class, Inherited = true)]
+            public sealed class ApiControllerAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Method)]
+            public sealed class NonActionAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
+            public class RouteAttribute : System.Attribute, IRouteTemplateProvider
+            {
+                public RouteAttribute(string template) => Template = template;
+                public string Template { get; }
+            }
+            public sealed class HttpGetAttribute : HttpMethodAttribute { public HttpGetAttribute() { } public HttpGetAttribute(string template) : base(template) { } }
+            public sealed class HttpPostAttribute : HttpMethodAttribute { public HttpPostAttribute() { } public HttpPostAttribute(string template) : base(template) { } }
+            public sealed class HttpPutAttribute : HttpMethodAttribute { public HttpPutAttribute() { } public HttpPutAttribute(string template) : base(template) { } }
+            public sealed class HttpDeleteAttribute : HttpMethodAttribute { public HttpDeleteAttribute() { } public HttpDeleteAttribute(string template) : base(template) { } }
+            public sealed class AcceptVerbsAttribute : System.Attribute, IRouteTemplateProvider, IActionHttpMethodProvider
+            {
+                public AcceptVerbsAttribute(params string[] methods) { }
+                public string? Route { get; set; }
+                string? IRouteTemplateProvider.Template => Route;
+            }
+            [System.AttributeUsage(System.AttributeTargets.Property | System.AttributeTargets.Parameter)]
+            public sealed class FromBodyAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Property | System.AttributeTargets.Parameter)]
+            public sealed class FromQueryAttribute : System.Attribute { public string? Name { get; set; } }
+            [System.AttributeUsage(System.AttributeTargets.Property | System.AttributeTargets.Parameter)]
+            public sealed class FromFormAttribute : System.Attribute { public string? Name { get; set; } }
+            [System.AttributeUsage(System.AttributeTargets.Property | System.AttributeTargets.Parameter)]
+            public sealed class FromRouteAttribute : System.Attribute { public string? Name { get; set; } }
+            [System.AttributeUsage(System.AttributeTargets.Parameter)]
+            public sealed class FromServicesAttribute : System.Attribute { }
+        }
+
+        namespace Microsoft.AspNetCore.Http
+        {
+            public delegate System.Threading.Tasks.Task RequestDelegate(HttpContext context);
+            public interface IQueryCollection { string this[string key] { get; } bool TryGetValue(string key, out string value); }
+            public interface IFormCollection { string this[string key] { get; } bool TryGetValue(string key, out string value); }
+            public interface IHeaderDictionary { string this[string key] { get; } }
+            public abstract class HttpRequest
+            {
+                public abstract IQueryCollection Query { get; }
+                public abstract IFormCollection Form { get; }
+                public abstract IHeaderDictionary Headers { get; }
+                public abstract System.IO.Stream Body { get; }
+            }
+            public class HttpContext { public HttpRequest Request { get; } = null!; }
+            [System.AttributeUsage(System.AttributeTargets.Parameter)]
+            public sealed class AsParametersAttribute : System.Attribute { }
+        }
+
+        namespace Microsoft.AspNetCore.Routing
+        {
+            public interface IEndpointRouteBuilder { }
+            public sealed class RouteGroupBuilder : IEndpointRouteBuilder { }
+        }
+
+        namespace Microsoft.AspNetCore.Builder
+        {
+            using Microsoft.AspNetCore.Routing;
+
+            public sealed class WebApplication : IEndpointRouteBuilder
+            {
+                public static WebApplication Create(string[]? args = null) => new();
+                public void Run() { }
+            }
+            public static class EndpointRouteBuilderExtensions
+            {
+                public static IEndpointRouteBuilder MapGet(this IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => endpoints;
+                public static IEndpointRouteBuilder MapPost(this IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => endpoints;
+                public static RouteGroupBuilder MapGroup(this IEndpointRouteBuilder endpoints, string prefix) => new();
+            }
+        }
+        """;
+}

@@ -26,10 +26,6 @@ internal static class RedundantTaskWrapPattern
 
     private const string GenericValueTaskType = "System.Threading.Tasks.ValueTask`1";
 
-    private const string ControllerBaseType = "Microsoft.AspNetCore.Mvc.ControllerBase";
-
-    private const string NonActionAttributeType = "Microsoft.AspNetCore.Mvc.NonActionAttribute";
-
     private const string TaskRunDetail = "In a request handler, `Task.Run` only moves the work to another thread-pool thread and frees none: call the work directly.";
 
     public static void Apply(WalkContext ctx, string id)
@@ -80,13 +76,11 @@ internal static class RedundantTaskWrapPattern
         && symbol is IMethodSymbol { Name: RunMethod } method
         && Symbols.QualifiedName(method.ContainingType) == TaskType;
 
-    // The `await` is directly in a public instance method, not marked [NonAction], of a ControllerBase type.
+    // The `await` is directly in a controller action (`Controllers.IsAction`).
     private static bool InControllerAction(WalkContext ctx, AwaitExpressionSyntax awaited) =>
         awaited.Ancestors().FirstOrDefault(ancestor => ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax) is MethodDeclarationSyntax declaration
-        && ctx.Model.GetDeclaredSymbol(declaration) is { DeclaredAccessibility: Accessibility.Public, IsStatic: false } method
-        && !method.GetAttributes().Any(attribute => attribute.AttributeClass is { } type && Symbols.QualifiedName(type) == NonActionAttributeType)
-        && method.ContainingType.BaseType is { } baseType
-        && Symbols.Is(baseType, ControllerBaseType);
+        && ctx.Model.GetDeclaredSymbol(declaration) is { } method
+        && Controllers.IsAction(method);
 
     private static ExpressionSyntax Unparenthesized(ExpressionSyntax expression) =>
         expression is ParenthesizedExpressionSyntax parenthesized ? Unparenthesized(parenthesized.Expression) : expression;
