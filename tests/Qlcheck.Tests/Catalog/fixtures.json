@@ -364,6 +364,11 @@
     "good": "using System;\n\n[Flags]\nenum Permissions\n{\n    None = 0,\n    Read = 1,\n    Write = 2,\n    Execute = 4,\n}\n",
     "path": "Repo.cs"
   },
+  "flags-none": {
+    "bad": "using System;\n\n[Flags]\nenum Permissions\n{\n    Nothing = 0,\n    Read = 1,\n    Write = 2,\n}\n",
+    "good": "using System;\n\n[Flags]\nenum Permissions\n{\n    None = 0,\n    Read = 1,\n    Write = 2,\n}\n",
+    "path": "Repo.cs"
+  },
   "float-equality": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        bool M(double total)\n        {\n            return total == 0.3;\n        }\n    }\n}\n",
     "good": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        bool M(double total)\n        {\n            return Math.Abs(total - 0.3) < 1e-9;\n        }\n    }\n}\n",

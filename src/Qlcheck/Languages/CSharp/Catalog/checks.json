@@ -304,6 +304,10 @@
     "message": "Give each member of a `[Flags]` enum an explicit value. Without one it gets the previous value plus one, which is usually not a new bit (`Exec` after `Write = 2` is 3, so it means `Read | Write`)."
   },
   {
+    "id": "flags-none",
+    "message": "Name the zero member of a `[Flags]` enum `None`: zero means no flag is set, and `None` is the name callers expect to test against and to see in `ToString()` output."
+  },
+  {
     "id": "float-equality",
     "message": "Floating point numbers should not be tested for equality."
   },

@@ -7,6 +7,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 22 (p
 - **Step 1, `FlagsEnums` and `flags-initialized`:** `Queries/FlagsEnums.cs` (`IsFlags` by symbol, `Bits` masked to
   the underlying size, `Defined`). `FlagsPatterns.Initialized` (Syntax) reports each member without a value after
   the first (D2) in an enum with a `Flags` attribute. Self-scan 0 after rewriting three test literals.
+- **Step 2, `flags-none`:** `FlagsPatterns.None` (Symbol) reports the first zero-valued member of a `[Flags]` enum
+  whose zero members include none named `None`. The enumeration of the file's `[Flags]` enums with their members is
+  shared (`FlagsEnumsIn`) for step 3. Self-scan 0.
 
 ## Goal
 
