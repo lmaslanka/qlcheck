@@ -1,6 +1,6 @@
 # Plan 26: logging: a logger named for the wrong class, `Trace.WriteLineIf`
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 25 (previous plan in the revival chain); 15 (`no-trace-write` as plan 15 built it)
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 25 (previous plan in the revival chain); 15 (`no-trace-write` as plan 15 built it)
 
 ## Progress
 
@@ -17,6 +17,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 25 (p
   `GetLogger(typeof(T))`, when the call is a field or property initializer, or the right side of `=`/`??=` whose
   target is a field or property of the innermost type declaration. `LoggingStubs` gains log4net's
   `LogManager.GetLogger(Type)` and NLog's `GetLogger(string, Type)`. Self-scan 0.
+- **Step 4, self-scan and docs:** self-scan 0. README 393 checks (Symbol 156); the three headings in
+  `01-placeholders/logging.md` marked (one revived, two merged); plan 15's D5 points here; plans index row. Plan done.
 
 ## Goal
 

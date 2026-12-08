@@ -21,7 +21,7 @@ Conventions for every section (not repeated below):
 - **Size:** S = one predicate, under a day. M = semantic model or several members, 1-2 days. L = dataflow,
   cross-file or new infrastructure.
 
-## `logger-generic-matches-type`
+## `logger-generic-matches-type` - revived by plan 26
 
 Original message: "Generic logger injection should match enclosing type."  
 Removed row: `Row.Invoke` on `ILogger` (SymbolEngine.cs:78).
@@ -47,7 +47,7 @@ class OrderService(ILogger<OrderService> log) { }
 - Allow `T` = a base class of the containing type? Recommend no.
 - `Microsoft.Extensions.Logging.Abstractions` is not in the TPA set; fixture needs a stub `ILogger<T>`.
 
-## `logger-matches-type`
+## `logger-matches-type` - merged into `logger-generic-matches-type` by plan 26
 
 Original message: "Loggers should be named for their enclosing types."  
 Removed row: `Row.Invoke` on `ILogger` (SymbolEngine.cs:79).
@@ -119,7 +119,7 @@ private static readonly ILogger Log = LogManager.GetCurrentClassLogger();
 **Open questions.**
 - The original message says all logger fields; that conflicts with DI-injected `ILogger<T>` instance fields. Recommend restricting to static fields as above.
 
-## `no-trace-write-line-if`
+## `no-trace-write-line-if` - merged into `no-trace-write` by plan 26
 
 Original message: "`Trace.WriteLineIf` should not be used with `TraceSwitch` levels."  
 Removed row: `Row.Invoke` on `WriteLineIf` (SymbolEngine.cs:121).

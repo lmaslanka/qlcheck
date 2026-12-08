@@ -268,5 +268,6 @@ half a day, the entity index and storage shape a day, self-scan and docs an hour
   with dated-suppression advice for checksums and cache keys rather than guessing intent from names.
 - **D4. `robust-cipher` drops MD5,** so `MD5.Create()` is reported once, by `no-weak-hash`.
 - **D5. `no-trace-write` leaves `WriteIf`/`WriteLineIf` to `no-trace-write-line-if`** in
-  `01-placeholders/logging.md`.
+  `01-placeholders/logging.md`. Replaced by [plan 26](26-revive-logging.md): `no-trace-write-line-if` was merged into
+  `no-trace-write`, which now reports `WriteIf` and `WriteLineIf` too.
 - **D6. `no-async-identifier` counts escaped names** (`@await`, `@async`) through `ValueText`.
