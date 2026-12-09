@@ -113,6 +113,16 @@ public sealed class ConfigLanguageTests : IDisposable
     }
 
     [Fact]
+    public void A_secret_in_a_custom_header_is_named_by_its_header()
+    {
+        var text = $"<configuration>\n  <system.webServer>\n    <httpProtocol>\n      <customHeaders>\n        <add name=\"X-Api-Key\" value=\"{FakeSecrets.Random}\" />\n      </customHeaders>\n    </httpProtocol>\n  </system.webServer>\n</configuration>\n";
+
+        var finding = Assert.Single(Run("web.config", text));
+
+        Assert.Equal((Secret, ConfigText.PositionOf(text, "value=")), (finding.Check, (finding.Line, finding.Column)));
+    }
+
+    [Fact]
     public void A_value_gets_one_finding_and_the_message_names_the_provider_not_the_value()
     {
         var token = FakeSecrets.GitHub;

@@ -48,6 +48,12 @@ and 5.
   `script-src`, `'unsafe-inline'` alone, `default-src * 'unsafe-inline'` permissive; a nonce, a hash,
   `'strict-dynamic'`, `default-src *; script-src 'self'`, `default-src 'self'` and no script directive not.
   `RestrictiveCspPatternTests` and the C# fixtures unchanged. Self-scan 0.
+- **Step 6, `<customHeaders>` entries (D5):** `XmlConfigReader` reads `<add name="N" value="V"/>` inside
+  `<customHeaders>` as `customHeaders:N` at the `value` attribute, through one `NamedAdds` table with the
+  `<connectionStrings>` case (a separate branch put `Entries` over the complexity limit). `XmlConfigReaderTests`: the
+  header entry and its position, `<remove name>` stays `remove:name`, `<add name value>` under `<handlers>` stays
+  `add:name`/`add:value`. `ConfigLanguageTests`: a random `X-Api-Key` header value reports `config-hardcoded-secret`
+  at its `value` attribute. Self-scan 0.
 
 ## Goal
 

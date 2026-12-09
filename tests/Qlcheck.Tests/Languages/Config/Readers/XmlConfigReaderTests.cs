@@ -41,6 +41,46 @@ public class XmlConfigReaderTests
     }
 
     [Fact]
+    public void Read_names_custom_headers_by_their_name_positioned_at_the_value_attribute()
+    {
+        const string text = """
+            <configuration>
+              <system.webServer>
+                <httpProtocol>
+                  <customHeaders>
+                    <remove name="X-Powered-By" />
+                    <add name="X-Frame-Options" value="DENY" />
+                  </customHeaders>
+                </httpProtocol>
+              </system.webServer>
+            </configuration>
+            """;
+
+        var entries = XmlConfigReader.Read(text);
+
+        Assert.Equal(
+            [("remove:name", "X-Powered-By"), ("customHeaders:X-Frame-Options", "DENY")],
+            entries.Select(entry => (entry.KeyPath, entry.Value)));
+        Assert.Equal(ConfigText.Entry(text, "customHeaders:X-Frame-Options", "DENY", locate: ValueAttribute), entries[^1]);
+    }
+
+    [Fact]
+    public void Read_keeps_add_name_value_outside_custom_headers_as_attributes()
+    {
+        const string text = """
+            <configuration>
+              <handlers>
+                <add name="api" value="x" />
+              </handlers>
+            </configuration>
+            """;
+
+        Assert.Equal(
+            [("add:name", "api"), ("add:value", "x")],
+            XmlConfigReader.Read(text).Select(entry => (entry.KeyPath, entry.Value)));
+    }
+
+    [Fact]
     public void Read_turns_other_attributes_and_element_text_into_entries()
     {
         const string text = """
