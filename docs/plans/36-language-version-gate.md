@@ -1,12 +1,18 @@
 # Plan 36: advice the project's language version can compile
 
-Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 33 (files are parsed with the project's `<LangVersion>`, and
+Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 33 (files are parsed with the project's `<LangVersion>`, and
 `ProjectSettings.LanguageVersion` exists; its D3 records this plan); 24a (the target-framework gate, its D4, whose
 shape this plan reuses and whose `ProjectFacts` it reads)
 
 ## Progress
 
-Not started.
+- **Step 1, the project's C# version and `CSharpFeatures` (D3, D4, D7):** `TargetFramework.DefaultLanguageVersion`
+  (moved from `ProjectSettings`, an unknown moniker 7.3), `ProjectSettings.ExplicitLanguageVersion` (null when unset;
+  `ProjectSettingsTests` unchanged and green), `ProjectFacts.LanguageVersion` (explicit, else the lowest default, else
+  C# 14), `CSharpFeature` (own file in `Queries/`) and `CSharpFeatures.Allow` for both contexts, the support type
+  looked up in `compilation.Assembly` only; `TargetFrameworks.Net5`/`Net7`; `CompilationContext.Project`, passed by
+  `CatalogRun`. Tests share `MatchFixtures.Properties(langVersion)` and `MatchFixtures.Project(tfms, langVersion)` (the
+  self-scan's `magic-literal-shared` counted `"LangVersion"` twice). No row uses the gate yet. Self-scan 0.
 
 ## Goal
 

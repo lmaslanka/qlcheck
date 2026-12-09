@@ -39,7 +39,7 @@ internal static class CatalogRun
 
         var reportable = sources.Select(source => trees[source.FullPath]).ToHashSet();
         var annotated = settings?.HasNullableAnnotatedTarget ?? true;
-        var compilationCtx = new CompilationContext(compilation, reportable, messages, annotated);
+        var compilationCtx = new CompilationContext(compilation, reportable, messages, annotated, project);
         CompilationEngine.Apply(compilationCtx, selected);
         findings.AddRange(compilationCtx.Findings);
 

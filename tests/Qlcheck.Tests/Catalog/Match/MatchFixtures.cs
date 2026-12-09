@@ -23,6 +23,16 @@ internal static class MatchFixtures
         Assert.Equal(ColumnOfLast(source, reported), finding.Column);
     }
 
+    // The build properties of a project with this <LangVersion>, or with none (plan 36).
+    internal static IReadOnlyDictionary<string, string> Properties(string? langVersion) =>
+        langVersion is null
+            ? ProjectFacts.None.Properties
+            : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["LangVersion"] = langVersion };
+
+    // A project's facts from a `;`-separated target list and an optional <LangVersion>.
+    internal static ProjectFacts Project(string tfms, string? langVersion = null) =>
+        new(tfms.Split(';', StringSplitOptions.RemoveEmptyEntries), Properties(langVersion));
+
     internal static WalkContext Context(
         string source,
         string id = Id,

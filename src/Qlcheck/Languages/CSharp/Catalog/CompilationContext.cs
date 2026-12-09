@@ -16,10 +16,12 @@ internal sealed class CompilationContext
         Compilation compilation,
         IReadOnlySet<SyntaxTree> reportableTrees,
         IReadOnlyDictionary<string, string> messages,
-        bool hasNullableAnnotatedTarget = true)
+        bool hasNullableAnnotatedTarget = true,
+        ProjectFacts? project = null)
     {
         Compilation = compilation;
         HasNullableAnnotatedTarget = hasNullableAnnotatedTarget;
+        Project = project ?? ProjectFacts.None;
         ReportableTrees = reportableTrees;
         _messages = messages;
         _diagnostics = new(() => compilation.GetDiagnostics());
@@ -39,6 +41,9 @@ internal sealed class CompilationContext
     // The trees qlcheck read from disk, reportable or not, without those the SDK's source generators
     // added (ADR 0015). Compilation-wide indexes read these, never Compilation.SyntaxTrees.
     public IEnumerable<SyntaxTree> SourceTrees => Compilation.SyntaxTrees.Where(tree => !CSharpCompilations.IsGenerated(tree));
+
+    // The compilation's project: target frameworks and build properties; empty for loose files (plan 36).
+    public ProjectFacts Project { get; }
 
     // False for a project whose targets all lack framework nullable annotations (ProjectSettings).
     public bool HasNullableAnnotatedTarget { get; }

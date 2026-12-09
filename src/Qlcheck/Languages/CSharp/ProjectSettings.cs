@@ -90,11 +90,6 @@ internal sealed record ProjectSettings(
 
     private const int FirstAnnotatedNetCoreApp = 3;
 
-    // netX.0 defaults to C# 9 + (X - 5) (Microsoft.CSharp.Core.targets).
-    private const int FirstNetMajor = 5;
-
-    private const int FirstNetLanguage = 9;
-
     private static readonly LanguageVersion Latest = LanguageVersion.Latest.MapSpecifiedToEffectiveVersion();
 
     // Whether the framework's own APIs carry nullable annotations for at least one target. Without
@@ -136,7 +131,7 @@ internal sealed record ProjectSettings(
         var properties = ReadProperties(documents);
         var sdks = SdksOf(project);
         var frameworks = TargetFrameworksOf(properties);
-        var parseFramework = frameworks.Count == 0 ? null : frameworks.MaxBy(DefaultLanguageVersion);
+        var parseFramework = frameworks.Count == 0 ? null : frameworks.MaxBy(TargetFramework.DefaultLanguageVersion);
         var outputType = sdks.Any(sdk => AppSdks.Contains(sdk, StringComparer.OrdinalIgnoreCase))
             ? ReadProperties([project]).GetValueOrDefault(OutputTypeName, ExeValue)
             : properties.GetValueOrDefault(OutputTypeName);
@@ -276,32 +271,21 @@ internal sealed record ProjectSettings(
         return symbols.Distinct(StringComparer.Ordinal).ToList();
     }
 
-    // An unparsable <LangVersion> (`15` before Roslyn knows C# 15, a typo) gives the latest, as before.
-    private static LanguageVersion LanguageVersionOf(string? langVersion, string? framework)
+    // A <LangVersion> value as the effective version, or null when none is set (plan 36 shares it with ProjectFacts).
+    // An unparsable value (`15` before Roslyn knows C# 15, a typo) gives the latest, as before.
+    internal static LanguageVersion? ExplicitLanguageVersion(string? langVersion)
     {
-        if (!string.IsNullOrEmpty(langVersion))
+        if (string.IsNullOrEmpty(langVersion))
         {
-            return LanguageVersionFacts.TryParse(langVersion, out var version) ? version.MapSpecifiedToEffectiveVersion() : Latest;
+            return null;
         }
 
-        return framework is null ? Latest : DefaultLanguageVersion(framework);
+        return LanguageVersionFacts.TryParse(langVersion, out var version) ? version.MapSpecifiedToEffectiveVersion() : Latest;
     }
 
-    // The SDK's default for a target framework; a platform suffix (`net8.0-windows`) changes nothing.
-    private static LanguageVersion DefaultLanguageVersion(string tfm) =>
-        TargetFramework.Parse(tfm) switch
-        {
-            { Family: FrameworkFamily.NetCore, Version.Major: >= FirstNetMajor and var major } => NetLanguageVersion(major),
-            { Family: FrameworkFamily.NetCore, Version.Major: >= FirstAnnotatedNetCoreApp } => LanguageVersion.CSharp8,
-            { Family: FrameworkFamily.NetStandard, Version: var version } when version >= TargetFramework.NetStandard21.Version => LanguageVersion.CSharp8,
-            _ => LanguageVersion.CSharp7_3,
-        };
-
-    private static LanguageVersion NetLanguageVersion(int major)
-    {
-        var number = (FirstNetLanguage + major - FirstNetMajor).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return LanguageVersionFacts.TryParse(number, out var version) ? version : Latest;
-    }
+    private static LanguageVersion LanguageVersionOf(string? langVersion, string? framework) =>
+        ExplicitLanguageVersion(langVersion)
+        ?? (framework is null ? Latest : TargetFramework.DefaultLanguageVersion(framework));
 
     private static IReadOnlyList<string> TargetFrameworksOf(Dictionary<string, string> properties)
     {

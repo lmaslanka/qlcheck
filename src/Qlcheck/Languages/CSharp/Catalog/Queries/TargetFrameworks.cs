@@ -12,8 +12,14 @@ internal static class TargetFrameworks
     // .NET Core 3.0: ranges over strings and arrays.
     public static ApiAvailability NetCore30 { get; } = new(Version.Parse("3.0"), null);
 
+    // .NET 5: `IsExternalInit`, which `init` accessors need (plan 36).
+    public static ApiAvailability Net5 { get; } = new(Version.Parse("5.0"), null);
+
     // .NET 6: `TimeZoneInfo` IANA conversion, `string.Create` with a handler.
     public static ApiAvailability Net6 { get; } = new(Version.Parse("6.0"), null);
+
+    // .NET 7: `RequiredMemberAttribute`, which `required` members need, and `[JsonRequired]` (plan 36).
+    public static ApiAvailability Net7 { get; } = new(Version.Parse("7.0"), null);
 
     public static bool Allow(WalkContext ctx, ApiAvailability api) => Allow(ctx.TargetFrameworks, api);
 
