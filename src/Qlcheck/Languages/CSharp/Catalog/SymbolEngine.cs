@@ -192,6 +192,7 @@ internal static class SymbolEngine
         Row.Handle("unused-return", CheckClass.Symbol, DiscardedValuePatterns.UnusedReturn),
         Row.Handle("unused-type-parameter", CheckClass.Symbol, UnusedTypeParameterPattern.Apply),
         Row.Handle("use-equals-not-operator", CheckClass.Symbol, EqualityPatterns.UseEqualsNotOperator),
+        Row.Handle("use-lambda-parameter", CheckClass.Symbol, UseLambdaParameterPattern.Apply),
         Row.Handle("use-return-value", CheckClass.Symbol, DiscardedValuePatterns.UseReturnValue),
         Row.Handle("use-unix-epoch", CheckClass.Symbol, UnixEpochPattern.Apply),
         Row.Handle("vague-lookup-exception", CheckClass.Symbol, VagueLookupExceptionPattern.Apply),

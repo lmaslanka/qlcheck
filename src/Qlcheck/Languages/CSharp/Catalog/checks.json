@@ -1668,6 +1668,10 @@
     "message": "`==` should not be used when `Equals` is overridden."
   },
   {
+    "id": "use-lambda-parameter",
+    "message": "Use the factory's key parameter instead of the outer key variable: capturing the variable allocates a closure on every call."
+  },
+  {
     "id": "use-return-value",
     "message": "Methods without side effects should not have their return values ignored."
   },
