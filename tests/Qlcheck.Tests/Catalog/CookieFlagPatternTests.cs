@@ -64,7 +64,23 @@ public sealed class CookieFlagPatternTests
         Assert.Single(Run(Statement, CookieFlagPattern.Secure).Findings);
     }
 
-    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, Action<WalkContext, string> apply, string path = "Repo.cs")
+    private const string TwoCookies = "Response.Cookies.Append(\"k\", id); Response.Cookies.Append(\"v\", id, new CookieOptions());";
+
+    [Theory]
+    [InlineData(null, 2, 2)]
+    [InlineData(CookiePolicyTests.BothAlways, 0, 0)]
+    [InlineData(CookiePolicyTests.SecureSameAsRequest, 0, 2)]
+    [InlineData(CookiePolicyTests.NotUsed, 2, 2)]
+    [InlineData(CookiePolicyTests.DevelopmentOnly, 2, 2)]
+    [InlineData(CookiePolicyTests.UsedAlone, 2, 2)]
+    [InlineData(CookiePolicyTests.NoneEnforced, 2, 2)]
+    public void A_global_cookie_policy_enforcing_a_flag_silences_its_row(string? policy, int httpOnly, int secure)
+    {
+        Assert.Equal(httpOnly, Run(TwoCookies, CookieFlagPattern.HttpOnly, policy: policy).Findings.Count);
+        Assert.Equal(secure, Run(TwoCookies, CookieFlagPattern.Secure, policy: policy).Findings.Count);
+    }
+
+    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, Action<WalkContext, string> apply, string path = "Repo.cs", string? policy = null)
     {
         var source = $$"""
             using Microsoft.AspNetCore.Http;
@@ -88,7 +104,7 @@ public sealed class CookieFlagPatternTests
 
             {{AspNetCoreStubs.Source}}
             """;
-        var ctx = MatchFixtures.Context(source, path: path);
+        var ctx = MatchFixtures.Context(source, path: path, otherFiles: policy is null ? null : [CookiePolicyTests.Startup(policy)]);
         apply(ctx, MatchFixtures.Id);
         return (source, ctx.Findings);
     }

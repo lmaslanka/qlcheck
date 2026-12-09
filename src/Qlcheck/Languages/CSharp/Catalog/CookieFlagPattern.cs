@@ -10,7 +10,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // `CookieOptions` creation (explicit or target-typed) whose `ObjectSetup.Members` never sets the flag, to any value,
 // wherever it goes except to `IResponseCookies.Delete`; and a two-argument `IResponseCookies.Append(key, value)`, which
 // sets neither flag. The copy constructor, `CookieBuilder` and other cookie types are not judged. Test files and
-// generated code are skipped (D1). Finding on the creation or the `Append` call.
+// generated code are skipped (D1). Nothing is reported where the compilation's global cookie policy enforces the flag
+// (`CookiePolicy`, plan 37). Finding on the creation or the `Append` call.
 internal static class CookieFlagPattern
 {
     private const string OptionsType = "Microsoft.AspNetCore.Http.CookieOptions";
@@ -39,7 +40,13 @@ internal static class CookieFlagPattern
             .Where(creation => IsFlaglessOptions(ctx.Model, creation, flag));
         var appends = ctx.Nodes(SyntaxKind.InvocationExpression).OfType<InvocationExpressionSyntax>()
             .Where(invocation => IsCookiesCall(ctx.Model, invocation, AppendMethod) && invocation.ArgumentList.Arguments.Count == KeyAndValue);
-        foreach (var node in creations.Concat<SyntaxNode>(appends).OrderBy(node => node.SpanStart))
+        var cookies = creations.Concat<SyntaxNode>(appends).OrderBy(node => node.SpanStart).ToList();
+        if (cookies.Count == 0 || CookiePolicy.Enforces(ctx.Model.Compilation, flag))
+        {
+            return;
+        }
+
+        foreach (var node in cookies)
         {
             ctx.Report(id, node);
         }

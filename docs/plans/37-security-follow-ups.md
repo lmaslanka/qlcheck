@@ -34,6 +34,19 @@ and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` 
   `CorsPattern.PolicyThrowsMessage` (new); `IsOriginAllowed` set to a lambda `CorsPattern.AlwaysTrue` accepts (now
   taking the expression) gets the base or the credentials message. `CorsPackTests` compiles the header, echo and
   `CorsPolicy` shapes against the 10.0 reference pack and gets the same five Findings. Self-scan 0.
+- **Step 5, cookie flags: the global policy (D8):** `Queries/CookiePolicy.Enforces(compilation, flag)`, cached per
+  compilation (`ConditionalWeakTable`), over the non-generated trees (`CSharpCompilations.IsGenerated` and
+  `GeneratedFiles`): a call to `CookiePolicyAppBuilderExtensions.UseCookiePolicy` and an unconditional assignment of
+  the flag's `Always` to `CookiePolicyOptions.HttpOnly`/`.Secure`, by symbol. `CookieFlagPattern.Apply` returns before
+  reporting when the flag is enforced; it asks only when the file writes a cookie, so a compilation without cookie
+  code never builds the index. Stubs gain `CookiePolicyOptions`, `HttpOnlyPolicy`, `CookieSecurePolicy`,
+  `IApplicationBuilder`, `UseCookiePolicy`, `IServiceCollection` and `AddCookiePolicy`. `CorsPackTests` is renamed
+  `SecurityPackTests` and gains a cookie-policy program (`HttpOnly = Always`, `Secure = SameAsRequest`): two
+  `cookie-secure` Findings, no `cookie-httponly`; its compile-and-walk loop and `AspNetPackRowsTests`' move to
+  `AspNetPack` (the self-scan's `duplicate-code`). **Change from the design:** "not inside an `if`, `?:`, `switch` or
+  loop of its function" is read up to the enclosing member, through lambdas: the options are set inside the
+  `AddCookiePolicy` lambda, and Bitwarden's Development-only `if` is outside it, so stopping at the lambda would count
+  that policy. Self-scan 0.
 
 ## Goal
 

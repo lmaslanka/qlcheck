@@ -137,8 +137,23 @@ internal static class AspNetCoreStubs
                 public System.DateTimeOffset? Expires { get; set; }
             }
             public class CookieBuilder { public bool HttpOnly { get; set; } public string? Name { get; set; } }
+            public enum CookieSecurePolicy { SameAsRequest, Always, None }
             [System.AttributeUsage(System.AttributeTargets.Parameter)]
             public sealed class AsParametersAttribute : System.Attribute { }
+        }
+
+        namespace Microsoft.AspNetCore.CookiePolicy
+        {
+            public enum HttpOnlyPolicy { None, Always }
+        }
+
+        namespace Microsoft.Extensions.DependencyInjection
+        {
+            public interface IServiceCollection { }
+            public static class CookiePolicyServiceCollectionExtensions
+            {
+                public static IServiceCollection AddCookiePolicy(this IServiceCollection services, System.Action<Microsoft.AspNetCore.Builder.CookiePolicyOptions> configureOptions) => services;
+            }
         }
 
         namespace Microsoft.Net.Http.Headers
@@ -167,6 +182,17 @@ internal static class AspNetCoreStubs
             {
                 public static WebApplication Create(string[]? args = null) => new();
                 public void Run() { }
+            }
+            public interface IApplicationBuilder { }
+            public class CookiePolicyOptions
+            {
+                public Microsoft.AspNetCore.CookiePolicy.HttpOnlyPolicy HttpOnly { get; set; }
+                public Microsoft.AspNetCore.Http.CookieSecurePolicy Secure { get; set; }
+            }
+            public static class CookiePolicyAppBuilderExtensions
+            {
+                public static IApplicationBuilder UseCookiePolicy(this IApplicationBuilder app) => app;
+                public static IApplicationBuilder UseCookiePolicy(this IApplicationBuilder app, CookiePolicyOptions options) => app;
             }
             public interface IEndpointConventionBuilder { }
             public sealed class RouteHandlerBuilder : IEndpointConventionBuilder { }
