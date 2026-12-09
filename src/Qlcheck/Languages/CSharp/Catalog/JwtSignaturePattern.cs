@@ -8,7 +8,7 @@ using Qlcheck.Languages.CSharp.Catalog.Queries;
 namespace Qlcheck.Languages.CSharp.Catalog;
 
 // jwt-strong-signature (plan 35 D9-D11): a JWT that can be forged, with types by qualified name:
-// - a constant algorithm outside the JWA SHA-2 set (`none` has its own detail), as the `algorithm` of a
+// - a constant algorithm outside the JWA SHA-2 set and `EdDSA` (`none` has its own detail), as the `algorithm` of a
 //   `SigningCredentials` constructor or an element of `TokenValidationParameters.ValidAlgorithms`;
 // - `TokenValidationParameters.RequireSignedTokens` set to a constant `false`;
 // - `new JwtSecurityToken(...)` on an overload with `signingCredentials`, omitted or a constant `null`.
@@ -38,10 +38,10 @@ internal static class JwtSignaturePattern
 
     private const string UnsignedIssuedDetail = "This token is created without signing credentials.";
 
-    // The JWA SHA-2 signature algorithms and their XML-DSig URIs, as `SecurityAlgorithms` 8.2.1 gives them.
+    // The JWA SHA-2 signature algorithms and their XML-DSig URIs, and RFC 8037's `EdDSA` (plan 41 D8).
     private static readonly HashSet<string> StrongAlgorithms = new(StringComparer.Ordinal)
     {
-        "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512",
+        "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA",
         "http://www.w3.org/2001/04/xmldsig-more#hmac-sha256",
         "http://www.w3.org/2001/04/xmldsig-more#hmac-sha384",
         "http://www.w3.org/2001/04/xmldsig-more#hmac-sha512",
@@ -120,7 +120,7 @@ internal static class JwtSignaturePattern
 
         var detail = string.Equals(algorithm, NoneAlgorithm, StringComparison.OrdinalIgnoreCase)
             ? NoneDetail
-            : $"The algorithm `{algorithm}` here is outside HS256-512, RS256-512, PS256-512 and ES256-512.";
+            : $"The algorithm `{algorithm}` here is outside HS256-512, RS256-512, PS256-512, ES256-512 and EdDSA.";
         ctx.Report(id, expression, detail);
     }
 

@@ -49,6 +49,11 @@ code)
   receiver may make a cipher per pass, so it is skipped like `new AesGcm(k).Encrypt(...)`; (4) a call in a `foreach`
   collection or a `for` initializer runs once, so it is judged by the loop around that loop, if any. Self-scan 0 (an
   `expression-complexity` Finding in `IsReusedInLoop` fixed by moving the variable tests to `MadeBefore`).
+- **Step 5, `jwt-strong-signature`: `EdDSA` (D8):** `StrongAlgorithms` gains `EdDSA` (ordinal); the comment names RFC
+  8037's `EdDSA` in place of "as `SecurityAlgorithms` 8.2.1 gives them"; the detail and the `checks.json` message say
+  "HS256-512, RS256-512, PS256-512, ES256-512 and EdDSA". `JwtSignaturePatternTests`: `new SigningCredentials(key,
+  "EdDSA")` and `ValidAlgorithms = ["EdDSA", "ES256"]` skipped; `"eddsa"` and `"Ed25519"` reported, each detail naming
+  `EdDSA` among the strong families. Fixtures unchanged. Self-scan 0.
 
 ## Goal
 

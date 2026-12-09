@@ -85,6 +85,8 @@ public sealed class JwtSignaturePatternTests
     [InlineData("var p = new TokenValidationParameters { RequireSignedTokens = false };", "false", "RequireSignedTokens")]
     [InlineData("var t = new JwtSecurityToken(issuer, audience, claims, expires: when);", "new JwtSecurityToken", UnsignedDetail)]
     [InlineData("var t = new JwtSecurityToken(issuer, audience, claims, expires: when, signingCredentials: null);", "new JwtSecurityToken", UnsignedDetail)]
+    [InlineData("var c = new SigningCredentials(key, \"eddsa\");", "\"eddsa\"", "ES256-512 and EdDSA")]
+    [InlineData("var c = new SigningCredentials(key, \"Ed25519\");", "\"Ed25519\"", "ES256-512 and EdDSA")]
     public void Apply_reports_a_jwt_that_can_be_forged(string statement, string reported, string detail)
     {
         var (source, findings) = Run(statement);
@@ -109,6 +111,8 @@ public sealed class JwtSignaturePatternTests
     [InlineData("var p = new JwtSecurityTokenHandler().ValidateToken(jwt, tvp, out _);")]
     [InlineData("var h = new JwtSecurityTokenHandler();")]
     [InlineData("var c = new Sample.SigningCredentials(key, \"none\");")]
+    [InlineData("var c = new SigningCredentials(key, \"EdDSA\");")]
+    [InlineData("tvp.ValidAlgorithms = [\"EdDSA\", \"ES256\"];")]
     public void Apply_skips_strong_unknown_and_handler_calls(string statement)
     {
         Assert.Empty(Run(statement).Findings);
