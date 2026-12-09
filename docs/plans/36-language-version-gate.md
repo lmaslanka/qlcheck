@@ -1,6 +1,6 @@
 # Plan 36: advice the project's language version can compile
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 33 (files are parsed with the project's `<LangVersion>`, and
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 33 (files are parsed with the project's `<LangVersion>`, and
 `ProjectSettings.LanguageVersion` exists; its D3 records this plan); 24a (the target-framework gate, its D4, whose
 shape this plan reuses and whose `ProjectFacts` it reads)
 
@@ -47,6 +47,9 @@ shape this plan reuses and whose `ProjectFacts` it reads)
   design:** the gate applies only to methods of `Dictionary<TKey, TValue>` and `CollectionExtensions`, the .NET Core
   2.0 additions; a `TryAdd` of another type (`ConcurrentDictionary`, in every framework since .NET Framework 4, or a
   source type) is still offered on `net48`, so the gate does not hide a fix that compiles. Self-scan 0.
+- **Step 7, self-scan and docs:** `./run .` 0 (qlcheck targets `net10.0`, C# 14). README "Compilations mirror the
+  build" says advice fits every target; plan 33 D3 and plan 24a D4 point here; plans index row names the two API
+  gates. Catalog count unchanged. Plan done.
 
 ## Goal
 

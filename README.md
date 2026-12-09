@@ -348,7 +348,9 @@ See [ADR 0010](docs/adr/0010-repo-files-combine-like-gitignore.md).
 - **Compilations mirror the build.** Each project's `Nullable`, `OutputType` (with the SDK's
   default), `LangVersion`, `DefineConstants`, implicit usings and ASP.NET Core framework reference are
   honoured, and `#if` code is read as a Debug build sees it. Restore or build the repository first:
-  global usings and package references are read from `obj/`.
+  global usings and package references are read from `obj/`. Advice fits every target: a row that
+  suggests an API or a C# feature first checks the project's target frameworks and the oldest C#
+  version they compile with, and says an older form (or nothing) where one of them lacks it.
 - The vocabulary (`Check`, `Finding`, `Language`, suppression semantics, …) is pinned down in
   [`CONTEXT.md`](CONTEXT.md). Design rationale lives in [`docs/adr/`](docs/adr).
 

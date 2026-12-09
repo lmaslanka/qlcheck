@@ -301,7 +301,8 @@ Agreed with the recommendation (user, 2026-12-08):
   expressions, C# 8) and `redundant-type-test`'s `is not null` (C# 9) give advice that breaks a `netstandard2.0`
   (C# 7.3) build. After this plan the tree's `Options.LanguageVersion` is right, so a row could gate on it.
   Recommended: out of scope here, recorded as a follow-up next to plan 24a's target-framework gate (its D4).
-  Alternative: gate those rows here.
+  Alternative: gate those rows here. Done by [plan 36](36-language-version-gate.md): `CSharpFeatures.Allow`
+  gates on the oldest C# version any target compiles with (`ProjectFacts.LanguageVersion`), not the tree's.
 - **D4. Test projects as `Exe`.** `Microsoft.NET.Test.Sdk` and `MSTest.Sdk` make test projects `Exe` from their
   targets. Recommended: leave them `Library`: no Finding changes either way (no top-level statements, and CS5001 has
   no location), and the package's targets are outside what the reader models. Alternative: treat a

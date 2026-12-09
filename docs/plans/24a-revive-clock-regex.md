@@ -254,7 +254,9 @@ Agreed with the recommendation (user, 2026-12-08):
 - **D4. Target-framework gate:** `Queries/TargetFrameworks.cs` over the csproj TFMs; every target must have the API.
   It gates all five API-suggesting rows: `use-unix-epoch` .NET Core 2.1+/.NET Standard 2.1 and `timezone-id-direct`
   .NET 6+ here; plan 24b's `prefer-char-overload` (per method) .NET Core 2.1+/.NET Standard 2.1, `prefer-range` .NET
-  Core 3.0+ and `prefer-string-create` .NET 6+. `#if` regions are not judged apart.
+  Core 3.0+ and `prefer-string-create` .NET 6+. `#if` regions are not judged apart. Its language-version sibling is
+  [plan 36](36-language-version-gate.md)'s `CSharpFeatures.Allow`, which also gates `double-dictionary-lookup`'s
+  `GetValueOrDefault` and `redundant-contains-guard`'s `TryAdd` with `TargetFrameworks.NetCore20`.
 - **D5. What "records an instant" means for `datetime-utc`:** the shapes in design 1, through a never-rewritten local
   too.
 - **D6. Where a timing start can live:** a local of the same body, with `-` or `Subtract`; not a field.
