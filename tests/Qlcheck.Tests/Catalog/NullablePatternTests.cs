@@ -130,20 +130,58 @@ public sealed class NullablePatternTests : IDisposable
         Assert.Equal(Dereference, finding.Check);
     }
 
-    // `required` needs C# 11 and .NET 7 (plan 36, D7): below them CS8618's row offers the other two fixes.
-    [Theory]
-    [InlineData("net6.0", true)]
-    [InlineData("net8.0", false)]
-    public void An_uninitialized_member_gets_advice_the_project_compiles(string tfm, bool older)
+    // `required` needs C# 11 and .NET 7 (plan 36, D7): below them CS8618's row offers the other two fixes, and the
+    // compiler text loses its closing `required` sentence (plan 40, D8).
+    [Fact]
+    public void An_uninitialized_member_below_required_names_required_nowhere()
     {
-        const string olderSentence = "Non-nullable fields and properties should be set before the constructor exits; initialize them or make them nullable. The compiler text suggests `required`, which this project cannot use (C# 11 and .NET 7).";
-        var json = CheckCatalog.Messages[Uninitialized];
+        const string olderMessage = "Non-nullable fields and properties should be set before the constructor exits; initialize them or make them nullable.";
 
-        var finding = Assert.Single(Run("class C { string a; public C() { } }", Project(Framework(tfm))));
+        var finding = Assert.Single(Run("class C { string a; public C() { } }", Project(Framework("net6.0"))));
 
         Assert.Equal(Uninitialized, finding.Check);
-        Assert.StartsWith($"{(older ? olderSentence : json)} (CS8618: ", finding.Message, StringComparison.Ordinal);
-        Assert.StartsWith(json.Replace(", mark them `required`, or", " or", StringComparison.Ordinal), olderSentence, StringComparison.Ordinal);
+        Assert.Equal($"{olderMessage} (CS8618: Non-nullable field 'a' must contain a non-null value when exiting constructor.)", finding.Message);
+        Assert.DoesNotContain("required", finding.Message, StringComparison.Ordinal);
+        Assert.Equal(olderMessage, CheckCatalog.Messages[Uninitialized].Replace(", mark them `required`, or", " or", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void An_uninitialized_member_where_required_compiles_keeps_the_compiler_text()
+    {
+        var finding = Assert.Single(Run("class C { string a; public C() { } }", Project(Framework("net8.0"))));
+
+        Assert.Equal(
+            $"{CheckCatalog.Messages[Uninitialized]} (CS8618: Non-nullable field 'a' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable.)",
+            finding.Message);
+    }
+
+    // Roslyn 5.9's neutral resources: CS8618's message and title, for a field and for a property with a `field`
+    // backing field. A Roslyn update that rewords them fails here.
+    [Theory]
+    [InlineData("WRN_UninitializedNonNullableField", "Non-nullable {0} '{1}' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the {0} as nullable.", "Non-nullable {0} '{1}' must contain a non-null value when exiting constructor.")]
+    [InlineData("WRN_UninitializedNonNullableField_Title", "Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.", "Non-nullable field must contain a non-null value when exiting constructor.")]
+    [InlineData("WRN_UninitializedNonNullableBackingField", "Non-nullable {0} '{1}' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier, or declaring the {0} as nullable, or safely handling the case where 'field' is null in the 'get' accessor.", "Non-nullable {0} '{1}' must contain a non-null value when exiting constructor.")]
+    [InlineData("WRN_UninitializedNonNullableBackingField_Title", "Non-nullable property must contain a non-null value when exiting constructor. Consider adding the 'required' modifier, or declaring the property as nullable, or safely handling the case where 'field' is null in the 'get' accessor.", "Non-nullable property must contain a non-null value when exiting constructor.")]
+    public void The_required_sentence_is_cut_from_each_Roslyn_form(string resource, string text, string cut)
+    {
+        var resources = new System.Resources.ResourceManager("Microsoft.CodeAnalysis.CSharp.CSharpResources", typeof(Microsoft.CodeAnalysis.CSharp.CSharpCompilation).Assembly);
+
+        Assert.Equal(text, resources.GetString(resource, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(cut, NullablePattern.WithoutRequired(text));
+    }
+
+    [Fact]
+    public void A_text_without_the_marker_keeps_plan_36s_sentence()
+    {
+        const string reworded = "Non-nullable field 'a' is null at the end of the constructor. Mark it required or nullable.";
+
+        Assert.Null(NullablePattern.WithoutRequired(reworded));
+        Assert.Equal(
+            ("Non-nullable fields and properties should be set before the constructor exits; initialize them or make them nullable. The compiler text suggests `required`, which this project cannot use (C# 11 and .NET 7).", $"CS8618: {reworded}"),
+            NullablePattern.BelowRequired([reworded]));
+        Assert.Equal(
+            ("Non-nullable fields and properties should be set before the constructor exits; initialize them or make them nullable.", "CS8618: Non-nullable field 'b' must contain a non-null value when exiting constructor."),
+            NullablePattern.BelowRequired(["Non-nullable field 'b' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the field as nullable."]));
     }
 
     [Fact]

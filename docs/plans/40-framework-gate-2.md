@@ -84,6 +84,17 @@ older wordings here are written from the json text as it then stands.
   `DoubleDictionaryLookupPatternTests` and `RedundantContainsGuardPatternTests`: each json message pinned; the details
   on `net48` and `net8.0` unchanged (`TryGetValue` and `GetValueOrDefault`; a `Remove` on both, `TryAdd` on `net8.0`).
   Self-scan 0.
+- **Step 6, CS8618 without `required` (D8):** `NullablePattern.BelowRequired(texts)` cuts each CS8618 text before
+  `RequiredMarker` (" Consider adding the 'required' modifier", via `WithoutRequired`); `BeforeRequiredMessage` is the
+  json message without "mark them `required`,"; a text without the marker stays whole and the message gains plan 36's
+  sentence (`RequiredWarning`). Applied where `CSharpFeatures.RequiredMembers` is denied, as before. `NullablePatternTests`
+  (temp projects): on `net6.0` the Finding is "... initialize them or make them nullable. (CS8618: Non-nullable field
+  'a' must contain a non-null value when exiting constructor.)" and names `required` nowhere; on `net8.0` the json
+  message and the full compiler text; the four Roslyn 5.9 forms are read from `CSharpResources`
+  (`WRN_UninitializedNonNullableField`, `WRN_UninitializedNonNullableBackingField` and their `_Title`s), pinned, and fed
+  through the cut; a reworded text keeps plan 36's sentence. **Change from the design:** the cut also drops the
+  backing-field forms' "or safely handling the case where 'field' is null in the 'get' accessor", which is part of
+  the same closing sentence. Self-scan 0.
 
 ## Goal
 
