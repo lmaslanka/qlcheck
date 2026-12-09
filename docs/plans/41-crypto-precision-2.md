@@ -1,12 +1,19 @@
 # Plan 41: crypto precision, round 2
 
-Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 35 (`PredictableRandomPattern`, `SecretNames.IsUnguessable`,
+Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 35 (`PredictableRandomPattern`, `SecretNames.IsUnguessable`,
 `CryptoPatterns.FixedNonce`, `FixedBytes.IsSetOnce`, `JwtSignaturePattern`, done); 40 (chain order only, no shared
 code)
 
 ## Progress
 
-Not started.
+- **Step 1, `IsUnguessable`: time words and `Async` (D2, D4):** `SecretNames.TimeLastWords` (`delay`, `timeout`,
+  `time`, `period`, `interval`, `jitter`, `backoff`, `duration`, `wait`, `sleep`, `milliseconds`, `seconds`,
+  `minutes`, `ms`); `IsUnguessable` drops a trailing `async` word (when another word is left), then rejects a time last
+  word as it rejects `size`, and classifies the remaining words through a new private `Classify(words)` (the public
+  `Classify(name)` calls it, unchanged). `SecretNamesTests`: the six names false (`GetTokenExpiryJitter`,
+  `TokenRefreshDelay`, `tokenTimeout`, `tokenRetryBackoff`, `GetTokenLengthAsync`, `tokenJitterMs`), `GenerateTokenAsync`
+  and `CreateOtpAsync` true (`CreateOtpAsync` was false before: its last word was `async`); existing cases unchanged.
+  Self-scan 0.
 
 ## Goal
 

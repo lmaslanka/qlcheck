@@ -95,6 +95,8 @@ public class SecretNamesTests
     [InlineData("userPin")]
     [InlineData("csrf")]
     [InlineData("mfaCode")]
+    [InlineData("GenerateTokenAsync")]
+    [InlineData("CreateOtpAsync")]
     public void IsUnguessable_is_true_for_a_value_that_must_not_be_guessed(string name)
     {
         Assert.True(SecretNames.IsUnguessable(name));
@@ -115,6 +117,19 @@ public class SecretNamesTests
     [InlineData("code")]
     [InlineData(null)]
     public void IsUnguessable_is_false_for_other_names(string? name)
+    {
+        Assert.False(SecretNames.IsUnguessable(name));
+    }
+
+    // Plan 41 D2, D4: a time last word names a delay around a token, not the token; a trailing Async is dropped first.
+    [Theory]
+    [InlineData("GetTokenExpiryJitter")]
+    [InlineData("TokenRefreshDelay")]
+    [InlineData("tokenTimeout")]
+    [InlineData("tokenRetryBackoff")]
+    [InlineData("GetTokenLengthAsync")]
+    [InlineData("tokenJitterMs")]
+    public void IsUnguessable_is_false_for_a_time_name_or_an_about_name_before_async(string name)
     {
         Assert.False(SecretNames.IsUnguessable(name));
     }

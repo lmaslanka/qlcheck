@@ -47,6 +47,15 @@ internal static class SecretNames
 
     private const string SizeWord = "size";
 
+    private const string AsyncWord = "async";
+
+    // Last words that name a time, delay or wait (plan 41 D2): a token's refresh delay or jitter is not the token.
+    private static readonly HashSet<string> TimeLastWords = new(StringComparer.Ordinal)
+    {
+        "delay", "timeout", "time", "period", "interval", "jitter", "backoff", "duration", "wait", "sleep",
+        "milliseconds", "seconds", "minutes", "ms",
+    };
+
     // Last words that name a value which must not be guessed, beside Classify's secrets (plan 35 D6).
     private static readonly HashSet<string> UnguessableLastWords = new(StringComparer.Ordinal)
     {
@@ -76,9 +85,10 @@ internal static class SecretNames
 
     private static readonly char[] KeySeparators = [':', '.'];
 
-    public static SecretNameKind Classify(string? name)
+    public static SecretNameKind Classify(string? name) => Classify(Words(name));
+
+    private static SecretNameKind Classify(IReadOnlyList<string> words)
     {
-        var words = Words(name);
         if (words.Count == 0 || NonSecretLastWords.Contains(words[^1]) || IsLookupKey(words))
         {
             return SecretNameKind.None;
@@ -98,16 +108,22 @@ internal static class SecretNames
 
     // The name holds a value that must not be guessed (plan 35 D6): a secret or password (Classify), a salt, nonce,
     // IV, one-time code, PIN or CSRF token, an encryption or session key, a session id or a verification code. A last
-    // word that says the value is about one (`tokenLength`, `saltSize`) does not count.
+    // word that says the value is about one (`tokenLength`, `saltSize`) or a time around one (`TokenRefreshDelay`) does
+    // not count. A trailing `Async` is dropped first (plan 41 D4): `GetTokenLengthAsync` is about a token.
     public static bool IsUnguessable(string? name)
     {
         var words = Words(name);
-        if (words.Count == 0 || words[^1] == SizeWord)
+        if (words.Count > 1 && words[^1] == AsyncWord)
+        {
+            words = [.. words.Take(words.Count - 1)];
+        }
+
+        if (words.Count == 0 || words[^1] == SizeWord || TimeLastWords.Contains(words[^1]))
         {
             return false;
         }
 
-        if (Classify(name) != SecretNameKind.None || UnguessableLastWords.Contains(words[^1]))
+        if (Classify(words) != SecretNameKind.None || UnguessableLastWords.Contains(words[^1]))
         {
             return true;
         }
