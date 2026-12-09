@@ -1,10 +1,11 @@
 # Plan 30: security configuration, the twelve revivals
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 29 (previous in the revival chain; no code dependency)
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (previous in the revival chain; no code dependency)
 
 ## Progress
 
-Not started.
+- **Step 1, `SetValues`:** `Queries/SetValues.cs`, syntax only. Also counted as set: a collection or array element
+  and a lambda's expression body; a member access on the value (`A.B.ToString()`) is a test. Self-scan 0.
 
 ## Goal
 
