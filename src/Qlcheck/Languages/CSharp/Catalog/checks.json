@@ -1684,6 +1684,10 @@
     "message": "Generic type parameters should be co/contravariant when possible."
   },
   {
+    "id": "verify-server-certificate",
+    "message": "Do not accept every server certificate: any machine between the client and the server can then pose as the server and read or change the traffic. Remove the callback, or accept only `sslPolicyErrors == SslPolicyErrors.None`. For a self-signed development certificate, trust it on the machine (`dotnet dev-certs https --trust`) or pin its thumbprint."
+  },
+  {
     "id": "xml-injection",
     "message": "Do not build XML from untrusted input."
   },
