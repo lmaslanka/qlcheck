@@ -27,6 +27,21 @@ and 5.
   `Development` name-segment test, and `ConfigCleartextRule` reads it. Tests: `ConnectionStringsTests` (`Pairs` of
   `Server=a;Encrypt=no`; null for prose with one `=`, a single pair, and pairs with no target key),
   `CleartextUrlsTests.IsLocalHost`. Every secret and cleartext test unchanged. Self-scan 0.
+- **Step 4, `ConfigConnectionRule` (D6, D7, D8):** third in `ConfigLanguage.Rules`, ids `config-cleartext-protocol`
+  and `config-verify-server-certificate`. In a value `ConnectionStrings.Pairs` reads (keys without spaces,
+  case-insensitive), `Encrypt` = `false`/`no`/`optional` and `TrustServerCertificate` = `true`/`yes` give one Finding
+  per id at the entry; the first `Server`/`Data Source`/`Host`, after `tcp:`/`np:`/`lpc:`, `,port` and `\instance`
+  are removed, skips when it is `.`, `(local)`, `(localdb)`, `CleartextUrls.IsLocalHost` or single-label; test paths
+  and `Development` files skipped. The `config-verify-server-certificate` row and the reworded
+  `config-cleartext-protocol` message (design table); `fixtures.json` pair at `appsettings.json`;
+  `ConfigEnabledCount` 6, "Checks run" 446. `ConfigConnectionRuleTests`: both keys give two Findings at the value;
+  `Encrypt=Optional`, `encrypt=no` with `Data Source`, Npgsql `Trust Server Certificate=yes`, a `web.config`
+  `<add name connectionString>` and `ConnectionStrings__Orders=Server=tcp:sql.corp.io,1433;...` in compose reported;
+  `Encrypt=True;TrustServerCertificate=False`, `localhost,1433`, `(localdb)\MSSQLLocalDB`, `.\SQLEXPRESS`, `(local)`,
+  `tcp:127.0.0.1,1433`, `Server=db`, `appsettings.Development.json`, a `Tests/` path, prose and pairs without a target
+  key quiet. **Changes from the design:** (1) a connection string with no `Server`, `Data Source` or `Host` key (only
+  `Database=...`) has no host to skip on, so it is reported. (2) The single-label test is
+  `ConfigCleartextRule.IsSingleLabel`, now internal, not a copy. Self-scan 0.
 
 ## Goal
 

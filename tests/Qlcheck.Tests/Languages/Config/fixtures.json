@@ -23,5 +23,10 @@
     "bad": "{\n  \"GitHub\": {\n    \"Token\": \"{{fake:github}}\"\n  }\n}\n",
     "good": "{\n  \"GitHub\": {\n    \"TokenEndpoint\": \"https://github.com/login/oauth/access_token\"\n  }\n}\n",
     "path": "appsettings.json"
+  },
+  "config-verify-server-certificate": {
+    "bad": "{\n  \"ConnectionStrings\": {\n    \"Orders\": \"Server=sql.corp.io;Database=orders;TrustServerCertificate=True\"\n  }\n}\n",
+    "good": "{\n  \"ConnectionStrings\": {\n    \"Orders\": \"Server=sql.corp.io;Database=orders\"\n  }\n}\n",
+    "path": "appsettings.json"
   }
 }

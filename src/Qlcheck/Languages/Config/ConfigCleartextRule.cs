@@ -59,8 +59,8 @@ internal static class ConfigCleartextRule
         && !IsSkippedKey(entry.KeyPath)
         && !IsDocumentationKey(entry.KeyPath.Split(KeySeparators, StringSplitOptions.None), fileName);
 
-    // `api` in `http://api:8080`; never an IP address.
-    private static bool IsSingleLabel(string host) =>
+    // `api` in `http://api:8080`; never an IP address. The connection-string rule skips these hosts too.
+    internal static bool IsSingleLabel(string host) =>
         Uri.CheckHostName(host) == UriHostNameType.Dns && !host.Contains('.', StringComparison.Ordinal);
 
     private static bool IsSkippedKey(string keyPath)

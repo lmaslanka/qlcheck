@@ -8,7 +8,8 @@ namespace Qlcheck.Languages.Config;
 // Configuration files as a Language (ADR 0012). Settings JSON, XML config and YAML files are always
 // claimed; dotenv files only when git tracks them, because an untracked one is where secrets belong.
 // Each file is read once into entries, and a fixed table of rules runs over it: the secret rule
-// (ConfigSecretRules) and one rule per non-secret Check. A rule emits Check ids, not secret kinds.
+// (ConfigSecretRules) and the non-secret rules. A rule emits Check ids, not secret kinds, and two rules may emit one id
+// (config-cleartext-protocol for URLs and for connection strings).
 internal sealed class ConfigLanguage : ILanguage
 {
     internal const string LanguageId = "config";
@@ -27,7 +28,7 @@ internal sealed class ConfigLanguage : ILanguage
 
     private const string EnvPrefix = ".env.";
 
-    private static readonly IReadOnlyList<ConfigRule> Rules = [ConfigSecretRules.Rule, ConfigCleartextRule.Rule];
+    private static readonly IReadOnlyList<ConfigRule> Rules = [ConfigSecretRules.Rule, ConfigCleartextRule.Rule, ConfigConnectionRule.Rule];
 
     private readonly Dictionary<string, IReadOnlySet<string>> _tracked = new(StringComparer.Ordinal);
 
