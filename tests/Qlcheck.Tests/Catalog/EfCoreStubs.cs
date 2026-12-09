@@ -103,5 +103,31 @@ internal static class EfCoreStubs
             {
             }
         }
+
+        namespace Microsoft.EntityFrameworkCore.Metadata.Builders
+        {
+            public class PropertyBuilder { }
+
+            public class PropertyBuilder<TProperty> : PropertyBuilder { }
+
+            public class EntityTypeBuilder<TEntity> where TEntity : class
+            {
+                public virtual PropertyBuilder<TProperty> Property<TProperty>(System.Linq.Expressions.Expression<System.Func<TEntity, TProperty>> propertyExpression) => new();
+            }
+        }
+
+        namespace Microsoft.EntityFrameworkCore
+        {
+            using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+            public static class RelationalPropertyBuilderExtensions
+            {
+                public static PropertyBuilder HasDefaultValue(this PropertyBuilder propertyBuilder, object? value) => propertyBuilder;
+
+                public static PropertyBuilder<TProperty> HasDefaultValue<TProperty>(this PropertyBuilder<TProperty> propertyBuilder, object? value) => propertyBuilder;
+
+                public static PropertyBuilder<TProperty> HasDefaultValueSql<TProperty>(this PropertyBuilder<TProperty> propertyBuilder, string? sql) => propertyBuilder;
+            }
+        }
         """;
 }

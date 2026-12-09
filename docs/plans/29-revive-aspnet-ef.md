@@ -31,6 +31,9 @@ controller-action test moves into the shared `Controllers` query)
 - **Step 7, `http-verb-attribute`:** `HttpVerbAttributePattern` (Symbol): `Controllers.IsAction` and
   `IsApiController`, and no attribute implementing `IActionHttpMethodProvider`. The stub `ControllerBase.Ok()` methods
   are `[NonAction]`, as the real ones are. Self-scan 0.
+- **Step 8, `client-evaluated-default`:** `ClientEvaluatedDefaultPattern` (Symbol); EF stubs gained
+  `Metadata.Builders.PropertyBuilder`/`PropertyBuilder<T>`/`EntityTypeBuilder<T>` and `RelationalPropertyBuilderExtensions`.
+  The walk does not enter `new` expressions or lambdas, and `nameof` is not an invocation here. Self-scan 0.
 
 ## Goal
 

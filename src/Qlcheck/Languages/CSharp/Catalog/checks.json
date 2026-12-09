@@ -112,6 +112,10 @@
     "message": "A class depends on more than 30 other classes."
   },
   {
+    "id": "client-evaluated-default",
+    "message": "This default is computed once, when EF Core builds the model, and is written into the migration as a constant, so every row gets the same value (the startup time, one fixed `Guid`). Use `HasDefaultValueSql(...)` with a database function (`CURRENT_TIMESTAMP`, `NEWID()`, `gen_random_uuid()`), or set the value in code when the entity is created."
+  },
+  {
     "id": "cognitive-complexity",
     "message": "Cognitive complexity exceeds 15 for a method, or 3 for a property."
   },
