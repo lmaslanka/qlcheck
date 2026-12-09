@@ -1,6 +1,6 @@
 # Plan 40: advice every target framework has, round 2
 
-Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 36 (its D1 reword-not-skip, D5 older-message consts, step 6's
+Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 36 (its D1 reword-not-skip, D5 older-message consts, step 6's
 `LookupGuards.CanCall` and `TargetFrameworks.NetCore20`, and the second inventory table this plan finishes); 39
 (`prefer-async-overload` and its `NewerTwins` table, which this plan replaces); 24a (`TargetFrameworks.Allow`, its
 D4). Lands after plan 41 if plan 41 rewords a crypto message this plan gates (`unpredictable-random` above all): the
@@ -8,7 +8,30 @@ older wordings here are written from the json text as it then stands.
 
 ## Progress
 
-Not started.
+- **Step 1, the index and the query (D1, D2, D3, D9):** `tools/FrameworkApis.cs` (a file-based app) reads 18 packs
+  (`NETStandard.Library` 2.0.3, `NETStandard.Library.Ref` 2.1.0, `Microsoft.NETCore.App` 2.0.0 and 2.1.0,
+  `Microsoft.NETCore.App.Ref` 3.0.0, 3.1.0, 5.0.0, 6.0.0, 7.0.0, 8.0.22, 9.0.11, 10.0.0,
+  `Microsoft.NETFramework.ReferenceAssemblies.net462` to `net481` 1.0.3; every one downloaded from nuget.org, none
+  missing) and writes `Catalog/framework-apis.tsv`, embedded: 31,473 members newer than netstandard2.0, 9,278 lines
+  after collapsing, 1.16 MB. `Queries/FrameworkApis.cs`: `Of(ISymbol)` (accessor to its property, `ReducedFrom`,
+  `OriginalDefinition`; null for a source declaration, so a polyfill counts), `Of(string)`, both climbing member → type
+  → outer type; `IdOf`; `NewestNet` from the header. `ApiAvailability.NetFramework`, read by `Has`;
+  `TargetFrameworks.Allow(ctx, ISymbol)` and `Allow(ctx, string)`. `FrameworkApisTests` (the step's seven cases, a
+  source `IsExternalInit` null, `Span<T>.Slice` reading `Span<T>`'s line, the id canonicalization) and
+  `TargetFrameworksTests` (by symbol, by id, `Has` on .NET Framework). No row uses them yet. The index's facts match
+  the plan's "docs" column for .NET Framework (`Tls13` 4.8, `SystemDefault` 4.7, `RSA.Create(int)` and `ToHashSet`
+  4.7.2, `AesGcm` none). **Changes from the design:** (1) Roslyn 5.9 writes a generic type named in its own members'
+  signatures as `` Span`1 `` (and `` Dictionary`2.Enumerator`0 ``) from metadata without nullable annotations and as
+  `` Span{`0} `` (`` Dictionary{`0,`1}.Enumerator ``) from metadata with them, so `Span<T>.Slice` read as .NET Core
+  3.0; `FrameworkApis.Canonical` maps both to the first form, and the generator references `Qlcheck.csproj`
+  (`#:project`, `InternalsVisibleTo FrameworkApis`) to write ids with `FrameworkApis.IdOf`, so both sides share one
+  function. Roslyn 5.9 also appends `~ReturnType` to every method id, which the plan's sample lacks; the index keeps
+  it. (2) The packs are `<PackageDownload>` items in `tools/Directory.Build.targets`, which `dotnet run
+  tools/FrameworkApis.cs` restores itself, not a scratch project the generator restores: `no-path-resolution` reports
+  every `Process.Start`. (3) 9,278 lines and 1.16 MB, not about 5,700 and 0.5 MB: the `~ReturnType` suffixes and
+  .NET 7's generic-math members. (4) The index corrects three of the plan's facts, and wins (Risks):
+  `TcpClient.ConnectAsync(IPEndPoint)` and `TcpListener.AcceptTcpClientAsync(CancellationToken)` are .NET 6, not 5;
+  `DbConnection.GetSchemaAsync(CancellationToken)` is .NET 5, not 7. Self-scan 0.
 
 ## Goal
 

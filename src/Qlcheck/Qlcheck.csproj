@@ -46,11 +46,14 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Qlcheck.Tests" />
+    <!-- tools/FrameworkApis.cs writes the index with FrameworkApis.IdOf (plan 40). -->
+    <InternalsVisibleTo Include="FrameworkApis" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Languages\CSharp\Catalog\checks.json" />
     <EmbeddedResource Include="Languages\Config\checks.json" />
+    <EmbeddedResource Include="Languages\CSharp\Catalog\framework-apis.tsv" />
   </ItemGroup>
 
 </Project>

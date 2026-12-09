@@ -1,4 +1,6 @@
 // Copyright (c) qlcheck contributors.
+using Microsoft.CodeAnalysis;
+
 namespace Qlcheck.Languages.CSharp.Catalog.Queries;
 
 // Where an API exists, by target framework (plan 24a, D4). Compilations bind against qlcheck's own references, so a
@@ -35,6 +37,13 @@ internal static class TargetFrameworks
     public static ApiAvailability Net10 { get; } = new(Version.Parse("10.0"), null);
 
     public static bool Allow(WalkContext ctx, ApiAvailability api) => Allow(ctx.TargetFrameworks, api);
+
+    // Every target has the platform member (plan 40): true for a baseline, source or package member.
+    public static bool Allow(WalkContext ctx, ISymbol symbol) => FrameworkApis.Of(symbol) is not { } api || Allow(ctx, api);
+
+    // By documentation id, as `FrameworkApis.IdOf` writes it (plan 40).
+    public static bool Allow(WalkContext ctx, string documentationId) =>
+        FrameworkApis.Of(documentationId) is not { } api || Allow(ctx, api);
 
     public static bool Allow(IReadOnlyList<string> targetFrameworks, ApiAvailability api) =>
         targetFrameworks.All(tfm => TargetFramework.Parse(tfm) is { } framework && api.Has(framework));

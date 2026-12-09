@@ -46,6 +46,61 @@ public sealed class TargetFrameworksTests
             (TargetFrameworks.Allow(targets, TargetFrameworks.NetCore21), TargetFrameworks.Allow(targets, TargetFrameworks.NetCore30), TargetFrameworks.Allow(targets, TargetFrameworks.Net6)));
     }
 
+    [Theory]
+    [InlineData("net48", true, false)]
+    [InlineData("netstandard2.0;net8.0", false, false)]
+    [InlineData("netstandard2.1", false, true)]
+    [InlineData("netcoreapp3.0", true, true)]
+    [InlineData("net8.0;net48", true, false)]
+    [InlineData("", true, true)]
+    public void Allow_by_symbol_asks_the_index_for_every_target(string tfms, bool tls13, bool readAllTextAsync)
+    {
+        var ctx = FrameworkApisTests.Context(tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
+
+        Assert.Equal(
+            (tls13, readAllTextAsync),
+            (TargetFrameworks.Allow(ctx, FrameworkApisTests.Bound(ctx, "SslProtocols.Tls13")), TargetFrameworks.Allow(ctx, FrameworkApisTests.Bound(ctx, "File.ReadAllTextAsync(path, token)"))));
+    }
+
+    [Theory]
+    [InlineData("net48")]
+    [InlineData("net462")]
+    [InlineData("netstandard2.0")]
+    [InlineData("netcoreapp2.0")]
+    [InlineData("net10.0")]
+    public void Allow_by_symbol_allows_a_baseline_member_on_every_target(string tfm)
+    {
+        var ctx = FrameworkApisTests.Context([tfm]);
+
+        Assert.True(TargetFrameworks.Allow(ctx, FrameworkApisTests.Bound(ctx, "File.ReadAllText(path)")));
+        Assert.True(TargetFrameworks.Allow(ctx, "M:System.IO.File.ReadAllText(System.String)~System.String"));
+    }
+
+    [Theory]
+    [InlineData("net48", true)]
+    [InlineData("net472", false)]
+    [InlineData("netstandard2.1", false)]
+    [InlineData("netcoreapp3.0", true)]
+    [InlineData("monoandroid10", false)]
+    public void Allow_by_documentation_id_asks_the_index(string tfm, bool allowed)
+    {
+        Assert.Equal(allowed, TargetFrameworks.Allow(FrameworkApisTests.Context([tfm]), "F:System.Security.Authentication.SslProtocols.Tls13"));
+    }
+
+    [Theory]
+    [InlineData("net48", "4.8", true)]
+    [InlineData("net481", "4.8", true)]
+    [InlineData("net472", "4.8", false)]
+    [InlineData("net472", "4.7.2", true)]
+    [InlineData("net47", "4.7.1", false)]
+    [InlineData("net48", null, false)]
+    public void Has_reads_the_net_framework_version(string tfm, string? netFramework, bool has)
+    {
+        var api = new ApiAvailability(Version.Parse("3.0"), null, netFramework is null ? null : Version.Parse(netFramework));
+
+        Assert.Equal(has, TargetFramework.Parse(tfm) is { } framework && api.Has(framework));
+    }
+
     [Fact]
     public void A_walk_context_carries_the_target_frameworks()
     {
