@@ -2,13 +2,15 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
 // A `foreach` whose braced body is a single `target.Add(e)` (plan 10), with a fix that exists: a fresh
 // empty local is built from the source, a target with `AddRange`/`UnionWith` uses it, and anything
 // else gives no Finding, since adding to an existing collection has no LINQ form. An `await` in the
-// body would make the rewrite concurrent, so such loops are skipped.
+// body would make the rewrite concurrent, so such loops are skipped. A collection expression is offered only where
+// every target compiles C# 12 (plan 36).
 internal static class PreferLinqPattern
 {
     private const string AddName = "Add";
@@ -43,7 +45,10 @@ internal static class PreferLinqPattern
         var source = loop.Expression.ToString();
         if (IsFreshEmptyLocal(loop, target))
         {
-            return $"Build `{target}` from `{source}` (`ToList()`, `ToHashSet()` or `[.. {source}]`) instead of adding in a loop.";
+            var builds = CSharpFeatures.Allow(ctx, CSharpFeatures.CollectionExpression)
+                ? $"`ToList()`, `ToHashSet()` or `[.. {source}]`"
+                : "`ToList()` or `ToHashSet()`";
+            return $"Build `{target}` from `{source}` ({builds}) instead of adding in a loop.";
         }
 
         if (BulkAdd(ctx.Model.GetTypeInfo(target).Type) is not { } bulk)

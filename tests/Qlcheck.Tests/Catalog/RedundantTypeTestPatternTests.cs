@@ -70,7 +70,7 @@ public sealed class RedundantTypeTestPatternTests
     [Fact]
     public void The_message_leaves_the_null_test_to_the_detail()
     {
-        Assert.DoesNotContain("is not null", CheckCatalog.Checks.Single(check => check.Id == "redundant-type-test").Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("is not null", MatchFixtures.CatalogMessage("redundant-type-test"), StringComparison.Ordinal);
     }
 
     private static int Column(string statement, string at) => Prefix.Length + statement.IndexOf(at, StringComparison.Ordinal) + 1;

@@ -62,7 +62,20 @@ public sealed class NullForgivingNeedsNullablePatternTests
         Assert.Single(Run(Disabled, "var n = s!.Length;", "RepoTests.cs"));
     }
 
-    private static IReadOnlyList<Finding> Run(string context, string statement, string path = "Repo.cs")
+    // Nullable reference types need C# 8 (plan 36): below it the `!` cannot be kept, so there is nothing to turn on.
+    [Theory]
+    [InlineData("7.3", true)]
+    [InlineData("8", false)]
+    public void Apply_advice_fits_the_project_language_version(string langVersion, bool older)
+    {
+        const string olderMessage = "This `!` does nothing: nullable warnings are off here, so there is no warning for it to silence. Remove it. C# 7.3 has no nullable reference types, so the `!` does not compile here.";
+        var json = MatchFixtures.CatalogMessage("null-forgiving-needs-nullable");
+
+        Assert.Equal(older ? olderMessage : MatchFixtures.Message, Assert.Single(Run(Disabled, "var n = s!.Length;", langVersion: langVersion)).Message);
+        Assert.StartsWith(json[..(json.IndexOf("Remove it.", StringComparison.Ordinal) + "Remove it.".Length)], olderMessage, StringComparison.Ordinal);
+    }
+
+    private static IReadOnlyList<Finding> Run(string context, string statement, string path = "Repo.cs", string? langVersion = null)
     {
         var ctx = MatchFixtures.Context(
             $$"""
@@ -77,7 +90,8 @@ public sealed class NullForgivingNeedsNullablePatternTests
                 static string Find() => "x";
             }
             """,
-            path: path);
+            path: path,
+            properties: MatchFixtures.Properties(langVersion));
         NullForgivingNeedsNullablePattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

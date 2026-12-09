@@ -13,6 +13,9 @@ internal static class ThreadStaticPatterns
 {
     private const string ThreadStatic = "ThreadStatic";
 
+    // no-thread-static-initializer's message where `??=` (C# 8) does not compile (plan 36).
+    private const string BeforeCSharp8Message = "Do not initialize a `[ThreadStatic]` field inline: the initializer runs once, on the first thread only, and every other thread sees the default value. Initialize it where it is read (`if (counter == null) counter = ...;`), or use `ThreadLocal<T>` with a value factory.";
+
     public static void OnInstance(WalkContext ctx, string id)
     {
         foreach (var (field, attribute) in ThreadStaticFields(ctx))
@@ -26,6 +29,7 @@ internal static class ThreadStaticPatterns
 
     public static void Initializer(WalkContext ctx, string id)
     {
+        var message = CSharpFeatures.Allow(ctx, CSharpFeatures.NullCoalescingAssignment) ? ctx.Message(id) : BeforeCSharp8Message;
         foreach (var (field, _) in ThreadStaticFields(ctx))
         {
             if (!field.Modifiers.Any(SyntaxKind.StaticKeyword))
@@ -37,7 +41,7 @@ internal static class ThreadStaticPatterns
             {
                 if (variable.Initializer is { } initializer)
                 {
-                    ctx.Report(id, initializer);
+                    ctx.ReportCustom(id, initializer, message);
                 }
             }
         }

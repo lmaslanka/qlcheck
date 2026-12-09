@@ -24,6 +24,9 @@ internal static class EqualityPatterns
 
     private const string ToleranceDetail = "Compare the difference with a tolerance instead.";
 
+    // equatable-sealed's message where records (C# 9) do not compile (plan 36).
+    private const string EquatableSealedBeforeRecordsMessage = "Seal this class: it implements `IEquatable<T>`, and a subclass that adds state cannot keep `Equals` symmetric (`a.Equals(b)` true, `b.Equals(a)` false). If it is meant to be subclassed, make `Equals` return false when `GetType()` differs.";
+
     // Like Sonar's S1244: `==` or `!=` on float or double operands, which rounding makes unreliable. A comparison
     // with a constant NaN is no-nan-compare's (plan 24b, D8): a tolerance cannot help there.
     public static void FloatEquality(WalkContext ctx, string id)
@@ -134,12 +137,15 @@ internal static class EqualityPatterns
     // equatable-sealed (plan 27, D4): a class implementing `IEquatable<Self>` that is not sealed (on any part),
     // abstract, static, a record or `private` (seal-private-class reports those), and that no source type derives from
     // (sealing would not compile). Generated files are skipped. Finding on the identifier of the first declaration.
+    // Below C# 9 there are no records, so the message offers a `GetType()` check instead (plan 36).
     public static void EquatableSealed(WalkContext ctx, string id)
     {
         if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text))
         {
             return;
         }
+
+        var message = CSharpFeatures.Allow(ctx, CSharpFeatures.Records) ? ctx.Message(id) : EquatableSealedBeforeRecordsMessage;
 
         foreach (var node in ctx.Nodes(SyntaxKind.ClassDeclaration))
         {
@@ -148,7 +154,7 @@ internal static class EqualityPatterns
                 && type.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() == declaration
                 && ShouldBeSealed(ctx.Model.Compilation, type))
             {
-                ctx.Report(id, declaration.Identifier);
+                ctx.ReportCustom(id, declaration.Identifier, message);
             }
         }
     }

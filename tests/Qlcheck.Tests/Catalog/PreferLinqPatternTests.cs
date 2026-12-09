@@ -32,6 +32,17 @@ public sealed class PreferLinqPatternTests
             StringComparison.Ordinal);
     }
 
+    // Collection expressions need C# 12 (plan 36).
+    [Theory]
+    [InlineData("11", "Build `fresh` from `xs` (`ToList()` or `ToHashSet()`) instead of adding in a loop.")]
+    [InlineData("12", "Build `fresh` from `xs` (`ToList()`, `ToHashSet()` or `[.. xs]`) instead of adding in a loop.")]
+    public void A_fresh_empty_local_is_built_with_what_the_project_language_version_compiles(string langVersion, string detail)
+    {
+        var finding = Assert.Single(Findings("var fresh = new System.Collections.Generic.List<int>(); foreach (var x in xs) { fresh.Add(x); }", langVersion));
+
+        Assert.Equal($"{MatchFixtures.Message} {detail}", finding.Message);
+    }
+
     [Theory]
     [InlineData("foreach (var x in xs) { args.Add(x.ToString()); }")]
     [InlineData("foreach (var x in xs) list.Add(x);")]
@@ -68,9 +79,10 @@ public sealed class PreferLinqPatternTests
         Assert.Empty(ctx.Findings);
     }
 
-    private static List<Finding> Findings(string loop)
+    private static List<Finding> Findings(string loop, string? langVersion = null)
     {
-        var ctx = MatchFixtures.Context($$"""
+        var ctx = MatchFixtures.Context(
+            $$"""
             using System.Linq;
 
             class C
@@ -86,7 +98,8 @@ public sealed class PreferLinqPatternTests
 
                 void Log(string s) { }
             }
-            """);
+            """,
+            properties: MatchFixtures.Properties(langVersion));
         PreferLinqPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

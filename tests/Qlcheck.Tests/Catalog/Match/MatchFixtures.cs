@@ -23,6 +23,9 @@ internal static class MatchFixtures
         Assert.Equal(ColumnOfLast(source, reported), finding.Column);
     }
 
+    // A row's message as checks.json holds it.
+    internal static string CatalogMessage(string id) => CheckCatalog.Checks.Single(check => check.Id == id).Message;
+
     // The build properties of a project with this <LangVersion>, or with none (plan 36).
     internal static IReadOnlyDictionary<string, string> Properties(string? langVersion) =>
         langVersion is null

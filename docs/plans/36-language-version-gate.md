@@ -22,6 +22,13 @@ shape this plan reuses and whose `ProjectFacts` it reads)
   any version. `redundant-empty-guard` keeps `E != null` below C# 9. The details are built where they were (they
   interpolate the tested expression), so no new consts. Json message (and README table) "Test for null instead, or drop
   the test." Self-scan 0.
+- **Step 4, C# 8, 9 and 12 wording (D1, D5):** a full older-message const beside each gate, reported through
+  `ReportCustom`: `no-thread-static-initializer` (`if (counter == null) counter = ...;` below C# 8),
+  `null-forgiving-needs-nullable` (below C# 8 the turn-on sentence becomes "C# {version} has no nullable reference
+  types, so the `!` does not compile here.", the version being the project's oldest, via `ToDisplayString`),
+  `equatable-sealed` (a `GetType()` check below C# 9); `prefer-linq`'s detail drops `[.. source]` below C# 12. Each
+  test asserts both texts, and that the older const is the json message with only its advice changed
+  (`MatchFixtures.CatalogMessage`). Self-scan 0.
 
 ## Goal
 

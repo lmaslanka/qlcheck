@@ -79,15 +79,32 @@ public sealed class ThreadStaticPatternTests
         Assert.Empty(ctx.Findings);
     }
 
-    internal static WalkContext Context(string member, string header = "") =>
-        MatchFixtures.Context($$"""
+    // `??=` needs C# 8 (plan 36): below it the message initializes the field with an `if`.
+    [Theory]
+    [InlineData("7.3", true)]
+    [InlineData("8", false)]
+    public void Initializer_advice_compiles_at_the_project_language_version(string langVersion, bool older)
+    {
+        const string olderMessage = "Do not initialize a `[ThreadStatic]` field inline: the initializer runs once, on the first thread only, and every other thread sees the default value. Initialize it where it is read (`if (counter == null) counter = ...;`), or use `ThreadLocal<T>` with a value factory.";
+        var ctx = Context("[ThreadStatic] static int x = 1;", langVersion: langVersion);
+
+        ThreadStaticPatterns.Initializer(ctx, MatchFixtures.Id);
+
+        Assert.Equal(older ? olderMessage : MatchFixtures.Message, Assert.Single(ctx.Findings).Message);
+        Assert.Equal(olderMessage, MatchFixtures.CatalogMessage("no-thread-static-initializer").Replace("(`counter ??= ...`)", "(`if (counter == null) counter = ...;`)", StringComparison.Ordinal));
+    }
+
+    internal static WalkContext Context(string member, string header = "", string? langVersion = null) =>
+        MatchFixtures.Context(
+            $$"""
             {{header}}using System;
 
             class C
             {
                 {{member}}
             }
-            """);
+            """,
+            properties: MatchFixtures.Properties(langVersion));
 
     // The 1-based column of the attribute in the member line, which the context indents by four.
     private static int Column(string member, string attribute) => member.IndexOf(attribute, StringComparison.Ordinal) + 5;
