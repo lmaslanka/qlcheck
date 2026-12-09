@@ -1,6 +1,6 @@
 # Plan 41: crypto precision, round 2
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 35 (`PredictableRandomPattern`, `SecretNames.IsUnguessable`,
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 35 (`PredictableRandomPattern`, `SecretNames.IsUnguessable`,
 `CryptoPatterns.FixedNonce`, `FixedBytes.IsSetOnce`, `JwtSignaturePattern`, done); 40 (chain order only, no shared
 code)
 
@@ -54,6 +54,11 @@ code)
   "HS256-512, RS256-512, PS256-512, ES256-512 and EdDSA". `JwtSignaturePatternTests`: `new SigningCredentials(key,
   "EdDSA")` and `ValidAlgorithms = ["EdDSA", "ES256"]` skipped; `"eddsa"` and `"Ed25519"` reported, each detail naming
   `EdDSA` among the strong families. Fixtures unchanged. Self-scan 0.
+- **Step 6, self-scan and docs:** `./run .` 0 (`rg` finds no `System.Random`, AEAD or JWT API in qlcheck's own code
+  outside fixture strings and the three handlers). README unchanged (448 checks). `01-placeholders/crypto.md`: the
+  `no-insecure-random` note names the time and comparison skips and the `Async` drop; the `unpredictable-iv` follow-up
+  note gains the loop rule and the element-increment write. Plans index row unchanged (it already names what was
+  built). Plan done.
 
 ## Goal
 
