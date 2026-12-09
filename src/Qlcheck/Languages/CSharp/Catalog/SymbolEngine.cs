@@ -63,7 +63,7 @@ internal static class SymbolEngine
         Row.Handle("invoke-event", CheckClass.Symbol, StylePatterns.UninvokedEvent),
         Row.Handle("js-invokable-public", CheckClass.Symbol, JsInvokablePattern.Apply),
         Row.Handle("json-type-name-handling", CheckClass.Symbol, JsonTypeNameHandlingPattern.Apply),
-        Row.Handle("jwt-strong-signature", CheckClass.Symbol, SymbolPatterns.JwtSigning),
+        Row.Handle("jwt-strong-signature", CheckClass.Symbol, JwtSignaturePattern.Apply),
         Row.Handle("ldap-authenticated", CheckClass.Symbol, SymbolPatterns.LdapAuthenticated),
         Row.Handle("log-argument-position", CheckClass.Symbol, LogPatterns.LogArgumentPosition),
         Row.Handle("log-caught-exception", CheckClass.Symbol, LogPatterns.LogCaughtException),

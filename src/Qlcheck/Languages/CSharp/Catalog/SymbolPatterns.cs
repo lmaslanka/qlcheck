@@ -59,42 +59,6 @@ internal static class SymbolPatterns
         return type is not null && type.AllInterfaces.Any(item => SetTypeNames.Contains(item.Name));
     }
 
-    private const string JwtSecurityTokenHandlerTypeName = "JwtSecurityTokenHandler";
-
-    private const string JwtSecurityTokenTypeName = "JwtSecurityToken";
-
-    private const string SigningCredentialsTypeName = "SigningCredentials";
-
-    private static readonly HashSet<string> JwtSigningTypeNames = new(StringComparer.Ordinal)
-    {
-        JwtSecurityTokenHandlerTypeName, JwtSecurityTokenTypeName, SigningCredentialsTypeName,
-    };
-
-    public static void JwtSigning(WalkContext ctx, string id)
-    {
-        foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
-        {
-            if (node is not InvocationExpressionSyntax invocation)
-            {
-                continue;
-            }
-
-            var symbol = Symbols.SymbolOf(ctx, invocation.Expression);
-            if (symbol?.ContainingType is { } type && JwtSigningTypeNames.Contains(type.Name))
-            {
-                ctx.Report(id, invocation);
-            }
-        }
-
-        foreach (var node in ctx.Nodes(SyntaxKind.ObjectCreationExpression))
-        {
-            if (node is ObjectCreationExpressionSyntax creation && JwtSigningTypeNames.Contains(Names.Creation(creation)))
-            {
-                ctx.Report(id, creation);
-            }
-        }
-    }
-
     private static void ReportCallsNamed(
         WalkContext ctx,
         string id,

@@ -374,7 +374,7 @@ internal static class CryptoPatterns
         && (member is null || symbol.Name == member);
 
     // The expression written for the named parameter of a call or creation, by name or position.
-    private static ExpressionSyntax? Argument(SemanticModel model, SyntaxNode call, string parameter)
+    public static ExpressionSyntax? Argument(SemanticModel model, SyntaxNode call, string parameter)
     {
         var arguments = model.GetOperation(call) switch
         {

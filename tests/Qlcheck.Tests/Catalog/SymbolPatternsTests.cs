@@ -49,42 +49,6 @@ public class SymbolPatternsTests
     }
 
     [Fact]
-    public void JwtSigning_reports_signing_credentials_construction()
-    {
-        var ctx = MatchFixtures.Context(
-            """
-            class SigningCredentials { public SigningCredentials(object key, string algorithm) { } }
-            class C { void M(object key) { var creds = new SigningCredentials(key, "HS256"); } }
-            """);
-        SymbolPatterns.JwtSigning(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
-    }
-
-    [Fact]
-    public void JwtSigning_reports_a_call_on_a_jwt_security_token_handler()
-    {
-        var ctx = MatchFixtures.Context(
-            """
-            class JwtSecurityTokenHandler { public string CreateToken(object descriptor) => string.Empty; }
-            class C { void M(JwtSecurityTokenHandler handler, object descriptor) { handler.CreateToken(descriptor); } }
-            """);
-        SymbolPatterns.JwtSigning(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
-    }
-
-    [Fact]
-    public void JwtSigning_ignores_sign_on_an_unrelated_hmac_signer()
-    {
-        var ctx = MatchFixtures.Context(
-            """
-            class HmacSigner { public byte[] Sign(byte[] payload) => payload; }
-            class C { void M(HmacSigner signer, byte[] payload) { signer.Sign(payload); } }
-            """);
-        SymbolPatterns.JwtSigning(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
-    [Fact]
     public void NoExit_reports_environment_exit()
     {
         var ctx = MatchFixtures.Context("class C { void M() { System.Environment.Exit(1); } }");

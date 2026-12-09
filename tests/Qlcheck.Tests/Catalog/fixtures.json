@@ -600,8 +600,8 @@
     "path": "Repo.cs"
   },
   "jwt-strong-signature": {
-    "bad": "namespace Sample\n{\n    class SigningCredentials\n    {\n        public SigningCredentials(object key, string algorithm) { }\n    }\n\n    class C\n    {\n        void M(object key)\n        {\n            var creds = new SigningCredentials(key, \"HS256\");\n        }\n    }\n}\n",
-    "good": "namespace Sample\n{\n    class HmacSigner\n    {\n        public byte[] Sign(byte[] payload) => payload;\n    }\n\n    class C\n    {\n        void M(HmacSigner signer, byte[] payload)\n        {\n            signer.Sign(payload);\n        }\n    }\n}\n",
+    "bad": "using Microsoft.IdentityModel.Tokens;\n\nnamespace Microsoft.IdentityModel.Tokens\n{\n    public abstract class SecurityKey { }\n\n    public static class SecurityAlgorithms\n    {\n        public const string None = \"none\";\n        public const string HmacSha256 = \"HS256\";\n    }\n\n    public class SigningCredentials\n    {\n        public SigningCredentials(SecurityKey key, string algorithm) { }\n    }\n}\n\npublic static class Issuer\n{\n    public static SigningCredentials Credentials(SecurityKey key) => new SigningCredentials(key, SecurityAlgorithms.None);\n}\n",
+    "good": "using Microsoft.IdentityModel.Tokens;\n\nnamespace Microsoft.IdentityModel.Tokens\n{\n    public abstract class SecurityKey { }\n\n    public static class SecurityAlgorithms\n    {\n        public const string None = \"none\";\n        public const string HmacSha256 = \"HS256\";\n    }\n\n    public class SigningCredentials\n    {\n        public SigningCredentials(SecurityKey key, string algorithm) { }\n    }\n}\n\npublic static class Issuer\n{\n    public static SigningCredentials Credentials(SecurityKey key) => new SigningCredentials(key, SecurityAlgorithms.HmacSha256);\n}\n",
     "path": "Repo.cs"
   },
   "ldap-authenticated": {

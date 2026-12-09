@@ -31,6 +31,14 @@ done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSet
   body or `return`, where `NameOf` gives the member), "fills" (a buffer) or "inside". Every enclosing named member is
   tried, not only the nearest, so a local function inside `GenerateToken` counts. `SymbolPatterns.UnpredictableRandom`
   and its two tests removed; message reworded; fixtures bad `NewToken`, good a die roll. Self-scan 0.
+- **Step 6, `jwt-strong-signature`, precise (D9-D11):** `JwtSignaturePattern.Apply` over explicit and target-typed
+  creations and simple assignments (initializers included): the `algorithm` argument (by parameter name through
+  `CryptoPatterns.Argument`, now public) of a `SigningCredentials` constructor, the elements of `ValidAlgorithms`, a
+  constant `false` `RequireSignedTokens`, and a `JwtSecurityToken` creation whose `signingCredentials` argument is
+  a default value or a constant `null`. The 24 strong names were checked against the 8.2.1 assembly in the local
+  NuGet cache; `hs256` (wrong case) is reported, as the ordinal comparison says. `SymbolPatterns.JwtSigning`, its
+  constants and its three tests removed; message reworded; fixtures with stubs in `Microsoft.IdentityModel.Tokens`
+  (bad `SecurityAlgorithms.None`, good `HmacSha256`). `SuppressionsTests` unchanged. Self-scan 0.
 
 ## Goal
 
