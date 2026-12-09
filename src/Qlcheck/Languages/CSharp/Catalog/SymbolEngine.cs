@@ -140,6 +140,7 @@ internal static class SymbolEngine
         Row.Handle("password-salt", CheckClass.Symbol, PasswordSaltPattern.Apply),
         Row.Handle("prefer-any", CheckClass.Symbol, PreferAnyPattern.Apply),
         Row.Handle("prefer-assembly-load", CheckClass.Symbol, SymbolPatterns.PreferAssemblyLoad),
+        Row.Handle("prefer-awaitable", CheckClass.Symbol, PreferAwaitablePattern.Apply),
         Row.Handle("prefer-char-overload", CheckClass.Symbol, CharOverloadPattern.Apply),
         Row.Handle("prefer-generic", CheckClass.Symbol, PreferGenericPattern.Apply),
         Row.Handle("prefer-linked-list-ends", CheckClass.Symbol, LinkedListEndsPattern.Apply),

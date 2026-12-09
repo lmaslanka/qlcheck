@@ -1524,6 +1524,11 @@
     "good": "class Loader\n{\n    public void LoadFrom(string path) { }\n}\n\nclass C\n{\n    void M()\n    {\n        new Loader().LoadFrom(\"path\");\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-awaitable": {
+    "bad": "using System.IO;\nusing System.Threading.Tasks;\n\npublic static class Files\n{\n    public static async Task<int> LengthAsync(string path)\n    {\n        var text = File.ReadAllTextAsync(path).Result;\n        await Task.Yield();\n        return text.Length;\n    }\n}\n",
+    "good": "using System.IO;\nusing System.Threading.Tasks;\n\npublic static class Files\n{\n    public static async Task<int> LengthAsync(string path)\n    {\n        var text = await File.ReadAllTextAsync(path);\n        await Task.Yield();\n        return text.Length;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-char-overload": {
     "bad": "class Paths\n{\n    public bool IsRooted(string path) => path.StartsWith(\"/\");\n}\n",
     "good": "class Paths\n{\n    public bool IsRooted(string path) => path.StartsWith('/');\n}\n",

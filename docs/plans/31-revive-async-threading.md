@@ -13,6 +13,9 @@ the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Querie
 - **Step 2, `no-delegate-begin-invoke`** (D1 id): `DelegateBeginInvokePattern` (Symbol). D2 through
   `TargetFramework.Parse`: skipped when every csproj target is `NetFramework`; a loose file (no targets) is reported.
   Self-scan 0.
+- **Step 4, `prefer-awaitable`:** `PreferAwaitablePattern` (Symbol). D8 strips `.ConfigureAwait(...)` from the
+  earlier `await` and reuses `LocalFacts.WrittenBetween`; a `Wait` with arguments (timeout, token) gets no
+  replacement, since `await` drops its meaning. Self-scan 0.
 
 ## Goal
 
