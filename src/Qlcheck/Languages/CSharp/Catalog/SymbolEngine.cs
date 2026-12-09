@@ -88,6 +88,7 @@ internal static class SymbolEngine
         Row.Handle("no-datetime-now-timing", CheckClass.Symbol, NowTimingPattern.Apply),
         Row.Handle("no-datetime-primary-key", CheckClass.Symbol, DateTimeKeyPattern.Apply),
         Row.Handle("no-debug-in-production", CheckClass.Symbol, SymbolPatterns.NoDebugInProduction),
+        Row.Handle("no-delegate-begin-invoke", CheckClass.Symbol, DelegateBeginInvokePattern.Apply),
         Row.Handle("no-double-dispose", CheckClass.Symbol, ResourcePatterns.NoDoubleDispose),
         Row.Handle("no-duplicate-cast", CheckClass.Symbol, DuplicateCastPattern.Apply),
         Row.Handle("no-empty-nullable-access", CheckClass.Symbol, SymbolPatterns.NoEmptyNullableAccess),

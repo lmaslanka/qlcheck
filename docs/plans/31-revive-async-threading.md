@@ -7,6 +7,9 @@ the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Querie
 
 - **Step 1, `validate-before-yield`:** `ValidateBeforeYieldPattern` (Syntax). A local declaration initialized with
   `?? throw new Argument...Exception` counts as a guard like the assignment form. Self-scan 0.
+- **Step 2, `no-delegate-begin-invoke`** (D1 id): `DelegateBeginInvokePattern` (Symbol). D2 through
+  `TargetFramework.Parse`: skipped when every csproj target is `NetFramework`; a loose file (no targets) is reported.
+  Self-scan 0.
 
 ## Goal
 

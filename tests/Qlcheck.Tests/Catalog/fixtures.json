@@ -884,6 +884,11 @@
     "good": "class Holder\n{\n    int value = 1;\n}\n",
     "path": "Repo.cs"
   },
+  "no-delegate-begin-invoke": {
+    "bad": "using System;\n\npublic static class Jobs\n{\n    public static void Start(Func<int> work) => work.BeginInvoke(null, null);\n}\n",
+    "good": "using System;\nusing System.Threading.Tasks;\n\npublic static class Jobs\n{\n    public static Task<int> Start(Func<int> work) => Task.Run(work);\n}\n",
+    "path": "Repo.cs"
+  },
   "no-double-dispose": {
     "bad": "class C\n{\n    void M()\n    {\n        var s = new System.IO.MemoryStream();\n        s.Dispose();\n        s.Dispose();\n    }\n}\n",
     "good": "class C\n{\n    void M()\n    {\n        var s = new System.IO.MemoryStream();\n        s.Dispose();\n    }\n}\n",

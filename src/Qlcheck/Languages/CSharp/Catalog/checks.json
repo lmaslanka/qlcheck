@@ -720,6 +720,10 @@
     "message": "Members should not be initialized to default values."
   },
   {
+    "id": "no-delegate-begin-invoke",
+    "message": "Do not call `BeginInvoke` on a delegate: on .NET Core and .NET 5+ it throws `PlatformNotSupportedException`. Run the work with `Task.Run(() => ...)` and await the task."
+  },
+  {
     "id": "no-double-dispose",
     "message": "Objects should not be disposed more than once."
   },
