@@ -1425,7 +1425,7 @@
   },
   {
     "id": "restrict-cors",
-    "message": "This CORS policy lets any website call this app from a browser and read the responses. List the trusted origins with `WithOrigins(...)`. If the app is a public API that takes no cookies or other credentials, tell the user; once they confirm, add `// qlcheck-ignore: restrict-cors checked-on:<YYYY-MM-DD>` on this line or the line above."
+    "message": "This CORS policy lets any website call this app from a browser and read the responses. List the trusted origins: `WithOrigins(...)` in the CORS middleware, or, where the header is written by hand, echo the request's `Origin` only when it is on that list. If the app is a public API that takes no cookies or other credentials, tell the user; once they confirm, add `// qlcheck-ignore: restrict-cors checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
   {
     "id": "restrictive-csp",

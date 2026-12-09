@@ -9,7 +9,7 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // A CORS policy open to every origin (plan 34, design 6), by symbol on CorsPolicyBuilder: AllowAnyOrigin(),
 // WithOrigins or the constructor with "*" as the only origin, and SetIsOriginAllowed with an always-true check.
 // With AllowCredentials() on the same builder the message says what goes wrong: the first two throw when the policy
-// is built, the third lets any website act as the signed-in user.
+// is built, the third lets any website act as the signed-in user. Headers written by hand: `CorsHeaderWrites` (plan 37).
 internal static class CorsPattern
 {
     private const string BuilderType = "Microsoft.AspNetCore.Cors.Infrastructure.CorsPolicyBuilder";
@@ -28,6 +28,8 @@ internal static class CorsPattern
 
     private const string CredentialsMessage = "This CORS policy accepts every origin with credentials: any website can send requests with the user's cookies and read the responses. List the trusted origins with `WithOrigins(...)`.";
 
+    internal const string WildcardCredentialsMessage = "This response allows any origin (`Access-Control-Allow-Origin: *`) and also sends `Access-Control-Allow-Credentials: true`. Browsers refuse that pair, so every request that sends cookies fails. Echo the request's `Origin` only when it is on a list of trusted origins, or use the CORS middleware with `WithOrigins(...)`.";
+
     public static void Apply(WalkContext ctx, string id)
     {
         foreach (var node in ctx.Nodes(SyntaxKind.InvocationExpression))
@@ -44,6 +46,8 @@ internal static class CorsPattern
                 Report(ctx, id, node, ThrowsMessage);
             }
         }
+
+        CorsHeaderWrites.Apply(ctx, id);
     }
 
     private static void ReportCall(WalkContext ctx, string id, InvocationExpressionSyntax invocation)

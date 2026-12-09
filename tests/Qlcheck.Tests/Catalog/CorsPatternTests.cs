@@ -53,12 +53,74 @@ public sealed class CorsPatternTests
         Assert.Empty(Run(statement));
     }
 
-    private static IReadOnlyList<Finding> Run(string statement)
+    [Theory]
+    [InlineData("context.Response.Headers.AccessControlAllowOrigin = \"*\";")]
+    [InlineData("context.Response.Headers[\"access-control-allow-origin\"] = \"*\";")]
+    [InlineData("context.Response.Headers.Append(HeaderNames.AccessControlAllowOrigin, \"*\");")]
+    public void Apply_reports_a_wildcard_origin_header_on_its_value(string statement)
     {
-        var ctx = MatchFixtures.Context($$"""
+        var (source, findings) = RunWithSource(statement);
+
+        var finding = Assert.Single(findings);
+        Assert.Equal(Base, finding.Message);
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, "\"*\""), finding.Column);
+    }
+
+    [Theory]
+    [InlineData("context.Response.Headers.AccessControlAllowOrigin = \"*\";")]
+    [InlineData("context.Response.Headers[\"access-control-allow-origin\"] = \"*\";")]
+    [InlineData("context.Response.Headers.Append(HeaderNames.AccessControlAllowOrigin, \"*\");")]
+    public void Apply_says_a_wildcard_origin_header_with_the_credentials_header_breaks_credentialed_calls(string statement)
+    {
+        var finding = Assert.Single(Run($"Use(http => {{ {statement.Replace("context", "http", StringComparison.Ordinal)} http.Response.Headers.AccessControlAllowCredentials = \"true\"; }});"));
+
+        Assert.Equal(CorsPattern.WildcardCredentialsMessage, finding.Message);
+    }
+
+    [Theory]
+    [InlineData("context.Response.Headers[\"Access-Control-Allow-Credentials\"] = \"True\";")]
+    [InlineData("context.Response.Headers.Append(HeaderNames.AccessControlAllowCredentials, \"true\");")]
+    public void Apply_reads_the_credentials_header_written_any_way(string credentials)
+    {
+        var finding = Assert.Single(Run($"context.Response.Headers.AccessControlAllowOrigin = \"*\"; {credentials}"));
+
+        Assert.Equal(CorsPattern.WildcardCredentialsMessage, finding.Message);
+    }
+
+    [Fact]
+    public void Apply_counts_the_credentials_header_only_in_the_same_function()
+    {
+        var finding = Assert.Single(Run("Use(http => { http.Response.Headers.AccessControlAllowOrigin = \"*\"; }); context.Response.Headers.AccessControlAllowCredentials = \"true\";"));
+
+        Assert.Equal(Base, finding.Message);
+    }
+
+    [Theory]
+    [InlineData("context.Response.Headers.AccessControlAllowOrigin = \"https://a.com\";")]
+    [InlineData("context.Response.Headers.AccessControlAllowOrigin = settings[\"Cors:Origin\"];")]
+    [InlineData("context.Response.Headers[\"Access-Control-Allow-Headers\"] = \"*\";")]
+    [InlineData("plain[\"Access-Control-Allow-Origin\"] = \"*\";")]
+    public void Apply_skips_listed_or_configured_origins_and_other_headers(string statement)
+    {
+        Assert.Empty(Run(statement));
+    }
+
+    [Fact]
+    public void The_base_message_names_the_hand_written_fix()
+    {
+        Assert.Contains("where the header is written by hand, echo the request's `Origin` only when it is on that list", MatchFixtures.CatalogMessage("restrict-cors"), StringComparison.Ordinal);
+    }
+
+    private static IReadOnlyList<Finding> Run(string statement) => RunWithSource(statement).Findings;
+
+    private static (string Source, IReadOnlyList<Finding> Findings) RunWithSource(string statement)
+    {
+        var source = $$"""
             using System;
             using System.Collections.Generic;
             using Microsoft.AspNetCore.Cors.Infrastructure;
+            using Microsoft.AspNetCore.Http;
+            using Microsoft.Net.Http.Headers;
 
             namespace Microsoft.AspNetCore.Cors.Infrastructure
             {
@@ -88,13 +150,18 @@ public sealed class CorsPatternTests
 
             class C
             {
-                void M(CorsPolicyBuilder b, CorsOptions o, string[] fromConfig, HashSet<string> allowed)
+                void M(CorsPolicyBuilder b, CorsOptions o, string[] fromConfig, HashSet<string> allowed, HttpContext context, Dictionary<string, string> settings, Dictionary<string, string> plain)
                 {
                     {{statement}}
                 }
+
+                static void Use(Action<HttpContext> handler) { }
             }
-            """);
+
+            {{AspNetCoreStubs.Source}}
+            """;
+        var ctx = MatchFixtures.Context(source);
         CorsPattern.Apply(ctx, MatchFixtures.Id);
-        return ctx.Findings;
+        return (source, ctx.Findings);
     }
 }

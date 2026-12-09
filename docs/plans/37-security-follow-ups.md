@@ -12,6 +12,12 @@ and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` 
   `IHeaderDictionary`, the key a constant (case ignored) or the `HeaderNames` field; `IsHeaders`, `IsProperty` and
   `IsName` are public for the echo test of step 3. `RestrictiveCspPattern` calls it; its `Values`, `IsHeaders` and
   `IsPolicyName` are gone, `RestrictiveCspPatternTests` unchanged and green. `HeaderWritesTests` (14). Self-scan 0.
+- **Step 2, `restrict-cors`: `*` headers (D4, D6):** `CorsHeaderWrites`, called at the end of `CorsPattern.Apply`:
+  `Access-Control-Allow-Origin` written as the constant `"*"` gets the base message on the value, or
+  `CorsPattern.WildcardCredentialsMessage` when the same function (`ObjectSetup.Function`) writes
+  `Access-Control-Allow-Credentials` as a constant `"true"` (case ignored). Base message reworded (json). The stub's
+  `IHeaderDictionary` gains the three properties, `HeaderNames` the three fields; `CorsPatternTests.Run` compiles with
+  `AspNetCoreStubs.Source`. Self-scan 0.
 
 ## Goal
 

@@ -107,6 +107,9 @@ internal static class AspNetCoreStubs
                 void Add(string key, string value);
                 bool TryAdd(string key, string value);
                 string ContentSecurityPolicy { get; set; }
+                string AccessControlAllowOrigin { get; set; }
+                string AccessControlAllowCredentials { get; set; }
+                string Origin { get; set; }
             }
             public abstract class HttpRequest
             {
@@ -144,6 +147,9 @@ internal static class AspNetCoreStubs
             {
                 public static readonly string ContentSecurityPolicy = "Content-Security-Policy";
                 public static readonly string ContentSecurityPolicyReportOnly = "Content-Security-Policy-Report-Only";
+                public static readonly string AccessControlAllowOrigin = "Access-Control-Allow-Origin";
+                public static readonly string AccessControlAllowCredentials = "Access-Control-Allow-Credentials";
+                public static readonly string Origin = "Origin";
             }
         }
 
