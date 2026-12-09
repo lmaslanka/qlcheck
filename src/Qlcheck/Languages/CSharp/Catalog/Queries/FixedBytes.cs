@@ -131,15 +131,17 @@ internal static class FixedBytes
                 .Any(assignment => SymbolEqualityComparer.Default.Equals(Symbols.SymbolOf(ctx, assignment.Left), symbol)));
     }
 
-    // A reference in this file, other than a sink argument, that assigns the variable or one of its elements,
-    // increments or decrements an element (`nonce[11]++`, `++nonce[^1]`: a counter, plan 41 D7), or passes it to a
-    // call that may fill it. With a scope, only references inside it count.
+    // A reference in this file, other than a sink, that assigns the variable or one of its elements, increments or
+    // decrements an element (`nonce[11]++`, `++nonce[^1]`: a counter, plan 41 D7), passes it to a call that may fill
+    // it, or stores it (or a view of it) in another variable, whose writes this test cannot see
+    // (`var s = iv.AsSpan(); Fill(s);`). With a scope, only references inside it count.
     private static bool IsWrittenOrPassedOn(WalkContext ctx, ISymbol symbol, IReadOnlySet<ExpressionSyntax> sinks, SyntaxNode? scope = null) =>
         References(ctx, symbol, scope ?? ctx.Tree.GetRoot())
             .Any(reference => reference.Parent switch
             {
                 ArgumentSyntax argument => !sinks.Contains(argument.Expression),
-                AssignmentExpressionSyntax assignment => assignment.Left == reference,
+                AssignmentExpressionSyntax assignment => assignment.Left == reference || !sinks.Contains(reference),
+                EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax } => true,
                 ElementAccessExpressionSyntax access => IsElementWrite(access),
                 _ => false,
             });
