@@ -1389,7 +1389,7 @@
   },
   {
     "id": "redundant-type-test",
-    "message": "This type test can only fail when the value is null, because the value already has this type. Test for null instead (`is not null`), or drop the test."
+    "message": "This type test can only fail when the value is null, because the value already has this type. Test for null instead, or drop the test."
   },
   {
     "id": "reflected-xss",

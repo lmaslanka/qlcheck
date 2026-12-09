@@ -55,9 +55,27 @@ public sealed class RedundantTypeTestPatternTests
         Assert.Empty(Run("var hit = derived is Base; Missing();"));
     }
 
+    // Below C# 9 there is no `is not null`, below C# 8 no `is { } t` (plan 36): the detail names a test that compiles.
+    [Theory]
+    [InlineData("var hit = derived is Base;", "8", "Here it is a null check: write `!(derived is null)`.")]
+    [InlineData("var hit = derived is Base;", "9", "Here it is a null check: write `derived is not null`.")]
+    [InlineData("var hit = derived is Base b && b.Ok;", "7.3", "Here it is a null check: write `!(derived is null)` and use `derived` for `b`.")]
+    [InlineData("var hit = derived is Base b && b.Ok;", "8", "Here it is a null check: write `derived is { } b`.")]
+    [InlineData("var hit = derived is not Base;", "8", "Here it is a null check: write `derived is null`.")]
+    public void Apply_names_a_null_test_the_project_language_version_compiles(string statement, string langVersion, string detail)
+    {
+        Assert.Equal($"{MatchFixtures.Message} {detail}", Assert.Single(Run(statement, langVersion)).Message);
+    }
+
+    [Fact]
+    public void The_message_leaves_the_null_test_to_the_detail()
+    {
+        Assert.DoesNotContain("is not null", CheckCatalog.Checks.Single(check => check.Id == "redundant-type-test").Message, StringComparison.Ordinal);
+    }
+
     private static int Column(string statement, string at) => Prefix.Length + statement.IndexOf(at, StringComparison.Ordinal) + 1;
 
-    private static IReadOnlyList<Finding> Run(string statement)
+    private static IReadOnlyList<Finding> Run(string statement, string? langVersion = null)
     {
         var ctx = MatchFixtures.Context($$"""
             interface IFoo
@@ -84,7 +102,8 @@ public sealed class RedundantTypeTestPatternTests
             {{Prefix}}{{statement}}
                 }
             }
-            """);
+            """,
+            properties: MatchFixtures.Properties(langVersion));
         RedundantTypeTestPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

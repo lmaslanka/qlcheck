@@ -17,6 +17,11 @@ shape this plan reuses and whose `ProjectFacts` it reads)
   `CSharpFeatures.SwitchExpression` is allowed; tests for `netstandard2.0`, `netstandard2.0;net8.0` and `net8.0` with
   `LangVersion` `7.3` (nothing), and `netstandard2.0` with `8.0`, `netcoreapp3.1` and no TFM (reported);
   `LanguageVersionRunTests` shows a temp `netstandard2.0` csproj gets none and a `net8.0` one does. Self-scan 0.
+- **Step 3, null tests (D1, D5):** `redundant-type-test`'s detail is `!(x is null)` below C# 9, and for a declared
+  `x is T t` below C# 8 "`!(x is null)` and use `x` for `t`"; `x is { } t` from C# 8, `x is null` for a negated test at
+  any version. `redundant-empty-guard` keeps `E != null` below C# 9. The details are built where they were (they
+  interpolate the tested expression), so no new consts. Json message (and README table) "Test for null instead, or drop
+  the test." Self-scan 0.
 
 ## Goal
 

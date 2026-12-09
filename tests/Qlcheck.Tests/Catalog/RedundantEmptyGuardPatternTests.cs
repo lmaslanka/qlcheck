@@ -57,6 +57,16 @@ public sealed class RedundantEmptyGuardPatternTests
         Assert.Contains("is not null", finding.Message);
     }
 
+    // `is not null` needs C# 9 (plan 36): below it the advice keeps the null check as `!= null`.
+    [Theory]
+    [InlineData("7.3", "Keep only the null check: `if (list != null) foreach ...`.")]
+    [InlineData("9", "Keep only the null check: `if (list is not null) foreach ...`.")]
+    public void Apply_keeps_a_null_check_the_project_language_version_compiles(string langVersion, string advice)
+    {
+        var finding = Assert.Single(Run("if (list != null && list.Count > 0) foreach (var x in list) Use(x);", langVersion));
+        Assert.Equal($"{MatchFixtures.Message} {advice}", finding.Message);
+    }
+
     [Theory]
     [InlineData("if (list.Count > 0) foreach (var x in list) Use(x); else Use(0);")]
     [InlineData("if (list.Count > 0) { foreach (var x in list) Use(x); Use(0); }")]
@@ -76,7 +86,7 @@ public sealed class RedundantEmptyGuardPatternTests
         Assert.Empty(Run(statement));
     }
 
-    private static IReadOnlyList<Finding> Run(string statement)
+    private static IReadOnlyList<Finding> Run(string statement, string? langVersion = null)
     {
         var ctx = MatchFixtures.Context($$"""
             using System.Collections;
@@ -107,7 +117,8 @@ public sealed class RedundantEmptyGuardPatternTests
                 {
                 }
             }
-            """);
+            """,
+            properties: MatchFixtures.Properties(langVersion));
         RedundantEmptyGuardPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

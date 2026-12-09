@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
@@ -11,7 +12,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // nullable value type the test is only a null check; for a non-nullable value type it is always true (`is not T` on
 // one does not compile). Type parameters and `dynamic` are excluded. Read from the operation tree, so `is not T` is
 // found however it parses. A file with compile errors gives nothing (ADR 0003). Finding on the `is` expression, no
-// replacement; the detail names the null test to write instead. Test files are included (D7).
+// replacement; the detail names the null test to write instead, one the project's C# version compiles (plan 36:
+// `!(x is null)` below C# 9, and below C# 8 also in place of `x is { } t`). Test files are included (D7).
 internal static class RedundantTypeTestPattern
 {
     public static void Apply(WalkContext ctx, string id)
@@ -27,7 +29,7 @@ internal static class RedundantTypeTestPattern
                 continue;
             }
 
-            ctx.ReportCustom(id, node, $"{ctx.Message(id)} {Detail(test, Tested(node))}");
+            ctx.ReportCustom(id, node, $"{ctx.Message(id)} {Detail(ctx, test, Tested(node))}");
         }
     }
 
@@ -67,7 +69,7 @@ internal static class RedundantTypeTestPattern
     private static bool IsOpen(ITypeSymbol type) =>
         type.TypeKind is TypeKind.TypeParameter or TypeKind.Dynamic or TypeKind.Error;
 
-    private static string Detail((ITypeSymbol Value, ITypeSymbol Type, bool Negated, string? Declared) test, ExpressionSyntax value)
+    private static string Detail(WalkContext ctx, (ITypeSymbol Value, ITypeSymbol Type, bool Negated, string? Declared) test, ExpressionSyntax value)
     {
         if (test.Value.IsValueType && test.Value.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T)
         {
@@ -76,10 +78,12 @@ internal static class RedundantTypeTestPattern
 
         var nullTest = (test.Negated, test.Declared) switch
         {
-            (true, _) => $"{value} is null",
-            (false, { } name) => $"{value} is {{ }} {name}",
-            _ => $"{value} is not null",
+            (true, _) => $"`{value} is null`",
+            (false, { } name) when CSharpFeatures.Allow(ctx, CSharpFeatures.RecursivePattern) => $"`{value} is {{ }} {name}`",
+            (false, { } name) => $"`!({value} is null)` and use `{value}` for `{name}`",
+            _ when CSharpFeatures.Allow(ctx, CSharpFeatures.NotPattern) => $"`{value} is not null`",
+            _ => $"`!({value} is null)`",
         };
-        return $"Here it is a null check: write `{nullTest}`.";
+        return $"Here it is a null check: write {nullTest}.";
     }
 }

@@ -11,7 +11,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // `E.Count > 0` (also `!= 0`, `>= 1`, `0 < E.Count`), the same with `Length` or `Enumerable.Count()`, or
 // `Enumerable.Any()` with no predicate. A null check joined by `&&` (`E != null && ...`, `E is not null && ...`) or
 // written as `E?.Count > 0` / `E?.Any() == true` is reported too, with advice to keep only the null check (D1); the bare
-// test gets the `foreach` as replacement. Test files are included (D7).
+// test gets the `foreach` as replacement. Below C# 9 the null check to keep is `E != null` (plan 36). Test files are
+// included (D7).
 internal static class RedundantEmptyGuardPattern
 {
     private const string CountMember = "Count";
@@ -37,7 +38,8 @@ internal static class RedundantEmptyGuardPattern
 
             if (withNullCheck)
             {
-                var advice = $"Keep only the null check: `if ({loop.Expression} is not null) foreach ...`.";
+                var nullCheck = CSharpFeatures.Allow(ctx, CSharpFeatures.NotPattern) ? "is not null" : "!= null";
+                var advice = $"Keep only the null check: `if ({loop.Expression} {nullCheck}) foreach ...`.";
                 ctx.ReportCustom(id, ifStatement, $"{ctx.Message(id)} {advice}");
             }
             else

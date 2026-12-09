@@ -228,7 +228,7 @@ And a few non-taint checks that show the range:
 | `csrf-enabled` | Antiforgery validation is turned off here. Ask the user how this endpoint is called (the Finding says when that is fine and how to record it). |
 | `redundant-null-check` | Results of methods that never return null should not be checked for null. |
 | `redundant-null-forgiving` | This `!` does nothing: the compiler already knows the value is not null here. Remove it. |
-| `redundant-type-test` | This type test can only fail when the value is null, because the value already has this type. Test for null instead (`is not null`), or drop the test. |
+| `redundant-type-test` | This type test can only fail when the value is null, because the value already has this type. Test for null instead, or drop the test. |
 | `double-dictionary-lookup` | This looks the key up twice. Look it up once with `TryGetValue`, or `GetValueOrDefault(key, fallback)`. |
 | `prefer-single` | When exactly one object must match, use `Single`: it fails at the lookup when there is none or more than one. |
 | `lookup-silent-fallback` | A missing result is handled here as if nothing happened. Ask the user whether this lookup is required or optional (the Finding says what to do in each case). |
