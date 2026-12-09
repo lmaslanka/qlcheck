@@ -1,19 +1,19 @@
 // Copyright (c) qlcheck contributors.
-using System.Net;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 using Qlcheck.Languages.CSharp.Catalog.Queries;
+using Qlcheck.Network;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
-// no-cleartext-protocol (plan 30, D3-D6): a string literal that parses as an absolute `http`, `ftp`, `telnet` or `ws`
-// URI with a host that is not local (`localhost`, loopback, `*.localhost`, `*.local`), an example domain, or a wildcard
-// listen address; and a constant `false` assigned to `SmtpClient.EnableSsl`. XML namespace identifiers are skipped
-// (D4): well-known namespace hosts, literals converted to `XNamespace` or passed to `XNamespace.Get`, namespace
-// parameters of `System.Xml` methods, and constants named `...Namespace`, `...Ns` or `...Xmlns`. Attribute arguments,
-// interpolated strings, test files and generated code are skipped. Finding on the literal or the assignment.
+// no-cleartext-protocol (plan 30, D3-D6): a string literal that `CleartextUrls.Host` accepts (plan 38: an absolute
+// `http`, `ftp`, `telnet` or `ws` URI with a host that is not local, an example domain, or a wildcard listen address);
+// and a constant `false` assigned to `SmtpClient.EnableSsl`. XML namespace identifiers are skipped (D4): well-known
+// namespace hosts, literals converted to `XNamespace` or passed to `XNamespace.Get`, namespace parameters of
+// `System.Xml` methods, and constants named `...Namespace`, `...Ns` or `...Xmlns`. Attribute arguments, interpolated
+// strings, test files and generated code are skipped. Finding on the literal or the assignment.
 internal static class CleartextProtocolPattern
 {
     private const string SmtpClientType = "System.Net.Mail.SmtpClient";
@@ -28,21 +28,6 @@ internal static class CleartextProtocolPattern
 
     private const string UriParameter = "uri";
 
-    private const string SchemasPrefix = "schemas.";
-
-    private static readonly HashSet<string> CleartextSchemes = new(StringComparer.OrdinalIgnoreCase) { "http", "ftp", "telnet", "ws" };
-
-    private static readonly HashSet<string> LocalHosts = new(StringComparer.OrdinalIgnoreCase) { "localhost", "0.0.0.0", "[::]" };
-
-    private static readonly string[] LocalSuffixes = [".localhost", ".local", ".example"];
-
-    private static readonly string[] ExampleDomains = ["example.com", "example.org", "example.net"];
-
-    private static readonly HashSet<string> NamespaceHosts = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "www.w3.org", "json-schema.org", "purl.org", "docs.oasis-open.org", "xmlns.com", "ns.adobe.com",
-    };
-
     private static readonly HashSet<string> NamespaceParameters = new(StringComparer.Ordinal) { "ns", "namespaceURI", "namespaceUri", "namespaceName" };
 
     private static readonly string[] NamespaceConstantSuffixes = ["Namespace", "Ns", "Xmlns"];
@@ -56,7 +41,7 @@ internal static class CleartextProtocolPattern
 
         foreach (var literal in ctx.Nodes(SyntaxKind.StringLiteralExpression).OfType<LiteralExpressionSyntax>())
         {
-            if (CleartextHost(literal.Token.ValueText) is { } host && !IsNamespaceHost(host) && !IsNamespaceContext(ctx.Model, literal))
+            if (CleartextUrls.Host(literal.Token.ValueText) is { } host && !CleartextUrls.IsNamespaceHost(host) && !IsNamespaceContext(ctx.Model, literal))
             {
                 ctx.Report(id, literal);
             }
@@ -72,21 +57,6 @@ internal static class CleartextProtocolPattern
             }
         }
     }
-
-    // The host of a clear-text URI that is a real destination; null otherwise.
-    private static string? CleartextHost(string value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Host.Length > 0 && CleartextSchemes.Contains(uri.Scheme) && !IsLocal(uri.Host)
-            ? uri.Host
-            : null;
-
-    private static bool IsLocal(string host) =>
-        LocalHosts.Contains(host)
-        || Array.Exists(LocalSuffixes, suffix => host.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
-        || Array.Exists(ExampleDomains, domain => host.Equals(domain, StringComparison.OrdinalIgnoreCase) || host.EndsWith($".{domain}", StringComparison.OrdinalIgnoreCase))
-        || (IPAddress.TryParse(host, out var address) && IPAddress.IsLoopback(address));
-
-    private static bool IsNamespaceHost(string host) =>
-        NamespaceHosts.Contains(host) || host.StartsWith(SchemasPrefix, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsNamespaceContext(SemanticModel model, LiteralExpressionSyntax literal)
     {

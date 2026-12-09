@@ -1,13 +1,17 @@
 # Plan 38: security Checks in config files
 
-Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 32 (chain order: the last revival plan landed); 30 (`no-cleartext-protocol`
+Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order: the last revival plan landed); 30 (`no-cleartext-protocol`
 and `CleartextProtocolPattern`, whose host lists step 1 moves out of the C# Language; its D17 and "Config fit"
 deferred this plan); 05 (the `config` Language, ADR 0012). Coordinate with 37: if 37 edits `CleartextProtocolPattern`
 or its host lists, the later of the two plans rebases step 1.
 
 ## Progress
 
-Not started.
+- **Step 1, `Qlcheck.Network.CleartextUrls`:** `Host(value)` and `IsNamespaceHost(host)` in
+  `src/Qlcheck/Network/CleartextUrls.cs`, the schemes, local hosts and suffixes, example domains and namespace hosts
+  moved unchanged from `CleartextProtocolPattern`, which calls both and keeps its C# contexts. L10 in
+  `LayeringTests.cs` (no baseline). `CleartextUrlsTests` (17); `CleartextProtocolPatternTests` and the C# fixtures
+  unchanged and green. Self-scan 0.
 
 ## Goal
 
