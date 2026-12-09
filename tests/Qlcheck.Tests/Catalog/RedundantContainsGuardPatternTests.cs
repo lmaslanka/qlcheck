@@ -64,6 +64,24 @@ public sealed class RedundantContainsGuardPatternTests
         Assert.Equal(tryAdd ? ["map.TryAdd(key, 1);"] : [], findings.Select(finding => finding.Replacement));
     }
 
+    // The general message names no dictionary call (plan 40, D7): each detail names the exact call.
+    [Fact]
+    public void The_catalog_message_names_no_TryAdd()
+    {
+        Assert.Equal(
+            "Do not test `Contains` before `Add` or `Remove`: they already handle both cases and return whether they changed the collection. Use the call's result instead (`if (set.Add(item))`).",
+            MatchFixtures.CatalogMessage("redundant-contains-guard"));
+    }
+
+    [Theory]
+    [InlineData("net48", "if (map.ContainsKey(key)) map.Remove(key);", "map.Remove(key);")]
+    [InlineData("net8.0", "if (map.ContainsKey(key)) map.Remove(key);", "map.Remove(key);")]
+    [InlineData("net8.0", "if (!map.ContainsKey(key)) map[key] = 1;", "map.TryAdd(key, 1);")]
+    public void The_details_are_unchanged_on_old_and_new_targets(string tfms, string statement, string replacement)
+    {
+        Assert.Equal(replacement, Assert.Single(Run(statement, tfms)).Replacement);
+    }
+
     [Fact]
     public void Apply_offers_TryAdd_on_a_concurrent_dictionary_in_every_framework()
     {

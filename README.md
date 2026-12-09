@@ -229,7 +229,7 @@ And a few non-taint checks that show the range:
 | `redundant-null-check` | Results of methods that never return null should not be checked for null. |
 | `redundant-null-forgiving` | This `!` does nothing: the compiler already knows the value is not null here. Remove it. |
 | `redundant-type-test` | This type test can only fail when the value is null, because the value already has this type. Test for null instead, or drop the test. |
-| `double-dictionary-lookup` | This looks the key up twice. Look it up once with `TryGetValue`, or `GetValueOrDefault(key, fallback)`. |
+| `double-dictionary-lookup` | This looks the key up twice. Look it up once with `TryGetValue` (the Finding names `GetValueOrDefault` where every target has it). |
 | `prefer-single` | When exactly one object must match, use `Single`: it fails at the lookup when there is none or more than one. |
 | `lookup-silent-fallback` | A missing result is handled here as if nothing happened. Ask the user whether this lookup is required or optional (the Finding says what to do in each case). |
 | `exception-loses-cause` | Pass the caught exception as the inner exception (`new XException(message, ex)`). This throw drops the original exception's type, message and stack trace. |

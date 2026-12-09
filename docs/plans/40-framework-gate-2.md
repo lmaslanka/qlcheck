@@ -78,6 +78,12 @@ older wordings here are written from the json text as it then stands.
   design:** (1) `secure-cipher-mode`'s older sentence reads "Use CBC with a random IV and an HMAC, and
   `RSAEncryptionPadding.OaepSHA256`." (a comma keeps the two pieces of advice apart). (2) `CryptoPatterns.CipherMode`
   moved its ECB loop into `EcbChoices` to stay under the complexity limits. Self-scan 0.
+- **Step 5, general messages (D7):** `checks.json`: `double-dictionary-lookup` ends at "(`if (map.TryGetValue(key,
+  out var value))`).", `redundant-contains-guard` at "(`if (set.Add(item))`).". README's `double-dictionary-lookup` row
+  says the Finding names `GetValueOrDefault` where every target has it (`redundant-contains-guard` has no row).
+  `DoubleDictionaryLookupPatternTests` and `RedundantContainsGuardPatternTests`: each json message pinned; the details
+  on `net48` and `net8.0` unchanged (`TryGetValue` and `GetValueOrDefault`; a `Remove` on both, `TryAdd` on `net8.0`).
+  Self-scan 0.
 
 ## Goal
 

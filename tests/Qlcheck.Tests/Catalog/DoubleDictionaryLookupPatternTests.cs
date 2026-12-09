@@ -59,6 +59,21 @@ public sealed class DoubleDictionaryLookupPatternTests
         Assert.Equal($"{MatchFixtures.Message} {advice}", finding.Message);
     }
 
+    // The general message names `TryGetValue` only (plan 40, D7): the detail names `GetValueOrDefault` where it compiles.
+    [Fact]
+    public void The_catalog_message_names_only_TryGetValue()
+    {
+        Assert.Equal("This looks the key up twice. Look it up once with `TryGetValue` (`if (map.TryGetValue(key, out var value))`).", MatchFixtures.CatalogMessage("double-dictionary-lookup"));
+    }
+
+    [Theory]
+    [InlineData("net48", "Use `map.TryGetValue(key, out var value) ? ... : ...` with `value`.")]
+    [InlineData("net8.0", "Use `map.GetValueOrDefault(key, 0)`.")]
+    public void The_detail_names_the_call_every_target_has(string tfms, string detail)
+    {
+        Assert.Equal($"{MatchFixtures.Message} {detail}", Assert.Single(Run("total = map.ContainsKey(key) ? map[key] : 0;", tfms)).Message);
+    }
+
     private static IReadOnlyList<Finding> Run(string statements, string tfms = "")
     {
         var ctx = MatchFixtures.Context(

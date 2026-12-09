@@ -257,7 +257,7 @@
   },
   {
     "id": "double-dictionary-lookup",
-    "message": "This looks the key up twice. Look it up once with `TryGetValue` (`if (map.TryGetValue(key, out var value))`), or `GetValueOrDefault(key, fallback)`."
+    "message": "This looks the key up twice. Look it up once with `TryGetValue` (`if (map.TryGetValue(key, out var value))`)."
   },
   {
     "id": "duplicate-code",
@@ -1353,7 +1353,7 @@
   },
   {
     "id": "redundant-contains-guard",
-    "message": "Do not test `Contains` before `Add` or `Remove`: they already handle both cases and return whether they changed the collection. Use the call's result instead (`if (set.Add(item))`), or `TryAdd` for a dictionary."
+    "message": "Do not test `Contains` before `Add` or `Remove`: they already handle both cases and return whether they changed the collection. Use the call's result instead (`if (set.Add(item))`)."
   },
   {
     "id": "redundant-empty-guard",
