@@ -9,14 +9,18 @@ on files of its own Language.
   implemented. `CheckDiscovery` collects ids from every Language and throws if two Languages claim
   one, so `--check`, `.qlcheck_disable`, suppression comments and `--stats` work for config ids with
   no further change. Run no longer refers to the C# catalog.
-- **Ids are globally unique, with a `config-` prefix.** The four config Checks
-  (`config-hardcoded-secret`, `config-hardcoded-credential`, `config-database-password`,
-  `config-hardcoded-jwt-secret`) mirror the four C# secret Checks. Users will put these ids in
-  `.qlcheck_disable` files and suppression comments, which is why this is hard to reverse.
+- **Ids are globally unique, with a `config-` prefix.** Config Checks mirror a C# Check where one
+  exists (`config-` plus its id without `no-`): the four secret Checks (`config-hardcoded-secret`,
+  `config-hardcoded-credential`, `config-database-password`, `config-hardcoded-jwt-secret`) and
+  `config-cleartext-protocol`. Users will put these ids in `.qlcheck_disable` files and
+  suppression comments, which is why this is hard to reverse.
 - **One shared classifier.** `Qlcheck.Secrets` holds every string-only rule (token formats, names,
   placeholders, connection strings, priority) and depends on nothing else in qlcheck and on no
   Roslyn type. Each Language works out names and slots from its own syntax and passes them in.
-  Layering rules L7–L9 keep it that way and keep the two Languages apart.
+  `Qlcheck.Network` holds the shared clear-text URL test on the same terms (L10). Layering rules
+  L7–L10 keep it that way and keep the two Languages apart.
+- **Non-secret Checks are rules beside the secret one.** `ConfigLanguage` reads a file once and
+  runs each rule over its entries; a rule emits ids, not secret kinds. (Amended by plan 38.)
 - **`.env*` only when git tracks it.** An untracked `.env` is where secrets belong, so flagging it
   would be noise. The config Language asks `GitChanges.Tracked` (one `git ls-files` per git root per
   run, in the sanctioned process file). Outside git, or without git, `.env` files are not claimed,
@@ -26,6 +30,6 @@ on files of its own Language.
   that skips anchors, aliases, flow collections and tags rather than misreading them. Adding a full
   YAML library is a dependency decision left for later.
 
-The trade-off: a second Language means a second set of ids for the same four kinds of secret, and
+The trade-off: a second Language means a second set of ids for the Checks both Languages share, and
 a YAML reader that misses exotic syntax. In return each Language stays a plain `ILanguage`, and the
 CLI, scan and dispatcher still never name one.

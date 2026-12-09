@@ -93,6 +93,8 @@ Acceptance:
   `JsonSettingsReader` keeps string values only (`Readers/JsonSettingsReader.cs:9-10`), so a JSON `null` such as
   `"MaxRequestBodySize": null` is not even an entry. Config is also where addresses and URLs belong, so
   `hardcoded-ip` and `no-cleartext-protocol` stay C#-only. Config-file analogues are a follow-up (D17).
+  [Plan 38](38-config-security-checks.md) adds `config-cleartext-protocol` (the URL test shared as
+  `Qlcheck.Network`, `ConfigLanguage` a rule table) and keeps `hardcoded-ip` C#-only (its D2).
 - **Live security Checks.** No live row reports any shape here. Neighbours: `jwt-strong-signature`
   (`SymbolEngine.cs:37`) is the judgment-call message precedent for `csrf-enabled`; the secret rows
   (`SymbolEngine.cs:22,33,34,59`) look at credentials, not addresses; `restrict-cors` (`CorsPattern`, plan 34
@@ -379,6 +381,8 @@ Agreed with the recommendation (user, 2026-12-08):
   `"Kestrel": { "Limits": { "MaxRequestBodySize": null } }` in `appsettings.json`, a CSP in `<customHeaders>`).
   Recommended: out of this plan; they need non-string entries in `JsonSettingsReader` and a non-secret classifier in
   the `config` Language, a plan of their own. Alternative: add `config-*` rows here.
+  [Plan 38](38-config-security-checks.md) built the non-secret rule table and its first row,
+  `config-cleartext-protocol`; these three examples stay open there (its D9), one table row each.
 
 ## Implementation steps (one commit each, test-first)
 

@@ -1,6 +1,6 @@
 # Plan 38: security Checks in config files
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order: the last revival plan landed); 30 (`no-cleartext-protocol`
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order: the last revival plan landed); 30 (`no-cleartext-protocol`
 and `CleartextProtocolPattern`, whose host lists step 1 moves out of the C# Language; its D17 and "Config fit"
 deferred this plan); 05 (the `config` Language, ADR 0012). Coordinate with 37: if 37 edits `CleartextProtocolPattern`
 or its host lists, the later of the two plans rebases step 1.
@@ -36,6 +36,12 @@ or its host lists, the later of the two plans rebases step 1.
   `_` (`values-development.yaml` counts, no other name does); in XML the finding is at the attribute, where
   `XmlConfigReader` places every attribute entry (the secret rows do the same). A mutation run (skips removed)
   fails all 11 quiet cases that depend on a skip. Self-scan 0.
+- **Step 4, self-scan and docs:** `./run .` 0 (the repository still has no file the `config` Language claims).
+  ADR 0012 amended as listed (the mirror rule names `config-cleartext-protocol`, `Qlcheck.Network` and L10, the
+  rule-table bullet, the trade-off). README: 446 checks, the Config row 5 "Hard-coded secrets and clear-text URLs",
+  "How it's built", and the config suppression forms with the `"_qlcheck"` property (D11) under "Suppressing a
+  finding". Plan 30's "Config fit" bullet and D17 point here; the plans index row names the skips. **Change from the
+  design:** README went 445 → 446, not 444 → 445: plan 35 had already added a row. Plan done.
 
 ## Goal
 
