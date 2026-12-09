@@ -53,6 +53,7 @@ internal static class SymbolEngine
         Row.Handle("hardcoded-secret", CheckClass.Symbol, SecretPatterns.Secret),
         Row.Handle("hashcode-immutable", CheckClass.Symbol, MutableHashCodePattern.Apply),
         Row.Handle("http-client-factory", CheckClass.Symbol, SymbolPatterns.HttpClientFactoryCreate),
+        Row.Handle("http-verb-attribute", CheckClass.Symbol, HttpVerbAttributePattern.Apply),
         Row.Handle("indexof-not-positive", CheckClass.Symbol, IndexOfPositivePattern.Apply),
         Row.Handle("invoke-event", CheckClass.Symbol, StylePatterns.UninvokedEvent),
         Row.Handle("js-invokable-public", CheckClass.Symbol, JsInvokablePattern.Apply),

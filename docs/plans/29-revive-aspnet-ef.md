@@ -28,6 +28,9 @@ controller-action test moves into the shared `Controllers` query)
 - **Step 6, `no-rooted-action-route`:** `RootedActionRoutePattern` (Symbol); the controller template is found by
   the new `RouteTemplates.HasTypeTemplate` (attribute data up the base chain, constructor `template` or named
   `Route`). Self-scan 0.
+- **Step 7, `http-verb-attribute`:** `HttpVerbAttributePattern` (Symbol): `Controllers.IsAction` and
+  `IsApiController`, and no attribute implementing `IActionHttpMethodProvider`. The stub `ControllerBase.Ok()` methods
+  are `[NonAction]`, as the real ones are. Self-scan 0.
 
 ## Goal
 

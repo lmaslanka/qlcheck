@@ -36,8 +36,8 @@ internal static class AspNetCoreStubs
             {
                 public Microsoft.AspNetCore.Http.HttpContext HttpContext { get; } = new();
                 public Microsoft.AspNetCore.Http.HttpRequest Request => HttpContext.Request;
-                public OkResult Ok() => new();
-                public OkResult Ok(object? value) => new();
+                [NonAction] public OkResult Ok() => new();
+                [NonAction] public OkResult Ok(object? value) => new();
             }
             public abstract class Controller : ControllerBase { }
             [System.AttributeUsage(System.AttributeTargets.Assembly | System.AttributeTargets.Class, Inherited = true)]

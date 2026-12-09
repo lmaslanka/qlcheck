@@ -404,6 +404,10 @@
     "message": "You should pool HTTP connections with HttpClientFactory."
   },
   {
+    "id": "http-verb-attribute",
+    "message": "Add an HTTP method attribute (`[HttpGet]`, `[HttpPost]`, ...) to this action: without one it answers every HTTP method, and OpenAPI generation fails on it. If it is not an action, mark it `[NonAction]` or make it non-public."
+  },
+  {
     "id": "identical-branch",
     "message": "Two branches in a conditional structure should not have exactly the same implementation."
   },
