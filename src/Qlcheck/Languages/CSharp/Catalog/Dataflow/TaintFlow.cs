@@ -559,7 +559,7 @@ internal sealed class TaintFlow
         }
 
         var target = Target(member, parameter);
-        var matching = _sinks.Where(sink => sink.Matches(member, parameter) && sink.ReceiverMatches(call?.Instance) && sink.BoundMatches(_model, call)).ToList();
+        var matching = _sinks.Where(sink => sink.Matches(member, parameter) && sink.ReceiverMatches(call?.Instance) && sink.BoundMatches(_model, call) && sink.TypeNamesMatch(_model, call)).ToList();
         foreach (var sink in matching.Where(sink => sink.Program == ProgramKind.Any || shell is { } known && Expects(sink, known)))
         {
             Record(sink, at, target, taint);

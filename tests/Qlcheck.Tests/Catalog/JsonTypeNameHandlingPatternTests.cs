@@ -4,31 +4,7 @@ namespace Qlcheck.Tests;
 
 public sealed class JsonTypeNameHandlingPatternTests
 {
-    private const string Stubs = """
-        namespace Newtonsoft.Json.Serialization
-        {
-            public interface ISerializationBinder { }
-            public class DefaultSerializationBinder : ISerializationBinder { }
-        }
-
-        namespace Newtonsoft.Json
-        {
-            public enum TypeNameHandling { None = 0, Objects = 1, Arrays = 2, All = 3, Auto = 4 }
-            public class JsonSerializerSettings
-            {
-                public TypeNameHandling TypeNameHandling { get; set; }
-                public Serialization.ISerializationBinder? SerializationBinder { get; set; }
-            }
-            public class JsonSerializer
-            {
-                public TypeNameHandling TypeNameHandling { get; set; }
-                public Serialization.ISerializationBinder? SerializationBinder { get; set; }
-            }
-            public static class JsonConvert { public static System.Func<JsonSerializerSettings>? DefaultSettings { get; set; } }
-            [System.AttributeUsage(System.AttributeTargets.Property)]
-            public sealed class JsonPropertyAttribute : System.Attribute { public TypeNameHandling TypeNameHandling { get; set; } }
-        }
-
+    private const string MvcStubs = """
         namespace Microsoft.AspNetCore.Mvc
         {
             public class MvcNewtonsoftJsonOptions { public Newtonsoft.Json.JsonSerializerSettings SerializerSettings { get; } = new(); }
@@ -86,7 +62,9 @@ public sealed class JsonTypeNameHandlingPatternTests
                 static void AddNewtonsoftJson(Action<MvcNewtonsoftJsonOptions> configure) { }
             }
 
-            {{Stubs}}
+            {{JsonNetStubs.Source}}
+
+            {{MvcStubs}}
             """;
         var ctx = MatchFixtures.Context(source);
         JsonTypeNameHandlingPattern.Apply(ctx, MatchFixtures.Id);

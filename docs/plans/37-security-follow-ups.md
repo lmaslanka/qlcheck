@@ -47,6 +47,19 @@ and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` 
   loop of its function" is read up to the enclosing member, through lambdas: the options are set inside the
   `AddCookiePolicy` lambda, and Bitwarden's Development-only `if` is outside it, so stopping at the lambda would count
   that policy. Self-scan 0.
+- **Step 6, `deserialization-injection`: Json.NET (D1 to D3):** two sinks, `JsonConvert.DeserializeObject|PopulateObject`
+  (`value`) and `JsonSerializer.Deserialize|Populate` (`reader`), with `.TypeNames()`: `Sink.RequiresTypeNames`,
+  `Sink.TypeNamesMatch` (checked beside `BoundMatches` in `TaintFlow.Check`) asking `Queries/JsonTypeNames.AreRead`
+  (type from the type argument, a `typeof` as `type`/`objectType`, or `target`'s static type; walk through members,
+  base types, arrays and generic arguments; binder traced from `settings` or the receiver, `Create`/`CreateDefault`
+  followed). `Sink.MatchesUnresolved` is false for such a sink (red first: the unrestored call matched by
+  `JsonConvert` before the guard). The binder test moves to `Queries/JsonBinders.AnyAllowList`, used by
+  `JsonTypeNameHandlingPattern` too. Hint extended. Tests: `Dataflow/JsonNetSinkTests` (12 reported, 15 not) over the
+  new shared `JsonNetStubs`, which `JsonTypeNameHandlingPatternTests` now uses (its MVC options stub stays inline);
+  `UnresolvedSinkTests` gains the unrestored call. **Change from the design:** the trace shared with `RegexCalls` is
+  extracted up front as `Queries/ValueTrace.Origin` (conversions, unwritten local initializers, read-only field
+  initializers, four steps), not after a self-scan Finding; `RegexCalls.IsUnboundedReceiver` now switches on its
+  result. The walk also follows base types (inherited `[JsonProperty]` members are read the same way). Self-scan 0.
 
 ## Goal
 

@@ -63,6 +63,16 @@ internal sealed record Sink(SinkKind Kind, string Type, string Member, string? P
     public bool BoundMatches(SemanticModel? model, IInvocationOperation? call) =>
         !RequiresUnbounded || model is not null && call is not null && RegexCalls.IsUnbounded(model, call);
 
+    // The call must read type names from the data (plan 37, D1): Json.NET deserializing a type that turns them on by
+    // attribute, with no allow-list binder visible (`JsonTypeNames.AreRead`). Judged on symbols only, so an unresolved
+    // call never matches.
+    public bool RequiresTypeNames { get; init; }
+
+    public Sink TypeNames() => this with { RequiresTypeNames = true };
+
+    public bool TypeNamesMatch(SemanticModel? model, IInvocationOperation? call) =>
+        !RequiresTypeNames || model is not null && call is not null && JsonTypeNames.AreRead(model, call);
+
     // The parameter must be declared with exactly this type (qualified metadata name):
     // `Process.Start(fileName, arguments)` takes a command line as a string and an argument list
     // as an IEnumerable<string>, and a string is itself an IEnumerable<char>.
@@ -81,7 +91,8 @@ internal sealed record Sink(SinkKind Kind, string Type, string Member, string? P
     public string UnresolvedSuffix => UnresolvedReceiver ?? CoreTypeName();
 
     public bool MatchesUnresolved(SinkKind kind, string member, string? typeName) =>
-        kind == Kind
+        !RequiresTypeNames
+        && kind == Kind
         && typeName is not null
         && typeName.EndsWith(UnresolvedSuffix, StringComparison.Ordinal)
         && (kind == SinkKind.Ctor || NamePatterns().Any(pattern => NameMatches(pattern, member)));

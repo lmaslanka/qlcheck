@@ -2,7 +2,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Qlcheck.Languages.CSharp.Catalog.Queries;
@@ -24,9 +23,6 @@ internal static class RegexCalls
     private const string TimeoutMillisecondsName = "matchTimeoutMilliseconds";
 
     private const string GeneratedRegexType = "System.Text.RegularExpressions.GeneratedRegexAttribute";
-
-    // How many locals and fields a receiver is followed through.
-    private const int TraceDepth = 4;
 
     private static readonly SyntaxKind[] CallKinds =
     [
@@ -79,7 +75,7 @@ internal static class RegexCalls
         var bound = model.GetOperation(call.Syntax) as IInvocationOperation ?? call;
         return bound.Instance is null
             ? IsUnbounded(bound.TargetMethod, bound.Arguments)
-            : IsUnboundedReceiver(model, bound.Instance, bound.Syntax, TraceDepth);
+            : IsUnboundedReceiver(model, bound.Instance, bound.Syntax);
     }
 
     private static bool IsUnbounded(IMethodSymbol method, IReadOnlyList<IArgumentOperation> arguments) =>
@@ -87,48 +83,20 @@ internal static class RegexCalls
         && Options(arguments, OptionsName) is { } options
         && !options.HasFlag(RegexOptions.NonBacktracking);
 
-    private static bool IsUnboundedReceiver(SemanticModel model, IOperation receiver, SyntaxNode use, int depth)
-    {
-        if (depth == 0)
-        {
-            return false;
-        }
-
-        return Unwrapped(receiver) switch
+    private static bool IsUnboundedReceiver(SemanticModel model, IOperation receiver, SyntaxNode use) =>
+        ValueTrace.Origin(model, receiver, use) switch
         {
             IObjectCreationOperation { Constructor: { } constructor } creation => IsUnbounded(constructor, creation.Arguments),
-            ILocalReferenceOperation { Local: var local } => Initializer(model, local) is { } value
-                && !LocalFacts.WrittenBetween(model, local, value.Declarator, use)
-                && IsUnboundedReceiver(model, value.Operation, use, depth - 1),
-            IFieldReferenceOperation { Field: { IsReadOnly: true } field } => Initializer(model, field) is { } value
-                && IsUnboundedReceiver(model, value.Operation, use, depth - 1),
             IInvocationOperation { Instance: null, TargetMethod: var method } => IsUnboundedGenerated(method),
             IPropertyReferenceOperation { Instance: null, Property: var property } => IsUnboundedGenerated(property),
             _ => false,
         };
-    }
 
     // A `[GeneratedRegex]` member whose attribute gives no timeout and leaves out `NonBacktracking`.
     private static bool IsUnboundedGenerated(ISymbol member) =>
         member.GetAttributes().FirstOrDefault(attribute => attribute.AttributeClass is { } type && Symbols.QualifiedName(type) == GeneratedRegexType) is { AttributeConstructor: { } constructor } generated
         && !constructor.Parameters.Any(parameter => parameter.Name == TimeoutMillisecondsName)
         && !(generated.ConstructorArguments is [_, { Value: int options }, ..] && ((RegexOptions)options).HasFlag(RegexOptions.NonBacktracking));
-
-    // The declarator and initializer of a local or field declared with one.
-    private static (VariableDeclaratorSyntax Declarator, IOperation Operation)? Initializer(SemanticModel model, ISymbol symbol)
-    {
-        if (symbol.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is not VariableDeclaratorSyntax { Initializer.Value: var value } declarator
-            || !model.Compilation.ContainsSyntaxTree(value.SyntaxTree))
-        {
-            return null;
-        }
-
-        var operation = model.Compilation.GetSemanticModel(value.SyntaxTree).GetOperation(value);
-        return operation is null ? null : (declarator, operation);
-    }
-
-    private static IOperation Unwrapped(IOperation operation) =>
-        operation is IConversionOperation conversion ? Unwrapped(conversion.Operand) : operation;
 
     // The name of the options parameter a `[StringSyntax(Regex)]` parameter names ("" for none), or null when the
     // parameter is not marked.

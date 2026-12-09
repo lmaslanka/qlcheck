@@ -9,17 +9,14 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // json-type-name-handling (plan 30, D12, D13): a constant `TypeNameHandling` other than `None` assigned (initializer
 // or statement) to `TypeNameHandling` of Json.NET's `JsonSerializerSettings` or `JsonSerializer`, when the same object
 // or receiver (`ObjectSetup`) never gets a `SerializationBinder` or `Binder`, or gets only `null` or
-// `new DefaultSerializationBinder()`, which allow every type. Attribute-level settings are not read. Test files and
-// generated code are skipped (D1). Finding on the `TypeNameHandling` assignment.
+// `new DefaultSerializationBinder()`, which allow every type (`JsonBinders`). Attribute-level settings are read by
+// deserialization-injection's Json.NET sinks at the call (plan 37), not here. Test files and generated code are
+// skipped (D1). Finding on the `TypeNameHandling` assignment.
 internal static class JsonTypeNameHandlingPattern
 {
     private const string HandlingProperty = "TypeNameHandling";
 
-    private const string DefaultBinderType = "Newtonsoft.Json.Serialization.DefaultSerializationBinder";
-
     private static readonly HashSet<string> Owners = new(StringComparer.Ordinal) { "Newtonsoft.Json.JsonSerializerSettings", "Newtonsoft.Json.JsonSerializer" };
-
-    private static readonly HashSet<string> BinderProperties = new(StringComparer.Ordinal) { "SerializationBinder", "Binder" };
 
     public static void Apply(WalkContext ctx, string id)
     {
@@ -30,7 +27,7 @@ internal static class JsonTypeNameHandlingPattern
 
         foreach (var assignment in ctx.Nodes(SyntaxKind.SimpleAssignmentExpression).OfType<AssignmentExpressionSyntax>())
         {
-            if (IsTypeNameHandling(ctx.Model, assignment) && !Members(ctx.Model, assignment).Any(member => IsAllowListBinder(ctx.Model, member)))
+            if (IsTypeNameHandling(ctx.Model, assignment) && !JsonBinders.AnyAllowList(ctx.Model, Members(ctx.Model, assignment)))
             {
                 ctx.Report(id, assignment);
             }
@@ -61,9 +58,4 @@ internal static class JsonTypeNameHandlingPattern
             ? throughReceiver.Concat(ObjectSetup.Members(model, initialized))
             : throughReceiver;
     }
-
-    private static bool IsAllowListBinder(SemanticModel model, (string Name, ExpressionSyntax Value) member) =>
-        BinderProperties.Contains(member.Name)
-        && !model.GetConstantValue(member.Value).HasValue
-        && !(model.GetTypeInfo(member.Value).Type is { } type && Symbols.QualifiedName(type) == DefaultBinderType);
 }

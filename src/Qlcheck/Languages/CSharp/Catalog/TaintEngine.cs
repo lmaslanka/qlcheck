@@ -68,8 +68,12 @@ internal static class TaintEngine
             "Set each part through a `DbConnectionStringBuilder` property, or pick the connection string from configuration by an allow-listed key.")),
         Row.Flow("deserialization-injection", CheckClass.Taint, new TaintSpec(
             TaintLabel.Untrusted,
-            [Sink.Call("System.Runtime.Serialization.IFormatter", "Deserialize", "serializationStream")],
-            "Use a serializer that does not resolve types from the data, such as `System.Text.Json` with known types.")
+            [
+                Sink.Call("System.Runtime.Serialization.IFormatter", "Deserialize", "serializationStream"),
+                Sink.Call("Newtonsoft.Json.JsonConvert", "DeserializeObject|PopulateObject", "value").TypeNames(),
+                Sink.Call("Newtonsoft.Json.JsonSerializer", "Deserialize|Populate", "reader").TypeNames(),
+            ],
+            "Use a serializer that does not resolve types from the data, such as `System.Text.Json` with known types. For Json.NET, remove `TypeNameHandling` and `ItemTypeNameHandling` from the attributes of the deserialized type, or set a `SerializationBinder` that allows only known types.")
         {
             PublicParameters = true,
         }),

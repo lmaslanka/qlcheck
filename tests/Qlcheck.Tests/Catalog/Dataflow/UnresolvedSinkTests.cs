@@ -48,6 +48,12 @@ public class UnresolvedSinkTests
         Assert.Empty(Run(Sql, $"public class R {{ public void M(string userId) {{ {body} }} }}"));
     }
 
+    [Fact]
+    public void An_unresolved_json_net_call_is_never_a_sink()
+    {
+        Assert.Empty(Run("deserialization-injection", "public class R { public void M(string json) { JsonConvert.DeserializeObject<Envelope>(json); JsonConvert.PopulateObject(json, this); } }"));
+    }
+
     // Sources are one line, so a Finding is identified by the column it starts at.
     private static List<int> Run(string id, string source)
     {
