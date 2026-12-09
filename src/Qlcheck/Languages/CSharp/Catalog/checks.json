@@ -568,6 +568,10 @@
     "message": "A method or property exceeds complexity 10."
   },
   {
+    "id": "model-binding",
+    "message": "Bind this value as an action parameter (`[FromQuery(Name = \"...\")]` or `[FromForm(Name = \"...\")]`) instead of reading `Request.Query` or `Request.Form` by key: binding converts and validates it, and the action's signature shows what it reads."
+  },
+  {
     "id": "modulus-not-equality",
     "message": "Modulus results should not be checked for direct equality."
   },

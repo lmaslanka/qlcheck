@@ -19,6 +19,9 @@ controller-action test moves into the shared `Controllers` query)
   `RelationalQueryableExtensions`/`RelationalDatabaseFacadeExtensions` (the `sql` parameter via `IInvocationOperation`);
   an unbound one falls back to the member name and the first (or `sql:`) argument (D3). Locals follow their initializer
   unless `LocalFacts.WrittenBetween` (D5). Self-scan 0.
+- **Step 4, `model-binding`:** `ModelBindingPattern` (Symbol): `Query`/`Form` bound to an `HttpRequest` property,
+  a constant key, and the nearest enclosing method, local function or accessor (lambdas looked through) is a
+  `Controllers.IsAction` method. Self-scan 0.
 
 ## Goal
 
