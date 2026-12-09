@@ -27,6 +27,11 @@ internal static class WeakCipherPattern
     private static readonly string[] WeakTypes = [DesType, TripleDesType, Rc2Type];
 
     // The names CryptoConfig maps to DES, 3DES or RC2.
+    private const string BeforeAesGcmMessage = "DES, 3DES (`TripleDES`) and RC2 are broken or deprecated ciphers. Use AES: `Aes.Create()`. If a protocol or existing data requires this cipher, tell the user; once they confirm, add `// qlcheck-ignore: robust-cipher checked-on:<YYYY-MM-DD>` on this line or the line above.";
+
+    // .NET Core 3.0 and .NET Standard 2.1, never .NET Framework (plan 40): below it the advice names `Aes.Create()` only.
+    private const string AesGcmApi = "T:System.Security.Cryptography.AesGcm";
+
     private static readonly HashSet<string> WeakConfigNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "DES", "3DES", "TripleDES", "Triple DES", "RC2",
@@ -37,7 +42,12 @@ internal static class WeakCipherPattern
     };
 
     public static void Apply(WalkContext ctx, string id) =>
-        CryptoFactories.Report(ctx, id, ctx.Message(id), invocation => IsWeakCall(ctx, invocation), IsWeakType);
+        CryptoFactories.Report(
+            ctx,
+            id,
+            TargetFrameworks.Allow(ctx, AesGcmApi) ? ctx.Message(id) : BeforeAesGcmMessage,
+            invocation => IsWeakCall(ctx, invocation),
+            IsWeakType);
 
     private static bool IsWeakType(ITypeSymbol? type) => Array.Exists(WeakTypes, weak => Symbols.Is(type, weak));
 

@@ -379,6 +379,26 @@ public class StylePatternsTests
         Assert.Equal(2, ctx.Findings.Count);
     }
 
+    // `Span<T>` is .NET Core 2.1 and .NET Standard 2.1 (plan 40, D6): below it the message names the `System.Memory`
+    // package.
+    [Theory]
+    [InlineData("netstandard2.0", true)]
+    [InlineData("net48", true)]
+    [InlineData("netcoreapp2.0", true)]
+    [InlineData("netstandard2.1", false)]
+    [InlineData("netcoreapp2.1", false)]
+    [InlineData("", false)]
+    public void UnsafeCode_names_the_System_Memory_package_where_a_target_lacks_spans(string tfms, bool older)
+    {
+        const string olderMessage = "Unsafe code should not be used. Use `Span<T>`, `Memory<T>` or `MemoryMarshal` (the `System.Memory` package on this target) instead of pointers.";
+        var ctx = MatchFixtures.Context("unsafe class C { }", targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
+
+        StylePatterns.UnsafeCode(ctx, MatchFixtures.Id);
+
+        Assert.Equal(older ? olderMessage : MatchFixtures.Message, Assert.Single(ctx.Findings).Message);
+        Assert.Equal(olderMessage, MatchFixtures.CatalogMessage("no-unsafe").Replace(" instead of pointers.", " (the `System.Memory` package on this target) instead of pointers.", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void UnsafeCode_ignores_safe_code()
     {

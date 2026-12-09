@@ -32,7 +32,24 @@ public sealed class XxePatternTests
         Assert.Empty(Run(statement).Findings);
     }
 
-    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement)
+    // `XmlResolver.ThrowingResolver` is .NET 7 (plan 40): below it the message sets the resolver to `null`.
+    [Theory]
+    [InlineData("netstandard2.0", true)]
+    [InlineData("net48", true)]
+    [InlineData("net6.0", true)]
+    [InlineData("net7.0", false)]
+    [InlineData("", false)]
+    public void Apply_names_ThrowingResolver_only_where_every_target_has_it(string tfms, bool older)
+    {
+        const string olderMessage = "Do not let this XML parser process DTDs or resolve external resources: a crafted document can then read local files, call internal URLs, or expand entities until memory runs out (XXE). Keep `DtdProcessing.Prohibit` (the default), and leave `XmlResolver` unset or set it to `null`.";
+
+        var finding = Assert.Single(Run("var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse };", tfms).Findings);
+
+        Assert.Equal(older ? olderMessage : MatchFixtures.Message, finding.Message);
+        Assert.Equal(olderMessage, MatchFixtures.CatalogMessage("no-xxe").Replace("`XmlResolver.ThrowingResolver`", "`null`", StringComparison.Ordinal));
+    }
+
+    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, string tfms = "")
     {
         var source = $$"""
             #pragma warning disable SYSLIB0047
@@ -49,7 +66,7 @@ public sealed class XxePatternTests
                 }
             }
             """;
-        var ctx = MatchFixtures.Context(source);
+        var ctx = MatchFixtures.Context(source, targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         XxePattern.Apply(ctx, MatchFixtures.Id);
         return (source, ctx.Findings);
     }

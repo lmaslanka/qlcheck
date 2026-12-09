@@ -10,9 +10,14 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // `XmlReaderSettings` or `XmlTextReader`, and an `XmlResolver` property of `XmlReaderSettings`, `XmlDocument` or
 // `XmlTextReader` set to a new `XmlUrlResolver` (or subclass) or to `XmlResolver.FileSystemResolver`. `null`,
 // `ThrowingResolver`, `XmlSecureResolver`, other resolvers and unknown values are not reported. Test files and generated
-// code are skipped (D1). Finding on the assignment (statement or initializer member).
+// code are skipped (D1). Finding on the assignment (statement or initializer member). The advice names
+// `XmlResolver.ThrowingResolver` only where every target has it (.NET 7, plan 40).
 internal static class XxePattern
 {
+    private const string BeforeThrowingResolverMessage = "Do not let this XML parser process DTDs or resolve external resources: a crafted document can then read local files, call internal URLs, or expand entities until memory runs out (XXE). Keep `DtdProcessing.Prohibit` (the default), and leave `XmlResolver` unset or set it to `null`.";
+
+    private const string ThrowingResolverApi = "P:System.Xml.XmlResolver.ThrowingResolver";
+
     private const string DtdProperty = "DtdProcessing";
 
     private const string ResolverProperty = "XmlResolver";
@@ -39,12 +44,13 @@ internal static class XxePattern
             return;
         }
 
+        var message = TargetFrameworks.Allow(ctx, ThrowingResolverApi) ? ctx.Message(id) : BeforeThrowingResolverMessage;
         foreach (var assignment in ctx.Nodes(SyntaxKind.SimpleAssignmentExpression).OfType<AssignmentExpressionSyntax>())
         {
             if (ctx.Model.GetSymbolInfo(assignment.Left).Symbol is IPropertySymbol { ContainingType: var owner } property
                 && IsUnsafe(ctx.Model, property.Name, Symbols.QualifiedName(owner), assignment.Right))
             {
-                ctx.Report(id, assignment);
+                ctx.ReportCustom(id, assignment, message);
             }
         }
     }

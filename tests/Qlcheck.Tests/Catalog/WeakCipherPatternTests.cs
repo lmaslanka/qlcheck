@@ -35,7 +35,24 @@ public sealed class WeakCipherPatternTests
         Assert.Empty(Run(member));
     }
 
-    private static IReadOnlyList<Finding> Run(string member)
+    // `AesGcm` is .NET Core 3.0 and .NET Standard 2.1, never .NET Framework (plan 40): below it the message names
+    // `Aes.Create()` only.
+    [Theory]
+    [InlineData("netstandard2.0", true)]
+    [InlineData("net48", true)]
+    [InlineData("netstandard2.1", false)]
+    [InlineData("", false)]
+    public void Apply_names_AesGcm_only_where_every_target_has_it(string tfms, bool older)
+    {
+        const string olderMessage = "DES, 3DES (`TripleDES`) and RC2 are broken or deprecated ciphers. Use AES: `Aes.Create()`. If a protocol or existing data requires this cipher, tell the user; once they confirm, add `// qlcheck-ignore: robust-cipher checked-on:<YYYY-MM-DD>` on this line or the line above.";
+
+        var finding = Assert.Single(Run("object M() => DES.Create();", tfms));
+
+        Assert.Equal(older ? olderMessage : MatchFixtures.Message, finding.Message);
+        Assert.Equal(olderMessage, MatchFixtures.CatalogMessage("robust-cipher").Replace(", or `AesGcm` for authenticated encryption", string.Empty, StringComparison.Ordinal));
+    }
+
+    private static IReadOnlyList<Finding> Run(string member, string tfms = "")
     {
         var ctx = MatchFixtures.Context($$"""
             using System.Security.Cryptography;
@@ -54,7 +71,8 @@ public sealed class WeakCipherPatternTests
 
                 {{member}}
             }
-            """);
+            """,
+            targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         WeakCipherPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

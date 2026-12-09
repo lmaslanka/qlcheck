@@ -15,6 +15,9 @@ internal static class PreferLinqPattern
 {
     private const string AddName = "Add";
 
+    // .NET Core 2.0, .NET Standard 2.1 and .NET Framework 4.7.2; below it the detail names `new HashSet<T>(...)` (plan 40).
+    private const string ToHashSetApi = "M:System.Linq.Enumerable.ToHashSet``1(System.Collections.Generic.IEnumerable{``0})~System.Collections.Generic.HashSet{``0}";
+
     private const int ElementTextLimit = 40;
 
     private const string ElidedSelect = "Select(...)";
@@ -45,9 +48,10 @@ internal static class PreferLinqPattern
         var source = loop.Expression.ToString();
         if (IsFreshEmptyLocal(loop, target))
         {
+            var set = TargetFrameworks.Allow(ctx, ToHashSetApi) ? "`ToHashSet()`" : "`new HashSet<T>(...)`";
             var builds = CSharpFeatures.Allow(ctx, CSharpFeatures.CollectionExpression)
-                ? $"`ToList()`, `ToHashSet()` or `[.. {source}]`"
-                : "`ToList()` or `ToHashSet()`";
+                ? $"`ToList()`, {set} or `[.. {source}]`"
+                : $"`ToList()` or {set}";
             return $"Build `{target}` from `{source}` ({builds}) instead of adding in a loop.";
         }
 

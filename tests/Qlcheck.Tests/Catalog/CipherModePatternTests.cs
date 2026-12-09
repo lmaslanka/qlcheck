@@ -34,7 +34,32 @@ public sealed class CipherModePatternTests
         Assert.Empty(Run(statement).Findings);
     }
 
-    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement)
+    // `AesGcm` is .NET Core 3.0 and .NET Standard 2.1, never .NET Framework (plan 40): below it the message and the ECB
+    // detail name CBC with a random IV and an HMAC only.
+    [Theory]
+    [InlineData("netstandard2.0", true)]
+    [InlineData("net48", true)]
+    [InlineData("netstandard2.1", false)]
+    [InlineData("netcoreapp3.0", false)]
+    [InlineData("", false)]
+    public void CipherMode_names_AesGcm_only_where_every_target_has_it(string tfms, bool older)
+    {
+        const string olderMessage = "Do not encrypt with ECB mode or with RSA PKCS#1 v1.5 padding. ECB turns equal blocks into equal ciphertext, so patterns in the data show through; PKCS#1 v1.5 encryption is open to padding-oracle attacks. Use CBC with a random IV and an HMAC, and `RSAEncryptionPadding.OaepSHA256`. Data already encrypted this way stays exposed until re-encrypted: tell the user.";
+        const string olderEcb = "This is ECB mode: use `CipherMode.CBC` with a random IV and an HMAC.";
+        const string ecb = "This is ECB mode: use `AesGcm`, or `CipherMode.CBC` with a random IV and an HMAC.";
+        const string pkcs1 = "This is RSA encryption with PKCS#1 v1.5 padding: use `RSAEncryptionPadding.OaepSHA256`.";
+
+        var (_, findings) = Run("aes.Mode = CipherMode.ECB; rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);", tfms);
+
+        Assert.Equal(
+            older ? [$"{olderMessage} {olderEcb}", $"{olderMessage} {pkcs1}"] : [$"{MatchFixtures.Message} {ecb}", $"{MatchFixtures.Message} {pkcs1}"],
+            findings.Select(finding => finding.Message));
+        Assert.Equal(
+            olderMessage,
+            MatchFixtures.CatalogMessage("secure-cipher-mode").Replace("Use `AesGcm` (or CBC with a random IV and an HMAC) and", "Use CBC with a random IV and an HMAC, and", StringComparison.Ordinal));
+    }
+
+    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, string tfms = "")
     {
         var source = $$"""
             using System.Security.Cryptography;
@@ -51,7 +76,7 @@ public sealed class CipherModePatternTests
                 static void Use(CipherMode mode) { }
             }
             """;
-        var ctx = MatchFixtures.Context(source);
+        var ctx = MatchFixtures.Context(source, targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         CryptoPatterns.CipherMode(ctx, MatchFixtures.Id);
         return (source, ctx.Findings);
     }

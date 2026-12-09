@@ -60,6 +60,24 @@ older wordings here are written from the json text as it then stands.
   replaced, and each `Compose` with every API equals the json message; `FrameworkApisTests` resolves every `...Api`
   const in qlcheck (by reflection) on its own platform, round-trips it through `IdOf`, and finds it in the index.
   Self-scan 0.
+- **Step 4, ciphers, keys, TLS, XML, spans (D4, D5, D6):** `secure-cipher-mode`: below `AesGcm` (`T:...AesGcm`,
+  .NET Core 3.0 and .NET Standard 2.1, no .NET Framework) `BeforeAesGcmModeMessage` and `BeforeAesGcmEcbDetail`, the
+  latter for the `ECB` reference and the one-shot ECB calls; the PKCS#1 details are unchanged. `robust-cipher`:
+  `BeforeAesGcmMessage` ("Use AES: `Aes.Create()`."). `strong-crypto-key`: `BeforeRsaCreateMessage` ("a 3072-bit RSA
+  key") below `RSA.Create(int)`. `no-weak-tls`: `Compose(systemDefault, tls13)` names `SecurityProtocolType.SystemDefault`
+  and `SslProtocols.Tls13` each only where every target has it. `no-xxe`: `BeforeThrowingResolverMessage` (`null`)
+  below `XmlResolver.ThrowingResolver`. `no-unsafe`: `BeforeSpanUnsafeMessage` names the `System.Memory` package below
+  `Span<T>` (D6). `prefer-linq`: the fresh-local detail names `new HashSet<T>(...)` below `ToHashSet` (C# 12's `[..]`
+  form too). Tests: `AesGcm` older on `netstandard2.0` and `net48`, json on `netstandard2.1`, `netcoreapp3.0` and no
+  TFM (both rows); `RSA.Create(3072)` older on `netstandard2.0` and `net471`, json on `netstandard2.1` and `net472`;
+  TLS older forms on `netstandard2.0`, `net462` (neither API), `netstandard2.1`, `net47` (`SystemDefault` only), json
+  on `net48` and `netcoreapp3.0`, and `Compose` with both equals the json; `ThrowingResolver` older on `net6.0`,
+  `netstandard2.0`, `net48`, json on `net7.0`; `System.Memory` named on `netstandard2.0`, `net48`, `netcoreapp2.0`, not on
+  `netstandard2.1` or `netcoreapp2.1`; `ToHashSet` absent on `netstandard2.0` and `net471`, present on `net472` and
+  `netstandard2.1`; each older const equals the json message with only its advice replaced. **Changes from the
+  design:** (1) `secure-cipher-mode`'s older sentence reads "Use CBC with a random IV and an HMAC, and
+  `RSAEncryptionPadding.OaepSHA256`." (a comma keeps the two pieces of advice apart). (2) `CryptoPatterns.CipherMode`
+  moved its ECB loop into `EcbChoices` to stay under the complexity limits. Self-scan 0.
 
 ## Goal
 

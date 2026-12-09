@@ -194,10 +194,21 @@ internal static class StylePatterns
     public static void EqualsWithoutComparison(WalkContext ctx, string id) =>
         KindMatch.Where(ctx, id, SyntaxKind.InvocationExpression, EqualsMissingComparison);
 
+    private const string BeforeSpanUnsafeMessage = "Unsafe code should not be used. Use `Span<T>`, `Memory<T>` or `MemoryMarshal` (the `System.Memory` package on this target) instead of pointers.";
+
+    // .NET Core 2.1 and .NET Standard 2.1; elsewhere the `System.Memory` package (plan 40, D6).
+    private const string SpanApi = "T:System.Span`1";
+
     // Every `unsafe`: the statement, the modifier on a type, member or local function, and a `using unsafe` alias.
     // A nested `unsafe` inside unsafe code counts too, as a separate decision to widen unsafe scope.
-    public static void UnsafeCode(WalkContext ctx, string id) =>
-        ReportTokens(ctx, id, token => token.IsKind(SyntaxKind.UnsafeKeyword));
+    public static void UnsafeCode(WalkContext ctx, string id)
+    {
+        var message = TargetFrameworks.Allow(ctx, SpanApi) ? ctx.Message(id) : BeforeSpanUnsafeMessage;
+        foreach (var token in ctx.Tree.GetRoot().DescendantTokens().Where(token => token.IsKind(SyntaxKind.UnsafeKeyword)))
+        {
+            ctx.ReportCustom(id, token, message);
+        }
+    }
 
     private static readonly HashSet<string> AsyncWords = new(StringComparer.Ordinal) { "async", "await" };
 

@@ -35,6 +35,13 @@ internal static class CryptoPatterns
 
     private const string EcbDetail = "This is ECB mode: use `AesGcm`, or `CipherMode.CBC` with a random IV and an HMAC.";
 
+    // Below `AesGcm` (.NET Core 3.0 and .NET Standard 2.1, never .NET Framework; plan 40).
+    private const string BeforeAesGcmEcbDetail = "This is ECB mode: use `CipherMode.CBC` with a random IV and an HMAC.";
+
+    private const string BeforeAesGcmModeMessage = "Do not encrypt with ECB mode or with RSA PKCS#1 v1.5 padding. ECB turns equal blocks into equal ciphertext, so patterns in the data show through; PKCS#1 v1.5 encryption is open to padding-oracle attacks. Use CBC with a random IV and an HMAC, and `RSAEncryptionPadding.OaepSHA256`. Data already encrypted this way stays exposed until re-encrypted: tell the user.";
+
+    private const string AesGcmApi = "T:System.Security.Cryptography.AesGcm";
+
     private const string Pkcs1Detail = "This is RSA encryption with PKCS#1 v1.5 padding: use `RSAEncryptionPadding.OaepSHA256`.";
 
     private const string OaepDetail = "`fOAEP: false` is RSA encryption with PKCS#1 v1.5 padding: pass `fOAEP: true`.";
@@ -54,6 +61,11 @@ internal static class CryptoPatterns
     private const string FriendlyNameMethod = "CreateFromFriendlyName";
 
     private const string KeySizeProperty = "KeySize";
+
+    private const string BeforeRsaCreateMessage = "This key is too short to resist attack: RSA and DSA keys need at least 2048 bits, elliptic curves at least 224. Use a 3072-bit RSA key or `ECDsa.Create(ECCurve.NamedCurves.nistP256)`. Keys already issued at this size must be replaced: tell the user.";
+
+    // .NET Core 2.0, .NET Standard 2.1 and .NET Framework 4.7.2 (plan 40).
+    private const string RsaCreateApi = "M:System.Security.Cryptography.RSA.Create(System.Int32)~System.Security.Cryptography.RSA";
 
     private const string RsaFamily = "RSA";
 
@@ -147,7 +159,28 @@ internal static class CryptoPatterns
     // of `SymmetricAlgorithm`; `Encrypt`/`TryEncrypt` on an `RSA` with `RSAEncryptionPadding.Pkcs1`; and
     // `RSACryptoServiceProvider.Encrypt` with a constant `false` `fOAEP`. Decryption with PKCS#1 is not reported (old
     // data must still be read), nor `PaddingMode.None`. Finding on the `ECB` reference, the call or the padding argument.
+    // The message and the ECB detail name `AesGcm` only where every target has it (plan 40).
     public static void CipherMode(WalkContext ctx, string id)
+    {
+        var (message, ecbDetail) = TargetFrameworks.Allow(ctx, AesGcmApi)
+            ? (ctx.Message(id), EcbDetail)
+            : (BeforeAesGcmModeMessage, BeforeAesGcmEcbDetail);
+        foreach (var reference in EcbChoices(ctx))
+        {
+            ctx.ReportCustom(id, reference, $"{message} {ecbDetail}");
+        }
+
+        foreach (var invocation in ctx.Nodes(SyntaxKind.InvocationExpression).OfType<InvocationExpressionSyntax>())
+        {
+            if (ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method && WeakCipherCall(ctx.Model, invocation, method, ecbDetail) is { } finding)
+            {
+                ctx.ReportCustom(id, finding.Node, $"{message} {finding.Detail}");
+            }
+        }
+    }
+
+    // Each `CipherMode.ECB` reference that is set (chosen, not read).
+    private static IEnumerable<ExpressionSyntax> EcbChoices(WalkContext ctx)
     {
         foreach (var name in ctx.Nodes(SyntaxKind.IdentifierName).OfType<IdentifierNameSyntax>())
         {
@@ -156,25 +189,17 @@ internal static class CryptoPatterns
                 ExpressionSyntax reference = name.Parent is MemberAccessExpressionSyntax access && access.Name == name ? access : name;
                 if (SetValues.IsSet(reference))
                 {
-                    ctx.Report(id, reference, EcbDetail);
+                    yield return reference;
                 }
-            }
-        }
-
-        foreach (var invocation in ctx.Nodes(SyntaxKind.InvocationExpression).OfType<InvocationExpressionSyntax>())
-        {
-            if (ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method && WeakCipherCall(ctx.Model, invocation, method) is { } finding)
-            {
-                ctx.Report(id, finding.Node, finding.Detail);
             }
         }
     }
 
-    private static (SyntaxNode Node, string Detail)? WeakCipherCall(SemanticModel model, InvocationExpressionSyntax invocation, IMethodSymbol method)
+    private static (SyntaxNode Node, string Detail)? WeakCipherCall(SemanticModel model, InvocationExpressionSyntax invocation, IMethodSymbol method, string ecbDetail)
     {
         if (EcbMethods.Contains(method.Name) && Symbols.Is(method.ContainingType, SymmetricType))
         {
-            return (invocation, EcbDetail);
+            return (invocation, ecbDetail);
         }
 
         if (!RsaEncryptMethods.Contains(method.Name) || !Symbols.Is(method.ContainingType, RsaType))
@@ -196,9 +221,11 @@ internal static class CryptoPatterns
     // 224; the family from the constructor's or method's type, or the `KeySize` receiver's), as a `keySizeInBits`,
     // `dwKeySize` or `keySize` argument or a `KeySize` assignment; and a curve under 224 bits, by `NamedCurves`
     // property or constant friendly name. A receiver typed only `AsymmetricAlgorithm` and parameterless constructors
-    // are not judged. Finding on the size or the curve reference; the detail gives family, size and minimum.
+    // are not judged. Finding on the size or the curve reference; the detail gives family, size and minimum. The advice
+    // names `RSA.Create(3072)` only where every target has it (plan 40).
     public static void KeySize(WalkContext ctx, string id)
     {
+        var message = TargetFrameworks.Allow(ctx, RsaCreateApi) ? ctx.Message(id) : BeforeRsaCreateMessage;
         var calls = ctx.Nodes(SyntaxKind.InvocationExpression)
             .Concat(ctx.Nodes(SyntaxKind.ObjectCreationExpression))
             .Concat(ctx.Nodes(SyntaxKind.ImplicitObjectCreationExpression));
@@ -206,8 +233,8 @@ internal static class CryptoPatterns
         {
             if (ctx.Model.GetSymbolInfo(call).Symbol is IMethodSymbol method)
             {
-                ReportSizeArguments(ctx, id, call, method);
-                ReportFriendlyCurve(ctx, id, call, method);
+                ReportSizeArguments(ctx, id, message, call, method);
+                ReportFriendlyCurve(ctx, id, message, call, method);
             }
         }
 
@@ -215,7 +242,7 @@ internal static class CryptoPatterns
         {
             if (ctx.Model.GetSymbolInfo(assignment.Left).Symbol is IPropertySymbol { Name: KeySizeProperty } && Family(ctx.Model.GetTypeInfo(Receiver(assignment)).Type) is { } family)
             {
-                ReportShort(ctx, id, assignment.Right, family);
+                ReportShort(ctx, id, message, assignment.Right, family);
             }
         }
 
@@ -223,12 +250,12 @@ internal static class CryptoPatterns
         {
             if (IsMember(ctx.Model, access, NamedCurvesType) && SmallCurves.TryGetValue(access.Name.Identifier.ValueText, out var bits))
             {
-                ctx.Report(id, access, KeyDetail(EcFamily, bits, Thresholds.EcMinKeyBits));
+                ctx.ReportCustom(id, access, $"{message} {KeyDetail(EcFamily, bits, Thresholds.EcMinKeyBits)}");
             }
         }
     }
 
-    private static void ReportSizeArguments(WalkContext ctx, string id, SyntaxNode call, IMethodSymbol method)
+    private static void ReportSizeArguments(WalkContext ctx, string id, string message, SyntaxNode call, IMethodSymbol method)
     {
         if (Family(method.ContainingType) is not { } family)
         {
@@ -239,12 +266,12 @@ internal static class CryptoPatterns
         {
             if (Argument(ctx.Model, call, parameter.Name) is { } size)
             {
-                ReportShort(ctx, id, size, family);
+                ReportShort(ctx, id, message, size, family);
             }
         }
     }
 
-    private static void ReportFriendlyCurve(WalkContext ctx, string id, SyntaxNode call, IMethodSymbol method)
+    private static void ReportFriendlyCurve(WalkContext ctx, string id, string message, SyntaxNode call, IMethodSymbol method)
     {
         if (method.Name != FriendlyNameMethod || Symbols.QualifiedName(method.ContainingType) != CurveType)
         {
@@ -255,15 +282,15 @@ internal static class CryptoPatterns
             && ctx.Model.GetConstantValue(name.Expression).Value is string friendly
             && SmallCurves.TryGetValue(friendly, out var bits))
         {
-            ctx.Report(id, call, KeyDetail(EcFamily, bits, Thresholds.EcMinKeyBits));
+            ctx.ReportCustom(id, call, $"{message} {KeyDetail(EcFamily, bits, Thresholds.EcMinKeyBits)}");
         }
     }
 
-    private static void ReportShort(WalkContext ctx, string id, ExpressionSyntax size, (string Name, int Minimum) family)
+    private static void ReportShort(WalkContext ctx, string id, string message, ExpressionSyntax size, (string Name, int Minimum) family)
     {
         if (ctx.Model.GetConstantValue(size).Value is int bits && bits < family.Minimum)
         {
-            ctx.Report(id, size, KeyDetail(family.Name, bits, family.Minimum));
+            ctx.ReportCustom(id, size, $"{message} {KeyDetail(family.Name, bits, family.Minimum)}");
         }
     }
 

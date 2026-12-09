@@ -79,7 +79,21 @@ public sealed class PreferLinqPatternTests
         Assert.Empty(ctx.Findings);
     }
 
-    private static List<Finding> Findings(string loop, string? langVersion = null)
+    // `ToHashSet` is .NET Core 2.0, .NET Standard 2.1 and .NET Framework 4.7.2 (plan 40): below it the detail names
+    // `new HashSet<T>(...)`.
+    [Theory]
+    [InlineData("netstandard2.0", "12", "(`ToList()`, `new HashSet<T>(...)` or `[.. xs]`)")]
+    [InlineData("net471", null, "(`ToList()` or `new HashSet<T>(...)`)")]
+    [InlineData("net472", null, "(`ToList()` or `ToHashSet()`)")]
+    [InlineData("netstandard2.1", "12", "(`ToList()`, `ToHashSet()` or `[.. xs]`)")]
+    public void A_fresh_empty_local_is_built_with_what_every_target_has(string tfms, string? langVersion, string builds)
+    {
+        var finding = Assert.Single(Findings("var fresh = new System.Collections.Generic.List<int>(); foreach (var x in xs) { fresh.Add(x); }", langVersion, tfms));
+
+        Assert.Equal($"{MatchFixtures.Message} Build `fresh` from `xs` {builds} instead of adding in a loop.", finding.Message);
+    }
+
+    private static List<Finding> Findings(string loop, string? langVersion = null, string tfms = "")
     {
         var ctx = MatchFixtures.Context(
             $$"""
@@ -99,6 +113,7 @@ public sealed class PreferLinqPatternTests
                 void Log(string s) { }
             }
             """,
+            targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries),
             properties: MatchFixtures.Properties(langVersion));
         PreferLinqPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
