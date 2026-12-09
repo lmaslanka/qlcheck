@@ -39,6 +39,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
   `CookieBuilder` and a writable `IHeaderDictionary`. Self-scan 0.
 - **Step 12, `cookie-secure`:** the second row on `CookieFlagPattern` (`Secure`); a cookie missing both flags gets
   one Finding per row (tested). Self-scan 0.
+- **Step 13, `json-type-name-handling`:** `JsonTypeNameHandlingPattern` (Symbol, new id, D12). The binder is
+  looked for in the creation's members (initializer, or the local's initializer creation) and the receiver's;
+  `ObjectSetup.Function` became public for it. A `null` binder counts as none. Self-scan 0.
 
 ## Goal
 

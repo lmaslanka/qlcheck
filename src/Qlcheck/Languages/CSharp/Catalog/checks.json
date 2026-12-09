@@ -484,6 +484,10 @@
     "message": "JavaScript cannot call this `[JSInvokable]` method, so the call fails at runtime. Blazor finds only public, non-generic methods, and a static one also needs a public containing type."
   },
   {
+    "id": "json-type-name-handling",
+    "message": "Do not let Json.NET read type names from the JSON (`TypeNameHandling` other than `None`) without a `SerializationBinder` that allows only known types: a crafted document can then create any loadable type and run code while it is built. Use `TypeNameHandling.None`, or set `SerializationBinder` to a binder that allows only the types this data may contain."
+  },
+  {
     "id": "jwt-strong-signature",
     "message": "JWT signing/verification detected. Do not silently change or approve the algorithm yourself: report it to the user and ask whether the cipher is currently considered strong. If the user confirms it is fine, add `// qlcheck-ignore: jwt-strong-signature checked-on:<YYYY-MM-DD>` on this line or the line above to suppress this finding for one year, after which it resurfaces for re-evaluation."
   },

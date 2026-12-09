@@ -51,7 +51,8 @@ internal static class ObjectSetup
             .Where(assignment => assignment.Left is MemberAccessExpressionSyntax { Expression: var target } && isReceiver(target))
             .Select(assignment => (((MemberAccessExpressionSyntax)assignment.Left).Name.Identifier.ValueText, assignment.Right));
 
-    private static SyntaxNode Function(SyntaxNode node) =>
+    // The function a node is in: a method, accessor, local function or lambda; the file for top-level code.
+    public static SyntaxNode Function(SyntaxNode node) =>
         node.Ancestors().FirstOrDefault(ancestor => ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax)
         ?? node.SyntaxTree.GetRoot();
 
