@@ -37,6 +37,20 @@ public sealed class CharOverloadPatternTests
         Assert.Single(Run("var r = s.IndexOf(\"x\");", ["netstandard2.0"]));
     }
 
+    // Each `char` overload by the index of framework APIs (plan 40): `StartsWith` and `EndsWith` are .NET Core 2.0,
+    // `Contains` .NET Core 2.1, all .NET Standard 2.1 and never .NET Framework; `IndexOf` and `Split` everywhere.
+    [Theory]
+    [InlineData("netcoreapp2.0", "StartsWith EndsWith IndexOf Split")]
+    [InlineData("netcoreapp2.1", "StartsWith EndsWith Contains IndexOf Split")]
+    [InlineData("netstandard2.1", "StartsWith EndsWith Contains IndexOf Split")]
+    [InlineData("net48", "IndexOf Split")]
+    public void Apply_asks_for_each_char_overload(string tfm, string reported)
+    {
+        var findings = Run("var a = s.StartsWith(\"/\"); var b = s.EndsWith(\"/\"); var c = s.Contains(\"/\"); var d = s.IndexOf(\"/\"); var e = s.Split(\"/\");", [tfm]);
+
+        Assert.Equal(reported.Split(' ').Length, findings.Count);
+    }
+
     [Fact]
     public void Apply_skips_generated_files()
     {

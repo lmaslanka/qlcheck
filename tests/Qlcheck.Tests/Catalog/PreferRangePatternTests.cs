@@ -22,10 +22,18 @@ public sealed class PreferRangePatternTests
         Assert.Empty(Run(statement));
     }
 
-    [Fact]
-    public void Apply_skips_a_project_with_a_target_before_net_core_3()
+    // The span overload and `AsSpan` by the index of framework APIs (plan 40): `int.Parse(ReadOnlySpan<char>, ...)` and
+    // `MemoryExtensions.AsSpan(string, int)` are .NET Core 2.1 and .NET Standard 2.1, never .NET Framework.
+    [Theory]
+    [InlineData("netcoreapp2.0", false)]
+    [InlineData("netstandard2.0", false)]
+    [InlineData("net48", false)]
+    [InlineData("netcoreapp2.1", true)]
+    [InlineData("netstandard2.1", true)]
+    [InlineData("netcoreapp3.0", true)]
+    public void Apply_reports_only_where_every_target_has_the_span_overload(string tfm, bool reported)
     {
-        Assert.Empty(Run("var n = int.Parse(t.Substring(3));", ["netcoreapp2.1"]));
+        Assert.Equal(reported ? 1 : 0, Run("var n = int.Parse(t.Substring(3));", [tfm]).Count);
     }
 
     [Fact]

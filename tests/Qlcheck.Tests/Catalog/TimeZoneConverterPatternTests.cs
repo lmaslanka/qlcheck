@@ -53,6 +53,9 @@ public sealed class TimeZoneConverterPatternTests
     public void Apply_skips_a_project_with_a_target_before_net_6()
     {
         Assert.Empty(Run("object M() => TZConvert.GetTimeZoneInfo(\"Europe/Warsaw\");", ["net8.0", "net48"]));
+        Assert.Empty(Run("object M() => TZConvert.GetTimeZoneInfo(\"Europe/Warsaw\");", ["net48"]));
+        Assert.Empty(Run("object M() => TZConvert.GetTimeZoneInfo(\"Europe/Warsaw\");", ["net5.0"]));
+        Assert.Single(Run("object M() => TZConvert.GetTimeZoneInfo(\"Europe/Warsaw\");", ["net6.0"]));
     }
 
     [Fact]

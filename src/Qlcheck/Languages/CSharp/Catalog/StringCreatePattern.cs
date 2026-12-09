@@ -25,9 +25,12 @@ internal static class StringCreatePattern
 
     private const string InvariantCulture = "CultureInfo.InvariantCulture";
 
+    // `string.Create(IFormatProvider, ref DefaultInterpolatedStringHandler)`: .NET 6 (plan 40).
+    private const string StringCreateApi = "M:System.String.Create(System.IFormatProvider,System.Runtime.CompilerServices.DefaultInterpolatedStringHandler@)~System.String";
+
     public static void Apply(WalkContext ctx, string id)
     {
-        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text) || !TargetFrameworks.Allow(ctx, TargetFrameworks.Net6))
+        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text) || !TargetFrameworks.Allow(ctx, StringCreateApi))
         {
             return;
         }

@@ -8,7 +8,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 
 // use-unix-epoch (plan 24a): `new DateTime(1970, 1, 1)` with zero time and kind `Utc` or `Unspecified` (D19), and
 // `new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero)`, target-typed too, arguments by constant value and bound by
-// parameter. Only where every target has `UnixEpoch` (.NET Core 2.1, .NET Standard 2.1; D4). Generated files are
+// parameter. Only where every target has `UnixEpoch` (.NET Core 2.1, .NET Standard 2.1; D4; plan 40 reads it from the
+// index of framework APIs). Generated files are
 // skipped. Finding on the creation; replacement `DateTime.UnixEpoch` or `DateTimeOffset.UnixEpoch`.
 internal static class UnixEpochPattern
 {
@@ -36,11 +37,15 @@ internal static class UnixEpochPattern
 
     private const string DateTimeOffsetEpoch = "DateTimeOffset.UnixEpoch";
 
+    private const string DateTimeEpochApi = "F:System.DateTime.UnixEpoch";
+
+    private const string DateTimeOffsetEpochApi = "F:System.DateTimeOffset.UnixEpoch";
+
     private static readonly HashSet<string> TimeParameters = new(StringComparer.Ordinal) { "hour", "minute", "second", "millisecond", "microsecond" };
 
     public static void Apply(WalkContext ctx, string id)
     {
-        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text) || !TargetFrameworks.Allow(ctx, TargetFrameworks.NetCore21))
+        if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text))
         {
             return;
         }
@@ -48,19 +53,21 @@ internal static class UnixEpochPattern
         foreach (var node in ctx.Nodes(SyntaxKind.ObjectCreationExpression).Concat(ctx.Nodes(SyntaxKind.ImplicitObjectCreationExpression)))
         {
             if (ctx.Model.GetOperation(node) is IObjectCreationOperation { Type: { } type } creation
-                && Epoch(type) is { } replacement
-                && IsEpoch(creation.Arguments))
+                && Epoch(type) is var (replacement, api)
+                && IsEpoch(creation.Arguments)
+                && TargetFrameworks.Allow(ctx, api))
             {
                 ctx.ReportWith(id, node, replacement);
             }
         }
     }
 
-    private static string? Epoch(ITypeSymbol type) =>
-        type.SpecialType == SpecialType.System_DateTime ? DateTimeEpoch : EpochOfOffset(type);
+    // The replacement and the field it names.
+    private static (string Replacement, string Api)? Epoch(ITypeSymbol type) =>
+        type.SpecialType == SpecialType.System_DateTime ? (DateTimeEpoch, DateTimeEpochApi) : EpochOfOffset(type);
 
-    private static string? EpochOfOffset(ITypeSymbol type) =>
-        Symbols.QualifiedName(type) == DateTimeOffsetType ? DateTimeOffsetEpoch : null;
+    private static (string Replacement, string Api)? EpochOfOffset(ITypeSymbol type) =>
+        Symbols.QualifiedName(type) == DateTimeOffsetType ? (DateTimeOffsetEpoch, DateTimeOffsetEpochApi) : null;
 
     private static bool IsEpoch(IEnumerable<IArgumentOperation> arguments)
     {

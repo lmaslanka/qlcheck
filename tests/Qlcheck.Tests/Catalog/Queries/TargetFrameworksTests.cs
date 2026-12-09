@@ -4,6 +4,13 @@ namespace Qlcheck.Tests;
 
 public sealed class TargetFrameworksTests
 {
+    // .NET Core 2.1 and .NET Standard 2.1; .NET Core 3.0; .NET 6.
+    private static readonly ApiAvailability NetCore21 = new(TargetFramework.NetStandard21.Version, TargetFramework.NetStandard21.Version);
+
+    private static readonly ApiAvailability NetCore30 = new(Version.Parse("3.0"), null);
+
+    private static readonly ApiAvailability Net6 = new(Version.Parse("6.0"), null);
+
     [Theory]
     [InlineData("net48", "NetFramework", "4.8")]
     [InlineData("net472", "NetFramework", "4.7.2")]
@@ -43,7 +50,7 @@ public sealed class TargetFrameworksTests
 
         Assert.Equal(
             (netCore21, netCore30, net6),
-            (TargetFrameworks.Allow(targets, TargetFrameworks.NetCore21), TargetFrameworks.Allow(targets, TargetFrameworks.NetCore30), TargetFrameworks.Allow(targets, TargetFrameworks.Net6)));
+            (TargetFrameworks.Allow(targets, NetCore21), TargetFrameworks.Allow(targets, NetCore30), TargetFrameworks.Allow(targets, Net6)));
     }
 
     [Theory]

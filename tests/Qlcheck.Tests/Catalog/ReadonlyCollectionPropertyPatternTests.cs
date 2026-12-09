@@ -48,6 +48,8 @@ public sealed class ReadonlyCollectionPropertyPatternTests
     [InlineData("net5.0", null, false, false)]
     [InlineData("netstandard2.0", "latest", false, true)]
     [InlineData("netstandard2.0", "latest", true, false)]
+    [InlineData("net48", "latest", false, true)]
+    [InlineData("net48", "latest", true, false)]
     public void Apply_offers_init_only_where_every_target_compiles_it(string tfm, string? langVersion, bool declaresIsExternalInit, bool older)
     {
         const string olderMessage = "Do not let callers replace this collection: with a public setter any caller can swap the whole collection out from under the object. Remove the setter and initialise the collection (callers can still add and remove items), or make it `private set`.";

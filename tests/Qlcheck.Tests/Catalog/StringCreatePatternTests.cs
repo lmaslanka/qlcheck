@@ -28,6 +28,9 @@ public sealed class StringCreatePatternTests
     public void Apply_skips_a_project_with_a_target_before_net_6()
     {
         Assert.Empty(Run("string M(int x) => FormattableString.Invariant($\"{x}\");", ["net6.0", "net48"]));
+        Assert.Empty(Run("string M(int x) => FormattableString.Invariant($\"{x}\");", ["net48"]));
+        Assert.Empty(Run("string M(int x) => FormattableString.Invariant($\"{x}\");", ["net5.0"]));
+        Assert.Single(Run("string M(int x) => FormattableString.Invariant($\"{x}\");", ["net6.0"]));
     }
 
     [Fact]

@@ -9,6 +9,8 @@ public sealed class CSharpFeaturesTests
 {
     private const string Plain = "class C { }";
 
+    private const string Latest = "latest";
+
     private const string DeclaresIsExternalInit = MatchFixtures.IsExternalInitSource + " class C { }";
 
     [Theory]
@@ -22,13 +24,13 @@ public sealed class CSharpFeaturesTests
     [Fact]
     public void InitAccessor_is_denied_on_netstandard_2_0_with_the_latest_language()
     {
-        Assert.False(CSharpFeatures.Allow(Context(Plain, "netstandard2.0", "latest"), CSharpFeatures.InitAccessor));
+        Assert.False(CSharpFeatures.Allow(Context(Plain, "netstandard2.0", Latest), CSharpFeatures.InitAccessor));
     }
 
     [Fact]
     public void InitAccessor_is_allowed_where_the_source_declares_IsExternalInit()
     {
-        Assert.True(CSharpFeatures.Allow(Context(DeclaresIsExternalInit, "netstandard2.0", "latest"), CSharpFeatures.InitAccessor));
+        Assert.True(CSharpFeatures.Allow(Context(DeclaresIsExternalInit, "netstandard2.0", Latest), CSharpFeatures.InitAccessor));
     }
 
     [Fact]
@@ -47,6 +49,17 @@ public sealed class CSharpFeaturesTests
     public void RequiredMembers_is_denied_on_net6_with_csharp_11()
     {
         Assert.False(CSharpFeatures.Allow(Context(Plain, "net6.0", "11"), CSharpFeatures.RequiredMembers));
+    }
+
+    // .NET Framework has neither support type (plan 40: the index says so rather than a constant).
+    [Fact]
+    public void InitAccessor_and_RequiredMembers_are_denied_on_net48_with_the_latest_language()
+    {
+        var plain = Context(Plain, "net48", Latest);
+
+        Assert.False(CSharpFeatures.Allow(plain, CSharpFeatures.InitAccessor));
+        Assert.False(CSharpFeatures.Allow(plain, CSharpFeatures.RequiredMembers));
+        Assert.True(CSharpFeatures.Allow(Context(DeclaresIsExternalInit, plain.TargetFrameworks[0], Latest), CSharpFeatures.InitAccessor));
     }
 
     [Fact]

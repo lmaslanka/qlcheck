@@ -15,6 +15,9 @@ internal static class TimeZoneConverterPattern
 
     private const string InvariantGlobalization = "InvariantGlobalization";
 
+    // The BCL's IANA conversion, .NET 6 (plan 40).
+    private const string IanaConversionApi = "M:System.TimeZoneInfo.TryConvertIanaIdToWindowsId(System.String,System.String@)~System.Boolean";
+
     private static readonly HashSet<string> Covered = new(StringComparer.Ordinal)
     {
         "GetTimeZoneInfo", "TryGetTimeZoneInfo", "IanaToWindows", "WindowsToIana", "TryIanaToWindows", "TryWindowsToIana",
@@ -23,7 +26,7 @@ internal static class TimeZoneConverterPattern
     public static void Apply(WalkContext ctx, string id)
     {
         if (GeneratedFiles.IsGenerated(ctx.Path, ctx.Text)
-            || !TargetFrameworks.Allow(ctx, TargetFrameworks.Net6)
+            || !TargetFrameworks.Allow(ctx, IanaConversionApi)
             || ctx.Project.IsTrue(InvariantGlobalization))
         {
             return;

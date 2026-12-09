@@ -23,6 +23,9 @@ internal static class RequiredValueInputPattern
 
     private const string BindRequiredAdvice = "`[BindRequired]` (query, form, route).";
 
+    // .NET 7 (plan 40).
+    private const string JsonRequiredApi = "T:System.Text.Json.Serialization.JsonRequiredAttribute";
+
     private static readonly HashSet<string> Exempting = new(StringComparer.Ordinal)
     {
         "System.Text.Json.Serialization.JsonRequiredAttribute", "Microsoft.AspNetCore.Mvc.ModelBinding.BindRequiredAttribute",
@@ -49,7 +52,7 @@ internal static class RequiredValueInputPattern
     private static string Message(CompilationContext ctx, string id)
     {
         var required = CSharpFeatures.Allow(ctx, CSharpFeatures.RequiredMembers);
-        var jsonRequired = TargetFrameworks.Allow(ctx.Project.TargetFrameworks, TargetFrameworks.Net7);
+        var jsonRequired = TargetFrameworks.Allow(ctx.Project.TargetFrameworks, JsonRequiredApi);
         if (required && jsonRequired)
         {
             return ctx.Message(id);

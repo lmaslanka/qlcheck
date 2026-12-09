@@ -105,6 +105,7 @@ public sealed class RequiredValueInputPatternTests
     [InlineData("net7.0", "10", false, true)]
     [InlineData("net6.0", null, false, false)]
     [InlineData("netstandard2.0;net8.0", "latest", false, false)]
+    [InlineData("net48", "latest", false, false)]
     public void Apply_names_required_and_json_required_only_where_every_target_has_them(string tfms, string? langVersion, bool required, bool jsonRequired)
     {
         var json = CheckCatalog.Messages[Id];

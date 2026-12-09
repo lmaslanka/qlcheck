@@ -11,6 +11,12 @@ namespace Qlcheck.Languages.CSharp.Catalog.Queries;
 // types are looked up in the source assembly only.
 internal static class CSharpFeatures
 {
+    private const string IsExternalInitApi = "T:System.Runtime.CompilerServices.IsExternalInit";
+
+    private const string RequiredMemberApi = "T:System.Runtime.CompilerServices.RequiredMemberAttribute";
+
+    private const string TypePrefix = "T:";
+
     public static CSharpFeature SwitchExpression { get; } = new(LanguageVersion.CSharp8);
 
     // `x is { } t`.
@@ -26,11 +32,11 @@ internal static class CSharpFeatures
 
     public static CSharpFeature Records { get; } = new(LanguageVersion.CSharp9);
 
-    public static CSharpFeature InitAccessor { get; } =
-        new(LanguageVersion.CSharp9, TargetFrameworks.Net5, "System.Runtime.CompilerServices.IsExternalInit");
+    // `IsExternalInit`: .NET 5.
+    public static CSharpFeature InitAccessor { get; } = new(LanguageVersion.CSharp9, IsExternalInitApi);
 
-    public static CSharpFeature RequiredMembers { get; } =
-        new(LanguageVersion.CSharp11, TargetFrameworks.Net7, "System.Runtime.CompilerServices.RequiredMemberAttribute");
+    // `RequiredMemberAttribute`: .NET 7.
+    public static CSharpFeature RequiredMembers { get; } = new(LanguageVersion.CSharp11, RequiredMemberApi);
 
     // `[.. source]`.
     public static CSharpFeature CollectionExpression { get; } = new(LanguageVersion.CSharp12);
@@ -41,7 +47,7 @@ internal static class CSharpFeatures
 
     private static bool Allow(ProjectFacts project, Compilation compilation, CSharpFeature feature) =>
         project.LanguageVersion >= feature.Version
-        && (feature.Support is null
-            || TargetFrameworks.Allow(project.TargetFrameworks, feature.Support)
-            || (feature.SupportType is not null && compilation.Assembly.GetTypeByMetadataName(feature.SupportType) is not null));
+        && (feature.SupportApi is null
+            || TargetFrameworks.Allow(project.TargetFrameworks, feature.SupportApi)
+            || compilation.Assembly.GetTypeByMetadataName(feature.SupportApi[TypePrefix.Length..]) is not null);
 }

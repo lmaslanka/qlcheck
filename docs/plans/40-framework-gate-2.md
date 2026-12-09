@@ -95,6 +95,26 @@ older wordings here are written from the json text as it then stands.
   through the cut; a reworded text keeps plan 36's sentence. **Change from the design:** the cut also drops the
   backing-field forms' "or safely handling the case where 'field' is null in the 'get' accessor", which is part of
   the same closing sentence. Self-scan 0.
+- **Step 7, 24a's and 36's constants onto the index (D10):** each gate names what it suggests.
+  `UnixEpochPattern`: `F:System.DateTime.UnixEpoch` or `F:System.DateTimeOffset.UnixEpoch`, per creation.
+  `TimeZoneConverterPattern`: `TimeZoneInfo.TryConvertIanaIdToWindowsId` (.NET 6). `StringCreatePattern`:
+  `string.Create(IFormatProvider, ref DefaultInterpolatedStringHandler)` (.NET 6). `RequiredValueInputPattern`:
+  `T:System.Text.Json.Serialization.JsonRequiredAttribute`. `CharOverloadPattern`: the name sets are gone; a
+  `string` method is reported where an instance overload taking one `char` (or `params char[]`), the rest optional,
+  passes `TargetFrameworks.Allow(ctx, overload)`. `PreferRangePattern`: the overload the speculative binding picks
+  and the `AsSpan` overload it binds, both by symbol. `CSharpFeature(Version, SupportApi)` takes the support type's
+  `T:` id (the source check strips `T:` for `GetTypeByMetadataName`). `TargetFrameworks` loses `NetCore20` to `Net10`
+  and gains `Allow(targetFrameworks, documentationId)`. Tests: `net48` cases added to `CharOverloadPatternTests`
+  (per-overload theory over `netcoreapp2.0`, `netcoreapp2.1`, `netstandard2.1`, `net48`), `PreferRangePatternTests`,
+  `StringCreatePatternTests`, `TimeZoneConverterPatternTests`, `RequiredValueInputPatternTests`,
+  `ReadonlyCollectionPropertyPatternTests` and `CSharpFeaturesTests`; `UnixEpochPatternTests` and
+  `MutableHashCodePatternTests` had one. `TargetFrameworksTests.Allow_asks_every_target` keeps its cases with local
+  `ApiAvailability` values in place of the removed constants. **Changes from the design (where a constant was
+  wrong):** `prefer-range` now reports on `netcoreapp2.1` and `netstandard2.1`, where `int.Parse(ReadOnlySpan<char>,
+  NumberStyles, IFormatProvider)`, `StringBuilder.Append(ReadOnlySpan<char>)` and `AsSpan(string, int)` exist (the
+  constant said .NET Core 3.0); `Apply_skips_a_project_with_a_target_before_net_core_3` (`netcoreapp2.1` empty) became
+  `Apply_reports_only_where_every_target_has_the_span_overload`. `prefer-char-overload` now reports `StartsWith` and
+  `EndsWith` on `netcoreapp2.0` (the constant said 2.1 for all three; `Contains(char)` is 2.1). Self-scan 0.
 
 ## Goal
 
