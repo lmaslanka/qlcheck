@@ -2099,6 +2099,11 @@
     "good": "using System.Text.RegularExpressions;\n\nclass Codes\n{\n    public bool IsCode(string text) => Regex.IsMatch(text, \"^[A-Z]{3}$\");\n}\n",
     "path": "Repo.cs"
   },
+  "validate-before-yield": {
+    "bad": "using System;\nusing System.Collections.Generic;\n\npublic static class Sequences\n{\n    public static IEnumerable<int> Range(int count)\n    {\n        if (count < 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(count));\n        }\n\n        for (var i = 0; i < count; i++)\n        {\n            yield return i;\n        }\n    }\n}\n",
+    "good": "using System;\nusing System.Collections.Generic;\n\npublic static class Sequences\n{\n    public static IEnumerable<int> Range(int count)\n    {\n        if (count < 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(count));\n        }\n\n        return Iterate();\n\n        IEnumerable<int> Iterate()\n        {\n            for (var i = 0; i < count; i++)\n            {\n                yield return i;\n            }\n        }\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "validate-public-arguments": {
     "bad": "#nullable disable\nnamespace Sample\n{\n    public class C\n    {\n        public int Length(string value)\n        {\n            return value.Length;\n        }\n    }\n}\n",
     "good": "#nullable disable\nnamespace Sample\n{\n    using System;\n\n    public class C\n    {\n        public int Length(string value)\n        {\n            ArgumentNullException.ThrowIfNull(value);\n            return value.Length;\n        }\n    }\n}\n",

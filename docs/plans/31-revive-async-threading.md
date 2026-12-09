@@ -1,11 +1,12 @@
 # Plan 31: async and threading: blocking waits, cancellation tokens, iterator validation, `ConfigureAwait`
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 30 (previous plan in the revival chain), 19 (`configure-await-false` skips
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 30 (previous plan in the revival chain), 19 (`configure-await-false` skips
 the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Queries/TargetFrameworks.cs`, D2-D3)
 
 ## Progress
 
-Not started.
+- **Step 1, `validate-before-yield`:** `ValidateBeforeYieldPattern` (Syntax). A local declaration initialized with
+  `?? throw new Argument...Exception` counts as a guard like the assignment form. Self-scan 0.
 
 ## Goal
 

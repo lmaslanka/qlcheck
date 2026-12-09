@@ -179,6 +179,7 @@ internal static class SyntaxEngine
         Row.Handle("use-stringbuilder", CheckClass.Syntax, Patterns.ConcatInLoop),
         Row.Handle("use-value-keyword", CheckClass.Syntax, UseValueKeywordPattern.Apply),
         Row.Handle("utility-private-constructor", CheckClass.Syntax, StylePatterns.UtilityPublicCtor),
+        Row.Handle("validate-before-yield", CheckClass.Syntax, ValidateBeforeYieldPattern.Apply),
         Row.Handle("variant-type-parameter", CheckClass.Syntax, QuietPatterns.InvariantParam),
     ];
 

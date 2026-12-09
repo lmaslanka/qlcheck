@@ -1692,6 +1692,10 @@
     "message": "This regular expression is not valid, so the call throws when it runs. Fix the pattern."
   },
   {
+    "id": "validate-before-yield",
+    "message": "This argument check does not run when the method is called, only when the result is first enumerated, because the method is an iterator. Validate in a method without `yield` and return the result of a private iterator (a local function) that does the `yield`."
+  },
+  {
     "id": "validate-public-arguments",
     "message": "Arguments of public methods should be validated against null."
   },
