@@ -1,6 +1,6 @@
 # Plan 36: advice the project's language version can compile
 
-Status: Drafted 2026-12-08 · Depends on: 33 (files are parsed with the project's `<LangVersion>`, and
+Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 33 (files are parsed with the project's `<LangVersion>`, and
 `ProjectSettings.LanguageVersion` exists; its D3 records this plan); 24a (the target-framework gate, its D4, whose
 shape this plan reuses and whose `ProjectFacts` it reads)
 
@@ -247,6 +247,8 @@ One json message changes for every project: `redundant-type-test` (above). The r
 
 ## Decisions
 
+Agreed 2026-12-09 (user): every open decision below with its recommendation, except D8, where the user chose the alternative (step 6 gates the two APIs here).
+
 - **D1. Skip the Finding or reword the advice (changes what a Check reports).** Recommended: reword wherever the defect
   stands without the newer syntax (10 rows: a redundant test, an unsealed type, a mutable hash input are defects in
   C# 7.3 too); skip only `switch-pattern`, whose whole advice is the syntax. 24a's `prefer-char-overload` already
@@ -280,7 +282,7 @@ One json message changes for every project: `redundant-type-test` (above). The r
   (PolySharp) is not run (ADR 0015), so such a project gets the older wording, which still compiles. Alternative: the
   version alone, which gives `init` advice to a `netstandard2.0` project with `<LangVersion>latest</LangVersion>`,
   where it fails with CS0518.
-- **D8. The framework-API advice this inventory found ungated.** Recommended: a follow-up plan, a 24a gate round 2,
+- **D8. The framework-API advice this inventory found ungated.** **Chosen (user, 2026-12-09): the alternative**, a step here for `double-dictionary-lookup` and `redundant-contains-guard` (step 6); the other ungated messages stay a follow-up. Was recommended: a follow-up plan, a 24a gate round 2,
   except `[JsonRequired]`, which is in a sentence this plan rewrites anyway. Most crypto messages already offer an
   older alternative. The two real bugs are `double-dictionary-lookup`'s `GetValueOrDefault` and
   `redundant-contains-guard`'s `TryAdd` replacement: each is picked by a symbol test that is always true against net10
@@ -330,7 +332,14 @@ One json message changes for every project: `redundant-type-test` (above). The r
    - Red (`RequiredValueInputPatternTests`): on `net6.0` neither `required` nor `[JsonRequired]` is named; on
      `net8.0` both are.
    - Green: the gates and consts; `NullablePattern` picks the CS8618 message. Self-scan 0.
-6. **Self-scan and docs.**
+6. **Framework gate for two replacements (D8, the alternative): `double-dictionary-lookup`'s `GetValueOrDefault` and
+   `redundant-contains-guard`'s `TryAdd`.**
+   - Red (`DoubleDictionaryLookupPatternTests`, `RedundantContainsGuardPatternTests`): on `netstandard2.0` and `net48`
+     (and `netstandard2.0;net8.0`) the advice names `TryGetValue`, not `GetValueOrDefault`, and `redundant-contains-guard`
+     does not offer `TryAdd`; on `netcoreapp2.0`+ and with no TFM, today's advice.
+   - Green: `TargetFrameworks.NetCore20` (an `ApiAvailability` like 24a's) and one `TargetFrameworks.Allow` call in
+     each pattern, beside the symbol test that always passes against net10 references. Self-scan 0.
+7. **Self-scan and docs.**
    - Run `./run .`: expect 0, as today (C# 14, `net10.0`).
    - README "Compilations mirror the build" (`README.md:347-350`): one sentence saying advice fits every target. A row
      that suggests an API or a C# feature first checks the project's frameworks and language version.

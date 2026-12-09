@@ -1,6 +1,6 @@
 # Plan 38: security Checks in config files
 
-Status: Drafted 2026-12-08 · Depends on: 32 (chain order: the last revival plan landed); 30 (`no-cleartext-protocol`
+Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 32 (chain order: the last revival plan landed); 30 (`no-cleartext-protocol`
 and `CleartextProtocolPattern`, whose host lists step 1 moves out of the C# Language; its D17 and "Config fit"
 deferred this plan); 05 (the `config` Language, ADR 0012). Coordinate with 37: if 37 edits `CleartextProtocolPattern`
 or its host lists, the later of the two plans rebases step 1.
@@ -146,6 +146,8 @@ position; no detail, no replacement (D10).
 | `config-cleartext-protocol` | Do not point a setting at a clear-text URL (`http://`, `ws://`, `ftp://`, `telnet://`): anyone on the network path can read and change the traffic, credentials and tokens included. Use the TLS form (`https://`, `wss://`, `ftps://`, SSH). If the server does not offer TLS, or this URL is only an identifier that is never fetched, do not change it yourself: tell the user. If the user confirms it must stay, add a `qlcheck-ignore: config-cleartext-protocol checked-on:<YYYY-MM-DD>` comment on this line or the line above (`//` in JSON, `#` in `.env` and YAML, `<!-- -->` in XML). |
 
 ## Decisions
+
+Agreed 2026-12-09 (user): every open decision below with its recommendation.
 
 - **D1. Same id from a second Language, or a new id?** Recommended: a new id, `config-cleartext-protocol`, following
   plan 05's mirror rule (`config-` plus the C# id without `no-`). Ids are unique by ADR 0005 and 0012 and by the

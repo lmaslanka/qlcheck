@@ -1,6 +1,6 @@
 # Plan 35: crypto follow-ups
 
-Status: Drafted 2026-12-08 · Depends on: 32 (chain order; `CryptoPatterns.FixedIv` and `FixedBytes.IsFixedValue`,
+Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 32 (chain order; `CryptoPatterns.FixedIv` and `FixedBytes.IsFixedValue`,
 done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSetup.cs`, done)
 
 ## Progress
@@ -205,6 +205,8 @@ that share a name. Finding on the algorithm expression, the `false`, or the crea
 | `jwt-strong-signature` (reworded) | This JWT can be forged: it is signed with `none` or an algorithm outside HS256-512, RS256-512, PS256-512 and ES256-512, it is created without signing credentials, or its validation accepts unsigned tokens. Sign with `SecurityAlgorithms.HmacSha256` (a key of at least 32 random bytes), `RsaSha256` or `EcdsaSha256`, pass `SigningCredentials` when creating the token, and leave `RequireSignedTokens` at `true`. |
 
 ## Decisions
+
+Agreed 2026-12-09 (user): every open decision below with its recommendation.
 
 Resolved:
 

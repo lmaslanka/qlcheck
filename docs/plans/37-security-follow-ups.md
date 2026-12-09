@@ -1,6 +1,6 @@
 # Plan 37: security follow-ups in C# code
 
-Status: Drafted 2026-12-08 · Depends on: 32 (chain order: the last plan of the revival chain; no code dependency); 30
+Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 32 (chain order: the last plan of the revival chain; no code dependency); 30
 (`cookie-httponly`/`cookie-secure`, `json-type-name-handling`, `RestrictiveCspPattern`'s header matching, `ObjectSetup`,
 and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` and its D4, the third); 03 and ADR 0013
 (the Taint engine and its sink conditions)
@@ -243,6 +243,8 @@ The builder throws message (`CorsPattern.cs:27`), `cookie-httponly`, `cookie-sec
 are unchanged.
 
 ## Decisions
+
+Agreed 2026-12-09 (user): every open decision below with its recommendation.
 
 - **D1. Json.NET: when is a call a sink?** (changes what a Check reports) Recommended: only when the deserialized
   type turns type names on by attribute and no allow-list binder is visible at the call. That is the case

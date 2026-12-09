@@ -1,6 +1,6 @@
 # Plan 39: the deferred dataflow Checks
 
-Status: Drafted 2026-12-08 · Depends on: 28 (`Dataflow/Liveness.cs`, `Queries/MemberReferences.cs`) and 31
+Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 28 (`Dataflow/Liveness.cs`, `Queries/MemberReferences.cs`) and 31
 (`PreferAwaitablePattern`, `PreferCancellationTokenPattern`), both done; their code is reused here. It comes after 32 in
 the revival chain; nothing in plans 33-38 is used.
 
@@ -211,6 +211,8 @@ Reported: a read that throws on an empty collection while its local is in the se
 | `no-empty-collection-access` (D1 alternative) | This collection is empty on every path that reaches here, so this read always throws. Add the elements first, or remove the read. |
 
 ## Decisions
+
+Agreed 2026-12-09 (user): every open decision below with its recommendation.
 
 Resolved (user, revival review 2026-12-05): `no-empty-collection-access` Defer "until the flow engine has reaching
 definitions" (#7); `field-used-as-local` Defer, "needs dataflow across methods" (#60); `prefer-awaitable`'s "sync

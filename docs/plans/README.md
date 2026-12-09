@@ -51,7 +51,7 @@ Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (
 | 31 | [Async and threading](31-revive-async-threading.md): 6 Checks (`begin-invoke-end-invoke` revived as `no-delegate-begin-invoke`); `configure-await-false` opt-in; shared `LibraryCode` query; self-scan stays 0 | 30, 24a, 19 | none |
 | 32 | [Cryptography](32-revive-crypto.md): 4 Checks (`strong-crypto-key`, `unpredictable-iv`, `secure-cipher-mode`, `validate-xml-signature`) in `CryptoPatterns`; shared `FixedBytes.IsFixedValue`; AEAD nonces a follow-up; self-scan stays 0 | 31, 30, 15 | none |
 
-Follow-up plans, drafted 2026-12-08 from the follow-ups plans 28-34 recorded. Not yet agreed.
+Follow-up plans, drafted 2026-12-08 from the follow-ups plans 28-34 recorded. Agreed 2026-12-09 with every recommendation, except plan 36 D8 (the alternative: two API gates in that plan). Land them in order.
 
 | # | Plan | Depends on | ADR |
 |---|---|---|---|
