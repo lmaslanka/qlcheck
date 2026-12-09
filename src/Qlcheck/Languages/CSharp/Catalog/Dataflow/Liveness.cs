@@ -11,6 +11,9 @@ namespace Qlcheck.Languages.CSharp.Catalog.Dataflow;
 // first. Everything else, compound assignments, increments and `ref`/`out` arguments included, is walked for reads.
 // Lambdas and local functions are sub-graphs and are not walked: a capture is only an
 // `IFlowAnonymousFunctionOperation`, so callers exclude captured symbols themselves.
+// The graph has no edge from a `try` block into its `catch` handlers, so (plan 39, D3) what a handler of an enclosing
+// `try`/`catch` reads is live at every point of a block inside the `try`: any operation there may throw into it, so a
+// store there neither kills it nor is dead because of it. `finally` stays opaque (`IsOpaque`).
 internal static class Liveness
 {
     public static LivenessResult Analyze(ControlFlowGraph graph)
@@ -22,8 +25,10 @@ internal static class Liveness
             changed = false;
             foreach (var block in blocks.Reverse())
             {
+                var handlers = Handlers(block, liveIn);
                 var live = LiveOut(block, liveIn);
-                Transfer(block, live, dead: null);
+                live.UnionWith(handlers);
+                Transfer(block, live, handlers, dead: null);
                 if (!live.SetEquals(liveIn[block.Ordinal]))
                 {
                     liveIn[block.Ordinal] = live;
@@ -35,7 +40,10 @@ internal static class Liveness
         var dead = new List<ISimpleAssignmentOperation>();
         foreach (var block in blocks)
         {
-            Transfer(block, LiveOut(block, liveIn), dead);
+            var handlers = Handlers(block, liveIn);
+            var live = LiveOut(block, liveIn);
+            live.UnionWith(handlers);
+            Transfer(block, live, handlers, dead);
         }
 
         return new LivenessResult(dead, liveIn);
@@ -61,8 +69,27 @@ internal static class Liveness
         return live;
     }
 
-    // Walks the block backwards from its live-out set, leaving its live-in set; collects dead stores when asked.
-    private static void Transfer(BasicBlock block, HashSet<ISymbol> live, List<ISimpleAssignmentOperation>? dead)
+    // What the `catch` and filter handlers of every `try` region enclosing the block read on entry.
+    private static HashSet<ISymbol> Handlers(BasicBlock block, HashSet<ISymbol>[] liveIn)
+    {
+        var handlers = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        for (var region = block.EnclosingRegion; region is not null; region = region.EnclosingRegion)
+        {
+            if (region is { Kind: ControlFlowRegionKind.Try, EnclosingRegion: { Kind: ControlFlowRegionKind.TryAndCatch } tryAndCatch })
+            {
+                foreach (var handler in tryAndCatch.NestedRegions.Where(nested => nested.Kind is ControlFlowRegionKind.Catch or ControlFlowRegionKind.FilterAndHandler))
+                {
+                    handlers.UnionWith(liveIn[handler.FirstBlockOrdinal]);
+                }
+            }
+        }
+
+        return handlers;
+    }
+
+    // Walks the block backwards from its live-out set, leaving its live-in set; collects dead stores when asked. A
+    // symbol a handler reads stays live across a store.
+    private static void Transfer(BasicBlock block, HashSet<ISymbol> live, HashSet<ISymbol> handlers, List<ISimpleAssignmentOperation>? dead)
     {
         var operations = block.BranchValue is null ? block.Operations : block.Operations.Add(block.BranchValue);
         foreach (var operation in operations.Reverse())
@@ -81,6 +108,11 @@ internal static class Liveness
                 if (!live.Remove(symbol))
                 {
                     dead?.Add(store);
+                }
+
+                if (handlers.Contains(symbol))
+                {
+                    live.Add(symbol);
                 }
             }
         }

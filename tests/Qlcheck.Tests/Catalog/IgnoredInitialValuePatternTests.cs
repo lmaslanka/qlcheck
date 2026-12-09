@@ -28,6 +28,8 @@ public sealed class IgnoredInitialValuePatternTests
     [InlineData("void Save(string path) { try { path = \"x\"; } catch { Write(path); } }")]
     [InlineData("void Swap(ref string path) { path = \"x\"; }")]
     [InlineData("void Load(out string path) { path = \"x\"; }")]
+    [InlineData("string M(string p) { try { X(); p = \"a\"; } catch (InvalidOperationException) { } return p; }")]
+    [InlineData("string M(string p, bool b) { try { X(); p = \"a\"; } catch (InvalidOperationException) when (b) { } return p; }")]
     [InlineData("void Run() { Action<string> a = path => { path = \"x\"; Write(path); }; a(\"y\"); }")]
     public void Apply_skips_read_first_updates_captured_and_by_reference_parameters(string member)
     {
@@ -49,6 +51,8 @@ public sealed class IgnoredInitialValuePatternTests
             class C
             {
                 static void Write(string s) { }
+
+                static void X() { }
 
                 {{member}}
             }

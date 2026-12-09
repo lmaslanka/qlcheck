@@ -1,12 +1,20 @@
 # Plan 39: the deferred dataflow Checks
 
-Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 28 (`Dataflow/Liveness.cs`, `Queries/MemberReferences.cs`) and 31
+Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 28 (`Dataflow/Liveness.cs`, `Queries/MemberReferences.cs`) and 31
 (`PreferAwaitablePattern`, `PreferCancellationTokenPattern`), both done; their code is reused here. It comes after 32 in
 the revival chain; nothing in plans 33-38 is used.
 
 ## Progress
 
-Not started.
+- **Step 1, `Liveness`: `catch` handlers (D3):** `Handlers(block, liveIn)` unions the live-in sets of the `Catch` and
+  `FilterAndHandler` regions of every `TryAndCatch` whose `Try` region encloses the block; `Analyze` adds them to the
+  block's live-out and `Transfer` keeps them live across a store, so such a store is never dead. `LivenessTests` gain
+  the swallowed `catch`, a filter, a `try`/`finally` inside a `try`/`catch`, a nested `try`/`catch` (live at entry, no
+  dead store), the bare `finally` and a store after the `try` (still not live, still dead);
+  `UnusedAssignmentPatternTests` and `IgnoredInitialValuePatternTests` gain the swallowed-`catch` shape, with and
+  without a filter, as not reported. Every existing case unchanged and green; the user's repro
+  (`string p = "init"; try { X(); p = "a"; } catch (InvalidOperationException) { } return p;`) no longer reported.
+  Self-scan 0.
 
 ## Goal
 

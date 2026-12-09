@@ -33,6 +33,8 @@ public sealed class UnusedAssignmentPatternTests
     [InlineData("var unused = Compute(); return 0;")]
     [InlineData("var limit = Compute(); var big = from x in new[] { 1 } where x > limit select x; limit = 2; return big.Count();")]
     [InlineData("using var stream = new MemoryStream(); return 0;")]
+    [InlineData("var total = Compute(); try { Use(1); total = 2; } catch (InvalidOperationException) { } return total;")]
+    [InlineData("var total = Compute(); try { Use(1); total = 2; } catch (InvalidOperationException) when (flag) { } return total;")]
     public void Read_and_opaque_stores_are_not_reported(string body)
     {
         Assert.Empty(Run(body));
