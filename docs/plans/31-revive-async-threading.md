@@ -16,6 +16,9 @@ the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Querie
 - **Step 4, `prefer-awaitable`:** `PreferAwaitablePattern` (Symbol). D8 strips `.ConfigureAwait(...)` from the
   earlier `await` and reuses `LocalFacts.WrittenBetween`; a `Wait` with arguments (timeout, token) gets no
   replacement, since `await` drops its meaning. Self-scan 0.
+- **Step 5, `prefer-cancellation-token`:** `PreferCancellationTokenPattern` (Symbol). Overloads are matched on the
+  original definition (the unreduced extension method too), parameters by ref kind and displayed type; expanded
+  `params` calls through `IInvocationOperation`. Self-scan 0.
 
 ## Goal
 

@@ -1236,6 +1236,10 @@
     "message": "Do not block on a task inside an async method: `.Result` and `.Wait()` hold the thread until the task finishes and can deadlock under a synchronization context. `await` the task instead."
   },
   {
+    "id": "prefer-cancellation-token",
+    "message": "Pass the `CancellationToken` that is in scope to this call: it takes one, and without it the work goes on after the caller has been cancelled."
+  },
+  {
     "id": "prefer-char-overload",
     "message": "Pass a `char`, not a one-character string: the `char` overload is faster and always ordinal, while `StartsWith`, `EndsWith` and `IndexOf` with a string compare in the current culture."
   },

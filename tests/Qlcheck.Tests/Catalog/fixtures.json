@@ -1529,6 +1529,11 @@
     "good": "using System.IO;\nusing System.Threading.Tasks;\n\npublic static class Files\n{\n    public static async Task<int> LengthAsync(string path)\n    {\n        var text = await File.ReadAllTextAsync(path);\n        await Task.Yield();\n        return text.Length;\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-cancellation-token": {
+    "bad": "using System.Threading;\nusing System.Threading.Tasks;\n\npublic static class Pause\n{\n    public static Task For(int milliseconds, CancellationToken ct) => Task.Delay(milliseconds);\n}\n",
+    "good": "using System.Threading;\nusing System.Threading.Tasks;\n\npublic static class Pause\n{\n    public static Task For(int milliseconds, CancellationToken ct) => Task.Delay(milliseconds, ct);\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-char-overload": {
     "bad": "class Paths\n{\n    public bool IsRooted(string path) => path.StartsWith(\"/\");\n}\n",
     "good": "class Paths\n{\n    public bool IsRooted(string path) => path.StartsWith('/');\n}\n",
