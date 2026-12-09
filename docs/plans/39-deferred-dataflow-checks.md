@@ -55,6 +55,29 @@ the revival chain; nothing in plans 33-38 is used.
   unchanged and green. `AsyncFunctionsTests` (11): an async method, a sync method, an async lambda, an async
   anonymous method, an async local function, a sync lambda and a sync local function inside an async method, an
   accessor; a `lock` around the node, before it, and outside an async lambda. Self-scan 0.
+- **Step 5, `prefer-async-overload`:** `PreferAsyncOverloadPattern` (Symbol, on by default): §3's call, twin and D9
+  exemptions over `AsyncFunctions` and `Overloads.Of(method, name + "Async")`; Finding on the invocation, detail
+  "`ReadAllTextAsync` takes the same arguments.", replacement per D11. `PreferAsyncOverloadPatternTests` (43): the
+  step's 12 reported shapes with their replacements, a `?.` call, 20 not reported (the step's list, a token-taking
+  `task.Wait()`, an already awaited twin), the twin's own body (itself, an override, an implicit interface
+  implementation), and the framework gate below. A mutation run (exemptions, the twin-body test, the gate and the
+  `[Obsolete]` test each off) fails exactly the cases each covers. `checks.json` message, `fixtures.json` pair
+  (`LengthAsync`), `CatalogCount` 442 → 443, `EnabledCatalogCount` 439 → 440, "Checks run" 444 → 445. **Changes
+  from the design:** (1) a target-framework gate, as plan 36 step 6 gates `LookupGuards.CanCall`: compilations bind
+  against net10, so `NewerTwins` lists the platform twins newer than .NET Framework 4.5 and .NET Standard 2.0 (all of
+  `File`, `XDocument`/`XElement` and `Socket`; the .NET 10 ZIP types; `Process.WaitForExitAsync`,
+  `CryptoStream.FlushFinalBlockAsync`, the ADO.NET additions, a platform `DisposeAsync`; the token overloads of
+  `TextReader.ReadLineAsync`/`ReadToEndAsync`, `TextWriter.FlushAsync`, `Stream.CopyToAsync` and `Dns`), checked
+  along the twin's override chain with `TargetFrameworks.Allow`; a twin not listed counts everywhere, and the token
+  overload falls back to the one without (`TargetFrameworks` gains `NetCore30Standard21`, `Net8`, `Net10`);
+  (2) `Console.In` is exempt with `Out` and `Error`, for the same reason (its async methods run synchronously);
+  (3) the twin chosen is the token overload when a token is in scope, else the exact one, else one whose token is
+  optional, so no replacement needs a token that is not there; (4) the token is appended as a named argument
+  (`cancellationToken: ct`), `prefer-cancellation-token`'s form, which stays right when the call leaves out optional
+  arguments; (5) a `?.` call is reported without a replacement (`await` cannot keep the null check); (6) "the
+  enclosing method" is the nearest method, constructor or operator declaration, so a sync fallback in a lambda inside
+  the twin is skipped too. Self-scan 0 (a `prefer-exists`, six `string-concat` and a `method-complexity` Finding in the
+  new code and a `magic-literal` in `TargetFrameworks` fixed).
 
 ## Goal
 

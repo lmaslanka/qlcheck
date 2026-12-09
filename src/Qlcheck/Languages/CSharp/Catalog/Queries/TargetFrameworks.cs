@@ -16,6 +16,9 @@ internal static class TargetFrameworks
     // .NET Core 3.0: ranges over strings and arrays.
     public static ApiAvailability NetCore30 { get; } = new(Version.Parse("3.0"), null);
 
+    // .NET Core 3.0 and .NET Standard 2.1: `DisposeAsync` and the async ADO.NET additions (plan 39).
+    public static ApiAvailability NetCore30Standard21 { get; } = new(NetCore30.NetCore, TargetFramework.NetStandard21.Version);
+
     // .NET 5: `IsExternalInit`, which `init` accessors need (plan 36).
     public static ApiAvailability Net5 { get; } = new(Version.Parse("5.0"), null);
 
@@ -24,6 +27,12 @@ internal static class TargetFrameworks
 
     // .NET 7: `RequiredMemberAttribute`, which `required` members need, and `[JsonRequired]` (plan 36).
     public static ApiAvailability Net7 { get; } = new(Version.Parse("7.0"), null);
+
+    // .NET 8: `TextWriter.FlushAsync(CancellationToken)` (plan 39).
+    public static ApiAvailability Net8 { get; } = new(Version.Parse("8.0"), null);
+
+    // .NET 10: the async ZIP APIs (plan 39).
+    public static ApiAvailability Net10 { get; } = new(Version.Parse("10.0"), null);
 
     public static bool Allow(WalkContext ctx, ApiAvailability api) => Allow(ctx.TargetFrameworks, api);
 

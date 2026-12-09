@@ -1240,6 +1240,10 @@
     "message": "`Assembly.Load` should be used."
   },
   {
+    "id": "prefer-async-overload",
+    "message": "This async method calls a synchronous method that has an awaitable twin with the same parameters, so the thread blocks on work it could release. Await the `...Async` method instead."
+  },
+  {
     "id": "prefer-awaitable",
     "message": "Do not block on a task inside an async method: `.Result` and `.Wait()` hold the thread until the task finishes and can deadlock under a synchronization context. `await` the task instead."
   },

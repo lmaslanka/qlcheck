@@ -1534,6 +1534,11 @@
     "good": "class Loader\n{\n    public void LoadFrom(string path) { }\n}\n\nclass C\n{\n    void M()\n    {\n        new Loader().LoadFrom(\"path\");\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "prefer-async-overload": {
+    "bad": "using System.IO;\nusing System.Threading.Tasks;\n\nclass Reader\n{\n    async Task<int> LengthAsync(string path)\n    {\n        var text = File.ReadAllText(path);\n        await Task.Yield();\n        return text.Length;\n    }\n}\n",
+    "good": "using System.IO;\nusing System.Threading.Tasks;\n\nclass Reader\n{\n    async Task<int> LengthAsync(string path)\n    {\n        var text = await File.ReadAllTextAsync(path);\n        return text.Length;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "prefer-awaitable": {
     "bad": "using System.IO;\nusing System.Threading.Tasks;\n\npublic static class Files\n{\n    public static async Task<int> LengthAsync(string path)\n    {\n        var text = File.ReadAllTextAsync(path).Result;\n        await Task.Yield();\n        return text.Length;\n    }\n}\n",
     "good": "using System.IO;\nusing System.Threading.Tasks;\n\npublic static class Files\n{\n    public static async Task<int> LengthAsync(string path)\n    {\n        var text = await File.ReadAllTextAsync(path);\n        await Task.Yield();\n        return text.Length;\n    }\n}\n",
