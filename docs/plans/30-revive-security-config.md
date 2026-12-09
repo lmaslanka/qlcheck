@@ -21,6 +21,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
   `namespaceURI`, `namespaceUri` and `namespaceName` on any `System.Xml*` method, and `uri` only on
   `XmlNamespaceManager` (`AddNamespace` and friends): the 10.0 docs show `uri` also on `XDocument.Load`, which fetches,
   so it stays reported. Example domains include their subdomains. Self-scan 0.
+- **Step 7, `no-world-accessible-file`:** `WorldAccessibleFilePattern` (Symbol). Rule arguments read by parameter
+  name through `IObjectCreationOperation` (`identity`, `fileSystemRights`, `type`, the same in all four constructors);
+  a write right is any bit of `FileSystemRights.Write` (278), which `Modify` and `FullControl` include and
+  `ReadAndExecute` does not; a local identity is followed with `LocalFacts.WrittenBetween`. Self-scan 0.
 
 ## Goal
 

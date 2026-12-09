@@ -121,6 +121,7 @@ internal static class SymbolEngine
         Row.Handle("no-weak-lock", CheckClass.Symbol, ResourcePatterns.WeakLock),
         Row.Handle("no-weak-lock-object", CheckClass.Symbol, ResourcePatterns.WeakLockObject),
         Row.Handle("no-weak-tls", CheckClass.Symbol, WeakTlsPattern.Apply),
+        Row.Handle("no-world-accessible-file", CheckClass.Symbol, WorldAccessibleFilePattern.Apply),
         Row.Handle("no-write-only-property", CheckClass.Symbol, WriteOnlyPropertyPattern.Apply),
         Row.Handle("normalize-uppercase", CheckClass.Symbol, SymbolPatterns.NormalizeUppercase),
         Row.Handle("null-forgiving-needs-nullable", CheckClass.Symbol, NullForgivingNeedsNullablePattern.Apply),
