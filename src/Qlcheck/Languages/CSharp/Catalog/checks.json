@@ -1720,6 +1720,10 @@
     "message": "Arguments of public methods should be validated against null."
   },
   {
+    "id": "validate-xml-signature",
+    "message": "`CheckSignature()` without arguments checks the signature against the key inside the document, so a document forged and signed with the attacker's own key passes. Check it against a key you trust: `CheckSignature(trustedCertificate, verifySignatureOnly: true)` or `CheckSignature(trustedKey)`, and act on the result."
+  },
+  {
     "id": "variant-type-parameter",
     "message": "Generic type parameters should be co/contravariant when possible."
   },

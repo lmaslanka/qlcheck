@@ -1,11 +1,13 @@
 # Plan 32: cryptography, the revivals
 
-Status: Agreed 2026-12-08 (drafted 2026-12-08) · Depends on: 31 (chain order); 30 (its draft adds `Queries/SetValues.cs`, used for
+Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 31 (chain order); 30 (its draft adds `Queries/SetValues.cs`, used for
 `CipherMode.ECB`); 15 (`password-salt`'s fixed-value look-through and `Queries/FixedBytes.cs`, done)
 
 ## Progress
 
-Not started.
+- **Step 1, `validate-xml-signature`:** `CryptoPatterns.XmlSignature` (Symbol). A dropped result (D1, any overload)
+  gets the "result is ignored" detail; `CheckSignature();` as a statement gets one Finding, with that detail.
+  Self-scan 0.
 
 ## Goal
 

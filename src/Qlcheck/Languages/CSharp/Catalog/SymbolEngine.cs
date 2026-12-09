@@ -200,6 +200,7 @@ internal static class SymbolEngine
         Row.Handle("use-unix-epoch", CheckClass.Symbol, UnixEpochPattern.Apply),
         Row.Handle("vague-lookup-exception", CheckClass.Symbol, VagueLookupExceptionPattern.Apply),
         Row.Handle("valid-regex", CheckClass.Symbol, ValidRegexPattern.Apply),
+        Row.Handle("validate-xml-signature", CheckClass.Symbol, CryptoPatterns.XmlSignature),
         Row.Handle("verify-server-certificate", CheckClass.Symbol, ServerCertificatePattern.Apply),
     ];
 

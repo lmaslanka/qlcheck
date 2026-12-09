@@ -2134,6 +2134,11 @@
     "good": "#nullable disable\nnamespace Sample\n{\n    using System;\n\n    public class C\n    {\n        public int Length(string value)\n        {\n            ArgumentNullException.ThrowIfNull(value);\n            return value.Length;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "validate-xml-signature": {
+    "bad": "namespace System.Security.Cryptography.Xml\n{\n    using System.Security.Cryptography.X509Certificates;\n\n    public class SignedXml\n    {\n        public bool CheckSignature() => true;\n\n        public bool CheckSignature(X509Certificate2 certificate, bool verifySignatureOnly) => true;\n    }\n}\n\nnamespace Sample\n{\n    using System.Security.Cryptography.X509Certificates;\n    using System.Security.Cryptography.Xml;\n\n    static class Documents\n    {\n        public static bool IsTrusted(SignedXml signed, X509Certificate2 trusted) => signed.CheckSignature();\n    }\n}\n",
+    "good": "namespace System.Security.Cryptography.Xml\n{\n    using System.Security.Cryptography.X509Certificates;\n\n    public class SignedXml\n    {\n        public bool CheckSignature() => true;\n\n        public bool CheckSignature(X509Certificate2 certificate, bool verifySignatureOnly) => true;\n    }\n}\n\nnamespace Sample\n{\n    using System.Security.Cryptography.X509Certificates;\n    using System.Security.Cryptography.Xml;\n\n    static class Documents\n    {\n        public static bool IsTrusted(SignedXml signed, X509Certificate2 trusted) => signed.CheckSignature(trusted, verifySignatureOnly: true);\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "variant-type-parameter": {
     "bad": "class Holder<T>\n{\n}\n",
     "good": "class Holder<T>\n{\n    T Value;\n}\n",
