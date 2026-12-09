@@ -31,6 +31,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 9, `verify-server-certificate`:** `ServerCertificatePattern` (Symbol): the four properties by
   `Type.Property` qualified name, `SslStream`'s argument by parameter through `IArgumentOperation`. A method group's
   returns are constant-folded in the same file and read as `true` literals in another. Self-scan 0.
+- **Step 10, `ObjectSetup`:** `Queries/ObjectSetup.cs`: initializer members, `local.Member = v` for the local a
+  creation initializes or is assigned to (anywhere in the function), and `receiver.Member = v` for a stable receiver
+  matched by `SyntaxFactory.AreEquivalent` and the same root symbol. Self-scan 0.
 
 ## Goal
 
