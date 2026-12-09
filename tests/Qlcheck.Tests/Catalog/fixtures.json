@@ -219,6 +219,11 @@
     "good": "namespace Microsoft.AspNetCore.Http\n{\n    public class CookieOptions\n    {\n        public bool HttpOnly { get; set; }\n\n        public bool Secure { get; set; }\n    }\n\n    public interface IResponseCookies\n    {\n        void Append(string key, string value, CookieOptions options);\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Http;\n\n    static class Session\n    {\n        public static void Start(IResponseCookies cookies, string id) => cookies.Append(\"sid\", id, new CookieOptions { HttpOnly = true, Secure = true });\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "cookie-secure": {
+    "bad": "namespace Microsoft.AspNetCore.Http\n{\n    public class CookieOptions\n    {\n        public bool HttpOnly { get; set; }\n\n        public bool Secure { get; set; }\n    }\n\n    public interface IResponseCookies\n    {\n        void Append(string key, string value, CookieOptions options);\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Http;\n\n    static class Session\n    {\n        public static void Start(IResponseCookies cookies, string id) => cookies.Append(\"sid\", id, new CookieOptions { HttpOnly = true });\n    }\n}\n",
+    "good": "namespace Microsoft.AspNetCore.Http\n{\n    public class CookieOptions\n    {\n        public bool HttpOnly { get; set; }\n\n        public bool Secure { get; set; }\n    }\n\n    public interface IResponseCookies\n    {\n        void Append(string key, string value, CookieOptions options);\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Http;\n\n    static class Session\n    {\n        public static void Start(IResponseCookies cookies, string id) => cookies.Append(\"sid\", id, new CookieOptions { HttpOnly = true, Secure = true });\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "coverage-exclusion-reason": {
     "bad": "using System.Diagnostics.CodeAnalysis;\n\n[ExcludeFromCodeCoverage]\nclass Importer\n{\n    public int Count { get; set; }\n}\n",
     "good": "using System.Diagnostics.CodeAnalysis;\n\n[ExcludeFromCodeCoverage(Justification = \"Data holder with no logic.\")]\nclass Importer\n{\n    public int Count { get; set; }\n}\n",

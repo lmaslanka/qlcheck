@@ -30,6 +30,7 @@ internal static class SymbolEngine
         Row.Handle("constructor-non-virtual", CheckClass.Symbol, StylePatterns.VirtualFromCtor),
         Row.Handle("consume-valuetask", CheckClass.Symbol, SymbolPatterns.ConsumeValueTask),
         Row.Handle("cookie-httponly", CheckClass.Symbol, CookieFlagPattern.HttpOnly),
+        Row.Handle("cookie-secure", CheckClass.Symbol, CookieFlagPattern.Secure),
         Row.Handle("csrf-enabled", CheckClass.Symbol, CsrfPattern.Apply),
         Row.Handle("database-password", CheckClass.Symbol, SecretPatterns.DatabasePassword),
         Row.Handle("datetime-utc", CheckClass.Symbol, DateTimeUtcPattern.Apply),

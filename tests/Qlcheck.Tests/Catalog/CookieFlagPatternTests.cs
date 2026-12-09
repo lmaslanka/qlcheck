@@ -36,6 +36,34 @@ public sealed class CookieFlagPatternTests
         Assert.Empty(Run("Response.Cookies.Append(\"sid\", id);", CookieFlagPattern.HttpOnly, "tests/SessionTests.cs").Findings);
     }
 
+    [Theory]
+    [InlineData("Response.Cookies.Append(\"sid\", id, new CookieOptions { HttpOnly = true });", "new CookieOptions")]
+    [InlineData("Response.Cookies.Append(\"sid\", id);", "Response.Cookies.Append(\"sid\", id)")]
+    public void Secure_reports_a_cookie_without_the_flag(string statement, string reported)
+    {
+        var (source, findings) = Run(statement, CookieFlagPattern.Secure);
+
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, reported), Assert.Single(findings).Column);
+    }
+
+    [Theory]
+    [InlineData("Response.Cookies.Append(\"sid\", id, new CookieOptions { Secure = true });")]
+    [InlineData("Response.Cookies.Append(\"sid\", id, new CookieOptions { Secure = flag });")]
+    [InlineData("var o = new CookieOptions(); o.Secure = true; Response.Cookies.Append(\"sid\", id, o);")]
+    public void Secure_skips_a_set_flag(string statement)
+    {
+        Assert.Empty(Run(statement, CookieFlagPattern.Secure).Findings);
+    }
+
+    [Fact]
+    public void A_cookie_missing_both_flags_gets_one_finding_per_row()
+    {
+        const string Statement = "Response.Cookies.Append(\"sid\", id, new CookieOptions { Path = \"/\" });";
+
+        Assert.Single(Run(Statement, CookieFlagPattern.HttpOnly).Findings);
+        Assert.Single(Run(Statement, CookieFlagPattern.Secure).Findings);
+    }
+
     private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, Action<WalkContext, string> apply, string path = "Repo.cs")
     {
         var source = $$"""

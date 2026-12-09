@@ -37,6 +37,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 11, `cookie-httponly`:** `CookieFlagPattern` (Symbol) with `HttpOnly`/`Secure` entry points over one
   parameterised `Apply`; `AspNetCoreStubs` gained `HttpResponse`, `IResponseCookies`, `CookieOptions`,
   `CookieBuilder` and a writable `IHeaderDictionary`. Self-scan 0.
+- **Step 12, `cookie-secure`:** the second row on `CookieFlagPattern` (`Secure`); a cookie missing both flags gets
+  one Finding per row (tested). Self-scan 0.
 
 ## Goal
 
