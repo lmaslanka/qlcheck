@@ -70,6 +70,29 @@ internal static class AspNetCoreStubs
             public sealed class FromRouteAttribute : System.Attribute { public string? Name { get; set; } }
             [System.AttributeUsage(System.AttributeTargets.Parameter)]
             public sealed class FromServicesAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Method)]
+            public sealed class IgnoreAntiforgeryTokenAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Method)]
+            public sealed class ValidateAntiForgeryTokenAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Method)]
+            public sealed class DisableRequestSizeLimitAttribute : System.Attribute { }
+            [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Method)]
+            public sealed class RequestSizeLimitAttribute : System.Attribute { public RequestSizeLimitAttribute(long bytes) { } }
+            public class MvcOptions { public Filters.FilterCollection Filters { get; } = new(); }
+        }
+
+        namespace Microsoft.AspNetCore.Mvc.Filters
+        {
+            public class FilterCollection : System.Collections.ObjectModel.Collection<object>
+            {
+                public object Add<TFilterType>() => new();
+            }
+        }
+
+        namespace Microsoft.AspNetCore.Antiforgery
+        {
+            [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Method)]
+            public sealed class RequireAntiforgeryTokenAttribute : System.Attribute { public RequireAntiforgeryTokenAttribute(bool required = true) { } }
         }
 
         namespace Microsoft.AspNetCore.Http
@@ -105,10 +128,16 @@ internal static class AspNetCoreStubs
                 public static WebApplication Create(string[]? args = null) => new();
                 public void Run() { }
             }
+            public interface IEndpointConventionBuilder { }
+            public sealed class RouteHandlerBuilder : IEndpointConventionBuilder { }
+            public static class RoutingEndpointConventionBuilderExtensions
+            {
+                public static TBuilder DisableAntiforgery<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder => builder;
+            }
             public static class EndpointRouteBuilderExtensions
             {
-                public static IEndpointRouteBuilder MapGet(this IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => endpoints;
-                public static IEndpointRouteBuilder MapPost(this IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => endpoints;
+                public static RouteHandlerBuilder MapGet(this IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => new();
+                public static RouteHandlerBuilder MapPost(this IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => new();
                 public static RouteGroupBuilder MapGroup(this IEndpointRouteBuilder endpoints, string prefix) => new();
             }
         }

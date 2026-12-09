@@ -8,6 +8,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
   and a lambda's expression body; a member access on the value (`A.B.ToString()`) is a test. Self-scan 0.
 - **Step 2, `no-weak-tls`:** `WeakTlsPattern` (Symbol) and `SecurityFiles.IsSkipped` (test file or generated, D1),
   shared by the plan's twelve rows. Self-scan 0.
+- **Step 3, `csrf-enabled`:** `CsrfPattern` (Symbol). `AspNetCoreStubs` gained the antiforgery and request-size
+  attributes, `MvcOptions`/`FilterCollection`, and `MapGet`/`MapPost` now return `RouteHandlerBuilder`
+  (`IEndpointConventionBuilder`), as the real ones do. Self-scan 0.
 
 ## Goal
 

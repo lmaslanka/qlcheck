@@ -188,6 +188,10 @@
     "message": "Give `[ExcludeFromCodeCoverage]` a reason (`Justification = \"...\"`): the excluded code drops out of the `coverage` Check, and a reader cannot tell why. Exclude code only when the user agrees it needs no tests."
   },
   {
+    "id": "csrf-enabled",
+    "message": "Antiforgery validation is turned off here. Do not decide yourself whether that is safe: ask the user how this endpoint is called. It is fine when clients authenticate with a bearer token in a header and never with a cookie. If the browser sends a cookie or Windows credentials automatically, another site can submit requests in the user's name: remove `[IgnoreAntiforgeryToken]` or `.DisableAntiforgery()` and send the token. If the user confirms it is fine, add `// qlcheck-ignore: csrf-enabled checked-on:<YYYY-MM-DD>` on this line or the line above to suppress this finding for one year, after which it resurfaces for re-evaluation."
+  },
+  {
     "id": "database-password",
     "message": "Do not put a password in a connection string literal. Keep the connection string outside source control (user-secrets, or the environment variable `ConnectionStrings__<Name>`) and read it with `GetConnectionString`. Tell the user the database password must be rotated. You cannot rotate it yourself. If the user confirms it is not a real password, add `// qlcheck-ignore: database-password checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
