@@ -10,7 +10,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // then-branch starts with a call that already handles both cases:
 // - `!s.Contains(x)` then `s.Add(x)` on an ISet<T> whose Add returns bool;
 // - `c.Contains(x)` then `c.Remove(x)`, and `d.ContainsKey(k)` then `d.Remove(k)`, whose Remove returns bool;
-// - `!d.ContainsKey(k)` then `d.Add(k, v)` or `d[k] = v` with a stable `v`, when `d.TryAdd(k, v)` can be called (D2).
+// - `!d.ContainsKey(k)` then `d.Add(k, v)` or `d[k] = v` with a stable `v`, when `d.TryAdd(k, v)` can be called (D2)
+//   in every target of the project (plan 36, D8).
 // When the branch is only that call, the replacement is the call alone; otherwise the detail names `if (call)` (D3).
 internal static class RedundantContainsGuardPattern
 {
@@ -88,12 +89,7 @@ internal static class RedundantContainsGuardPattern
 
     private static string? TryAdd(WalkContext ctx, LookupGuard guard, ExpressionSyntax value)
     {
-        var receiverType = ctx.Model.GetTypeInfo(guard.Receiver).Type;
-        var canTryAdd = receiverType is not null && ctx.Model
-            .LookupSymbols(guard.Call.SpanStart, receiverType, TryAddMethod, includeReducedExtensionMethods: true)
-            .OfType<IMethodSymbol>()
-            .Any(method => method.Parameters.Length == TryAddArity);
-        return canTryAdd && LookupGuards.IsStable(value)
+        return LookupGuards.CanCall(ctx, guard, TryAddMethod, TryAddArity) && LookupGuards.IsStable(value)
             ? $"{guard.Receiver}.{TryAddMethod}({guard.Item}, {value})"
             : null;
     }

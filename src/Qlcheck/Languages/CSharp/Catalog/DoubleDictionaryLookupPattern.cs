@@ -10,7 +10,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // in the then-branch of `if (guard)`, the right of `guard && ...`, the true arm of `guard ? ... : ...`, or the
 // statements after a guard clause `if (!guard) { return; }`. Nothing may write the dictionary or the key's variables
 // between the guard and the read, in source order. One Finding per guard, on the ContainsKey call, with no
-// replacement: the reads must be renamed by hand.
+// replacement: the reads must be renamed by hand. `GetValueOrDefault` is offered only where every target has it
+// (plan 36, D8).
 internal static class DoubleDictionaryLookupPattern
 {
     private const string GetValueOrDefaultMethod = "GetValueOrDefault";
@@ -133,15 +134,9 @@ internal static class DoubleDictionaryLookupPattern
             IfStatementSyntax => $"Use `if ({tryGet})` and then `value`.",
             BinaryExpressionSyntax => $"Use `{tryGet} && ...` with `value`.",
             ConditionalExpressionSyntax { WhenTrue: ElementAccessExpressionSyntax, WhenFalse: var fallback }
-                when LookupGuards.IsStable(fallback) && CanGetValueOrDefault(ctx, guard) =>
+                when LookupGuards.IsStable(fallback) && LookupGuards.CanCall(ctx, guard, GetValueOrDefaultMethod, GetValueOrDefaultArity) =>
                 $"Use `{guard.Receiver}.{GetValueOrDefaultMethod}({guard.Item}, {fallback})`.",
             _ => $"Use `{tryGet} ? ... : ...` with `value`.",
         };
     }
-
-    private static bool CanGetValueOrDefault(WalkContext ctx, LookupGuard guard) =>
-        ctx.Model.GetTypeInfo(guard.Receiver).Type is { } type
-        && ctx.Model.LookupSymbols(guard.Call.SpanStart, type, GetValueOrDefaultMethod, includeReducedExtensionMethods: true)
-            .OfType<IMethodSymbol>()
-            .Any(method => method.Parameters.Length == GetValueOrDefaultArity);
 }

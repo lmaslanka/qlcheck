@@ -6,6 +6,10 @@ namespace Qlcheck.Languages.CSharp.Catalog.Queries;
 // counts as current; a moniker this reader does not know has nothing.
 internal static class TargetFrameworks
 {
+    // .NET Core 2.0 and .NET Standard 2.1: `Dictionary.TryAdd` and `CollectionExtensions` (`GetValueOrDefault`,
+    // `TryAdd` on any dictionary) (plan 36, D8).
+    public static ApiAvailability NetCore20 { get; } = new(Version.Parse("2.0"), TargetFramework.NetStandard21.Version);
+
     // .NET Core 2.1 and .NET Standard 2.1: `DateTime.UnixEpoch`, the `char` overloads of `string`.
     public static ApiAvailability NetCore21 { get; } = new(TargetFramework.NetStandard21.Version, TargetFramework.NetStandard21.Version);
 

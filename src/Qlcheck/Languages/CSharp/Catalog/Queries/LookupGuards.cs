@@ -20,6 +20,12 @@ internal static class LookupGuards
 
     private const string ReadOnlyDictionaryType = "System.Collections.Generic.IReadOnlyDictionary`2";
 
+    // The types whose dictionary methods came with .NET Core 2.0 (TargetFrameworks.NetCore20).
+    private static readonly HashSet<string> NetCore20Types = new(StringComparer.Ordinal)
+    {
+        "System.Collections.Generic.Dictionary`2", "System.Collections.Generic.CollectionExtensions",
+    };
+
     public static LookupGuard? Read(SemanticModel model, ExpressionSyntax condition)
     {
         var negated = false;
@@ -46,6 +52,19 @@ internal static class LookupGuards
     }
 
     // Built only from names, `this`, `base`, member accesses and literals, so evaluating it twice gives one answer.
+    // Whether the guard's receiver has a method `name` with `arity` parameters, an extension included, in every target
+    // of the project (plan 36, D8). Compilations bind against qlcheck's net10 references, so a method of `Dictionary`
+    // or `CollectionExtensions` counts only where every target is .NET Core 2.0 or .NET Standard 2.1 and later; one of
+    // another type (`ConcurrentDictionary.TryAdd`, a source type) always counts.
+    public static bool CanCall(WalkContext ctx, LookupGuard guard, string name, int arity)
+    {
+        var hasNetCore20 = TargetFrameworks.Allow(ctx, TargetFrameworks.NetCore20);
+        return ctx.Model.GetTypeInfo(guard.Receiver).Type is { } type
+            && ctx.Model.LookupSymbols(guard.Call.SpanStart, type, name, includeReducedExtensionMethods: true)
+                .OfType<IMethodSymbol>()
+                .Any(method => method.Parameters.Length == arity && (hasNetCore20 || !NetCore20Types.Contains(Symbols.QualifiedName(method.ContainingType))));
+    }
+
     public static bool IsStable(ExpressionSyntax expression) =>
         expression.DescendantNodesAndSelf().All(node => node is IdentifierNameSyntax
             or ThisExpressionSyntax

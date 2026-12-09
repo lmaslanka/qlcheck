@@ -39,6 +39,14 @@ shape this plan reuses and whose `ProjectFacts` it reads)
   sentence from consts: "mark it `required`" only where `RequiredMembers` is allowed, `[JsonRequired]` only where every
   target is .NET 7+ (`TargetFrameworks.Net7`), each independently (a polyfilled `required` on `netstandard2.0` keeps
   `required` without `[JsonRequired]`); the json message when both hold. Self-scan 0.
+- **Step 6, two API gates (D8, the alternative):** `TargetFrameworks.NetCore20` (.NET Core 2.0, .NET Standard 2.1) and
+  `LookupGuards.CanCall(ctx, guard, name, arity)`, the symbol test both patterns had, now shared, with one
+  `TargetFrameworks.Allow` call. `double-dictionary-lookup` falls back to the `TryGetValue ? ... : ...` advice and
+  `redundant-contains-guard` reports nothing (the guard is needed without `TryAdd`) on `netstandard2.0`, `net48` and
+  `netstandard2.0;net8.0`; today's advice on `netcoreapp2.0`, `netstandard2.1` and with no TFM. **Change from the
+  design:** the gate applies only to methods of `Dictionary<TKey, TValue>` and `CollectionExtensions`, the .NET Core
+  2.0 additions; a `TryAdd` of another type (`ConcurrentDictionary`, in every framework since .NET Framework 4, or a
+  source type) is still offered on `net48`, so the gate does not hide a fix that compiles. Self-scan 0.
 
 ## Goal
 

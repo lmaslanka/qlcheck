@@ -48,9 +48,32 @@ public sealed class RedundantContainsGuardPatternTests
         Assert.Empty(Run(statement));
     }
 
-    private static IReadOnlyList<Finding> Run(string statement)
+    // `Dictionary.TryAdd` and the `TryAdd` extension are .NET Core 2.0 and .NET Standard 2.1 (plan 36, D8): elsewhere
+    // the guard is needed, so nothing is reported.
+    [Theory]
+    [InlineData("netstandard2.0", false)]
+    [InlineData("net48", false)]
+    [InlineData("netstandard2.0;net8.0", false)]
+    [InlineData("netcoreapp2.0", true)]
+    [InlineData("netstandard2.1", true)]
+    [InlineData("", true)]
+    public void Apply_offers_TryAdd_only_where_every_target_has_it(string tfms, bool tryAdd)
     {
-        var ctx = MatchFixtures.Context($$"""
+        var findings = Run("if (!map.ContainsKey(key)) map[key] = 1;", tfms);
+
+        Assert.Equal(tryAdd ? ["map.TryAdd(key, 1);"] : [], findings.Select(finding => finding.Replacement));
+    }
+
+    [Fact]
+    public void Apply_offers_TryAdd_on_a_concurrent_dictionary_in_every_framework()
+    {
+        Assert.Equal("concurrent.TryAdd(key, x);", Assert.Single(Run("if (!concurrent.ContainsKey(key)) concurrent[key] = x;", "net48")).Replacement);
+    }
+
+    private static IReadOnlyList<Finding> Run(string statement, string tfms = "")
+    {
+        var ctx = MatchFixtures.Context(
+            $$"""
             using System.Collections.Concurrent;
             using System.Collections.Generic;
             using System.Collections.Immutable;
@@ -87,7 +110,8 @@ public sealed class RedundantContainsGuardPatternTests
 
                 string Key() => "k";
             }
-            """);
+            """,
+            targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         RedundantContainsGuardPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

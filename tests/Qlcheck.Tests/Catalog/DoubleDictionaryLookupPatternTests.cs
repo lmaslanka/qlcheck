@@ -42,9 +42,27 @@ public sealed class DoubleDictionaryLookupPatternTests
         Assert.Empty(Run(statements));
     }
 
-    private static IReadOnlyList<Finding> Run(string statements)
+    // `GetValueOrDefault(key, fallback)` is .NET Core 2.0 and .NET Standard 2.1 (plan 36, D8): elsewhere the advice
+    // stays with `TryGetValue`.
+    [Theory]
+    [InlineData("netstandard2.0", false)]
+    [InlineData("net48", false)]
+    [InlineData("netstandard2.0;net8.0", false)]
+    [InlineData("netcoreapp2.0", true)]
+    [InlineData("netstandard2.1", true)]
+    [InlineData("", true)]
+    public void Apply_offers_GetValueOrDefault_only_where_every_target_has_it(string tfms, bool getValueOrDefault)
     {
-        var ctx = MatchFixtures.Context($$"""
+        var finding = Assert.Single(Run("total = map.ContainsKey(key) ? map[key] : 0;", tfms));
+
+        var advice = getValueOrDefault ? "Use `map.GetValueOrDefault(key, 0)`." : "Use `map.TryGetValue(key, out var value) ? ... : ...` with `value`.";
+        Assert.Equal($"{MatchFixtures.Message} {advice}", finding.Message);
+    }
+
+    private static IReadOnlyList<Finding> Run(string statements, string tfms = "")
+    {
+        var ctx = MatchFixtures.Context(
+            $$"""
             using System.Collections.Generic;
 
             class Lookup
@@ -75,7 +93,8 @@ public sealed class DoubleDictionaryLookupPatternTests
 
                 string Key() => "k";
             }
-            """);
+            """,
+            targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         DoubleDictionaryLookupPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }
