@@ -71,7 +71,7 @@ string NewToken() => Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 **Open questions.**
 - Name-based "security context" is a heuristic; alternative is to report every `System.Random` use with an ask-the-user message (like `jwt-strong-signature`). Recommend the name heuristic - fewer findings an agent cannot act on.
 
-## `secure-cipher-mode`
+## `secure-cipher-mode` - revived by plan 32
 
 Original message: "Encryption algorithms should be used with secure mode and padding scheme."  
 Removed row: `Row.Invoke` on `CreateEncryptor` (SymbolEngine.cs:160).
@@ -93,7 +93,7 @@ aes.Mode = CipherMode.CBC; // or AesGcm
 
 **Fixtures.** bad = positive, good = negative.
 
-## `strong-crypto-key`
+## `strong-crypto-key` - revived by plan 32
 
 Original message: "Cryptographic keys should be robust."  
 Removed row: `Row.Invoke` on `GenerateKey` (SymbolEngine.cs:173).
@@ -118,7 +118,7 @@ using var rsa = RSA.Create(3072);
 **Open questions.**
 - Include the PBKDF2 iteration count here or as its own check? Recommend own check later; keep this to key sizes.
 
-## `unpredictable-iv`
+## `unpredictable-iv` - revived by plan 32
 
 Original message: "Cipher Block Chaining IVs should be unpredictable."  
 Removed row: `Row.Invoke` on `GenerateIV` (SymbolEngine.cs:180).
@@ -143,7 +143,11 @@ aes.GenerateIV(); // or aes.IV = RandomNumberGenerator.GetBytes(16);
 **Open questions.**
 - Also `CreateEncryptor(key, constantIv)` arguments? Recommend yes - same classifier.
 
-## `validate-xml-signature`
+**Follow-up (plan 32, D8).** A fixed nonce given to an AEAD cipher (`AesGcm.Encrypt(nonce, ...)`, `AesCcm`,
+`ChaCha20Poly1305`) is worse than a fixed IV and is not reported: the revived row covers IVs only. Adding the `nonce`
+parameters as sinks of `CryptoPatterns.FixedIv` is the next step.
+
+## `validate-xml-signature` - revived by plan 32
 
 Original message: "XML signatures should be validated securely."  
 Removed row: `Row.Invoke` on `CheckSignature` (SymbolEngine.cs:197).

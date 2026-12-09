@@ -1,6 +1,6 @@
 # Plan 32: cryptography, the revivals
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 31 (chain order); 30 (its draft adds `Queries/SetValues.cs`, used for
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 31 (chain order); 30 (its draft adds `Queries/SetValues.cs`, used for
 `CipherMode.ECB`); 15 (`password-salt`'s fixed-value look-through and `Queries/FixedBytes.cs`, done)
 
 ## Progress
@@ -19,6 +19,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 31 (c
   side can be one. `password-salt` tests unchanged and green. Self-scan 0.
 - **Step 5, `unpredictable-iv`:** `CryptoPatterns.FixedIv` (Symbol) over `FixedBytes.IsFixedValue`; the sinks (IV
   setter values and the `rgbIV`/`iv` arguments) are each other's allowed uses. Self-scan 0.
+- **Step 6, self-scan and docs:** `./run .` 0. README 444 checks (Symbol 197); the four headings in
+  `01-placeholders/crypto.md` marked revived, with the AEAD nonce follow-up (D8) under `unpredictable-iv`; plans index
+  row. Plan done.
 
 ## Goal
 

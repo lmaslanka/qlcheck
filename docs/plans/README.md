@@ -49,6 +49,6 @@ Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (
 | 29 | [ASP.NET Core and EF Core](29-revive-aspnet-ef.md): 9 Checks (routes, actions, request models, SQL text, migrations); shared `Controllers`, `RouteTemplates` and `RequestInputs` queries, checked against the real reference pack; self-scan stays 0 | 28, 19 | none |
 | 30 | [Security configuration](30-revive-security-config.md): 12 Checks (TLS, cookies, certificates, XXE, CSP, `hardcoded-ip`; `restrict-deserialized-types` revived as `json-type-name-handling`); shared `SetValues` and `ObjectSetup` queries; self-scan stays 0 | 29 | none |
 | 31 | [Async and threading](31-revive-async-threading.md): 6 Checks (`begin-invoke-end-invoke` revived as `no-delegate-begin-invoke`); `configure-await-false` opt-in; shared `LibraryCode` query; self-scan stays 0 | 30, 24a, 19 | none |
-| 32 | [Cryptography](32-revive-crypto.md): 4 Checks (`strong-crypto-key`, `unpredictable-iv`, `secure-cipher-mode`, `validate-xml-signature`) | 31, 30, 15 | none |
+| 32 | [Cryptography](32-revive-crypto.md): 4 Checks (`strong-crypto-key`, `unpredictable-iv`, `secure-cipher-mode`, `validate-xml-signature`) in `CryptoPatterns`; shared `FixedBytes.IsFixedValue`; AEAD nonces a follow-up; self-scan stays 0 | 31, 30, 15 | none |
 
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.
