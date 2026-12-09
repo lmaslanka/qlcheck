@@ -9,9 +9,20 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // parameter included) of a request input type (`RequestInputs`), whose type is a non-nullable value type, that is not
 // `required` and has neither `[JsonRequired]` nor `[BindRequired]`; `[JsonIgnore]` and `[BindNever]` properties are
 // not bound. Only properties declared in reportable trees are reported. Finding on the identifier; the detail names
-// where the type is bound.
+// where the type is bound. The advice names `required` only where it compiles (C# 11 and .NET 7, or the attributes
+// declared in source), and `[JsonRequired]` only where every target is .NET 7 or later (plan 36, D7).
 internal static class RequiredValueInputPattern
 {
+    private const string Premise = "When a request leaves this value out, it silently becomes its default (`0`, `false`, the first enum member), and `[Required]` cannot tell.";
+
+    private const string NullableAdvice = "Make it nullable and `[Required]`";
+
+    private const string RequiredAdvice = ", mark it `required`";
+
+    private const string JsonRequiredAdvice = "`[JsonRequired]` (JSON body) or ";
+
+    private const string BindRequiredAdvice = "`[BindRequired]` (query, form, route).";
+
     private static readonly HashSet<string> Exempting = new(StringComparer.Ordinal)
     {
         "System.Text.Json.Serialization.JsonRequiredAttribute", "Microsoft.AspNetCore.Mvc.ModelBinding.BindRequiredAttribute",
@@ -20,6 +31,7 @@ internal static class RequiredValueInputPattern
 
     public static void Apply(CompilationContext ctx, string id)
     {
+        var message = Message(ctx, id);
         var reported = new HashSet<IPropertySymbol>(SymbolEqualityComparer.Default);
         foreach (var (type, site) in RequestInputs.Of(ctx.Compilation, ctx.SourceTrees))
         {
@@ -27,10 +39,23 @@ internal static class RequiredValueInputPattern
             {
                 if (Identifier(property) is { } identifier && ctx.Includes(identifier.SyntaxTree!) && reported.Add(property))
                 {
-                    ctx.ReportCustom(id, CompilationContext.PathOf(identifier.SyntaxTree!), identifier.GetLocation(), $"{ctx.Message(id)} It is bound by {site}.");
+                    ctx.ReportCustom(id, CompilationContext.PathOf(identifier.SyntaxTree!), identifier.GetLocation(), $"{message} It is bound by {site}.");
                 }
             }
         }
+    }
+
+    // The json message where both `required` and `[JsonRequired]` compile; else the same sentence without them.
+    private static string Message(CompilationContext ctx, string id)
+    {
+        var required = CSharpFeatures.Allow(ctx, CSharpFeatures.RequiredMembers);
+        var jsonRequired = TargetFrameworks.Allow(ctx.Project.TargetFrameworks, TargetFrameworks.Net7);
+        if (required && jsonRequired)
+        {
+            return ctx.Message(id);
+        }
+
+        return $"{Premise} {NullableAdvice}{(required ? RequiredAdvice : string.Empty)}, or add {(jsonRequired ? JsonRequiredAdvice : string.Empty)}{BindRequiredAdvice}";
     }
 
     private static bool IsSilentlyDefaulted(IPropertySymbol property) =>

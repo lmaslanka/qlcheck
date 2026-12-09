@@ -11,10 +11,12 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // `Frozen`) whose `set` accessor (not `init`) is public and visible outside the assembly, in a type that is not a data
 // type (`DataTypes`) and does not implement `INotifyPropertyChanged`. Overrides and interface implementations are
 // skipped: the declaration that fixes the setter is judged. Generated files are skipped. Finding on the `set`
-// accessor; no replacement.
+// accessor; no replacement. Where `init` does not compile (plan 36, D7), the message offers only `private set`.
 internal static class ReadonlyCollectionPropertyPattern
 {
     private const string NotifyInterface = "System.ComponentModel.INotifyPropertyChanged";
+
+    private const string BeforeInitMessage = "Do not let callers replace this collection: with a public setter any caller can swap the whole collection out from under the object. Remove the setter and initialise the collection (callers can still add and remove items), or make it `private set`.";
 
     private static readonly string[] MutableInterfaces = ["System.Collections.Generic.ICollection`1", "System.Collections.IList"];
 
@@ -33,13 +35,14 @@ internal static class ReadonlyCollectionPropertyPattern
             return;
         }
 
+        var message = CSharpFeatures.Allow(ctx, CSharpFeatures.InitAccessor) ? ctx.Message(id) : BeforeInitMessage;
         foreach (var node in ctx.Nodes(SyntaxKind.SetAccessorDeclaration))
         {
             if (node.Parent?.Parent is PropertyDeclarationSyntax declaration
                 && ctx.Model.GetDeclaredSymbol(declaration) is { } property
                 && IsReplaceable(property))
             {
-                ctx.Report(id, node);
+                ctx.ReportCustom(id, node, message);
             }
         }
     }

@@ -99,16 +99,39 @@ public sealed class RequiredValueInputPatternTests
         Assert.Empty(Run(trees, reported: 1));
     }
 
+    // `required` needs C# 11 and .NET 7, `[JsonRequired]` .NET 7 (plan 36, D7): the advice names only what compiles.
+    [Theory]
+    [InlineData("net8.0", null, true, true)]
+    [InlineData("net7.0", "10", false, true)]
+    [InlineData("net6.0", null, false, false)]
+    [InlineData("netstandard2.0;net8.0", "latest", false, false)]
+    public void Apply_names_required_and_json_required_only_where_every_target_has_them(string tfms, string? langVersion, bool required, bool jsonRequired)
+    {
+        var json = CheckCatalog.Messages[Id];
+        var advice = (required, jsonRequired) switch
+        {
+            (true, true) => "Make it nullable and `[Required]`, mark it `required`, or add `[JsonRequired]` (JSON body) or `[BindRequired]` (query, form, route).",
+            (false, true) => "Make it nullable and `[Required]`, or add `[JsonRequired]` (JSON body) or `[BindRequired]` (query, form, route).",
+            _ => "Make it nullable and `[Required]`, or add `[BindRequired]` (query, form, route).",
+        };
+        const string premise = "When a request leaves this value out, it silently becomes its default (`0`, `false`, the first enum member), and `[Required]` cannot tell.";
+
+        var finding = Assert.Single(Run([Header + Controller + "public class Order { public int Quantity { get; set; } }"], 1, MatchFixtures.Project(tfms, langVersion), json));
+
+        Assert.Equal($"{premise} {advice} It is bound by `OrdersController.Create`.", finding.Message);
+        Assert.StartsWith(premise, json, StringComparison.Ordinal);
+    }
+
     private static IReadOnlyList<Finding> Run(params string[] sources) => Run(sources, sources.Length);
 
-    private static IReadOnlyList<Finding> Run(string[] sources, int reported)
+    private static IReadOnlyList<Finding> Run(string[] sources, int reported, ProjectFacts? project = null, string message = MatchFixtures.Message)
     {
         var trees = sources.Append(AspNetCoreStubs.Source)
             .Select((source, i) => CSharpTrees.Parse(new SourceFile($"File{i}.cs", source)))
             .ToList();
         var compilation = CSharpCompilations.Create("fixture", trees);
-        var messages = new Dictionary<string, string>(StringComparer.Ordinal) { [Id] = MatchFixtures.Message };
-        var ctx = new CompilationContext(compilation, trees.Take(reported).ToHashSet(), messages);
+        var messages = new Dictionary<string, string>(StringComparer.Ordinal) { [Id] = message };
+        var ctx = new CompilationContext(compilation, trees.Take(reported).ToHashSet(), messages, project: project);
         RequiredValueInputPattern.Apply(ctx, Id);
         return ctx.Findings;
     }

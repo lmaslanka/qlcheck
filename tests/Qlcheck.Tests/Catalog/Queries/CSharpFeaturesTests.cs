@@ -9,8 +9,7 @@ public sealed class CSharpFeaturesTests
 {
     private const string Plain = "class C { }";
 
-    private const string DeclaresIsExternalInit =
-        "namespace System.Runtime.CompilerServices { internal static class IsExternalInit { } } class C { }";
+    private const string DeclaresIsExternalInit = MatchFixtures.IsExternalInitSource + " class C { }";
 
     [Theory]
     [InlineData("8", false)]

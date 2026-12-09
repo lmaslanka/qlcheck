@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
@@ -14,6 +15,9 @@ internal static class NullablePattern
     private const string UninitializedId = "CS8618";
 
     private const string TextSeparator = "; ";
+
+    // CS8618's row where `required` does not compile (plan 36, D7). The compiler text offers it at every version.
+    private const string BeforeRequiredMessage = "Non-nullable fields and properties should be set before the constructor exits; initialize them or make them nullable. The compiler text suggests `required`, which this project cannot use (C# 11 and .NET 7).";
 
     public static void Apply(CompilationContext ctx, string id, params string[] compilerIds)
     {
@@ -28,13 +32,17 @@ internal static class NullablePattern
             .Where(diagnostic => diagnostic.Id != UninitializedId || !InPartialType(diagnostic))
             .GroupBy(diagnostic => (diagnostic.Location.SourceTree!, diagnostic.Location.SourceSpan.Start));
 
+        var message = compilerIds.Contains(UninitializedId) && !CSharpFeatures.Allow(ctx, CSharpFeatures.RequiredMembers)
+            ? BeforeRequiredMessage
+            : ctx.Message(id);
+
         // CS8618 is given once per member at a constructor, so one location can carry several
         // warnings; they become one Finding whose message keeps every member's text.
         foreach (var group in groups)
         {
             var first = group.First();
             var path = CompilationContext.PathOf(first.Location.SourceTree!);
-            ctx.ReportCustom(id, path, first.Location, $"{ctx.Message(id)} ({CompilerText(group.ToList())})");
+            ctx.ReportCustom(id, path, first.Location, $"{message} ({CompilerText(group.ToList())})");
         }
     }
 

@@ -29,6 +29,16 @@ shape this plan reuses and whose `ProjectFacts` it reads)
   `equatable-sealed` (a `GetType()` check below C# 9); `prefer-linq`'s detail drops `[.. source]` below C# 12. Each
   test asserts both texts, and that the older const is the json message with only its advice changed
   (`MatchFixtures.CatalogMessage`). Self-scan 0.
+- **Step 5, `init` and `required` (D7):** `hashcode-immutable` and `readonly-collection-property` report an older-message
+  const unless `CSharpFeatures.InitAccessor` is allowed (C# 9 and every target .NET 5+, or `IsExternalInit` declared
+  in the compilation's source; tests on `net5.0`, `netstandard2.0` with `latest` with and without the polyfill in another
+  file, `net48` with C# 8 and the polyfill). `NullablePattern` picks the older CS8618 sentence when its compiler ids
+  hold CS8618 and `RequiredMembers` is denied; the other four nullable rows keep the json message (tested on
+  `net6.0`). **Change from the design:** the sentence reads "The compiler text suggests `required`, ..." without
+  "below", since the compiler text follows in parentheses on the same line. `required-value-input` composes its
+  sentence from consts: "mark it `required`" only where `RequiredMembers` is allowed, `[JsonRequired]` only where every
+  target is .NET 7+ (`TargetFrameworks.Net7`), each independently (a polyfilled `required` on `netstandard2.0` keeps
+  `required` without `[JsonRequired]`); the json message when both hold. Self-scan 0.
 
 ## Goal
 

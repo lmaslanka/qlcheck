@@ -23,8 +23,11 @@ internal static class MatchFixtures
         Assert.Equal(ColumnOfLast(source, reported), finding.Column);
     }
 
+    // A source declaration of the type `init` accessors need, as a polyfill writes it (plan 36, D7).
+    internal const string IsExternalInitSource = "namespace System.Runtime.CompilerServices { internal static class IsExternalInit { } }";
+
     // A row's message as checks.json holds it.
-    internal static string CatalogMessage(string id) => CheckCatalog.Checks.Single(check => check.Id == id).Message;
+    internal static string CatalogMessage(string id) => CheckCatalog.Messages[id];
 
     // The build properties of a project with this <LangVersion>, or with none (plan 36).
     internal static IReadOnlyDictionary<string, string> Properties(string? langVersion) =>

@@ -130,6 +130,33 @@ public sealed class NullablePatternTests : IDisposable
         Assert.Equal(Dereference, finding.Check);
     }
 
+    // `required` needs C# 11 and .NET 7 (plan 36, D7): below them CS8618's row offers the other two fixes.
+    [Theory]
+    [InlineData("net6.0", true)]
+    [InlineData("net8.0", false)]
+    public void An_uninitialized_member_gets_advice_the_project_compiles(string tfm, bool older)
+    {
+        const string olderSentence = "Non-nullable fields and properties should be set before the constructor exits; initialize them or make them nullable. The compiler text suggests `required`, which this project cannot use (C# 11 and .NET 7).";
+        var json = CheckCatalog.Messages[Uninitialized];
+
+        var finding = Assert.Single(Run("class C { string a; public C() { } }", Project(Framework(tfm))));
+
+        Assert.Equal(Uninitialized, finding.Check);
+        Assert.StartsWith($"{(older ? olderSentence : json)} (CS8618: ", finding.Message, StringComparison.Ordinal);
+        Assert.StartsWith(json.Replace(", mark them `required`, or", " or", StringComparison.Ordinal), olderSentence, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_other_nullable_rows_keep_their_message_below_csharp_11()
+    {
+        var finding = Assert.Single(Run(PassesNullable, Project(Framework("net6.0"))));
+
+        Assert.StartsWith($"{CheckCatalog.Messages[Argument]} (CS8604: ", finding.Message, StringComparison.Ordinal);
+    }
+
+    private static string Framework(string tfm) =>
+        $"<PropertyGroup><Nullable>enable</Nullable><TargetFramework>{tfm}</TargetFramework></PropertyGroup>";
+
     private string Project(string body, string sdk = "Microsoft.NET.Sdk")
     {
         var csproj = Path.Combine(_dir.FullName, "Sample.csproj");

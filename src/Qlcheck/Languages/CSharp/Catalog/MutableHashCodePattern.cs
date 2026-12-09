@@ -10,10 +10,13 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // reads, through a name of `this` (bare, or after `this.`), an instance member of the type or a base that can change:
 // a field that is not `readonly` or `const`, or an auto-property with a `set` accessor (`private set` included, `init`
 // not). Fields the method assigns (a cached hash), computed properties and statics are skipped. Generated files are
-// skipped. One Finding per method, on its identifier; the detail lists the members in order of first read.
+// skipped. One Finding per method, on its identifier; the detail lists the members in order of first read. Where
+// `init` does not compile (plan 36, D7), the message offers only `readonly`.
 internal static class MutableHashCodePattern
 {
     private const string GetHashCodeName = "GetHashCode";
+
+    private const string BeforeInitMessage = "`GetHashCode` reads a member that can change after the object is created. If it changes while the object is in a `HashSet` or is a `Dictionary` key, the object can no longer be found. Make the members it reads `readonly`, or hash only members that never change.";
 
     public static void Apply(WalkContext ctx, string id)
     {
@@ -22,6 +25,7 @@ internal static class MutableHashCodePattern
             return;
         }
 
+        var message = CSharpFeatures.Allow(ctx, CSharpFeatures.InitAccessor) ? ctx.Message(id) : BeforeInitMessage;
         foreach (var node in ctx.Nodes(SyntaxKind.MethodDeclaration))
         {
             var method = (MethodDeclarationSyntax)node;
@@ -29,7 +33,7 @@ internal static class MutableHashCodePattern
                 && ctx.Model.GetDeclaredSymbol(method) is { IsOverride: true, Parameters.IsEmpty: true, ContainingType.TypeKind: TypeKind.Class }
                 && MutableReads(ctx.Model, method) is { Count: > 0 } members)
             {
-                ctx.Report(id, method.Identifier, $"It reads {string.Join(", ", members.Select(member => $"`{member}`"))}.");
+                ctx.ReportCustom(id, method.Identifier, $"{message} It reads {string.Join(", ", members.Select(member => $"`{member}`"))}.");
             }
         }
     }
