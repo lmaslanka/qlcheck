@@ -10,6 +10,8 @@ public sealed class ConfigCliTests : IDisposable
 
     private const string Secret = "config-hardcoded-secret";
 
+    private const string Cleartext = "config-cleartext-protocol";
+
     private const string CheckFlag = "--check";
 
     private const string EnvFile = ".env";
@@ -37,6 +39,24 @@ public sealed class ConfigCliTests : IDisposable
         Assert.Equal(ExitCode.Clean, Run(CheckFlag, Credential, _dir));
         Save(name, text.Replace(Credential, "other-check", StringComparison.Ordinal));
         Assert.Equal(ExitCode.Findings, Run(CheckFlag, Credential, _dir));
+    }
+
+    // D11: a `//` comment, and for strict JSON consumers a property whose value holds the comment text.
+    public static TheoryData<string> SuppressedClearTextUrls() => new()
+    {
+        $"{{\n  // {Ignore(Cleartext)}\n  \"Api\": {{ \"BaseUrl\": \"http://api.corp.io\" }}\n}}\n",
+        $"{{\n  \"_qlcheck\": \"{Ignore(Cleartext)}\",\n  \"Api\": {{ \"BaseUrl\": \"http://api.corp.io\" }}\n}}\n",
+    };
+
+    [Theory]
+    [MemberData(nameof(SuppressedClearTextUrls))]
+    public void A_comment_or_a_property_on_the_line_above_suppresses_a_clear_text_url(string text)
+    {
+        Save("appsettings.json", text);
+
+        Assert.Equal(ExitCode.Clean, Run(CheckFlag, Cleartext, _dir));
+        Save("appsettings.json", text.Replace(Cleartext, "other-check", StringComparison.Ordinal));
+        Assert.Equal(ExitCode.Findings, Run(CheckFlag, Cleartext, _dir));
     }
 
     [Fact]

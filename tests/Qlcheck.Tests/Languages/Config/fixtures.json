@@ -1,4 +1,9 @@
 {
+  "config-cleartext-protocol": {
+    "bad": "{\n  \"Payments\": {\n    \"BaseUrl\": \"http://payments.corp.io/api\"\n  }\n}\n",
+    "good": "{\n  \"Payments\": {\n    \"BaseUrl\": \"https://payments.corp.io/api\"\n  }\n}\n",
+    "path": "appsettings.json"
+  },
   "config-database-password": {
     "bad": "<configuration>\n  <connectionStrings>\n    <add name=\"Default\" connectionString=\"Server=db;User Id=app;Password=Hunter2!\" />\n  </connectionStrings>\n</configuration>\n",
     "good": "<configuration>\n  <connectionStrings>\n    <add name=\"Default\" connectionString=\"Server=db;Integrated Security=true\" />\n  </connectionStrings>\n</configuration>\n",

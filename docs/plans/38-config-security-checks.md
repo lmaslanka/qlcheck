@@ -22,6 +22,20 @@ or its host lists, the later of the two plans rebases step 1.
   scaffold too). **Change from the design:** `ConfigSecretRules.Find` is private behind `ConfigSecretRules.Rule`
   (the rule carries its ids beside the function, which the skip needs). Every existing config test unchanged and
   green. Self-scan 0.
+- **Step 3, `config-cleartext-protocol`:** `ConfigCleartextRule.Rule`, second in `ConfigLanguage.Rules`: an entry
+  whose value `CleartextUrls.Host` accepts, not a namespace host, not a single-label host (`Uri.CheckHostName` is
+  `Dns` and the host has no `.`, so an IPv6 literal still counts), not under a skipped key, outside test paths and
+  `Development` files; finding at the entry, no detail. The row in `Languages/Config/checks.json` (the plan's
+  message), its `fixtures.json` pair (path `appsettings.json`), `CatalogTests.ConfigEnabledCount` 4 → 5 and
+  `QlcheckAppTests`' "Checks run" 442 → 443. `ConfigCleartextRuleTests`: 7 reported (JSON, `<add>`, `<endpoint>`,
+  `NuGet.config`, compose `- KEY=VALUE`, OpenAPI `- url:`, `ftp://`), 17 quiet, the tracked `.env` and a Development
+  file that still reports its secret; `ConfigCliTests` gains the `//` comment and the `"_qlcheck"` property (D11).
+  **Changes from the design:** key sections split on `__` as well as `:`, so the environment-variable forms
+  (`Kestrel__Endpoints__Http__Url` in a compose list or `.env`) get the D7 skip as .NET configuration reads them
+  (the plan's "last `:`-segment" would have missed them); a `Development` name segment is split on `.`, `-` and
+  `_` (`values-development.yaml` counts, no other name does); in XML the finding is at the attribute, where
+  `XmlConfigReader` places every attribute entry (the secret rows do the same). A mutation run (skips removed)
+  fails all 11 quiet cases that depend on a skip. Self-scan 0.
 
 ## Goal
 
