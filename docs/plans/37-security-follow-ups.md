@@ -1,13 +1,17 @@
 # Plan 37: security follow-ups in C# code
 
-Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 32 (chain order: the last plan of the revival chain; no code dependency); 30
+Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order: the last plan of the revival chain; no code dependency); 30
 (`cookie-httponly`/`cookie-secure`, `json-type-name-handling`, `RestrictiveCspPattern`'s header matching, `ObjectSetup`,
 and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` and its D4, the third); 03 and ADR 0013
 (the Taint engine and its sink conditions)
 
 ## Progress
 
-Not started.
+- **Step 1, `Queries/HeaderWrites.cs`:** `HeaderWrites.Values(ctx, headerName, propertyName)` yields `(Write, Value)`
+  (the assignment or the call) for the typed property, the indexer and `Append`/`Add`/`TryAdd` on an
+  `IHeaderDictionary`, the key a constant (case ignored) or the `HeaderNames` field; `IsHeaders`, `IsProperty` and
+  `IsName` are public for the echo test of step 3. `RestrictiveCspPattern` calls it; its `Values`, `IsHeaders` and
+  `IsPolicyName` are gone, `RestrictiveCspPatternTests` unchanged and green. `HeaderWritesTests` (14). Self-scan 0.
 
 ## Goal
 
