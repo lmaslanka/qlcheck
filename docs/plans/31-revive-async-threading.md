@@ -1,6 +1,6 @@
 # Plan 31: async and threading: blocking waits, cancellation tokens, iterator validation, `ConfigureAwait`
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 30 (previous plan in the revival chain), 19 (`configure-await-false` skips
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 30 (previous plan in the revival chain), 19 (`configure-await-false` skips
 the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Queries/TargetFrameworks.cs`, D2-D3)
 
 ## Progress
@@ -24,6 +24,11 @@ the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Querie
   shares D4's skip. The Finding and its replacement are on the whole `await` expression (`await x.ConfigureAwait(false)`)
   so the replacement goes with the reported node. D3 needed no code: `!configure-await-false` turns it on per folder
   (`OptInRunTests`). Self-scan 0; `./run --check configure-await-false .` 0.
+- **Step 7, self-scan and docs:** `./run .` 0 and `./run --check configure-await-false .` 0. README 440 checks
+  (Syntax 174, Symbol 193, opt-in 3): `configure-await-false` is counted in the opt-in row only, as `testable-clock`
+  is, so Symbol grows by 4, not the 5 the acceptance line says. The six headings in
+  `01-placeholders/async-threading.md` marked revived (`begin-invoke-end-invoke` names `no-delegate-begin-invoke`);
+  plans index row. Plan done.
 
 ## Goal
 

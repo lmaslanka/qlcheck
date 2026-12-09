@@ -21,7 +21,7 @@ Conventions for every section (not repeated below):
 - **Size:** S = one predicate, under a day. M = semantic model or several members, 1-2 days. L = dataflow,
   cross-file or new infrastructure.
 
-## `begin-invoke-end-invoke`
+## `begin-invoke-end-invoke` - revived by plan 31 as `no-delegate-begin-invoke`
 
 Original message: "Calls to delegate's method `BeginInvoke` should be paired with calls to `EndInvoke`."  
 Removed row: `Row.Invoke` on `BeginInvoke` (SymbolEngine.cs:24).
@@ -46,7 +46,7 @@ Func<int> work = Compute; var r = work.BeginInvoke(null, null); work.EndInvoke(r
 **Open questions.**
 - On .NET Core this API always throws - reword as "do not use delegate BeginInvoke"? Recommend: yes, simpler and always correct.
 
-## `configure-await-false`
+## `configure-await-false` - revived by plan 31
 
 Original message: "`ConfigureAwait(false)` should be used."  
 Removed row: `Row.Invoke` on `ConfigureAwait` (SymbolEngine.cs:35).
@@ -71,7 +71,7 @@ public async Task<string> Load() => await File.ReadAllTextAsync(path).ConfigureA
 **Open questions.**
 - How to detect "library code"? Options: OutputKind from the csproj, absence of an entry point, or always fire. Recommend: only when the compilation has no entry point and is not a test project.
 
-## `prefer-awaitable`
+## `prefer-awaitable` - revived by plan 31
 
 Original message: "Awaitable method should be used."  
 Removed row: `Row.Invoke` on `Result` (SymbolEngine.cs:143).
@@ -96,7 +96,7 @@ public async Task Run() { var text = await client.GetStringAsync(url); }
 **Open questions.**
 - Include the "sync overload when Async exists" half in v1? Recommend phase 2.
 
-## `prefer-cancellation-token`
+## `prefer-cancellation-token` - revived by plan 31
 
 Original message: "The overload accepting a `CancellationToken` should be used."  
 Removed row: `Row.Invoke` on `None on CancellationToken` (SymbolEngine.cs:144).
@@ -118,7 +118,7 @@ public Task<string> Load(CancellationToken ct) => File.ReadAllTextAsync(path, ct
 
 **Fixtures.** bad = positive, good = negative.
 
-## `use-lambda-parameter`
+## `use-lambda-parameter` - revived by plan 31
 
 Original message: "The lambda parameter should be used instead of capturing arguments in `ConcurrentDictionary` methods."  
 Removed row: `Row.Invoke` on `GetOrAdd` (SymbolEngine.cs:194).
@@ -165,7 +165,7 @@ public Task Save(string path) { ArgumentNullException.ThrowIfNull(path); return 
 **Open questions.**
 - Modern guidance (and analyzers like CA2007) consider this optional; still worth having? Recommend yes, public members only.
 
-## `validate-before-yield`
+## `validate-before-yield` - revived by plan 31
 
 Original message: "Parameter validation in yielding methods should be wrapped."  
 Removed row: `Row.Invoke` on `yield` (SyntaxEngine.cs:285).

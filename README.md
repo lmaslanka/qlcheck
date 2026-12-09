@@ -51,7 +51,7 @@ compiler model), not regex guesses, so they catch real bugs and skip the obvious
   `jwt-strong-signature` flags any signing call and tells the agent to *ask the user* whether
   the algorithm is strong enough, rather than silently guessing. Once a human has made that
   call, a dated suppression comment keeps the finding quiet for a year, then it resurfaces.
-- **434 checks, zero config.** Covers naming, style, resource management, exceptions,
+- **440 checks, zero config.** Covers naming, style, resource management, exceptions,
   concurrency, ~20 taint-tracked injection classes (SQL, command, path, LDAP, XPath,
   log, SSRF, zip-slip, and more), and hard-coded secrets in code and configuration files
   out of the box.
@@ -184,12 +184,12 @@ project found for `--coverage`).
 
 ## What it checks
 
-434 checks across these classes:
+440 checks across these classes:
 
 | Class | Checks | What it looks at |
 |---|---|---|
-| Syntax | 173 | Style, naming, structure — pure syntax tree shape |
-| Symbol | 189 | Anything needing type/symbol info — accessibility, overloads, member shape |
+| Syntax | 174 | Style, naming, structure — pure syntax tree shape |
+| Symbol | 193 | Anything needing type/symbol info — accessibility, overloads, member shape |
 | Taint | 28 | Dataflow within each method, over its control-flow graph, from an untrusted source (request input, console input, and for some Checks a public method's parameter) to a sink resolved by symbol |
 | Metric | 13 | Size/complexity thresholds (method length, nesting, parameter count) |
 | Flow | 12 | Control flow from the compiler's analysis (unreachable branches, loops that never end, locks not released on every path) |
@@ -197,7 +197,7 @@ project found for `--coverage`).
 | Source set | 2 | Run-wide syntax over every scanned file, across projects: `duplicate-code` (a copied statement sequence, identifiers renamed consistently) and `identical-method` (methods with the same whole body) |
 | Architecture | 2 | Your declared architecture, from `.qlcheck_architecture`: `architecture-relationship` (a reference a Constraint forbids) and `architecture-tangle` (components that depend on each other in a cycle). Nothing is reported without the file |
 | Config | 4 | Hard-coded secrets in `appsettings*.json`, `*.config`, YAML, and git-tracked `.env*` files |
-| *(opt-in)* | 2 | `coverage` — test coverage gaps, via your own test run (`--coverage`); `testable-clock` — direct reads of the system clock, for code that injects a `TimeProvider` (`!testable-clock` in a `.qlcheck_disable`) |
+| *(opt-in)* | 3 | `coverage` — test coverage gaps, via your own test run (`--coverage`); `testable-clock` — direct reads of the system clock, for code that injects a `TimeProvider` (`!testable-clock` in a `.qlcheck_disable`); `configure-await-false` — an `await` without `.ConfigureAwait(false)` in library code (`!configure-await-false` in a `.qlcheck_disable`) |
 
 A sample of the taint-tracked injection checks. Each follows untrusted data through locals,
 concatenation, `StringBuilder`, collections, `await`, lambdas and local functions to a real sink of
