@@ -1,6 +1,6 @@
 # Plan 37: security follow-ups in C# code
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order: the last plan of the revival chain; no code dependency); 30
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order: the last plan of the revival chain; no code dependency); 30
 (`cookie-httponly`/`cookie-secure`, `json-type-name-handling`, `RestrictiveCspPattern`'s header matching, `ObjectSetup`,
 and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` and its D4, the third); 03 and ADR 0013
 (the Taint engine and its sink conditions)
@@ -60,6 +60,9 @@ and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` 
   extracted up front as `Queries/ValueTrace.Origin` (conversions, unwritten local initializers, read-only field
   initializers, four steps), not after a self-scan Finding; `RegexCalls.IsUnboundedReceiver` now switches on its
   result. The walk also follows base types (inherited `[JsonProperty]` members are read the same way). Self-scan 0.
+- **Step 7, self-scan and docs:** `./run .` 0. README unchanged (444 rows; none added or moved between classes).
+  Plan 30's D11 and D13 and plan 34's D4 point here; plans index row names the echo and the binder condition. Plan
+  done.
 
 ## Goal
 

@@ -352,7 +352,9 @@ Agreed with the recommendation (user, 2026-12-08):
 - **D4. `restrict-cors` reach.** Recommended: the `CorsPolicyBuilder` API only (`AllowAnyOrigin`, a lone `"*"`,
   `SetIsOriginAllowed` returning `true`). Alternatives: also `CorsPolicy.Origins.Add("*")` (rare), and hand-written
   `Access-Control-Allow-Origin: *` headers (`Response.Headers.AccessControlAllowOrigin = "*"`, the indexer, `Append`),
-  a real shape in custom middleware but a different API; a follow-up if wanted.
+  a real shape in custom middleware but a different API; a follow-up if wanted. Done by
+  [plan 37](37-security-follow-ups.md) (D4 to D7): `*` and an echoed `Origin` written by hand, and `CorsPolicy` built
+  by hand.
 - **D5. `robust-cipher` scope.** Recommended: DES, TripleDES and RC2, including the name-based factories, as
   `no-weak-hash` does for hashes. NIST disallows 3DES for encryption after 2023 (SP 800-131A Rev. 2), and its
   64-bit block is open to Sweet32. Alternatives: DES and RC2 only, as today (3DES still appears in payment

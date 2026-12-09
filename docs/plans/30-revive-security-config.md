@@ -355,13 +355,17 @@ Agreed with the recommendation (user, 2026-12-08):
 - **D11. `cookie-httponly` names `CookiePolicyOptions.HttpOnly = HttpOnlyPolicy.Always`**, as `cookie-secure` names
   `Secure = Always`. Recommended: yes, symmetric. Reading the global policy (a Compilation-engine row that finds
   `UseCookiePolicy` and the options anywhere in the project) is a follow-up if the rows prove noisy. Alternative: only
-  `cookie-secure` names a policy.
+  `cookie-secure` names a policy. Done by [plan 37](37-security-follow-ups.md) (D8) without a Compilation-engine row:
+  a per-compilation `CookiePolicy` query silences a row whose flag `UseCookiePolicy` and an unconditional `Always`
+  enforce.
 - **D12. New id.** Recommended: `json-type-name-handling`, naming the setting; the old id promised a general
   restriction it no longer checks. Alternative: keep `restrict-deserialized-types` with the new message.
 - **D13. Attribute-level `TypeNameHandling`** (`[JsonProperty(TypeNameHandling = ...)]`, `ItemTypeNameHandling` on
   `[JsonObject]`/`[JsonContainer]`). Recommended: not in v1; the binder lives on whatever serializer reads the type,
   which the attribute's file does not show. Alternative: report them with a message asking to confirm a binder.
-  Adding a Json.NET sink to `deserialization-injection` is also left out (a Taint follow-up).
+  Adding a Json.NET sink to `deserialization-injection` is also left out (a Taint follow-up). Done by
+  [plan 37](37-security-follow-ups.md) (D1): the sink fires at the call, where the deserialized type's attributes and
+  the settings' binder are both visible.
 - **D14. `XmlTextReader` defaults.** `new XmlTextReader(...)` parses DTDs unless told otherwise. Recommended: not
   reported; the review scoped the row to explicit settings, and `XmlTextReader` is legacy, rare in .NET Core code.
   Alternative: report each `XmlTextReader` creation that does not set `DtdProcessing` to `Prohibit` or `Ignore`.
