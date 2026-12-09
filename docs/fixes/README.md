@@ -8,8 +8,8 @@ confidence/risk rating.
 
 **Status: all ten implemented** (October 2026, mostly in the 2026-10-03 and 2026-10-04 "fixes" commits).
 `sql-injection` and `loop-bound-injection` were later rebuilt on dataflow by plan 03, which supersedes the fixes
-described here. `jwt-strong-signature` has only Part A (match real JWT APIs by symbol); judging the algorithm's
-strength is still open, see [`no-fix-yet.md`](no-fix-yet.md).
+described here. `jwt-strong-signature` had only Part A (match real JWT APIs by symbol); judging the algorithm's
+strength (Part B, [`no-fix-yet.md`](no-fix-yet.md) §1) was done by plan 35.
 
 | Check | Findings | Root cause | Confidence |
 |---|---|---|---|

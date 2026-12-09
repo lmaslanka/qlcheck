@@ -55,7 +55,8 @@ public static void JwtSigning(WalkContext ctx, string id)
 This stops matching arbitrary `.Sign(...)` calls (HMAC webhook verification included), which
 directly resolves the reported false positive.
 
-**Part B — not fixed here, flagged explicitly:** Part A only narrows *what counts as JWT
+**Part B — done by plan 35** (2026-12-09: known-weak algorithms, unsigned tokens and validation
+that accepts them, by symbol; key sizes out). The original note follows. **Not fixed here, flagged explicitly:** Part A only narrows *what counts as JWT
 signing*; it does **not** implement the check's actual stated purpose — judging whether the
 algorithm/cipher used is "strong." Doing that properly needs to inspect the algorithm argument
 passed to `SigningCredentials`'s constructor (e.g. flag `SecurityAlgorithms.HmacSha1` or a

@@ -125,7 +125,7 @@ if (order is null) return NotFound();
 
 Which lookups are required is intent, so qlcheck can enforce the mechanics precisely but must *ask* about the
 category. Where a Check cannot tell, its message should tell the agent to flag the code and ask the user, not to
-rewrite it (like `jwt-strong-signature`).
+rewrite it (like `csrf-enabled`).
 
 ### `bare-first-or-single`
 

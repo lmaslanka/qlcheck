@@ -6,6 +6,11 @@ are **not** fixed by any of those plans and need their own follow-up:
 
 ## 1. `jwt-strong-signature`'s actual "strong cipher" detection
 
+**Done by plan 35** (2026-12-09, D9-D11): the row now reports a constant algorithm outside the JWA
+SHA-2 set (`none` included) in `SigningCredentials` or `ValidAlgorithms`, `RequireSignedTokens =
+false`, and a `JwtSecurityToken` created without signing credentials. Key sizes stay out (D11).
+The text below is the original note.
+
 See `docs/fixes/jwt-strong-signature.md` Part A for the false-positive fix (restrict matching to
 real JWT APIs by symbol). That only stops the check from firing on unrelated `.Sign(...)` calls
 — it does not implement what the check's own message claims: judging whether the

@@ -48,6 +48,10 @@ using var aes = Aes.Create();
 
 ## `no-insecure-random`
 
+**Note (plan 35).** Not revived as its own id: its predicate now lives in the live `unpredictable-random`, which
+plan 35 narrowed to `System.Random` values stored under, or made inside a member with, a security name
+(`SecretNames.IsUnguessable`).
+
 Original message: "Pseudorandom number generators (PRNGs) should not be used in security contexts."  
 Removed row: `Row.Invoke` on `Next on Random` (SymbolEngine.cs:103).
 
@@ -145,7 +149,9 @@ aes.GenerateIV(); // or aes.IV = RandomNumberGenerator.GetBytes(16);
 
 **Follow-up (plan 32, D8).** A fixed nonce given to an AEAD cipher (`AesGcm.Encrypt(nonce, ...)`, `AesCcm`,
 `ChaCha20Poly1305`) is worse than a fixed IV and is not reported: the revived row covers IVs only. Adding the `nonce`
-parameters as sinks of `CryptoPatterns.FixedIv` is the next step.
+parameters as sinks of `CryptoPatterns.FixedIv` is the next step. **Done by plan 35** as its own id,
+`unique-aead-nonce` (`CryptoPatterns.FixedNonce`, D1): a nonce must be unique, not unpredictable, so a counter is
+right for it; a `readonly` field nonce generated once is reported too (D5).
 
 ## `validate-xml-signature` - revived by plan 32
 

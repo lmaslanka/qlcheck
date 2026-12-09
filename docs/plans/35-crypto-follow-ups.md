@@ -1,6 +1,6 @@
 # Plan 35: crypto follow-ups
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order; `CryptoPatterns.FixedIv` and `FixedBytes.IsFixedValue`,
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order; `CryptoPatterns.FixedIv` and `FixedBytes.IsFixedValue`,
 done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSetup.cs`, done)
 
 ## Progress
@@ -39,6 +39,11 @@ done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSet
   NuGet cache; `hs256` (wrong case) is reported, as the ordinal comparison says. `SymbolPatterns.JwtSigning`, its
   constants and its three tests removed; message reworded; fixtures with stubs in `Microsoft.IdentityModel.Tokens`
   (bad `SecurityAlgorithms.None`, good `HmacSha256`). `SuppressionsTests` unchanged. Self-scan 0.
+- **Step 7, self-scan and docs:** `./run .` 0. README 445 checks (Symbol 198); the README bullet and suppression
+  example, `CONTEXT.md`, `ideas.md` and ADR 0008 name `csrf-enabled` as the judgment-call example, and the ADR
+  records the amendment (D12); `docs/fixes/no-fix-yet.md` §1, `jwt-strong-signature.md` Part B and the fixes index
+  marked done by plan 35; `01-placeholders/crypto.md` notes for `no-insecure-random` and the AEAD follow-up; plans
+  index row. Plan done.
 
 ## Goal
 

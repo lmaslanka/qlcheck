@@ -48,10 +48,11 @@ compiler model), not regex guesses, so they catch real bugs and skip the obvious
   does not. The Finding names the source and the path it took. Flow Checks ask the compiler's own
   control-flow analysis whether a branch can run, a loop can end, or a lock is released.
 - **Knows what it doesn't know.** Some findings genuinely need a human judgment call —
-  `jwt-strong-signature` flags any signing call and tells the agent to *ask the user* whether
-  the algorithm is strong enough, rather than silently guessing. Once a human has made that
-  call, a dated suppression comment keeps the finding quiet for a year, then it resurfaces.
-- **444 checks, zero config.** Covers naming, style, resource management, exceptions,
+  `csrf-enabled` flags antiforgery validation turned off and tells the agent to *ask the user*
+  how the endpoint is called, rather than silently guessing whether that is safe. Once a human
+  has made that call, a dated suppression comment keeps the finding quiet for a year, then it
+  resurfaces.
+- **445 checks, zero config.** Covers naming, style, resource management, exceptions,
   concurrency, ~20 taint-tracked injection classes (SQL, command, path, LDAP, XPath,
   log, SSRF, zip-slip, and more), and hard-coded secrets in code and configuration files
   out of the box.
@@ -184,12 +185,12 @@ project found for `--coverage`).
 
 ## What it checks
 
-444 checks across these classes:
+445 checks across these classes:
 
 | Class | Checks | What it looks at |
 |---|---|---|
 | Syntax | 174 | Style, naming, structure — pure syntax tree shape |
-| Symbol | 197 | Anything needing type/symbol info — accessibility, overloads, member shape |
+| Symbol | 198 | Anything needing type/symbol info — accessibility, overloads, member shape |
 | Taint | 28 | Dataflow within each method, over its control-flow graph, from an untrusted source (request input, console input, and for some Checks a public method's parameter) to a sink resolved by symbol |
 | Metric | 13 | Size/complexity thresholds (method length, nesting, parameter count) |
 | Flow | 12 | Control flow from the compiler's analysis (unreachable branches, loops that never end, locks not released on every path) |
@@ -247,8 +248,8 @@ Some findings need a human judgment call, not an automatic fix. Rather than sile
 or ignoring them, leave a dated suppression comment on the flagged line (or the line above):
 
 ```csharp
-jwtBuilder.SignWith(key, SecurityAlgorithms.HmacSha256);
-// qlcheck-ignore: jwt-strong-signature checked-on:2026-10-03
+// qlcheck-ignore: csrf-enabled checked-on:2026-10-03
+app.MapPost("/hooks/billing", ReceiveBillingEvent).DisableAntiforgery();
 ```
 
 That silences this one finding for one year from `checked-on`, then it resurfaces for
