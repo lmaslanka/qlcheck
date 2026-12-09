@@ -65,7 +65,7 @@ public sealed class LayeringTests
     private static readonly Rule L10 = new(
         "L10",
         "Network depends on nothing else in qlcheck and on no Roslyn type",
-        "Qlcheck.Network is the string-only URL test every Language shares (plan 38). Work out the context (a namespace argument, a listen-address key) in the Language that calls it; never reach back into a Language or Roslyn from Network.");
+        "Qlcheck.Network holds the string-only network and HTTP tests every Language shares (plan 38, plan 42). Work out the context (a namespace argument, a listen-address key) in the Language that calls it; never reach back into a Language or Roslyn from Network.");
 
     [Fact]
     public void L1_CliDependsOnNothingElseInQlcheck()

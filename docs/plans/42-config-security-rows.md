@@ -42,6 +42,12 @@ and 5.
   key quiet. **Changes from the design:** (1) a connection string with no `Server`, `Data Source` or `Host` key (only
   `Database=...`) has no host to skip on, so it is reported. (2) The single-label test is
   `ConfigCleartextRule.IsSingleLabel`, now internal, not a copy. Self-scan 0.
+- **Step 5, `Qlcheck.Network.ContentSecurityPolicy` (D4):** `IsPermissive` and its constants moved unchanged from
+  `RestrictiveCspPattern`, which keeps the header lookup and the interpolation holes and calls it. L10's reason text
+  reads "the string-only network and HTTP tests". `ContentSecurityPolicyTests`: `default-src *`, `'unsafe-eval'` in
+  `script-src`, `'unsafe-inline'` alone, `default-src * 'unsafe-inline'` permissive; a nonce, a hash,
+  `'strict-dynamic'`, `default-src *; script-src 'self'`, `default-src 'self'` and no script directive not.
+  `RestrictiveCspPatternTests` and the C# fixtures unchanged. Self-scan 0.
 
 ## Goal
 
