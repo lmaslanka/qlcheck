@@ -1749,6 +1749,11 @@
     "good": "namespace Microsoft.AspNetCore.Cors.Infrastructure\n{\n    public class CorsPolicyBuilder\n    {\n        public CorsPolicyBuilder AllowAnyOrigin() => this;\n\n        public CorsPolicyBuilder WithOrigins(params string[] origins) => this;\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Cors.Infrastructure;\n\n    class C\n    {\n        CorsPolicyBuilder M(CorsPolicyBuilder builder)\n        {\n            return builder.WithOrigins(\"https://example.com\");\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "restrictive-csp": {
+    "bad": "namespace Microsoft.AspNetCore.Http\n{\n    public interface IHeaderDictionary\n    {\n        string this[string key] { get; set; }\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Http;\n\n    static class SecurityHeaders\n    {\n        public static void Add(IHeaderDictionary headers) => headers[\"Content-Security-Policy\"] = \"default-src 'self'; script-src 'self' 'unsafe-inline'\";\n    }\n}\n",
+    "good": "namespace Microsoft.AspNetCore.Http\n{\n    public interface IHeaderDictionary\n    {\n        string this[string key] { get; set; }\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Http;\n\n    static class SecurityHeaders\n    {\n        public static void Add(IHeaderDictionary headers) => headers[\"Content-Security-Policy\"] = \"default-src 'self'; script-src 'self'\";\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "return-empty-not-null": {
     "bad": "class Holder\n{\n    int[] M()\n    {\n        return null;\n    }\n}\n",
     "good": "class Holder\n{\n    int[] M()\n    {\n        return new int[0];\n    }\n}\n",

@@ -138,6 +138,15 @@ internal static class AspNetCoreStubs
             public sealed class AsParametersAttribute : System.Attribute { }
         }
 
+        namespace Microsoft.Net.Http.Headers
+        {
+            public static class HeaderNames
+            {
+                public static readonly string ContentSecurityPolicy = "Content-Security-Policy";
+                public static readonly string ContentSecurityPolicyReportOnly = "Content-Security-Policy-Report-Only";
+            }
+        }
+
         namespace Microsoft.AspNetCore.Routing
         {
             public interface IEndpointRouteBuilder { }

@@ -1412,6 +1412,10 @@
     "message": "This CORS policy lets any website call this app from a browser and read the responses. List the trusted origins with `WithOrigins(...)`. If the app is a public API that takes no cookies or other credentials, tell the user; once they confirm, add `// qlcheck-ignore: restrict-cors checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
   {
+    "id": "restrictive-csp",
+    "message": "This Content-Security-Policy lets scripts run from any source or inline (`*`, `'unsafe-inline'`, `'unsafe-eval'`), so it does not stop injected script (XSS). Allow only the sources the page needs (`'self'`, named hosts), and mark inline scripts with a nonce or hash instead of `'unsafe-inline'`."
+  },
+  {
     "id": "return-empty-not-null",
     "message": "Empty arrays and collections should be returned instead of null."
   },

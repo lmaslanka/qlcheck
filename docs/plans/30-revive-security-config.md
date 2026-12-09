@@ -42,6 +42,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 13, `json-type-name-handling`:** `JsonTypeNameHandlingPattern` (Symbol, new id, D12). The binder is
   looked for in the creation's members (initializer, or the local's initializer creation) and the receiver's;
   `ObjectSetup.Function` became public for it. A `null` binder counts as none. Self-scan 0.
+- **Step 14, `restrictive-csp`:** `RestrictiveCspPattern` (Symbol). `HeaderNames.ContentSecurityPolicy` is a
+  `static readonly` field in the 10.0 pack, not a constant, so the key is matched by constant value or by that field's
+  symbol. `AspNetCoreStubs` gained `HeaderNames`. Self-scan 0.
 
 ## Goal
 
