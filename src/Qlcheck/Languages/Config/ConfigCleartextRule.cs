@@ -16,8 +16,6 @@ internal static class ConfigCleartextRule
 {
     private const string Id = "config-cleartext-protocol";
 
-    private const string Development = "Development";
-
     private const string KestrelSection = "Kestrel";
 
     private const string EndpointsSection = "Endpoints";
@@ -42,15 +40,13 @@ internal static class ConfigCleartextRule
 
     private static readonly HashSet<string> ChartTopLevelKeys = new(StringComparer.OrdinalIgnoreCase) { "home", "icon" };
 
-    private static readonly char[] NameSeparators = ['.', '-', '_'];
-
     // `Section:Key`, and the environment-variable form `Section__Key`.
     private static readonly string[] KeySeparators = [":", "__"];
 
     public static ConfigRule Rule { get; } = new([Id], Find);
 
     private static IEnumerable<ConfigHit> Find(ConfigFile file) =>
-        file.IsTest || IsDevelopment(file.Name)
+        file.IsTest || file.IsDevelopment
             ? []
             : from entry in file.Entries
               where IsReported(entry, file.Name)
@@ -87,7 +83,4 @@ internal static class ConfigCleartextRule
 
     private static bool EndsWith(string[] sections, string[] key) =>
         sections.Length >= key.Length && sections[^key.Length..].SequenceEqual(key, StringComparer.OrdinalIgnoreCase);
-
-    private static bool IsDevelopment(string name) =>
-        Array.Exists(name.Split(NameSeparators), segment => segment.Equals(Development, StringComparison.OrdinalIgnoreCase));
 }

@@ -21,6 +21,12 @@ and 5.
   every OpenAPI documentation link (`info` terms, contact and licence, top-level and per-tag `externalDocs`) and a
   `Chart.yaml` with `home`, `icon` and `maintainers: - url:` quiet; `dependencies: - repository:` in `Chart.yaml` and
   `home:` in `values.yaml` reported, `servers: - url:` still reported. Self-scan 0.
+- **Step 3, shared pieces for connection strings (D9):** `ConnectionStrings.Pairs(value)` is the pair parser made
+  public (the pairs, values unquoted, or null unless two or more pairs, every segment a key, a target key);
+  `HasPairPassword` reads it. `CleartextUrls.IsLocal` is public as `IsLocalHost`. `ConfigFile.IsDevelopment` holds the
+  `Development` name-segment test, and `ConfigCleartextRule` reads it. Tests: `ConnectionStringsTests` (`Pairs` of
+  `Server=a;Encrypt=no`; null for prose with one `=`, a single pair, and pairs with no target key),
+  `CleartextUrlsTests.IsLocalHost`. Every secret and cleartext test unchanged. Self-scan 0.
 
 ## Goal
 

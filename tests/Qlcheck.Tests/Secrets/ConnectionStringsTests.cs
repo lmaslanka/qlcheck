@@ -32,4 +32,19 @@ public class ConnectionStringsTests
     {
         Assert.False(ConnectionStrings.HasPassword(value));
     }
+
+    [Fact]
+    public void Pairs_reads_the_key_value_pairs_of_a_connection_string()
+    {
+        Assert.Equal([("Server", "a"), ("Encrypt", "no")], ConnectionStrings.Pairs("Server=a;Encrypt=no"));
+    }
+
+    [Theory]
+    [InlineData("If you set Encrypt=False; the client logs a warning")]
+    [InlineData("Server=a")]
+    [InlineData("Encrypt=False;TrustServerCertificate=True")]
+    public void Pairs_is_null_for_prose_a_single_pair_and_pairs_with_no_target_key(string value)
+    {
+        Assert.Null(ConnectionStrings.Pairs(value));
+    }
 }

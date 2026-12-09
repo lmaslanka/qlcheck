@@ -46,4 +46,16 @@ public sealed class CleartextUrlsTests
     {
         Assert.Equal(expected, CleartextUrls.IsNamespaceHost(host));
     }
+
+    [Theory]
+    [InlineData("localhost", true)]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("db.local", true)]
+    [InlineData("sql.example.com", true)]
+    [InlineData("sql.corp.io", false)]
+    [InlineData("10.0.0.5", false)]
+    public void IsLocalHost_knows_local_and_example_hosts(string host, bool expected)
+    {
+        Assert.Equal(expected, CleartextUrls.IsLocalHost(host));
+    }
 }

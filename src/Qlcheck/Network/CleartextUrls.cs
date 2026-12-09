@@ -27,7 +27,7 @@ internal static class CleartextUrls
 
     // The host of a clear-text URI that is a real destination; null otherwise.
     public static string? Host(string value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Host.Length > 0 && CleartextSchemes.Contains(uri.Scheme) && !IsLocal(uri.Host)
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Host.Length > 0 && CleartextSchemes.Contains(uri.Scheme) && !IsLocalHost(uri.Host)
             ? uri.Host
             : null;
 
@@ -35,7 +35,8 @@ internal static class CleartextUrls
     public static bool IsNamespaceHost(string host) =>
         NamespaceHosts.Contains(host) || host.StartsWith(SchemasPrefix, StringComparison.OrdinalIgnoreCase);
 
-    private static bool IsLocal(string host) =>
+    // A host that is no real destination: local, loopback, a wildcard listen address or an example domain.
+    public static bool IsLocalHost(string host) =>
         LocalHosts.Contains(host)
         || Array.Exists(LocalSuffixes, suffix => host.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
         || Array.Exists(ExampleDomains, domain => host.Equals(domain, StringComparison.OrdinalIgnoreCase) || host.EndsWith($".{domain}", StringComparison.OrdinalIgnoreCase))
