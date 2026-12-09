@@ -61,4 +61,14 @@ Follow-up plans, drafted 2026-12-08 from the follow-ups plans 28-34 recorded. Ag
 | 38 | [Security Checks in config files](38-config-security-checks.md): `config-cleartext-protocol` (single-label hosts, listen-address and schema keys, `Development` files and test paths skipped); the URL test shared as `Qlcheck.Network` (L10); `ConfigLanguage` runs a rule table, the secret rules one rule | 32, 30, 05 | 0012 (amended) |
 | 39 | [The deferred dataflow Checks](39-deferred-dataflow-checks.md): `field-used-as-local` (per-member liveness of a field of `this`, calls on `this` and `await` as barriers), `prefer-async-overload` (twins gated by target framework); `no-empty-collection-access` dropped; `Liveness` follows exceptions into `catch` (fixes an `unused-assignment` and a `no-ignored-initial-value` false positive); shared `AsyncFunctions` and `Overloads` queries; self-scan stays 0 | 28, 31 | none |
 
+Second round of follow-ups, drafted 2026-12-09 from plans 35-39's Risks and deferred items. Not yet agreed. Land
+41 before 40 (plan 40 adds older wordings to messages plan 41 changes), then 42, then 43.
+
+| # | Plan | Depends on | ADR |
+|---|---|---|---|
+| 40 | [Advice every target framework has, round 2](40-framework-gate-2.md): a generated, checked-in index of when each platform API appeared replaces the hand tables (`NewerTwins`, `NetCore20Types`); `ApiAvailability` gains .NET Framework; 12 message rows reworded below their API; CS8618's `required` sentence cut where it cannot compile | 36, 39, 24a; after 41 | none (binding fidelity recorded as a future ADR) |
+| 41 | [Crypto precision, round 2](41-crypto-precision-2.md): `unpredictable-random` skips time, delay and comparison uses; `unique-aead-nonce` reports a nonce reused across a loop; element `++` counts as a write (fixes a false positive in three rows); `EdDSA` is strong | 35 | none |
+| 42 | [More security rows in config files](42-config-security-rows.md): `config-restrictive-csp` (IIS `<customHeaders>`), `config-verify-server-certificate`, `Encrypt=False` under `config-cleartext-protocol`; `amqp`, `mqtt`, `redis` for both Languages; OpenAPI and Helm doc links skipped; `<httpCookies>` and `MaxRequestBodySize: null` dropped | 39, 38, 30, 05 | 0012 (amended) |
+| 43 | [Precision fixes from plans 37 and 39's risks](43-precision-from-risks.md): `restrict-cors` echo checks via a validator or a `bool` local; `JsonConvert.DefaultSettings` binders; the duplicate `IServiceCollection` test stub; the other risks accepted | 37, 39 | none |
+
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.
