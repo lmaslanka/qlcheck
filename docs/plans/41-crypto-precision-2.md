@@ -30,6 +30,25 @@ code)
   a `static readonly byte[] Counted = new byte[12]` with `Counted[11]++`, `++Counted[^1]`, `Counted[11]--` and
   `--Counted[^1]` before `gcm.Encrypt(Counted, ...)`, skipped; `FixedIvPatternTests`: `FixedIv[15]++` and
   `++FixedIv[^1]` before `EncryptCbc(data, FixedIv)`, skipped. Self-scan 0.
+- **Step 4, `unique-aead-nonce`: a nonce reused across a loop (D5, D6):** `StmtFacts.EnclosingLoop(node)` (the
+  innermost `for`, `foreach`/`await foreach`, `while` or `do` whose repeated part holds the node, null at a lambda,
+  local function or member) and `StmtFacts.RepeatedParts(loop)` (body, a `for`'s condition and incrementors, a
+  `while`/`do` condition); `FixedBytes.IsWrittenOrPassedOn` takes an optional scope node (the file root by default)
+  and shares a `References` helper; new `FixedBytes.IsReusedInLoop(ctx, sink, sinks)`, the third test in
+  `NonceDetail` after `IsFixedValue` and `IsSetOnce`, with the detail "This nonce is made once before the loop and
+  reused for every message the loop encrypts." `FixedNoncePatternTests`: eight reported shapes (the step's six, an
+  `await foreach`, a `for` initializer), a `new byte[12]` before a loop reported once as fixed, sixteen skipped (the
+  step's list, an `Encrypt` before the loop, a refill by assignment in a `while`, a counter in a `for` incrementor, the
+  `foreach` variable as nonce, `new AesGcm(key, 16).Encrypt(...)` and `gcm = new AesGcm(...)` in the loop, a lambda in
+  the loop, a view stored before the loop); `StmtFactsTests` gain `EnclosingLoop` (seven loops found, five nulls). A
+  mutation run (each of the four guards off) fails exactly the cases each covers. **Changes from the design:** (1) a
+  nonce stored in another variable, or a view of it (`var tail = nonce.AsSpan(4)`), anywhere in the file is not judged:
+  a counter written through the view inside the loop would not be seen by the scoped write test, a plausible shape;
+  (2) a `foreach` iteration variable counts as declared in the repeated part (a new value each pass); (3) the receiver
+  must be a local, parameter or field neither declared nor assigned in the repeated part: a property or a call as
+  receiver may make a cipher per pass, so it is skipped like `new AesGcm(k).Encrypt(...)`; (4) a call in a `foreach`
+  collection or a `for` initializer runs once, so it is judged by the loop around that loop, if any. Self-scan 0 (an
+  `expression-complexity` Finding in `IsReusedInLoop` fixed by moving the variable tests to `MadeBefore`).
 
 ## Goal
 

@@ -69,15 +69,73 @@ internal static class FixedBytes
         && reference.GetSyntax() is VariableDeclaratorSyntax { Initializer: not null }
         && !IsWrittenOrPassedOn(ctx, field, sinks);
 
+    // The value is a local or parameter made before the loop around its call and given to that call on every pass
+    // (plan 41 D5, D6): declared outside the loop's repeated part (a `for` initializer is outside, a `foreach` variable
+    // is not), never stored in another variable or view in the file (writes through it would not be seen), not
+    // written or passed on in the repeated part, and the call's receiver, a local, parameter or field, is neither
+    // declared nor assigned there (a cipher made per pass may bring a new key).
+    public static bool IsReusedInLoop(WalkContext ctx, ExpressionSyntax sink, IReadOnlySet<ExpressionSyntax> sinks)
+    {
+        if (sink.Parent is not ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax call } }
+            || StmtFacts.EnclosingLoop(call) is not { } loop
+            || MadeBefore(ctx, sink, loop) is not { } symbol)
+        {
+            return false;
+        }
+
+        var repeated = StmtFacts.RepeatedParts(loop);
+        return !repeated.Any(part => IsWrittenOrPassedOn(ctx, symbol, sinks, part)) && !IsReceiverMadeIn(ctx, call, loop, repeated);
+    }
+
+    // The local or parameter the sink is (or views), declared outside the loop and never stored in another variable.
+    private static ISymbol? MadeBefore(WalkContext ctx, ExpressionSyntax sink, StatementSyntax loop)
+    {
+        var symbol = Underlying(sink) is IdentifierNameSyntax name ? Symbols.SymbolOf(ctx, name) : null;
+        if (symbol is not (ILocalSymbol or IParameterSymbol))
+        {
+            return null;
+        }
+
+        return IsDeclaredIn(symbol, loop) || IsAliased(ctx, symbol) ? null : symbol;
+    }
+
+    // A local declared inside the loop, other than in a `for` initializer.
+    private static bool IsDeclaredIn(ISymbol symbol, StatementSyntax loop) =>
+        symbol is ILocalSymbol
+        && symbol.DeclaringSyntaxReferences.Any(reference => reference.SyntaxTree == loop.SyntaxTree
+            && loop.Span.Contains(reference.Span)
+            && !(loop is ForStatementSyntax { Declaration: { } declaration } && declaration.Span.Contains(reference.Span)));
+
+    // The variable, or a view of it, initializes or is assigned to another variable.
+    private static bool IsAliased(WalkContext ctx, ISymbol symbol) =>
+        References(ctx, symbol, ctx.Tree.GetRoot()).Any(reference => reference.Parent switch
+        {
+            EqualsValueClauseSyntax => true,
+            AssignmentExpressionSyntax assignment => assignment.Right == reference,
+            _ => false,
+        });
+
+    // The receiver of the call is not a local, parameter or field, or is one declared or assigned in the repeated part.
+    private static bool IsReceiverMadeIn(WalkContext ctx, InvocationExpressionSyntax call, StatementSyntax loop, IReadOnlyList<SyntaxNode> repeated)
+    {
+        if (call.Expression is not MemberAccessExpressionSyntax { Expression: var receiver }
+            || receiver is not (IdentifierNameSyntax or MemberAccessExpressionSyntax)
+            || Symbols.SymbolOf(ctx, receiver) is not { } symbol
+            || symbol is not (ILocalSymbol or IParameterSymbol or IFieldSymbol))
+        {
+            return true;
+        }
+
+        return IsDeclaredIn(symbol, loop)
+            || repeated.Any(part => part.DescendantNodesAndSelf().OfType<AssignmentExpressionSyntax>()
+                .Any(assignment => SymbolEqualityComparer.Default.Equals(Symbols.SymbolOf(ctx, assignment.Left), symbol)));
+    }
+
     // A reference in this file, other than a sink argument, that assigns the variable or one of its elements,
     // increments or decrements an element (`nonce[11]++`, `++nonce[^1]`: a counter, plan 41 D7), or passes it to a
-    // call that may fill it.
-    private static bool IsWrittenOrPassedOn(WalkContext ctx, ISymbol symbol, IReadOnlySet<ExpressionSyntax> sinks) =>
-        ctx.Tree.GetRoot().DescendantNodes()
-            .OfType<IdentifierNameSyntax>()
-            .Where(name => name.Identifier.ValueText == symbol.Name
-                && SymbolEqualityComparer.Default.Equals(Symbols.SymbolOf(ctx, name), symbol))
-            .Select(Outermost)
+    // call that may fill it. With a scope, only references inside it count.
+    private static bool IsWrittenOrPassedOn(WalkContext ctx, ISymbol symbol, IReadOnlySet<ExpressionSyntax> sinks, SyntaxNode? scope = null) =>
+        References(ctx, symbol, scope ?? ctx.Tree.GetRoot())
             .Any(reference => reference.Parent switch
             {
                 ArgumentSyntax argument => !sinks.Contains(argument.Expression),
@@ -85,6 +143,14 @@ internal static class FixedBytes
                 ElementAccessExpressionSyntax access => IsElementWrite(access),
                 _ => false,
             });
+
+    // Each reference to the symbol inside the node, as its outermost expression (`Outermost`).
+    private static IEnumerable<ExpressionSyntax> References(WalkContext ctx, ISymbol symbol, SyntaxNode scope) =>
+        scope.DescendantNodesAndSelf()
+            .OfType<IdentifierNameSyntax>()
+            .Where(name => name.Identifier.ValueText == symbol.Name
+                && SymbolEqualityComparer.Default.Equals(Symbols.SymbolOf(ctx, name), symbol))
+            .Select(Outermost);
 
     private static bool IsElementWrite(ElementAccessExpressionSyntax access) =>
         access.Parent switch

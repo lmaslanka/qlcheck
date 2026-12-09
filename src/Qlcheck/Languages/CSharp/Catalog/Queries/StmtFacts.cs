@@ -41,6 +41,42 @@ internal static class StmtFacts
         return false;
     }
 
+    // The innermost loop whose repeated part holds the node (`RepeatedParts`); null when a lambda, local function or
+    // member comes first (plan 41 D5). A `foreach` collection or a `for` initializer runs once, so a node there is
+    // judged by the loop around that one.
+    public static StatementSyntax? EnclosingLoop(SyntaxNode node)
+    {
+        var child = node;
+        for (var current = node.Parent; current is not null; current = current.Parent)
+        {
+            if (current is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or MemberDeclarationSyntax)
+            {
+                return null;
+            }
+
+            if (current is StatementSyntax loop && RepeatedParts(loop).Contains(child))
+            {
+                return loop;
+            }
+
+            child = current;
+        }
+
+        return null;
+    }
+
+    // The parts of a loop that run on every pass: the body, a `for`'s condition and incrementors, a `while` or `do`
+    // condition. Empty for any other statement.
+    public static IReadOnlyList<SyntaxNode> RepeatedParts(StatementSyntax loop) =>
+        loop switch
+        {
+            ForStatementSyntax @for => [.. @for.Condition is { } condition ? [condition] : Array.Empty<SyntaxNode>(), .. @for.Incrementors, @for.Statement],
+            CommonForEachStatementSyntax @foreach => [@foreach.Statement],
+            WhileStatementSyntax @while => [@while.Condition, @while.Statement],
+            DoStatementSyntax @do => [@do.Statement, @do.Condition],
+            _ => [],
+        };
+
     public static bool NeedsBraces(SyntaxNode node)
     {
         if (!Control.Contains(node.Kind()))

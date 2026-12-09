@@ -8,6 +8,10 @@ public sealed class FixedNoncePatternTests
 
     private const string OnceDetail = "generated once and reused for every message";
 
+    private const string LoopDetail = "made once before the loop and reused for every message the loop encrypts";
+
+    private const string Random = "var nonce = RandomNumberGenerator.GetBytes(12); ";
+
     private const string Use = "gcm.Encrypt(_nonce, data, cipher, tag);";
 
     [Theory]
@@ -81,11 +85,68 @@ public sealed class FixedNoncePatternTests
         Assert.Empty(Run($"{increment} gcm.Encrypt(Counted, data, cipher, tag);", Members).Findings);
     }
 
+    // Plan 41 D5: a local or parameter made before a loop and given to every pass's Encrypt.
+    [Theory]
+    [InlineData(Random + "foreach (var m in msgs) gcm.Encrypt(nonce, m, cipher, tag);", "nonce, m")]
+    [InlineData("for (var i = 0; i < msgs.Count; i++) { gcm.Encrypt(given, msgs[i], cipher, tag); }", "given, msgs")]
+    [InlineData("var nonce = new byte[12]; RandomNumberGenerator.Fill(nonce); var i = 0; while (i < msgs.Count) { gcm.Encrypt(nonce, msgs[i], cipher, tag); i++; }", "nonce, msgs")]
+    [InlineData(Random + "var i = 0; do { gcm.Encrypt(nonce, msgs[i++], cipher, tag); } while (i < msgs.Count);", "nonce, msgs")]
+    [InlineData(Random + "for (var r = 0; r < 2; r++) { foreach (var m in msgs) { gcm.Encrypt(nonce, m, cipher, tag); } }", "nonce, m")]
+    [InlineData(Random + "foreach (var m in msgs) gcm.Encrypt(nonce.AsSpan(), m, cipher, tag);", "nonce.AsSpan()")]
+    [InlineData(Random + "await foreach (var m in stream) gcm.Encrypt(nonce, m, cipher, tag);", "nonce, m")]
+    [InlineData("for (var nonce = RandomNumberGenerator.GetBytes(12); counter < 9; counter++) { gcm.Encrypt(nonce, data, cipher, tag); }", "nonce, data")]
+    public void FixedNonce_reports_a_nonce_reused_across_a_loop(string statement, string reported)
+    {
+        var (source, findings) = Run(statement);
+
+        var finding = Assert.Single(findings);
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, reported), finding.Column);
+        Assert.Contains(LoopDetail, finding.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FixedNonce_reports_a_fixed_nonce_in_a_loop_once_as_fixed()
+    {
+        var finding = Assert.Single(Run("var nonce = new byte[12]; foreach (var m in msgs) gcm.Encrypt(nonce, m, cipher, tag);").Findings);
+
+        Assert.Contains(FixedDetail, finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("var nonce = new byte[12]; foreach (var m in msgs) { RandomNumberGenerator.Fill(nonce); gcm.Encrypt(nonce, m, cipher, tag); }")]
+    [InlineData(Random + "foreach (var m in msgs) { BinaryPrimitives.WriteInt64BigEndian(nonce.AsSpan(4), counter++); gcm.Encrypt(nonce, m, cipher, tag); }")]
+    [InlineData(Random + "foreach (var m in msgs) { nonce[^1]++; gcm.Encrypt(nonce, m, cipher, tag); }")]
+    [InlineData(Random + "for (var i = 0; i < msgs.Count; nonce[^1]++, i++) { gcm.Encrypt(nonce, msgs[i], cipher, tag); }")]
+    [InlineData(Random + "while (counter-- > 0) { nonce = RandomNumberGenerator.GetBytes(12); gcm.Encrypt(nonce, data, cipher, tag); }")]
+    [InlineData("foreach (var m in msgs) { var nonce = RandomNumberGenerator.GetBytes(12); gcm.Encrypt(nonce, m, cipher, tag); }")]
+    [InlineData("foreach (var nonce in keys) { gcm.Encrypt(nonce, data, cipher, tag); }")]
+    [InlineData(Random + "foreach (var key in keys) { using var g = new AesGcm(key, 16); g.Encrypt(nonce, data, cipher, tag); }")]
+    [InlineData(Random + "foreach (var key in keys) { new AesGcm(key, 16).Encrypt(nonce, data, cipher, tag); }")]
+    [InlineData(Random + "foreach (var key in keys) { gcm = new AesGcm(key, 16); gcm.Encrypt(nonce, data, cipher, tag); }")]
+    [InlineData(Random + "foreach (var m in msgs) gcm.Decrypt(nonce, m, tag, data);")]
+    [InlineData(Random + "msgs.ForEach(m => gcm.Encrypt(nonce, m, cipher, tag));")]
+    [InlineData(Random + "foreach (var m in msgs) { Action a = () => gcm.Encrypt(nonce, m, cipher, tag); a(); }")]
+    [InlineData(Random + "var tail = nonce.AsSpan(4); foreach (var m in msgs) { BinaryPrimitives.WriteInt64BigEndian(tail, counter++); gcm.Encrypt(nonce, m, cipher, tag); }")]
+    [InlineData(Random + "gcm.Encrypt(nonce, data, cipher, tag); foreach (var m in msgs) { }")]
+    public void FixedNonce_skips_a_nonce_made_or_changed_in_the_loop_or_not_in_one(string statement)
+    {
+        Assert.Empty(Run(statement).Findings);
+    }
+
+    [Fact]
+    public void FixedNonce_skips_a_field_nonce_in_a_loop()
+    {
+        const string Members = "private byte[] _nonce = RandomNumberGenerator.GetBytes(12);";
+
+        Assert.Empty(Run("foreach (var m in msgs) gcm.Encrypt(_nonce, m, cipher, tag);", Members).Findings);
+    }
+
     private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, string members = "")
     {
         var source = $$"""
             using System;
             using System.Buffers.Binary;
+            using System.Collections.Generic;
             using System.Security.Cryptography;
 
             class Sealer
@@ -94,7 +155,9 @@ public sealed class FixedNoncePatternTests
 
                 {{members}}
 
-                void Seal(AesGcm gcm, AesCcm ccm, ChaCha20Poly1305 chacha, Aes aes, byte[] data, byte[] cipher, byte[] tag, byte[] given, long counter)
+                async void Seal(
+                    AesGcm gcm, AesCcm ccm, ChaCha20Poly1305 chacha, Aes aes, byte[] data, byte[] cipher, byte[] tag, byte[] given, long counter,
+                    List<byte[]> msgs, List<byte[]> keys, IAsyncEnumerable<byte[]> stream)
                 {
                     {{statement}}
                 }

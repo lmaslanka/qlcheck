@@ -101,6 +101,8 @@ internal static class CryptoPatterns
 
     private const string OnceNonceDetail = "This nonce is a readonly field generated once and reused for every message.";
 
+    private const string LoopNonceDetail = "This nonce is made once before the loop and reused for every message the loop encrypts.";
+
     private static readonly HashSet<string> AeadTypes = new(StringComparer.Ordinal)
     {
         "System.Security.Cryptography.AesGcm",
@@ -306,7 +308,8 @@ internal static class CryptoPatterns
 
     // unique-aead-nonce (plan 35 D1, D2, D5): a fixed value (`FixedBytes.IsFixedValue`), or a readonly field generated
     // once (`FixedBytes.IsSetOnce`), passed as the `nonce` of `Encrypt`, either overload, on `AesGcm`, `AesCcm` or
-    // `ChaCha20Poly1305`. A nonce written in the file (a counter, a fill) is neither; `Decrypt` is not a sink.
+    // `ChaCha20Poly1305`, or a local or parameter made before a loop and reused by every pass (`FixedBytes.IsReusedInLoop`,
+    // plan 41 D5). A nonce written in the file (a counter, a fill) is neither; `Decrypt` is not a sink.
     // Finding on the value.
     public static void FixedNonce(WalkContext ctx, string id)
     {
@@ -327,7 +330,12 @@ internal static class CryptoPatterns
             return FixedNonceDetail;
         }
 
-        return FixedBytes.IsSetOnce(ctx, value, sinks) ? OnceNonceDetail : null;
+        if (FixedBytes.IsSetOnce(ctx, value, sinks))
+        {
+            return OnceNonceDetail;
+        }
+
+        return FixedBytes.IsReusedInLoop(ctx, value, sinks) ? LoopNonceDetail : null;
     }
 
     private static IEnumerable<ExpressionSyntax> NonceArguments(WalkContext ctx) =>

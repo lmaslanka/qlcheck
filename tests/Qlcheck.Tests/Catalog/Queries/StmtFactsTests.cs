@@ -155,6 +155,37 @@ public class StmtFactsTests
         Assert.False(StmtFacts.FewSwitchCases(Expression("1")));
     }
 
+    // Plan 41: the loop whose repeated part holds the call `F()`, by the loop's first keyword.
+    [Theory]
+    [InlineData("foreach (var x in xs) F();", "foreach")]
+    [InlineData("for (var i = 0; F(); i++) { }", "for")]
+    [InlineData("for (var i = 0; i < 2; F()) { }", "for")]
+    [InlineData("while (b) { F(); }", "while")]
+    [InlineData("do { } while (F());", "do")]
+    [InlineData("while (b) { foreach (var x in xs) { F(); } }", "foreach")]
+    [InlineData("while (b) { foreach (var x in F()) { } }", "while")]
+    public void EnclosingLoop_is_the_innermost_loop_repeating_the_node(string body, string keyword)
+    {
+        var loop = StmtFacts.EnclosingLoop(Call(body));
+
+        Assert.NotNull(loop);
+        Assert.Equal(keyword, loop.GetFirstToken().ValueText);
+    }
+
+    [Theory]
+    [InlineData("F();")]
+    [InlineData("foreach (var x in F()) { }")]
+    [InlineData("for (F(); b;) { }")]
+    [InlineData("foreach (var x in xs) { Action a = () => F(); }")]
+    [InlineData("foreach (var x in xs) { void L() => F(); }")]
+    public void EnclosingLoop_is_null_outside_a_repeated_part_or_across_a_function(string body)
+    {
+        Assert.Null(StmtFacts.EnclosingLoop(Call(body)));
+    }
+
+    private static InvocationExpressionSyntax Call(string body) =>
+        FirstNode<InvocationExpressionSyntax>($"class C {{ void M(bool b, int[] xs) {{ {body} }} }}");
+
     private static ExpressionSyntax Expression(string expression)
     {
         var source = $"class C {{ void M() {{ var _ = {expression}; }} }}";
