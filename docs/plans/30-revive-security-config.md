@@ -11,6 +11,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 3, `csrf-enabled`:** `CsrfPattern` (Symbol). `AspNetCoreStubs` gained the antiforgery and request-size
   attributes, `MvcOptions`/`FilterCollection`, and `MapGet`/`MapPost` now return `RouteHandlerBuilder`
   (`IEndpointConventionBuilder`), as the real ones do. Self-scan 0.
+- **Step 4, `request-size-limit`:** `RequestSizeLimitPattern` (Symbol). The four owners' namespaces were confirmed
+  by compiling a probe against the 10.0 framework (`IISServerOptions` is in `Microsoft.AspNetCore.Builder`,
+  `HttpSysOptions` in `Microsoft.AspNetCore.Server.HttpSys`). Self-scan 0.
 
 ## Goal
 

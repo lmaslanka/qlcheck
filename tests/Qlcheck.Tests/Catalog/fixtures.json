@@ -1699,6 +1699,11 @@
     "good": "using System.Threading;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        private readonly object _gate = new();\n\n        public void Update()\n        {\n            lock (_gate)\n            {\n                Begin();\n            }\n        }\n\n        private static void Begin()\n        {\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "request-size-limit": {
+    "bad": "namespace Microsoft.AspNetCore.Server.Kestrel.Core\n{\n    public class KestrelServerLimits\n    {\n        public long? MaxRequestBodySize { get; set; }\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Server.Kestrel.Core;\n\n    static class ServerSetup\n    {\n        public static void Configure(KestrelServerLimits limits) => limits.MaxRequestBodySize = null;\n    }\n}\n",
+    "good": "namespace Microsoft.AspNetCore.Server.Kestrel.Core\n{\n    public class KestrelServerLimits\n    {\n        public long? MaxRequestBodySize { get; set; }\n    }\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Server.Kestrel.Core;\n\n    static class ServerSetup\n    {\n        public static void Configure(KestrelServerLimits limits) => limits.MaxRequestBodySize = 50_000_000;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "required-value-input": {
     "bad": "namespace Microsoft.AspNetCore.Mvc\n{\n    public abstract class ControllerBase;\n\n    [System.AttributeUsage(System.AttributeTargets.Parameter)]\n    public sealed class FromBodyAttribute : System.Attribute;\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Mvc;\n\n    public class OrdersController : ControllerBase\n    {\n        public int Create([FromBody] NewOrder order) => order.Quantity;\n    }\n\n    public class NewOrder\n    {\n        public int Quantity { get; set; }\n    }\n}\n",
     "good": "namespace Microsoft.AspNetCore.Mvc\n{\n    public abstract class ControllerBase;\n\n    [System.AttributeUsage(System.AttributeTargets.Parameter)]\n    public sealed class FromBodyAttribute : System.Attribute;\n}\n\nnamespace Sample\n{\n    using Microsoft.AspNetCore.Mvc;\n\n    public class OrdersController : ControllerBase\n    {\n        public int Create([FromBody] NewOrder order) => order.Quantity;\n    }\n\n    public class NewOrder\n    {\n        public required int Quantity { get; set; }\n    }\n}\n",

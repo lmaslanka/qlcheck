@@ -153,6 +153,7 @@ internal static class SymbolEngine
         Row.Handle("redundant-task-wrap", CheckClass.Symbol, RedundantTaskWrapPattern.Apply),
         Row.Handle("redundant-to-array", CheckClass.Symbol, RedundantToArrayPattern.Apply),
         Row.Handle("redundant-type-test", CheckClass.Symbol, RedundantTypeTestPattern.Apply),
+        Row.Handle("request-size-limit", CheckClass.Symbol, RequestSizeLimitPattern.Apply),
         Row.Handle("restrict-cors", CheckClass.Symbol, CorsPattern.Apply),
         Row.Handle("reuse-client", CheckClass.Symbol, SymbolPatterns.ReuseClient),
         Row.Handle("robust-cipher", CheckClass.Symbol, WeakCipherPattern.Apply),

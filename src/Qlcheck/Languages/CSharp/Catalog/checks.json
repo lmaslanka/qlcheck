@@ -1372,6 +1372,10 @@
     "message": "Locks should be released within the same method."
   },
   {
+    "id": "request-size-limit",
+    "message": "Do not remove the request body size limit: any client can then send a body large enough to exhaust memory or disk. Set a limit sized to the largest body this endpoint must accept (`[RequestSizeLimit(bytes)]`, or a number for `MaxRequestBodySize`) instead of `[DisableRequestSizeLimit]` or `null`."
+  },
+  {
     "id": "required-value-input",
     "message": "When a request leaves this value out, it silently becomes its default (`0`, `false`, the first enum member), and `[Required]` cannot tell. Make it nullable and `[Required]`, mark it `required`, or add `[JsonRequired]` (JSON body) or `[BindRequired]` (query, form, route)."
   },
