@@ -2024,6 +2024,11 @@
     "good": "class Holder\n{\n    void M()\n    {\n        const int value = 1;\n        return;\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "unique-aead-nonce": {
+    "bad": "using System.Security.Cryptography;\n\npublic static class Sealer\n{\n    public static void Seal(AesGcm gcm, byte[] data, byte[] cipher, byte[] tag) => gcm.Encrypt(new byte[12], data, cipher, tag);\n}\n",
+    "good": "using System.Security.Cryptography;\n\npublic static class Sealer\n{\n    public static void Seal(AesGcm gcm, byte[] data, byte[] cipher, byte[] tag) => gcm.Encrypt(RandomNumberGenerator.GetBytes(12), data, cipher, tag);\n}\n",
+    "path": "Repo.cs"
+  },
   "unique-log-placeholder": {
     "bad": "interface ILogger { void Information(string template, params object[] args); void Log(string message); void LogError(string message); }\n\nclass C\n{\n    void M(ILogger logger, string a, string b)\n    {\n        logger.Information(\"{Name} {Name}\", a, b);\n    }\n}\n",
     "good": "interface ILogger { void Information(string template, params object[] args); void Log(string message); void LogError(string message); }\n\nclass C\n{\n    void M(ILogger logger, string a, string b)\n    {\n        logger.Information(\"{FirstName} {LastName}\", a, b);\n    }\n}\n",

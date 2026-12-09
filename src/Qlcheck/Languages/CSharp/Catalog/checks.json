@@ -1632,6 +1632,10 @@
     "message": "Unchanged variables should be marked as `const`."
   },
   {
+    "id": "unique-aead-nonce",
+    "message": "Do not reuse an AEAD nonce. `AesGcm`, `AesCcm` and `ChaCha20Poly1305` need a nonce that never repeats under one key: a repeat reveals how the two messages differ and can let an attacker forge messages. Make a new nonce for each message (`RandomNumberGenerator.Fill(nonce)`, 12 bytes) or take it from a counter that is never reset for this key, and store it with the ciphertext; it need not be secret. Data already encrypted with a repeated nonce stays exposed: tell the user."
+  },
+  {
     "id": "unique-log-placeholder",
     "message": "Message template placeholders should be unique."
   },

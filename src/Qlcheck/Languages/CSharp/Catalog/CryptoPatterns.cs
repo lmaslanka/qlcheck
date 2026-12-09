@@ -7,7 +7,7 @@ using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
-// The crypto revivals of plan 32: sound algorithms made unsafe by how they are called. Types and members match by
+// The crypto revivals of plan 32 and the AEAD nonce of plan 35: sound algorithms made unsafe by how they are called. Types and members match by
 // qualified name, so derived types count and user types that share a name do not. Test files are included (D9).
 internal static class CryptoPatterns
 {
@@ -92,6 +92,19 @@ internal static class CryptoPatterns
     private const string IvParameter = "iv";
 
     private static readonly HashSet<string> IvEncryptMethods = new(StringComparer.Ordinal) { "EncryptCbc", "EncryptCfb", "TryEncryptCbc", "TryEncryptCfb" };
+
+    private const string EncryptMethod = "Encrypt";
+
+    private const string NonceParameter = "nonce";
+
+    private const string FixedNonceDetail = "This nonce is fixed: it holds the same bytes on every run.";
+
+    private static readonly HashSet<string> AeadTypes = new(StringComparer.Ordinal)
+    {
+        "System.Security.Cryptography.AesGcm",
+        "System.Security.Cryptography.AesCcm",
+        "System.Security.Cryptography.ChaCha20Poly1305",
+    };
 
     private const string IgnoredDetail = "Here the result is ignored, so every document is accepted, signed or not: act on it.";
 
@@ -288,6 +301,28 @@ internal static class CryptoPatterns
             }
         }
     }
+
+    // unique-aead-nonce (plan 35 D1, D2): a fixed value (`FixedBytes.IsFixedValue`) passed as the `nonce` of
+    // `Encrypt`, either overload, on `AesGcm`, `AesCcm` or `ChaCha20Poly1305`. A nonce written in the file (a
+    // counter, a fill) is not fixed; `Decrypt` is not a sink. Finding on the value.
+    public static void FixedNonce(WalkContext ctx, string id)
+    {
+        var sinks = NonceArguments(ctx).ToHashSet();
+        foreach (var value in sinks.OrderBy(value => value.SpanStart))
+        {
+            if (FixedBytes.IsFixedValue(ctx, value, sinks))
+            {
+                ctx.Report(id, value, FixedNonceDetail);
+            }
+        }
+    }
+
+    private static IEnumerable<ExpressionSyntax> NonceArguments(WalkContext ctx) =>
+        ctx.Nodes(SyntaxKind.InvocationExpression)
+            .Where(invocation => ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol { Name: EncryptMethod } method
+                && AeadTypes.Contains(Symbols.QualifiedName(method.ContainingType)))
+            .Select(invocation => Argument(ctx.Model, invocation, NonceParameter))
+            .OfType<ExpressionSyntax>();
 
     private static IEnumerable<ExpressionSyntax> IvSetters(WalkContext ctx) =>
         ctx.Nodes(SyntaxKind.SimpleAssignmentExpression).OfType<AssignmentExpressionSyntax>()

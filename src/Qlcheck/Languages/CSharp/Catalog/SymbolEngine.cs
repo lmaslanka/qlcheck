@@ -187,6 +187,7 @@ internal static class SymbolEngine
         Row.Handle("timezone-id-direct", CheckClass.Symbol, TimeZoneConverterPattern.Apply),
         Row.Handle("type-name-not-namespace", CheckClass.Symbol, TypeNameNamespacePattern.Apply),
         Row.Handle("typed-equals-interface", CheckClass.Symbol, EqualityPatterns.TypedEqualsInterface),
+        Row.Handle("unique-aead-nonce", CheckClass.Symbol, CryptoPatterns.FixedNonce),
         Row.Handle("unique-log-placeholder", CheckClass.Symbol, LogPatterns.UniqueLogPlaceholder),
         Row.Handle("unpredictable-iv", CheckClass.Symbol, CryptoPatterns.FixedIv),
         Row.Handle("unpredictable-random", CheckClass.Symbol, SymbolPatterns.UnpredictableRandom),

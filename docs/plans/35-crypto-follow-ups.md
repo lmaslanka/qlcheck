@@ -10,6 +10,11 @@ done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSet
   `IsFixedValue` unwraps the same views on the sink before both its `Is` test and its symbol lookup, so
   `new byte[16].AsSpan()` is fixed too; `Is` accepts `stackalloc byte[n]` and `stackalloc` with constant elements.
   Self-scan 0.
+- **Step 2, `unique-aead-nonce`, fixed nonces (D1, D2):** `CryptoPatterns.FixedNonce` (Symbol): the `nonce`
+  argument of `Encrypt` (by parameter name, both overloads) on the three AEAD types by qualified name, judged by
+  `FixedBytes.IsFixedValue` with the nonce arguments as each other's allowed uses; detail "This nonce is fixed".
+  A counter written through `nonce.AsSpan(4)` or `nonce[4..]`, or an element assignment, makes it not fixed.
+  Counts +1 (catalog 441). Self-scan 0.
 
 ## Goal
 
