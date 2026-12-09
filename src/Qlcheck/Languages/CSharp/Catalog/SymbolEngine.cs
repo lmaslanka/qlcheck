@@ -190,7 +190,7 @@ internal static class SymbolEngine
         Row.Handle("unique-aead-nonce", CheckClass.Symbol, CryptoPatterns.FixedNonce),
         Row.Handle("unique-log-placeholder", CheckClass.Symbol, LogPatterns.UniqueLogPlaceholder),
         Row.Handle("unpredictable-iv", CheckClass.Symbol, CryptoPatterns.FixedIv),
-        Row.Handle("unpredictable-random", CheckClass.Symbol, SymbolPatterns.UnpredictableRandom),
+        Row.Handle("unpredictable-random", CheckClass.Symbol, PredictableRandomPattern.Apply),
         Row.Handle("unread-private-field", CheckClass.Symbol, UnreadPrivateFieldPattern.Apply),
         Row.Handle("unused-assignment", CheckClass.Symbol, UnusedAssignmentPattern.Apply),
         Row.Handle("unused-local", CheckClass.Symbol, Patterns.UnusedLocal),

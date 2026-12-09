@@ -109,7 +109,8 @@ internal static class FixedBytes
         return reference.Parent?.Parent is InvocationExpressionSyntax call && ViewedBy(call) == reference ? call : null;
     }
 
-    private static ExpressionSyntax Underlying(ExpressionSyntax expression)
+    // The value a view looks at, through any number of views: `x` for `x.AsSpan(4)[..8]`.
+    public static ExpressionSyntax Underlying(ExpressionSyntax expression)
     {
         while (ViewedBy(expression) is { } viewed)
         {

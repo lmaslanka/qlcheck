@@ -24,6 +24,13 @@ done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSet
   `Classify` calls it a secret), then `Classify != None`, the eight last words, or a `key`/`id`/`code` last word
   after one of its listed words. `IsLookupKey` and the new method share a `PreviousWord` helper (the self-scan's
   `magic-literal` counted two `^2`). `Classify` unchanged. Self-scan 0.
+- **Step 5, `unpredictable-random`, narrowed (D6-D8):** `PredictableRandomPattern.Apply`: any method on a type that
+  `Symbols.Is` `System.Random`, skipped in test files; the climb, the one local hop and the enclosing-member rule as
+  designed. The buffer of a void member is the argument for a parameter named `buffer`, `destination` or `values`,
+  looked through views (`FixedBytes.Underlying`, now public). The detail says "stored as", "returned by" (an arrow
+  body or `return`, where `NameOf` gives the member), "fills" (a buffer) or "inside". Every enclosing named member is
+  tried, not only the nearest, so a local function inside `GenerateToken` counts. `SymbolPatterns.UnpredictableRandom`
+  and its two tests removed; message reworded; fixtures bad `NewToken`, good a die roll. Self-scan 0.
 
 ## Goal
 

@@ -161,13 +161,6 @@ internal static class SymbolPatterns
     public static void ProducesResponseType(WalkContext ctx, string id) =>
         ReportCallsNamed(ctx, id, OkMethodName, type => type.Name is ControllerBaseTypeName or ControllerTypeName);
 
-    private const string NextMethodName = "Next";
-
-    private const string RandomTypeName = "Random";
-
-    public static void UnpredictableRandom(WalkContext ctx, string id) =>
-        ReportCallsNamed(ctx, id, NextMethodName, type => Symbols.DerivesFrom(type, RandomTypeName));
-
     private const string GetTypeMethodName = "GetType";
 
     public static void NoInterfaceCast(WalkContext ctx, string id)

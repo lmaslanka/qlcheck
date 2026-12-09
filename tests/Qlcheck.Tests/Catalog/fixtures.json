@@ -2040,8 +2040,8 @@
     "path": "Repo.cs"
   },
   "unpredictable-random": {
-    "bad": "class C\n{\n    void M()\n    {\n        var r = new System.Random();\n        r.Next();\n    }\n}\n",
-    "good": "class LinkedListNode\n{\n    public LinkedListNode Next() => this;\n}\n\nclass C\n{\n    void M()\n    {\n        new LinkedListNode().Next();\n    }\n}\n",
+    "bad": "using System;\n\npublic static class Tokens\n{\n    public static string NewToken() => new Random().Next().ToString(\"x\");\n}\n",
+    "good": "using System;\n\npublic static class Dice\n{\n    public static int Roll() => new Random().Next(1, 7);\n}\n",
     "path": "Repo.cs"
   },
   "unread-private-field": {

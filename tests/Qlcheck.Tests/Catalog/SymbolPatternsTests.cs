@@ -171,23 +171,6 @@ public class SymbolPatternsTests
     }
 
     [Fact]
-    public void UnpredictableRandom_reports_random_next()
-    {
-        var ctx = MatchFixtures.Context("class C { void M() { var r = new System.Random(); r.Next(); } }");
-        SymbolPatterns.UnpredictableRandom(ctx, MatchFixtures.Id);
-        Assert.Single(ctx.Findings);
-    }
-
-    [Fact]
-    public void UnpredictableRandom_ignores_an_unrelated_next_method()
-    {
-        var ctx = MatchFixtures.Context(
-            "class LinkedListNode { public LinkedListNode Next() => this; } class C { void M() { new LinkedListNode().Next(); } }");
-        SymbolPatterns.UnpredictableRandom(ctx, MatchFixtures.Id);
-        Assert.Empty(ctx.Findings);
-    }
-
-    [Fact]
     public void HttpClientFactoryCreate_reports_a_call_on_the_factory_interface()
     {
         var ctx = MatchFixtures.Context(

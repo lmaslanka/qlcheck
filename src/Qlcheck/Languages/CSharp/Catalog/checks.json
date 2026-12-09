@@ -1645,7 +1645,7 @@
   },
   {
     "id": "unpredictable-random",
-    "message": "Secure random number generators should not output predictable values."
+    "message": "Do not use `System.Random` for a value that must not be guessed (a token, password, key, salt, nonce, session id or one-time code): its output follows from its seed and a few earlier values. Use `RandomNumberGenerator`: `GetInt32`, `GetBytes`, `GetHexString` or `GetString`."
   },
   {
     "id": "unread-private-field",
