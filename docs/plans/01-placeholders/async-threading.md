@@ -71,7 +71,7 @@ public async Task<string> Load() => await File.ReadAllTextAsync(path).ConfigureA
 **Open questions.**
 - How to detect "library code"? Options: OutputKind from the csproj, absence of an entry point, or always fire. Recommend: only when the compilation has no entry point and is not a test project.
 
-## `prefer-awaitable` - revived by plan 31
+## `prefer-awaitable` - revived by plan 31 (its sync-overload half by plan 39, as prefer-async-overload)
 
 Original message: "Awaitable method should be used."  
 Removed row: `Row.Invoke` on `Result` (SymbolEngine.cs:143).

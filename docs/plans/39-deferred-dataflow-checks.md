@@ -1,6 +1,6 @@
 # Plan 39: the deferred dataflow Checks
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 28 (`Dataflow/Liveness.cs`, `Queries/MemberReferences.cs`) and 31
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 28 (`Dataflow/Liveness.cs`, `Queries/MemberReferences.cs`) and 31
 (`PreferAwaitablePattern`, `PreferCancellationTokenPattern`), both done; their code is reused here. It comes after 32 in
 the revival chain; nothing in plans 33-38 is used.
 
@@ -12,72 +12,82 @@ the revival chain; nothing in plans 33-38 is used.
   the swallowed `catch`, a filter, a `try`/`finally` inside a `try`/`catch`, a nested `try`/`catch` (live at entry, no
   dead store), the bare `finally` and a store after the `try` (still not live, still dead);
   `UnusedAssignmentPatternTests` and `IgnoredInitialValuePatternTests` gain the swallowed-`catch` shape, with and
-  without a filter, as not reported. Every existing case unchanged and green; the user's repro
-  (`string p = "init"; try { X(); p = "a"; } catch (InvalidOperationException) { } return p;`) no longer reported.
-  Self-scan 0.
+  without a filter, as not reported. Every existing case unchanged and green; the user's repro (`string p = "init"; try
+  { X(); p = "a"; } catch (InvalidOperationException) { } return p;`) no longer reported. Self-scan 0.
 - **Step 2, `Liveness`: fields of `this` and barriers:** `Analyze(graph, fields: null, barrier: null)`; with `fields`,
-  `Tracked` yields `field.OriginalDefinition` for an `IFieldReferenceOperation` on a `ContainingTypeInstance`
-  receiver, so `other._f` and an object-initializer entry (`ImplicitReceiver`, or a capture of the new object) are
-  neither reads nor stores. A barrier is an event after its children; going backwards it adds the live set to the new
+  `Tracked` yields `field.OriginalDefinition` for an `IFieldReferenceOperation` on a `ContainingTypeInstance` receiver,
+  so `other._f` and an object-initializer entry (`ImplicitReceiver`, or a capture of the new object) are neither reads
+  nor stores. A barrier is an event after its children; going backwards it adds the live set to the new
   `LivenessResult.CrossBarrier`. `BodyGraphs.Create(body, model)` is the old private `Build`, static, and the per-file
   cache calls it. **Change from the design:** before a conditional value (`_f = b ? 1 : 2`, `_f ??= x`) Roslyn captures
   the field reference itself in an `IFlowCaptureOperation` and assigns through an `IFlowCaptureReferenceOperation`, so
-  `Liveness` maps such capture ids (fields only, so locals and parameters see no change) to the field: the capture is
-  no event, a reference to it is a read, or the store when it is a simple assignment's target. Without the mapping
-  that store was invisible and `_f` live at entry. `LivenessTests` (14 new cases) and `BodyGraphsTests` (a method in a
-  second tree); the two rows' tests unchanged and green. Self-scan 0.
-- **Step 3, `field-used-as-local`:** `FieldUsedAsLocalPattern` (Flow, on by default, D12): the §2 candidate filters
-  (D4, D6, D7), `MemberReferences.Of` over every part with `NameOf` references left out, each reference a plain `this`
-  use (`GetOperation` on the name or `this.name`, not opaque, not `ref`/`out`/`in`, not under `ref` or `&`) inside an
-  `IsBody` declaration (`BodyGraphs.IsBody` now public), and `Liveness.Analyze(graph, fields, barrier)` per member:
-  not live at entry, not in `CrossBarrier`, no dead store to the field. Finding on the field's identifier; detail
-  "Every use is a local in `A`, `B`, `C` and N more." (an accessor is named by its property, an indexer `this[]`).
+  `Liveness` maps such capture ids (fields only, so locals and parameters see no change) to the field: the capture is no
+  event, a reference to it is a read, or the store when it is a simple assignment's target. Without the mapping that
+  store was invisible and `_f` live at entry. `LivenessTests` (14 new cases) and `BodyGraphsTests` (a method in a second
+  tree); the two rows' tests unchanged and green. Self-scan 0.
+- **Step 3, `field-used-as-local`:** `FieldUsedAsLocalPattern` (Flow, on by default, D12): the §2 candidate filters (D4,
+  D6, D7), `MemberReferences.Of` over every part with `NameOf` references left out, each reference a plain `this` use
+  (`GetOperation` on the name or `this.name`, not opaque, not `ref`/`out`/`in`, not under `ref` or `&`) inside an
+  `IsBody` declaration (`BodyGraphs.IsBody` now public), and `Liveness.Analyze(graph, fields, barrier)` per member: not
+  live at entry, not in `CrossBarrier`, no dead store to the field. Finding on the field's identifier; detail "Every use
+  is a local in `A`, `B`, `C` and N more." (an accessor is named by its property, an indexer `this[]`).
   `FieldUsedAsLocalPatternTests`: 15 reported shapes (the plan's, a conditional value, an auto-property between, a
   barrier after the last read, a lambda that names no member, four members, two partial parts in two files, a
-  `DebuggerDisplay` naming another field, a test file) and 49 skipped (every shape in the step, plus `this.H()`, a `new Holder(this)`, a `?.Invoke()` field and event, a
-  `ForEach` lambda and method group on `this`, a local function, `yield return`, `ref` local, `in`, `nameof`, a
-  `MemoryStream`, `[StructLayout]`, a nested type through the outer instance, a read in another part, `.cshtml.cs`);
-  a mutation run (barriers off, dead-store test off, lambda and local-function barriers off) fails exactly the cases
-  each covers. `checks.json` message, `fixtures.json` pair (`Scaler`), `CatalogCount` 441 → 442,
-  `EnabledCatalogCount` 438 → 439, "Checks run" 443 → 444. **Changes from the design:** (1) barriers also include a
-  lambda or anonymous method that names an instance member of the type (or `this`/`base`), a method group on `this`,
-  and a call to a non-static local function that does: a delegate that calls back into the type is `this` handed
-  out (D2's intent), and `items.ForEach(i => Bump())` would otherwise be reported; (2) a delegate invocation is a
-  barrier when the delegate is held anywhere but a local or parameter, because in the graph `_cb?.Invoke()` calls a
-  flow capture that cannot be resolved back to the field or event; (3) a property on `this` is a barrier unless it is
-  a source auto-property that is not virtual, abstract or an override (a metadata property has no declaration, which
-  `DataTypes.IsAutoProperty` counted as auto). Self-scan 0 (no Finding of the row in qlcheck's code, as the prototype
-  found; three style Findings in the new test file fixed).
+  `DebuggerDisplay` naming another field, a test file) and 49 skipped (every shape in the step, plus `this.H()`, a `new
+  Holder(this)`, a `?.Invoke()` field and event, a `ForEach` lambda and method group on `this`, a local function, `yield
+  return`, `ref` local, `in`, `nameof`, a `MemoryStream`, `[StructLayout]`, a nested type through the outer instance, a
+  read in another part, `.cshtml.cs`); a mutation run (barriers off, dead-store test off, lambda and local-function
+  barriers off) fails exactly the cases each covers. `checks.json` message, `fixtures.json` pair (`Scaler`),
+  `CatalogCount` 441 → 442, `EnabledCatalogCount` 438 → 439, "Checks run" 443 → 444. **Changes from the design:** (1)
+  barriers also include a lambda or anonymous method that names an instance member of the type (or `this`/`base`), a
+  method group on `this`, and a call to a non-static local function that does: a delegate that calls back into the type
+  is `this` handed out (D2's intent), and `items.ForEach(i => Bump())` would otherwise be reported; (2) a delegate
+  invocation is a barrier when the delegate is held anywhere but a local or parameter, because in the graph
+  `_cb?.Invoke()` calls a flow capture that cannot be resolved back to the field or event; (3) a property on `this` is a
+  barrier unless it is a source auto-property that is not virtual, abstract or an override (a metadata property has no
+  declaration, which `DataTypes.IsAutoProperty` counted as auto). Self-scan 0 (no Finding of the row in qlcheck's code,
+  as the prototype found; three style Findings in the new test file fixed).
 - **Step 4, shared async queries:** `Queries/AsyncFunctions.cs` (`Innermost`, `IsAsync`, `InLock`) moved unchanged from
   `PreferAwaitablePattern`; `Queries/Overloads.cs` (`Of`, `SameParameter`, `TokenInScope`, and `IsToken`, which
   `TokenInScope` needs) moved from `PreferCancellationTokenPattern`. `Of(method, name)` takes an optional member name
   (the method's own by default) so step 5 can ask for the `...Async` twin. Both patterns call them; their tests
-  unchanged and green. `AsyncFunctionsTests` (11): an async method, a sync method, an async lambda, an async
-  anonymous method, an async local function, a sync lambda and a sync local function inside an async method, an
-  accessor; a `lock` around the node, before it, and outside an async lambda. Self-scan 0.
+  unchanged and green. `AsyncFunctionsTests` (11): an async method, a sync method, an async lambda, an async anonymous
+  method, an async local function, a sync lambda and a sync local function inside an async method, an accessor; a `lock`
+  around the node, before it, and outside an async lambda. Self-scan 0.
 - **Step 5, `prefer-async-overload`:** `PreferAsyncOverloadPattern` (Symbol, on by default): §3's call, twin and D9
   exemptions over `AsyncFunctions` and `Overloads.Of(method, name + "Async")`; Finding on the invocation, detail
-  "`ReadAllTextAsync` takes the same arguments.", replacement per D11. `PreferAsyncOverloadPatternTests` (43): the
-  step's 12 reported shapes with their replacements, a `?.` call, 20 not reported (the step's list, a token-taking
-  `task.Wait()`, an already awaited twin), the twin's own body (itself, an override, an implicit interface
+  "`ReadAllTextAsync` takes the same arguments.", replacement per D11. `PreferAsyncOverloadPatternTests` (43, 45 after
+  step 7): the step's 12 reported shapes with their replacements, a `?.` call, 19 not reported (the step's list, a
+  token-taking `task.Wait()`, an already awaited twin), the twin's own body (itself, an override, an implicit interface
   implementation), and the framework gate below. A mutation run (exemptions, the twin-body test, the gate and the
   `[Obsolete]` test each off) fails exactly the cases each covers. `checks.json` message, `fixtures.json` pair
-  (`LengthAsync`), `CatalogCount` 442 → 443, `EnabledCatalogCount` 439 → 440, "Checks run" 444 → 445. **Changes
-  from the design:** (1) a target-framework gate, as plan 36 step 6 gates `LookupGuards.CanCall`: compilations bind
-  against net10, so `NewerTwins` lists the platform twins newer than .NET Framework 4.5 and .NET Standard 2.0 (all of
-  `File`, `XDocument`/`XElement` and `Socket`; the .NET 10 ZIP types; `Process.WaitForExitAsync`,
-  `CryptoStream.FlushFinalBlockAsync`, the ADO.NET additions, a platform `DisposeAsync`; the token overloads of
-  `TextReader.ReadLineAsync`/`ReadToEndAsync`, `TextWriter.FlushAsync`, `Stream.CopyToAsync` and `Dns`), checked
-  along the twin's override chain with `TargetFrameworks.Allow`; a twin not listed counts everywhere, and the token
-  overload falls back to the one without (`TargetFrameworks` gains `NetCore30Standard21`, `Net8`, `Net10`);
-  (2) `Console.In` is exempt with `Out` and `Error`, for the same reason (its async methods run synchronously);
-  (3) the twin chosen is the token overload when a token is in scope, else the exact one, else one whose token is
-  optional, so no replacement needs a token that is not there; (4) the token is appended as a named argument
-  (`cancellationToken: ct`), `prefer-cancellation-token`'s form, which stays right when the call leaves out optional
-  arguments; (5) a `?.` call is reported without a replacement (`await` cannot keep the null check); (6) "the
-  enclosing method" is the nearest method, constructor or operator declaration, so a sync fallback in a lambda inside
-  the twin is skipped too. Self-scan 0 (a `prefer-exists`, six `string-concat` and a `method-complexity` Finding in the
-  new code and a `magic-literal` in `TargetFrameworks` fixed).
+  (`LengthAsync`), `CatalogCount` 442 → 443, `EnabledCatalogCount` 439 → 440, "Checks run" 444 → 445. **Changes from the
+  design:** (1) a target-framework gate, as plan 36 step 6 gates `LookupGuards.CanCall`: compilations bind against
+  net10, so `NewerTwins` lists the platform twins newer than .NET Framework 4.5 and .NET Standard 2.0 (all of `File`,
+  `XDocument`/`XElement` and `Socket`; the .NET 10 ZIP types; `Process.WaitForExitAsync`,
+  `CryptoStream.FlushFinalBlockAsync`, `CancellationTokenSource.CancelAsync`, the ADO.NET additions, a platform
+  `DisposeAsync`; the token overloads of `TextReader.ReadLineAsync`/`ReadToEndAsync`, `TextWriter.FlushAsync`,
+  `Stream.CopyToAsync` and `Dns`), checked along the twin's override chain with `TargetFrameworks.Allow`; a twin not
+  listed counts everywhere, and the token overload falls back to the one without (`TargetFrameworks` gains
+  `NetCore30Standard21`, `Net8`, `Net10`); (2) `Console.In` is exempt with `Out` and `Error`, for the same reason (its
+  async methods run synchronously); (3) the twin chosen is the token overload when a token is in scope, else the exact
+  one, else one whose token is optional, so no replacement needs a token that is not there; (4) the token is appended as
+  a named argument (`cancellationToken: ct`), `prefer-cancellation-token`'s form, which stays right when the call leaves
+  out optional arguments; (5) a `?.` call is reported without a replacement (`await` cannot keep the null check); (6)
+  "the enclosing method" is the nearest method, constructor or operator declaration, so a sync fallback in a lambda
+  inside the twin is skipped too. Self-scan 0 (a `prefer-exists`, six `string-concat` and a `method-complexity` Finding
+  in the new code and a `magic-literal` in `TargetFrameworks` fixed).
+- **Step 6, `no-empty-collection-access`:** not done; D1 took its recommendation (Drop).
+- **Step 7, self-scan and docs:** `./run .` 0. README: 448 checks, Symbol 199, Flow 13 with "fields that never carry a
+  value between calls". Theme files: `field-used-as-local - revived by plan 39`; `prefer-awaitable - revived by plan 31
+  (its sync-overload half by plan 39, as prefer-async-overload)`; `no-empty-collection-access` moved to
+  `linq-collections.md`'s "Not worth reviving" table with D1's reason (17 to revive, 2 not). `revival-review.md` rows
+  #7, #60 and #115 point here; the plans index row names what was built. **Change from the design:** README went 446 →
+  448, not 444 → 446, and Symbol 198 → 199, not 197 → 198: plans 35-38 had already added rows. A scratch run of both
+  rows over four other local repositories (about 2,000 C# files) gave two Findings, both right: a field written and
+  passed on in one loop iteration (`field-used-as-local`), and `CancellationTokenSource.Cancel()` in an async test
+  (`prefer-async-overload`); `CancelAsync` is .NET 8, so it joined `NewerTwins` (a red test on `net6.0` first). Plan
+  done.
 
 ## Goal
 

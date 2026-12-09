@@ -60,6 +60,7 @@ internal static class PreferAsyncOverloadPattern
         ["System.IO.Compression.ZipArchiveEntry"] = TargetFrameworks.Net10,
         ["System.Diagnostics.Process.WaitForExitAsync"] = TargetFrameworks.Net5,
         ["System.Security.Cryptography.CryptoStream.FlushFinalBlockAsync"] = TargetFrameworks.Net6,
+        ["System.Threading.CancellationTokenSource.CancelAsync"] = TargetFrameworks.Net8,
         ["System.Data.Common.DbConnection.CloseAsync"] = TargetFrameworks.NetCore30Standard21,
         ["System.Data.Common.DbConnection.BeginTransactionAsync"] = TargetFrameworks.NetCore30Standard21,
         ["System.Data.Common.DbConnection.ChangeDatabaseAsync"] = TargetFrameworks.NetCore30Standard21,

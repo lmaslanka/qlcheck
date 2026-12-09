@@ -90,6 +90,14 @@ public sealed class PreferAsyncOverloadPatternTests
     }
 
     [Theory]
+    [InlineData("net6.0", 0)]
+    [InlineData("net8.0", 1)]
+    public void CancelAsync_is_suggested_only_where_every_target_has_it(string tfms, int count)
+    {
+        Assert.Equal(count, Run("async Task M(CancellationTokenSource source) { source.Cancel(); await Task.Yield(); }", tfms: tfms).Findings.Count);
+    }
+
+    [Theory]
     [InlineData("net6.0", "await reader.ReadLineAsync()")]
     [InlineData("net8.0", "await reader.ReadLineAsync(cancellationToken: ct)")]
     public void The_token_overload_is_suggested_only_where_every_target_has_it(string tfms, string replacement)

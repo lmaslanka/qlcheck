@@ -5,7 +5,7 @@ Status: Agreed 2026-10-29 · Depends on: 00 (compilation fidelity: global usings
 Part of `../01-placeholder-cleanup.md`. Every check here was removed in that plan because its
 `Row.Invoke`/`Row.Attribute`/`Row.Ident` placeholder was DEAD or NOISY (see `../01-placeholder-triage.md`).
 
-Each section is a standalone plan to bring the check back for real. 19 removed checks: 18 to revive, 1 not worth reviving.
+Each section is a standalone plan to bring the check back for real. 19 removed checks: 17 to revive, 2 not worth reviving.
 
 Conventions for every section (not repeated below):
 - **Revival = three edits:** restore the `{id, message}` entry in `checks.json` (original message
@@ -26,6 +26,7 @@ Conventions for every section (not repeated below):
 | Check | Would detect | Reason |
 |---|---|---|
 | `prefer-first-not-or-default` | `FirstOrDefault()` on a collection known to be non-empty. | Requires knowing a collection is non-empty, which needs whole-program reasoning; any heuristic produces bad advice. |
+| `no-empty-collection-access` | `First()`, an indexer or `foreach` on a collection that is empty on every path (`var list = new List<int>(); var first = list[0];`). | Dropped by plan 39 (D1): it needs a new forward must-analysis (which locals stay empty) for a bug that throws on the first run that reaches it; a collection emptied on every path is rare, and the may-be-empty case is not reportable. |
 
 ## `collection-size-compare` - revived by plan 25
 
@@ -158,31 +159,6 @@ public IReadOnlyList<int> Items => _items;
 **Matcher.** `Row.Handle` over `PropertyDeclaration` getters (expression body or single `return`); returned expression is an invocation named `ToArray`/`ToList`/`Clone` or a collection creation from a field.
 
 **Fixtures.** bad = positive, good = negative.
-
-## `no-empty-collection-access`
-
-Original message: "Empty collections should not be accessed or iterated."  
-Removed row: `Row.Invoke` on `First on Enumerable` (SyntaxEngine.cs:127).
-
-**Detect.** Reading from a collection that is provably empty at that point: `First()`/indexer/`foreach` right after `new List<T>()` with no intervening add.
-
-Positive (finding):
-```csharp
-var list = new List<int>(); var first = list[0];
-```
-Negative (no finding):
-```csharp
-var list = new List<int> { 1 }; var first = list[0];
-```
-
-**Engine / scope.** Flow.  **Size.** L.
-
-**Matcher.** Needs per-method dataflow (local assigned an empty creation, no mutation before the read on any path). Use the `FlowEngine` CFG helpers once they exist.
-
-**Fixtures.** bad = positive, good = negative.
-
-**Open questions.**
-- Worth an L-sized dataflow investment for a rare bug? Recommend park until the flow engine exposes reaching definitions.
 
 ## `no-multidimensional-array`
 

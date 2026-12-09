@@ -121,7 +121,7 @@ public int Age { get; set; }
 
 **Fixtures.** bad = positive, good = negative.
 
-## `field-used-as-local`
+## `field-used-as-local` - revived by plan 39
 
 Original message: "Private fields only used as local variables in methods should become local variables."  
 Removed row: `Row.Invoke` on `field` (SymbolEngine.cs:61).

@@ -52,7 +52,7 @@ compiler model), not regex guesses, so they catch real bugs and skip the obvious
   how the endpoint is called, rather than silently guessing whether that is safe. Once a human
   has made that call, a dated suppression comment keeps the finding quiet for a year, then it
   resurfaces.
-- **446 checks, zero config.** Covers naming, style, resource management, exceptions,
+- **448 checks, zero config.** Covers naming, style, resource management, exceptions,
   concurrency, ~20 taint-tracked injection classes (SQL, command, path, LDAP, XPath,
   log, SSRF, zip-slip, and more), and hard-coded secrets in code and configuration files
   out of the box.
@@ -185,15 +185,15 @@ project found for `--coverage`).
 
 ## What it checks
 
-446 checks across these classes:
+448 checks across these classes:
 
 | Class | Checks | What it looks at |
 |---|---|---|
 | Syntax | 174 | Style, naming, structure — pure syntax tree shape |
-| Symbol | 198 | Anything needing type/symbol info — accessibility, overloads, member shape |
+| Symbol | 199 | Anything needing type/symbol info — accessibility, overloads, member shape |
 | Taint | 28 | Dataflow within each method, over its control-flow graph, from an untrusted source (request input, console input, and for some Checks a public method's parameter) to a sink resolved by symbol |
 | Metric | 13 | Size/complexity thresholds (method length, nesting, parameter count) |
-| Flow | 12 | Control flow from the compiler's analysis (unreachable branches, loops that never end, locks not released on every path) |
+| Flow | 13 | Control flow from the compiler's analysis (unreachable branches, loops that never end, locks not released on every path, fields that never carry a value between calls) |
 | Compilation | 9 | Whole-compilation facts: unused usings, literals shared across files, and the compiler's nullable warnings (reported only where `dotnet build` would warn and the file has no compile errors) |
 | Source set | 2 | Run-wide syntax over every scanned file, across projects: `duplicate-code` (a copied statement sequence, identifiers renamed consistently) and `identical-method` (methods with the same whole body) |
 | Architecture | 2 | Your declared architecture, from `.qlcheck_architecture`: `architecture-relationship` (a reference a Constraint forbids) and `architecture-tangle` (components that depend on each other in a cycle). Nothing is reported without the file |

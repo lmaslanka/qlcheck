@@ -15,7 +15,7 @@ recommendations. The Revive rows give about 99 new Checks: #47-49 become one, `l
 | 4 | linq-collections | `no-array-covariance` | Revive | as planned; all implicit covariant array conversions |
 | 5 | linq-collections | `no-array-for-params` | Revive | as planned; an inline empty array is reported too (fix: omit it); skip a single element whose type is itself the array type (removing it changes meaning) |
 | 6 | linq-collections | `no-collection-copy-property` | Revive | as planned |
-| 7 | linq-collections | `no-empty-collection-access` | Defer | park until the flow engine has reaching definitions |
+| 7 | linq-collections | `no-empty-collection-access` | Defer | park until the flow engine has reaching definitions → plan 39 (dropped, D1) |
 | 8 | linq-collections | `no-multidimensional-array` | Drop | rectangular arrays are legitimate for grids and matrices |
 | 9 | linq-collections | `no-obsolete-base-type` | Revive | as planned, `ApplicationException` included |
 | 10 | linq-collections | `no-public-multidimensional` | Drop | same reason as #8: a rectangular array is a legitimate parameter type |
@@ -68,7 +68,7 @@ recommendations. The Revive rows give about 99 new Checks: #47-49 become one, `l
 | 57 | api-design | `argument-exception-name` | Revive | narrowed: only a `paramName` literal that names no parameter of the enclosing member (a typo); the "use `nameof`" half is the live `prefer-nameof` |
 | 58 | api-design | `argument-order` | Revive | only when the argument is an identifier named exactly like a *different* parameter and the types are compatible |
 | 59 | api-design | `auto-property` | Revive | redundant-code family; only when the field is used nowhere outside the two accessors (no `ref`/`out`, no other reads or writes) |
-| 60 | api-design | `field-used-as-local` | Defer | needs dataflow across methods (L); parked with `no-empty-collection-access` |
+| 60 | api-design | `field-used-as-local` | Defer | needs dataflow across methods (L); parked with `no-empty-collection-access` → plan 39 |
 | 61 | api-design | `group-overloads` | Drop | member order is style, not a bug |
 | 62 | api-design | `implement-partial` | Drop | an unimplemented `partial void` is the feature's purpose; package generators supply implementations qlcheck can't see |
 | 63 | api-design | `no-case-only-field-difference` | Drop | rare; C# is case-sensitive, so no error |
@@ -123,7 +123,7 @@ recommendations. The Revive rows give about 99 new Checks: #47-49 become one, `l
 | 112 | aspnet-ef | `sql-keyword-whitespace` | Revive | as planned; reuse `SqlText.cs` |
 | 113 | async-threading | `begin-invoke-end-invoke` | Revive | reworded: do not use delegate `BeginInvoke` (throws `PlatformNotSupportedException` on .NET Core; use `Task.Run`); skip `Control`/`Dispatcher.BeginInvoke` |
 | 114 | async-threading | `configure-await-false` | Revive | opt-in, off by default; only in non-test compilations with no entry point |
-| 115 | async-threading | `prefer-awaitable` | Revive | `.Result`/`.Wait()` on a `Task` inside async methods and lambdas; `GetAwaiter().GetResult()` stays with live `no-blocking-async`; the "sync overload when an `...Async` exists" half is deferred |
+| 115 | async-threading | `prefer-awaitable` | Revive | `.Result`/`.Wait()` on a `Task` inside async methods and lambdas; `GetAwaiter().GetResult()` stays with live `no-blocking-async`; the "sync overload when an `...Async` exists" half is deferred → plan 39 (`prefer-async-overload`) |
 | 116 | async-threading | `prefer-cancellation-token` | Revive | as planned (CA2016): only when a token is in scope and an overload takes one |
 | 117 | async-threading | `use-lambda-parameter` | Revive | as planned |
 | 118 | async-threading | `validate-before-async` | Drop | callers almost always await at once, so the deferred exception surfaces in the same place |
