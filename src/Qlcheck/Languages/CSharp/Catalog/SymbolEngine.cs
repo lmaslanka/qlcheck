@@ -169,6 +169,7 @@ internal static class SymbolEngine
         Row.Handle("reuse-client", CheckClass.Symbol, SymbolPatterns.ReuseClient),
         Row.Handle("robust-cipher", CheckClass.Symbol, WeakCipherPattern.Apply),
         Row.Handle("safe-cast", CheckClass.Symbol, SafeCastPattern.Apply),
+        Row.Handle("secure-cipher-mode", CheckClass.Symbol, CryptoPatterns.CipherMode),
         Row.Invoke("secure-temp-file", CheckClass.Symbol, "GetTempFileName"),
         Row.Handle("simplify-type-check", CheckClass.Symbol, SymbolPatterns.SimplifyTypeCheck),
         Row.Handle("single-key-attribute", CheckClass.Symbol, SingleKeyPattern.Apply),

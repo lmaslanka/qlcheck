@@ -1809,6 +1809,11 @@
     "good": "namespace Sample\n{\n    sealed class C\n    {\n        private void M()\n        {\n            return;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "secure-cipher-mode": {
+    "bad": "using System.Security.Cryptography;\n\npublic static class Keys\n{\n    public static byte[] Wrap(RSA rsa, byte[] key) => rsa.Encrypt(key, RSAEncryptionPadding.Pkcs1);\n}\n",
+    "good": "using System.Security.Cryptography;\n\npublic static class Keys\n{\n    public static byte[] Wrap(RSA rsa, byte[] key) => rsa.Encrypt(key, RSAEncryptionPadding.OaepSHA256);\n}\n",
+    "path": "Repo.cs"
+  },
   "secure-temp-file": {
     "bad": "using System.IO;\n\nnamespace Sample\n{\n    class C\n    {\n        string M()\n        {\n            return Path.GetTempFileName();\n        }\n    }\n}\n",
     "good": "using System.IO;\n\nnamespace Sample\n{\n    class C\n    {\n        string M()\n        {\n            return Path.GetRandomFileName();\n        }\n    }\n}\n",

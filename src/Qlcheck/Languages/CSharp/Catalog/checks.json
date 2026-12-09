@@ -1460,6 +1460,10 @@
     "message": "`sealed` classes should not have `protected` members."
   },
   {
+    "id": "secure-cipher-mode",
+    "message": "Do not encrypt with ECB mode or with RSA PKCS#1 v1.5 padding. ECB turns equal blocks into equal ciphertext, so patterns in the data show through; PKCS#1 v1.5 encryption is open to padding-oracle attacks. Use `AesGcm` (or CBC with a random IV and an HMAC) and `RSAEncryptionPadding.OaepSHA256`. Data already encrypted this way stays exposed until re-encrypted: tell the user."
+  },
+  {
     "id": "secure-temp-file",
     "message": "Insecure temporary file creation methods should not be used."
   },
