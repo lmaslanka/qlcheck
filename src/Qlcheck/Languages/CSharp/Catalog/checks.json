@@ -1100,6 +1100,10 @@
     "message": "This property can be set but not read, which callers do not expect. Add a getter, or replace the property with a method (`SetPassword(value)`)."
   },
   {
+    "id": "no-xxe",
+    "message": "Do not let this XML parser process DTDs or resolve external resources: a crafted document can then read local files, call internal URLs, or expand entities until memory runs out (XXE). Keep `DtdProcessing.Prohibit` (the default), and leave `XmlResolver` unset or set it to `XmlResolver.ThrowingResolver`."
+  },
+  {
     "id": "non-nullable-uninitialized",
     "message": "Non-nullable fields and properties should be set before the constructor exits; initialize them, mark them `required`, or make them nullable."
   },

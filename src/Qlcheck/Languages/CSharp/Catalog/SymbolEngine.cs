@@ -123,6 +123,7 @@ internal static class SymbolEngine
         Row.Handle("no-weak-tls", CheckClass.Symbol, WeakTlsPattern.Apply),
         Row.Handle("no-world-accessible-file", CheckClass.Symbol, WorldAccessibleFilePattern.Apply),
         Row.Handle("no-write-only-property", CheckClass.Symbol, WriteOnlyPropertyPattern.Apply),
+        Row.Handle("no-xxe", CheckClass.Symbol, XxePattern.Apply),
         Row.Handle("normalize-uppercase", CheckClass.Symbol, SymbolPatterns.NormalizeUppercase),
         Row.Handle("null-forgiving-needs-nullable", CheckClass.Symbol, NullForgivingNeedsNullablePattern.Apply),
         Row.Handle("options-validate-on-start", CheckClass.Symbol, OptionsValidateOnStartPattern.Apply),
