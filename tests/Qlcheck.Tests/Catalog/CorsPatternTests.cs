@@ -6,6 +6,16 @@ public sealed class CorsPatternTests
 {
     private const string Base = "message";
 
+    private const string EchoProperty = "context.Response.Headers.AccessControlAllowOrigin = context.Request.Headers.Origin;";
+
+    private const string EchoIndexer = "context.Response.Headers[\"Access-Control-Allow-Origin\"] = context.Request.Headers[\"Origin\"].ToString();";
+
+    private const string EchoLocal = "var origin = context.Request.Headers.Origin; context.Response.Headers.AccessControlAllowOrigin = origin;";
+
+    private const string EchoAfterNullTest = "var origin = context.Request.Headers.Origin; if (!string.IsNullOrEmpty(origin)) { context.Response.Headers.AccessControlAllowOrigin = origin; }";
+
+    private const string EchoAfterCountTest = "if (context.Request.Headers.Origin is not null && context.Request.Headers.Origin.Length > 0) { context.Response.Headers.Append(HeaderNames.AccessControlAllowOrigin, context.Request.Headers[HeaderNames.Origin]); }";
+
     [Theory]
     [InlineData("b.AllowAnyOrigin();")]
     [InlineData("b.WithOrigins(\"*\");")]
@@ -106,6 +116,55 @@ public sealed class CorsPatternTests
     }
 
     [Fact]
+    public void Apply_reports_an_echoed_origin_on_its_value()
+    {
+        var (source, findings) = RunWithSource("context.Response.Headers.AccessControlAllowOrigin = context.Request.Headers.Origin;");
+
+        var finding = Assert.Single(findings);
+        Assert.Equal(Base, finding.Message);
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, "context.Request.Headers.Origin"), finding.Column);
+    }
+
+    [Theory]
+    [InlineData(EchoProperty)]
+    [InlineData(EchoIndexer)]
+    [InlineData(EchoLocal)]
+    [InlineData(EchoAfterNullTest)]
+    [InlineData(EchoAfterCountTest)]
+    public void Apply_reports_the_request_origin_echoed_unchecked(string statements)
+    {
+        var finding = Assert.Single(Run(statements));
+
+        Assert.Equal(Base, finding.Message);
+    }
+
+    [Theory]
+    [InlineData(EchoProperty)]
+    [InlineData(EchoIndexer)]
+    [InlineData(EchoLocal)]
+    [InlineData(EchoAfterNullTest)]
+    [InlineData(EchoAfterCountTest)]
+    public void Apply_says_an_echoed_origin_with_credentials_lets_any_site_act_as_the_user(string statements)
+    {
+        var finding = Assert.Single(Run($"{statements} context.Response.Headers.AccessControlAllowCredentials = \"true\";"));
+
+        Assert.Contains("any website can send requests with the user's cookies", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("or echo the request's `Origin` only when it is on that list", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("var origin = context.Request.Headers.Origin; if (allowed.Contains(origin)) { context.Response.Headers.AccessControlAllowOrigin = origin; }")]
+    [InlineData("var origin = context.Request.Headers.Origin; if (!IsAllowed(origin)) return; context.Response.Headers.AccessControlAllowOrigin = origin;")]
+    [InlineData("if (allowed.Contains(context.Request.Headers.Origin)) { context.Response.Headers.AccessControlAllowOrigin = context.Request.Headers.Origin; }")]
+    [InlineData("var origin = context.Request.Headers.Origin; origin = \"https://a.com\"; context.Response.Headers.AccessControlAllowOrigin = origin;")]
+    [InlineData("var origin = context.Request.Headers.Origin; context.Response.Headers.AccessControlAllowOrigin = $\"{origin}/\";")]
+    [InlineData("context.Response.Headers.AccessControlAllowOrigin = context.Request.Headers.ContentSecurityPolicy;")]
+    public void Apply_skips_a_checked_replaced_or_other_origin(string statements)
+    {
+        Assert.Empty(Run(statements));
+    }
+
+    [Fact]
     public void The_base_message_names_the_hand_written_fix()
     {
         Assert.Contains("where the header is written by hand, echo the request's `Origin` only when it is on that list", MatchFixtures.CatalogMessage("restrict-cors"), StringComparison.Ordinal);
@@ -156,6 +215,8 @@ public sealed class CorsPatternTests
                 }
 
                 static void Use(Action<HttpContext> handler) { }
+
+                static bool IsAllowed(string origin) => false;
             }
 
             {{AspNetCoreStubs.Source}}

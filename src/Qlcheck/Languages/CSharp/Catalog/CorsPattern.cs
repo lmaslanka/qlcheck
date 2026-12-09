@@ -26,7 +26,7 @@ internal static class CorsPattern
 
     private const string ThrowsMessage = "This CORS policy allows any origin and also `AllowCredentials()`, which ASP.NET Core rejects with an `InvalidOperationException` when the policy is built. List the trusted origins with `WithOrigins(...)`.";
 
-    private const string CredentialsMessage = "This CORS policy accepts every origin with credentials: any website can send requests with the user's cookies and read the responses. List the trusted origins with `WithOrigins(...)`.";
+    internal const string CredentialsMessage = "This CORS policy accepts every origin with credentials: any website can send requests with the user's cookies and read the responses. List the trusted origins with `WithOrigins(...)`, or echo the request's `Origin` only when it is on that list.";
 
     internal const string WildcardCredentialsMessage = "This response allows any origin (`Access-Control-Allow-Origin: *`) and also sends `Access-Control-Allow-Credentials: true`. Browsers refuse that pair, so every request that sends cookies fails. Echo the request's `Origin` only when it is on a list of trusted origins, or use the CORS middleware with `WithOrigins(...)`.";
 

@@ -44,6 +44,12 @@ internal static class HeaderWrites
         }
     }
 
+    // A read of the header: its typed property, or the indexer with its name, on the header dictionary.
+    public static bool IsRead(SemanticModel model, ExpressionSyntax expression, string headerName, string propertyName) =>
+        expression is ElementAccessExpressionSyntax { Expression: var headers, ArgumentList.Arguments: [var key] }
+            ? IsHeaders(model, headers) && IsName(model, key.Expression, headerName, propertyName)
+            : expression is MemberAccessExpressionSyntax && IsProperty(model, expression, propertyName);
+
     // An expression typed as the ASP.NET Core header dictionary.
     public static bool IsHeaders(SemanticModel model, ExpressionSyntax expression) => Symbols.Is(model.GetTypeInfo(expression).Type, HeadersType);
 

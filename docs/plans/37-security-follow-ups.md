@@ -18,6 +18,14 @@ and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` 
   `Access-Control-Allow-Credentials` as a constant `"true"` (case ignored). Base message reworded (json). The stub's
   `IHeaderDictionary` gains the three properties, `HeaderNames` the three fields; `CorsPatternTests.Run` compiles with
   `AspNetCoreStubs.Source`. Self-scan 0.
+- **Step 3, `restrict-cors`: echoed origin (D4, D5):** `CorsHeaderWrites` also reports an `Access-Control-Allow-Origin`
+  value that is, under parentheses, casts, `!` and `.ToString()`, an `Origin` read (`HeaderWrites.IsRead`, new: the
+  property or the indexer by name), directly or through a local initialized from one and not written before the
+  header (`LocalFacts.WrittenBetween`), unless the local or an `Origin` read appears in a condition of the function
+  (`if`, `?:`, `while`, `do`, `for`, `switch` statement or expression, `when`, `is` pattern, `&&`/`||`) other than as a
+  null or empty test. With the credentials header it gets `CorsPattern.CredentialsMessage`, reworded. **Change from
+  the design:** `.Length` counts as an empty test beside `.Count` (`Count` is `StringValues`', `Length` the same test on
+  the `string` it converts to; the stub's header values are strings). Self-scan 0.
 
 ## Goal
 
