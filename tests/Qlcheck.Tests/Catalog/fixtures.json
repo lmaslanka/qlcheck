@@ -1329,6 +1329,11 @@
     "good": "class C\n{\n    readonly object _lock = new object();\n    void M()\n    {\n        System.Threading.Monitor.Enter(_lock);\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-weak-tls": {
+    "bad": "using System.Net.Http;\nusing System.Security.Authentication;\n\nstatic class Clients\n{\n    public static HttpClientHandler Create() => new() { SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls11 };\n}\n",
+    "good": "using System.Net.Http;\nusing System.Security.Authentication;\n\nstatic class Clients\n{\n    public static HttpClientHandler Create() => new() { SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13 };\n}\n",
+    "path": "Repo.cs"
+  },
   "no-write-only-property": {
     "bad": "class Account\n{\n    private string _hash = \"\";\n\n    public string Password\n    {\n        set => _hash = value.GetHashCode().ToString();\n    }\n}\n",
     "good": "class Account\n{\n    private string _hash = \"\";\n\n    public void SetPassword(string password) => _hash = password.GetHashCode().ToString();\n}\n",

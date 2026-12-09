@@ -1076,6 +1076,10 @@
     "message": "Threads should not lock on objects with weak identity."
   },
   {
+    "id": "no-weak-tls",
+    "message": "Do not enable SSL 2.0, SSL 3.0, TLS 1.0 or TLS 1.1: they have known attacks, and current servers refuse them. Let the operating system choose (`SslProtocols.None`, `SecurityProtocolType.SystemDefault`), or allow only `SslProtocols.Tls12 | SslProtocols.Tls13`."
+  },
+  {
     "id": "no-write-only-property",
     "message": "This property can be set but not read, which callers do not expect. Add a getter, or replace the property with a method (`SetPassword(value)`)."
   },
