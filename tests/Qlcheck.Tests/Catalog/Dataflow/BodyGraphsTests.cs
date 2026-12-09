@@ -71,6 +71,20 @@ public class BodyGraphsTests
         Assert.False(graph.Owner!.CanBeReferencedByName);
     }
 
+    [Fact]
+    public void Create_builds_a_graph_for_a_body_in_another_tree_of_the_compilation()
+    {
+        var first = CSharpTrees.Parse(new SourceFile("First.cs", "public partial class C { public int A() => 1; }"));
+        var second = CSharpTrees.Parse(new SourceFile("Second.cs", "public partial class C { public int B() { var x = A(); return x; } }"));
+        var compilation = CSharpCompilations.Create("graphs", [first, second]);
+        var method = second.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+
+        var graph = BodyGraphs.Create(method, compilation.GetSemanticModel(second));
+
+        Assert.Equal("B", graph!.Owner!.Name);
+        Assert.NotEmpty(graph.Graph.Blocks);
+    }
+
     private static List<BodyGraph> Graphs(string source, IReadOnlySet<string> names)
     {
         var tree = CSharpTrees.Parse(new SourceFile("Repo.cs", source));

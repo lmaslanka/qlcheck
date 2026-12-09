@@ -15,6 +15,17 @@ the revival chain; nothing in plans 33-38 is used.
   without a filter, as not reported. Every existing case unchanged and green; the user's repro
   (`string p = "init"; try { X(); p = "a"; } catch (InvalidOperationException) { } return p;`) no longer reported.
   Self-scan 0.
+- **Step 2, `Liveness`: fields of `this` and barriers:** `Analyze(graph, fields: null, barrier: null)`; with `fields`,
+  `Tracked` yields `field.OriginalDefinition` for an `IFieldReferenceOperation` on a `ContainingTypeInstance`
+  receiver, so `other._f` and an object-initializer entry (`ImplicitReceiver`, or a capture of the new object) are
+  neither reads nor stores. A barrier is an event after its children; going backwards it adds the live set to the new
+  `LivenessResult.CrossBarrier`. `BodyGraphs.Create(body, model)` is the old private `Build`, static, and the per-file
+  cache calls it. **Change from the design:** before a conditional value (`_f = b ? 1 : 2`, `_f ??= x`) Roslyn captures
+  the field reference itself in an `IFlowCaptureOperation` and assigns through an `IFlowCaptureReferenceOperation`, so
+  `Liveness` maps such capture ids (fields only, so locals and parameters see no change) to the field: the capture is
+  no event, a reference to it is a read, or the store when it is a simple assignment's target. Without the mapping
+  that store was invisible and `_f` live at entry. `LivenessTests` (14 new cases) and `BodyGraphsTests` (a method in a
+  second tree); the two rows' tests unchanged and green. Self-scan 0.
 
 ## Goal
 

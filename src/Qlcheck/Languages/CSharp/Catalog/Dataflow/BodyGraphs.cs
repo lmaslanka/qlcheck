@@ -64,14 +64,16 @@ internal sealed class BodyGraphs(SyntaxTree tree, SemanticModel model)
     {
         if (!_cache.TryGetValue(body, out var graph))
         {
-            graph = Build(body);
+            graph = Create(body, model);
             _cache[body] = graph;
         }
 
         return graph;
     }
 
-    private BodyGraph? Build(SyntaxNode body)
+    // The graph of one body declaration (`IsBody`) in any tree, with that tree's model; null when Roslyn cannot build
+    // one.
+    public static BodyGraph? Create(SyntaxNode body, SemanticModel model)
     {
         var root = body switch
         {
@@ -82,7 +84,7 @@ internal sealed class BodyGraphs(SyntaxTree tree, SemanticModel model)
 
         try
         {
-            return root is not null && ControlFlowGraph.Create(root, model) is { } graph ? new BodyGraph(body, Owner(body), graph) : null;
+            return root is not null && ControlFlowGraph.Create(root, model) is { } graph ? new BodyGraph(body, Owner(body, model), graph) : null;
         }
         catch (ArgumentException)
         {
@@ -91,7 +93,7 @@ internal sealed class BodyGraphs(SyntaxTree tree, SemanticModel model)
         }
     }
 
-    private IMethodSymbol? Owner(SyntaxNode body) =>
+    private static IMethodSymbol? Owner(SyntaxNode body, SemanticModel model) =>
         model.GetDeclaredSymbol(body) switch
         {
             IMethodSymbol method => method,

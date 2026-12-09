@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.FlowAnalysis;
+using Microsoft.CodeAnalysis.Operations;
 using Qlcheck.Languages.CSharp.Catalog.Dataflow;
 
 namespace Qlcheck.Tests;
@@ -58,6 +59,91 @@ public sealed class LivenessTests
         var result = Liveness.Analyze(graph);
 
         Assert.Equal(["n = 1", "n = 2"], result.DeadStores.Select(store => store.Syntax.ToString()));
+    }
+
+    [Theory]
+    [InlineData("_f = 1; return _f;", false)]
+    [InlineData("this._f = 1; return this._f;", false)]
+    [InlineData("_f = b ? 1 : 2; return _f;", false)]
+    [InlineData("if (b) { _f = 1; } else { _f = 2; } return _f;", false)]
+    [InlineData("return _f;", true)]
+    [InlineData("_f += 1; return _f;", true)]
+    [InlineData("_f += b ? 1 : 2; return 0;", true)]
+    [InlineData("Twice(_f + (b ? 1 : 2)); _f = 1; return _f;", true)]
+    [InlineData("other._f = 1; return _f;", true)]
+    [InlineData("var c = new C { _f = 1 }; return _f;", true)]
+    public void Analyze_with_fields_gives_a_field_of_this_s_liveness_at_entry(string body, bool live)
+    {
+        var (graph, field) = FieldGraph(body);
+
+        var result = Liveness.Analyze(graph, fields: candidate => SymbolEqualityComparer.Default.Equals(candidate, field));
+
+        Assert.Equal(live, result.LiveIn[0].Contains(field));
+    }
+
+    [Fact]
+    public void Analyze_with_fields_lists_a_dead_store_to_a_field_of_this_only()
+    {
+        var (graph, field) = FieldGraph("_f = 1; _f = 2; var c = new C { _f = 3 }; return _f + c._f;");
+
+        var result = Liveness.Analyze(graph, fields: candidate => SymbolEqualityComparer.Default.Equals(candidate, field));
+
+        Assert.Equal(["_f = 1"], result.DeadStores.Select(store => store.Syntax.ToString()));
+    }
+
+    [Theory]
+    [InlineData("_f = 1; H(); return _f;", true)]
+    [InlineData("_f = 1; Use(_f); H(); return 0;", false)]
+    [InlineData("_f = 1; Use(_f); H(); _f = 2; return _f;", false)]
+    [InlineData("_f = 1; return Twice(_f);", false)]
+    public void Analyze_with_a_barrier_lists_the_fields_live_right_after_it(string body, bool crosses)
+    {
+        var (graph, field) = FieldGraph(body);
+
+        var result = Liveness.Analyze(
+            graph,
+            fields: candidate => SymbolEqualityComparer.Default.Equals(candidate, field),
+            barrier: operation => operation is IInvocationOperation { TargetMethod.Name: "H" or "Twice" });
+
+        Assert.Equal(crosses, result.CrossBarrier.Contains(field));
+    }
+
+    [Fact]
+    public void Analyze_without_fields_tracks_no_field()
+    {
+        var (graph, field) = FieldGraph("_f = 1; _f = 2; H(); return _f;");
+
+        var result = Liveness.Analyze(graph);
+
+        Assert.Empty(result.DeadStores);
+        Assert.DoesNotContain(field, result.LiveIn[0]);
+        Assert.Empty(result.CrossBarrier);
+    }
+
+    private static (ControlFlowGraph Graph, IFieldSymbol Field) FieldGraph(string body)
+    {
+        var ctx = MatchFixtures.Context($$"""
+            class C
+            {
+                private int _f;
+                private C other = new();
+
+                int M(bool b)
+                {
+                    {{body}}
+                }
+
+                void H() { }
+
+                int Twice(int v) => v * 2;
+
+                static void Use(int v) { }
+            }
+            """);
+        var method = ctx.Tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().First();
+        var graph = ControlFlowGraph.Create(method, ctx.Model)!;
+        var field = ctx.Tree.GetRoot().DescendantNodes().OfType<VariableDeclaratorSyntax>().First();
+        return (graph, (IFieldSymbol)ctx.Model.GetDeclaredSymbol(field)!);
     }
 
     private static (ControlFlowGraph Graph, IParameterSymbol Path) Graph(string body)
