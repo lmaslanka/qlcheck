@@ -11,9 +11,9 @@ Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 3
 - **Step 2, `secure-cipher-mode`:** `CryptoPatterns.CipherMode` (Symbol), with a private `Argument` helper (by
   parameter name through the invocation or creation operation) for the later rows. `ECB` through `using static`
   is judged too. Self-scan 0.
-- **Step 2, `secure-cipher-mode`:** `CryptoPatterns.CipherMode` (Symbol), with a private `Argument` helper (by
-  parameter name through the invocation or creation operation) for the later rows. `ECB` through `using static`
-  is judged too. Self-scan 0.
+- **Step 3, `strong-crypto-key`:** `CryptoPatterns` (Symbol): RSA and DSA keys under 2048 bits, elliptic curves
+  under 224 bits. Self-scan 0. (This line was restored on 2026-12-08: the step's commit, 85debda, had copied step
+  2's line here.)
 - **Step 4, shared look-through:** `IsFixed`/`IsWrittenOrPassedOn`/`Outermost` moved from `PasswordSaltPattern` to
   `FixedBytes.IsFixedValue(ctx, value, sinks)`; sinks are value expressions (not arguments), so an assignment's right
   side can be one. `password-salt` tests unchanged and green. Self-scan 0.

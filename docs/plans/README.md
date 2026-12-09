@@ -51,4 +51,14 @@ Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (
 | 31 | [Async and threading](31-revive-async-threading.md): 6 Checks (`begin-invoke-end-invoke` revived as `no-delegate-begin-invoke`); `configure-await-false` opt-in; shared `LibraryCode` query; self-scan stays 0 | 30, 24a, 19 | none |
 | 32 | [Cryptography](32-revive-crypto.md): 4 Checks (`strong-crypto-key`, `unpredictable-iv`, `secure-cipher-mode`, `validate-xml-signature`) in `CryptoPatterns`; shared `FixedBytes.IsFixedValue`; AEAD nonces a follow-up; self-scan stays 0 | 31, 30, 15 | none |
 
+Follow-up plans, drafted 2026-12-08 from the follow-ups plans 28-34 recorded. Not yet agreed.
+
+| # | Plan | Depends on | ADR |
+|---|---|---|---|
+| 35 | [Crypto follow-ups](35-crypto-follow-ups.md): `unique-aead-nonce`; `FixedBytes` sees `AsSpan` writes and `stackalloc` (fixes an `unpredictable-iv` false positive); `unpredictable-random` only in a security context; `jwt-strong-signature` reports known-weak algorithms | 32, 05, 30 | 0008 (amended, if D9) |
+| 36 | [Advice the language version can compile](36-language-version-gate.md): `CSharpFeatures.Allow` beside 24a's framework gate; 11 rows reword or skip advice the oldest target's C# version cannot compile | 33, 24a | none |
+| 37 | [Security follow-ups in C# code](37-security-follow-ups.md): Json.NET sink for `deserialization-injection`; `restrict-cors` on hand-written headers and `CorsPolicy`; cookie rows read the global `CookiePolicyOptions` | 32, 30, 34, 03 | none |
+| 38 | [Security Checks in config files](38-config-security-checks.md): `config-cleartext-protocol`; the URL test shared as `Qlcheck.Network`; `ConfigLanguage` runs a rule table | 32, 30, 05 | 0012 (amended) |
+| 39 | [The deferred dataflow Checks](39-deferred-dataflow-checks.md): `field-used-as-local`, `prefer-async-overload`; `no-empty-collection-access` dropped; `Liveness` follows exceptions into `catch` (fixes an `unused-assignment` false positive) | 28, 31 | none |
+
 Out of scope by decision: taint across methods or files, abstract interpretation, symbolic execution, dependency (SCA) and licence scanning, cohesion metrics, scanning git history for secrets.
