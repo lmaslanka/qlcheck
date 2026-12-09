@@ -16,6 +16,11 @@ internal static class JsonBinders
     public static bool AnyAllowList(SemanticModel model, IEnumerable<(string Name, ExpressionSyntax Value)> members) =>
         members.Any(member => IsAllowList(model, member));
 
+    // One of an object's members sets a binder other than `null`, which Json.NET does not copy from settings: such a
+    // binder replaces the one in `JsonConvert.DefaultSettings` (plan 43, D3).
+    public static bool AnySet(SemanticModel model, IEnumerable<(string Name, ExpressionSyntax Value)> members) =>
+        members.Any(member => BinderProperties.Contains(member.Name) && model.GetConstantValue(member.Value) is not { HasValue: true, Value: null });
+
     private static bool IsAllowList(SemanticModel model, (string Name, ExpressionSyntax Value) member) =>
         BinderProperties.Contains(member.Name)
         && !model.GetConstantValue(member.Value).HasValue

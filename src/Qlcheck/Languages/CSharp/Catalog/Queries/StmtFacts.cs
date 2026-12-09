@@ -41,6 +41,13 @@ internal static class StmtFacts
         return false;
     }
 
+    // Inside an `if`, `?:`, `switch` or loop of the enclosing member, looking through lambdas (plan 37's cookie policy,
+    // shared by plan 43's Json.NET default settings): code that may not run.
+    public static bool IsConditional(SyntaxNode node) =>
+        node.Ancestors()
+            .TakeWhile(ancestor => ancestor is not (BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax))
+            .Any(ancestor => ancestor is IfStatementSyntax or ConditionalExpressionSyntax or SwitchStatementSyntax or SwitchExpressionSyntax or CommonForEachStatementSyntax or ForStatementSyntax or WhileStatementSyntax or DoStatementSyntax);
+
     // The innermost loop whose repeated part holds the node (`RepeatedParts`); null when a lambda, local function or
     // member comes first (plan 41 D5). A `foreach` collection or a `for` initializer runs once, so a node there is
     // judged by the loop around that one.

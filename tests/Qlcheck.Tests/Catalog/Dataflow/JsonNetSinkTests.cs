@@ -56,7 +56,38 @@ public class JsonNetSinkTests
         Assert.Empty(Run(string.Empty, "public T? Read<T>(string json) => JsonConvert.DeserializeObject<T>(json);"));
     }
 
-    private static IReadOnlyList<Finding> Run(string body, string member = "")
+    // Plan 43, D3 and D4: a binder in `JsonConvert.DefaultSettings`, assigned unconditionally anywhere in the compilation,
+    // reaches every `JsonConvert` call and a serializer from `CreateDefault` that set no binder of their own.
+    private const string AllowListDefaults = "JsonConvert.DefaultSettings = () => new JsonSerializerSettings { SerializationBinder = new KnownTypes() };";
+
+    [Theory]
+    [InlineData(AllowListDefaults, "JsonConvert.DeserializeObject<Envelope>(json);")]
+    [InlineData("JsonConvert.DefaultSettings = () => { var settings = new JsonSerializerSettings(); settings.SerializationBinder = new KnownTypes(); return settings; };", "JsonConvert.DeserializeObject<Envelope>(json);")]
+    [InlineData(AllowListDefaults, "JsonConvert.DeserializeObject<Envelope>(json, new JsonSerializerSettings());")]
+    [InlineData(AllowListDefaults, "JsonConvert.DeserializeObject<Envelope>(json, new JsonSerializerSettings { SerializationBinder = null });")]
+    [InlineData(AllowListDefaults, "JsonSerializer.CreateDefault().Deserialize(reader, typeof(Envelope));")]
+    [InlineData(AllowListDefaults, "JsonSerializer.CreateDefault(new JsonSerializerSettings()).Deserialize(reader, typeof(Envelope));")]
+    [InlineData("JsonConvert.DefaultSettings = Build;", "JsonConvert.DeserializeObject<Envelope>(json);")]
+    [InlineData("JsonConvert.DefaultSettings = () => Shared;", "JsonConvert.DeserializeObject<Envelope>(json);")]
+    public void A_binder_in_the_default_settings_or_defaults_that_cannot_be_traced_are_not_sinks(string defaults, string body)
+    {
+        Assert.Empty(Run(body, defaults: defaults));
+    }
+
+    [Theory]
+    [InlineData("JsonConvert.DefaultSettings = () => new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.None };", "JsonConvert.DeserializeObject<Envelope>(json);")]
+    [InlineData("if (development) { " + AllowListDefaults + " }", "JsonConvert.DeserializeObject<Envelope>(json);")]
+    [InlineData(AllowListDefaults, "JsonSerializer.Create().Deserialize(reader, typeof(Envelope));")]
+    [InlineData(AllowListDefaults, "JsonSerializer.Create(new JsonSerializerSettings()).Deserialize(reader, typeof(Envelope));")]
+    [InlineData(AllowListDefaults, "new JsonSerializer().Deserialize(reader, typeof(Envelope));")]
+    [InlineData(AllowListDefaults, "JsonConvert.DeserializeObject<Envelope>(json, new JsonSerializerSettings { SerializationBinder = new DefaultSerializationBinder() });")]
+    [InlineData(AllowListDefaults, "JsonSerializer.CreateDefault(new JsonSerializerSettings { SerializationBinder = new DefaultSerializationBinder() }).Deserialize(reader, typeof(Envelope));")]
+    public void Defaults_without_a_binder_conditional_defaults_and_calls_that_ignore_or_override_them_are_sinks(string defaults, string body)
+    {
+        Assert.Single(Run(body, defaults: defaults));
+    }
+
+    private static IReadOnlyList<Finding> Run(string body, string member = "", string? defaults = null)
     {
         var source = $$"""
             using System;
@@ -92,7 +123,23 @@ public class JsonNetSinkTests
 
             {{JsonNetStubs.Source}}
             """;
-        var ctx = MatchFixtures.Context(source, Id);
+        var startup = $$"""
+            using Newtonsoft.Json;
+            using Newtonsoft.Json.Serialization;
+
+            public static class Startup
+            {
+                public static JsonSerializerSettings Shared = new();
+
+                public static void Configure(bool development)
+                {
+                    {{defaults}}
+                }
+
+                private static JsonSerializerSettings Build() => new() { SerializationBinder = new KnownTypes() };
+            }
+            """;
+        var ctx = MatchFixtures.Context(source, Id, otherFiles: defaults is null ? null : [startup]);
         TaintFlowMatch.Report(ctx, Id, TaintEngine.Rows.Single(row => row.Id == Id).Taint!);
         return ctx.Findings;
     }

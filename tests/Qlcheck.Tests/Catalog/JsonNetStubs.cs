@@ -26,6 +26,7 @@ internal static class JsonNetStubs
                 public Serialization.ISerializationBinder? SerializationBinder { get; set; }
                 public static JsonSerializer Create() => new();
                 public static JsonSerializer Create(JsonSerializerSettings? settings) => new();
+                public static JsonSerializer CreateDefault() => new();
                 public static JsonSerializer CreateDefault(JsonSerializerSettings? settings) => new();
                 public object? Deserialize(JsonReader reader) => null;
                 public object? Deserialize(System.IO.TextReader reader, System.Type objectType) => null;

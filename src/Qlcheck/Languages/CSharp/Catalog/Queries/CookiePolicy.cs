@@ -46,7 +46,8 @@ internal static class CookiePolicy
         return used ? flags : [];
     }
 
-    private static bool IsGenerated(SyntaxTree tree) =>
+    // A tree a generator added, or one whose file is marked generated.
+    public static bool IsGenerated(SyntaxTree tree) =>
         CSharpCompilations.IsGenerated(tree) || GeneratedFiles.IsGenerated(tree.FilePath, tree.GetText().ToString());
 
     private static bool IsUse(Lazy<SemanticModel> model, InvocationExpressionSyntax invocation) =>
@@ -61,7 +62,7 @@ internal static class CookiePolicy
     private static string? EnforcedFlag(Lazy<SemanticModel> model, AssignmentExpressionSyntax assignment) =>
         assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
         && NamesAlways(assignment.Right)
-        && !IsConditional(assignment)
+        && !StmtFacts.IsConditional(assignment)
         && model.Value.GetSymbolInfo(assignment.Left).Symbol is IPropertySymbol { ContainingType: var owner } property
         && Symbols.QualifiedName(owner) == OptionsType
         && PolicyTypes.TryGetValue(property.Name, out var policyType)
@@ -69,10 +70,4 @@ internal static class CookiePolicy
         && Symbols.QualifiedName(policy) == policyType
             ? property.Name
             : null;
-
-    // Inside a branch or loop of the enclosing member, looking through lambdas.
-    private static bool IsConditional(SyntaxNode node) =>
-        node.Ancestors()
-            .TakeWhile(ancestor => ancestor is not (BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax))
-            .Any(ancestor => ancestor is IfStatementSyntax or ConditionalExpressionSyntax or SwitchStatementSyntax or SwitchExpressionSyntax or CommonForEachStatementSyntax or ForStatementSyntax or WhileStatementSyntax or DoStatementSyntax);
 }

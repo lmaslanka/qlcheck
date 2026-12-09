@@ -26,6 +26,28 @@ dependency on 40-42 (plan 40 owns `prefer-async-overload`'s `NewerTwins` table, 
   only copies the origin (`var copy = origin;`) is not a check local, so `if (string.IsNullOrEmpty(copy)) return;`
   stays a presence test and the echo stays reported (test added); without this, the origin local itself would count as
   a check through D2. Self-scan 0.
+- **Step 3, `deserialization-injection` default settings (D3, D4):** new `Queries/JsonDefaults.cs`:
+  `JsonDefaults.Binder(compilation)` (cached in a `ConditionalWeakTable`, generated trees skipped through
+  `CookiePolicy.IsGenerated`, now public) gives a `JsonDefaultBinder` (`None` < `Unknown` < `AllowList`, the strongest
+  over every unconditional assignment to `JsonConvert.DefaultSettings`, by symbol). A lambda or anonymous method is
+  judged by the values it returns (`ValueTrace.Origin` to a creation, then `ObjectSetup.Members` and
+  `JsonBinders.AnyAllowList`); a method group, a delegate from a field or parameter, or returned settings that cannot
+  be traced give `Unknown`. `CookiePolicy.IsConditional` moved to `StmtFacts.IsConditional`. `JsonTypeNames.HasBinder`:
+  a `JsonConvert` call whose own settings (traced, or none) set no binder, and a serializer from `CreateDefault` whose
+  settings and receiver set none, have a binder when the defaults are not `None`; `IsBinderless` applies the defaults
+  to `CreateDefault` only, not `Create` or `new JsonSerializer()`. New `JsonBinders.AnySet`. `JsonNetSinkTests` (a
+  second file assigns the defaults): an expression lambda, a block lambda on a local, the call's own
+  `new JsonSerializerSettings()`, `CreateDefault()` and `CreateDefault(new JsonSerializerSettings())`, a method group
+  and `() => Shared` (a mutable field) not reported; defaults without a binder, defaults inside `if (development)`,
+  `Create()`, `Create(settings)` and `new JsonSerializer()` under an allow-list default, and own settings (or
+  `CreateDefault` settings) with `new DefaultSerializationBinder()` reported. `CookiePolicyTests` unchanged and green.
+  The Json.NET stub gains `JsonSerializer.CreateDefault()`. **Changes from the design:** (1) a call's own settings with
+  `SerializationBinder = null` do not set a binder of their own, so the default binder still applies (not reported):
+  Json.NET copies only a non-null binder from settings (scratch probe against 13.0.3: `CreateDefault` with a `null`
+  binder keeps the default's, with `new DefaultSerializationBinder()` replaces it). (2) Assigning `null` to
+  `DefaultSettings`, or a lambda returning `null`, counts as `None`. (3) The `CreateDefault` tests read through
+  `Deserialize(reader, typeof(Envelope))`, since the stub's `Deserialize<T>` takes a `JsonReader` and the test's source
+  is a `TextReader`. Self-scan 0.
 
 ## Goal
 

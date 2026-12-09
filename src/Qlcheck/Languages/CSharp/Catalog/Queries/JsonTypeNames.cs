@@ -15,7 +15,10 @@ namespace Qlcheck.Languages.CSharp.Catalog.Queries;
 // default binder. Otherwise the settings, or a `JsonSerializer` receiver, are traced to where they were built
 // (`ValueTrace`; `JsonSerializer.Create(settings)` and `CreateDefault(settings)` follow their argument), and that
 // object's members (`ObjectSetup`) must not set an allow-list binder (`JsonBinders`). Settings or a serializer that
-// cannot be traced (a parameter, a mutable field) are not judged.
+// cannot be traced (a parameter, a mutable field) are not judged. A `JsonConvert` call and a serializer from
+// `CreateDefault` read with `JsonConvert.DefaultSettings` (plan 43, D3, D4): unless their own settings or serializer
+// set a binder, an allow-list binder there, or defaults that cannot be judged (`JsonDefaults`), count as a binder.
+// `Create(...)` and `new JsonSerializer()` ignore the defaults.
 internal static class JsonTypeNames
 {
     private const string PropertyAttribute = "Newtonsoft.Json.JsonPropertyAttribute";
@@ -35,6 +38,8 @@ internal static class JsonTypeNames
     private static readonly HashSet<string> TypeParameters = new(StringComparer.Ordinal) { "type", "objectType" };
 
     private static readonly HashSet<string> Factories = new(StringComparer.Ordinal) { "Create", "CreateDefault" };
+
+    private const string CreateDefaultMethod = "CreateDefault";
 
     private static readonly string[] FrameworkNamespaces = ["System", "Microsoft"];
 
@@ -131,29 +136,45 @@ internal static class JsonTypeNames
     private static INamespaceSymbol Root(INamespaceSymbol ns) =>
         ns.ContainingNamespace is { IsGlobalNamespace: false } parent ? Root(parent) : ns;
 
-    // An allow-list binder is set, or the settings or serializer cannot be traced.
+    // An allow-list binder is set, or the settings or serializer cannot be traced, or the call reads with default
+    // settings that bring a binder.
     private static bool HasBinder(SemanticModel model, IInvocationOperation call)
     {
         if (call.Instance is { } serializer)
         {
-            return !IsBinderless(model, ValueTrace.Origin(model, serializer, call.Syntax), call.Syntax)
-                || serializer.Syntax is ExpressionSyntax receiver && JsonBinders.AnyAllowList(model, ObjectSetup.Members(model, receiver, ObjectSetup.Function(call.Syntax)));
+            var members = serializer.Syntax is ExpressionSyntax receiver ? ObjectSetup.Members(model, receiver, ObjectSetup.Function(call.Syntax)) : [];
+            return !IsBinderless(model, ValueTrace.Origin(model, serializer, call.Syntax), call.Syntax, readsDefaults: !JsonBinders.AnySet(model, members))
+                || JsonBinders.AnyAllowList(model, members);
         }
 
         var settings = call.Arguments.FirstOrDefault(passed => passed.Parameter?.Name == SettingsParameter && passed.ArgumentKind != ArgumentKind.DefaultValue);
-        return settings is not null && !IsBinderless(model, ValueTrace.Origin(model, settings.Value, call.Syntax), call.Syntax);
+        var traced = settings is null ? null : ValueTrace.Origin(model, settings.Value, call.Syntax);
+        return settings is not null && !IsBinderless(model, traced, call.Syntax, readsDefaults: false) || DefaultBinder(model, traced);
     }
 
     // Built where it can be seen, without an allow-list binder: `null`, a creation that sets none, or a
-    // `JsonSerializer` factory given such settings or none.
-    private static bool IsBinderless(SemanticModel model, IOperation? origin, SyntaxNode use) =>
-        origin switch
+    // `JsonSerializer` factory given such settings or none; with `readsDefaults`, a serializer from `CreateDefault` also
+    // takes the default settings' binder.
+    private static bool IsBinderless(SemanticModel model, IOperation? origin, SyntaxNode use, bool readsDefaults)
+    {
+        switch (origin)
         {
-            { ConstantValue: { HasValue: true, Value: null } } => true,
-            IObjectCreationOperation { Syntax: BaseObjectCreationExpressionSyntax creation } => !JsonBinders.AnyAllowList(model, ObjectSetup.Members(model, creation)),
-            IInvocationOperation { Instance: null, TargetMethod: var factory } invocation when Factories.Contains(factory.Name) && Symbols.QualifiedName(factory.ContainingType) == SerializerType =>
-                invocation.Arguments.FirstOrDefault(passed => passed.Parameter?.Name == SettingsParameter) is not { } settings
-                || IsBinderless(model, ValueTrace.Origin(model, settings.Value, use), use),
-            _ => false,
-        };
+            case { ConstantValue: { HasValue: true, Value: null } }:
+                return true;
+            case IObjectCreationOperation { Syntax: BaseObjectCreationExpressionSyntax creation }:
+                return !JsonBinders.AnyAllowList(model, ObjectSetup.Members(model, creation));
+            case IInvocationOperation { Instance: null, TargetMethod: var factory } invocation when Factories.Contains(factory.Name) && Symbols.QualifiedName(factory.ContainingType) == SerializerType:
+                var settings = invocation.Arguments.FirstOrDefault(passed => passed.Parameter?.Name == SettingsParameter);
+                var traced = settings is null ? null : ValueTrace.Origin(model, settings.Value, use);
+                return (settings is null || IsBinderless(model, traced, use, readsDefaults: false))
+                    && !(readsDefaults && factory.Name == CreateDefaultMethod && DefaultBinder(model, traced));
+            default:
+                return false;
+        }
+    }
+
+    // The default settings bring a binder, or cannot be judged, and the call's own settings (traced, or none) set none.
+    private static bool DefaultBinder(SemanticModel model, IOperation? ownSettings) =>
+        JsonDefaults.Binder(model.Compilation) != JsonDefaultBinder.None
+        && !(ownSettings is { Syntax: BaseObjectCreationExpressionSyntax creation } && JsonBinders.AnySet(model, ObjectSetup.Members(model, creation)));
 }
