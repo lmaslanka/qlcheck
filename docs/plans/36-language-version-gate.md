@@ -330,7 +330,8 @@ Agreed 2026-12-09 (user): every open decision below with its recommendation, exc
   older alternative. The two real bugs are `double-dictionary-lookup`'s `GetValueOrDefault` and
   `redundant-contains-guard`'s `TryAdd` replacement: each is picked by a symbol test that is always true against net10
   references. Alternative: add a step here for those two (`TargetFrameworks.NetCore20` plus a call each). That is
-  small, but it is API scope in a syntax plan.
+  small, but it is API scope in a syntax plan. The follow-up is [plan 40](40-framework-gate-2.md): the other ungated
+  messages, and the index of framework APIs that replaced `TargetFrameworks.NetCore20` and its sibling constants.
 
 ## Implementation steps (one commit each, test-first)
 

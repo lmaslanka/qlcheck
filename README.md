@@ -360,7 +360,10 @@ See [ADR 0010](docs/adr/0010-repo-files-combine-like-gitignore.md).
   honoured, and `#if` code is read as a Debug build sees it. Restore or build the repository first:
   global usings and package references are read from `obj/`. Advice fits every target: a row that
   suggests an API or a C# feature first checks the project's target frameworks and the oldest C#
-  version they compile with, and says an older form (or nothing) where one of them lacks it.
+  version they compile with, and says an older form (or nothing) where one of them lacks it. When
+  each platform API appeared in .NET Core, .NET Standard and .NET Framework comes from a generated
+  index, `Languages/CSharp/Catalog/framework-apis.tsv`, read from the reference packs. After a .NET
+  release, rebuild it with `dotnet run tools/FrameworkApis.cs` (it downloads the packs from nuget.org).
 - The vocabulary (`Check`, `Finding`, `Language`, suppression semantics, …) is pinned down in
   [`CONTEXT.md`](CONTEXT.md). Design rationale lives in [`docs/adr/`](docs/adr).
 

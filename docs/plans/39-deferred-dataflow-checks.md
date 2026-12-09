@@ -391,6 +391,8 @@ Each Check step: pattern and unit tests, the row with its class, the `checks.jso
    `XmlReader.Read`, `DbSet<T>.Add`; `task.Wait()` (`prefer-awaitable`'s); `Read()` inside `ReadAsync` of the same
    type; an EF `ToList()` (D10). Green: `PreferAsyncOverloadPattern` (Symbol). Fixtures: bad
    `File.ReadAllText(path)` in `LengthAsync`; good `await File.ReadAllTextAsync(path)`. Self-scan 0.
+   Superseded in part by [plan 40](40-framework-gate-2.md): `NewerTwins` gave way to the generated index of
+   framework APIs, asked along the twin's override chain.
 6. **`no-empty-collection-access`, only if D1 takes the alternative** (M-L). Red (`EmptyLocalsTests`,
    `EmptyCollectionAccessPatternTests`): `var list = new List<int>(); var first = list[0];`; `First()`, `Max()` and
    `Dequeue()` on an empty local; empty on both branches of an `if`. Not reported: `new List<int> { 1 }`; `Add` on one

@@ -1,6 +1,6 @@
 # Plan 40: advice every target framework has, round 2
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 36 (its D1 reword-not-skip, D5 older-message consts, step 6's
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 36 (its D1 reword-not-skip, D5 older-message consts, step 6's
 `LookupGuards.CanCall` and `TargetFrameworks.NetCore20`, and the second inventory table this plan finishes); 39
 (`prefer-async-overload` and its `NewerTwins` table, which this plan replaces); 24a (`TargetFrameworks.Allow`, its
 D4). Lands after plan 41 if plan 41 rewords a crypto message this plan gates (`unpredictable-random` above all): the
@@ -115,6 +115,11 @@ older wordings here are written from the json text as it then stands.
   constant said .NET Core 3.0); `Apply_skips_a_project_with_a_target_before_net_core_3` (`netcoreapp2.1` empty) became
   `Apply_reports_only_where_every_target_has_the_span_overload`. `prefer-char-overload` now reports `StartsWith` and
   `EndsWith` on `netcoreapp2.0` (the constant said 2.1 for all three; `Contains(char)` is 2.1). Self-scan 0.
+- **Step 8, self-scan and docs:** `./run .` gives `"findings": []` (`net10.0`, C# 14, `tools/FrameworkApis.cs`
+  included). README "Compilations mirror the build": the gate reads `framework-apis.tsv`, rebuilt with
+  `dotnet run tools/FrameworkApis.cs`. ADR 0011: amended, the index is a fact table, not a binding change, and
+  binding per target framework stays open. Plan 36's D8 and plan 39's step 5 point here. The plans index row names
+  `TargetFrameworks`' named constants among the hand tables replaced. Self-scan 0. Plan done.
 
 ## Goal
 

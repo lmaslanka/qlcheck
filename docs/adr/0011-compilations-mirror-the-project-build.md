@@ -22,6 +22,10 @@ fidelity bug, not an accepted limit. Three things changed:
   running runtime. References are deduped by assembly file name, and project or package references
   win over the pack.
 
+Amended by plan 40: the target-framework gate reads a generated index of when each platform API
+appeared (`framework-apis.tsv`). That is a fact table, not a binding change: every project still
+binds against qlcheck's own references, and binding per target framework stays open.
+
 We accept partial MSBuild fidelity rather than calling `dotnet msbuild`, which would cost a
 subprocess and seconds per project (0002). The XML is read in process: only unconditioned groups
 and elements count, the csproj wins over the props file, and `Directory.Build.targets`, `<Import>`s
