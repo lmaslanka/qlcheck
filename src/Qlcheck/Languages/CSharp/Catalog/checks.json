@@ -248,6 +248,10 @@
     "message": "Do not execute code built from untrusted input."
   },
   {
+    "id": "dynamic-sql",
+    "message": "Do not build the SQL text passed to `FromSqlRaw`, `ExecuteSqlRaw` or `SqlQueryRaw` from values: they become part of the query text instead of parameters. Use `FromSql`, `ExecuteSql` or `SqlQuery` with the interpolated string, which turns each `{value}` into a parameter (remove any quotes around it), or pass the values as parameters."
+  },
+  {
     "id": "else-required",
     "message": "`if ... else if` constructs should end with `else` clauses."
   },

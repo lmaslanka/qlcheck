@@ -15,6 +15,10 @@ controller-action test moves into the shared `Controllers` query)
   change from the design: the replacement goes with the reported node, so it is the right-hand piece with a leading
   space when that piece is a regular literal (`"SELECT * FROM" + table` gets a Finding and no replacement), instead of
   the left piece with a trailing space. Self-scan 0.
+- **Step 3, `dynamic-sql`:** `DynamicSqlPattern` (Symbol). A bound call must be one of the four methods on
+  `RelationalQueryableExtensions`/`RelationalDatabaseFacadeExtensions` (the `sql` parameter via `IInvocationOperation`);
+  an unbound one falls back to the member name and the first (or `sql:`) argument (D3). Locals follow their initializer
+  unless `LocalFacts.WrittenBetween` (D5). Self-scan 0.
 
 ## Goal
 

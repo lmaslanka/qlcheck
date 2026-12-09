@@ -38,6 +38,7 @@ internal static class SymbolEngine
         Row.Handle("dispose-implements-interface", CheckClass.Symbol, ResourcePatterns.DisposeImplementsInterface),
         Row.Handle("dispose-own-members", CheckClass.Symbol, ResourcePatterns.DisposeOwnMembers),
         Row.Handle("double-dictionary-lookup", CheckClass.Symbol, DoubleDictionaryLookupPattern.Apply),
+        Row.Handle("dynamic-sql", CheckClass.Symbol, DynamicSqlPattern.Apply),
         Row.Handle("equatable-sealed", CheckClass.Symbol, EqualityPatterns.EquatableSealed),
         Row.Handle("equatable-value-type", CheckClass.Symbol, EqualityPatterns.EquatableValueType),
         Row.Handle("escape-field-keyword", CheckClass.Symbol, FieldKeywordPattern.Apply),
