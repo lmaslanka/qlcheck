@@ -20,6 +20,10 @@ done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSet
   it after `IsFixedValue`, with the detail "a readonly field generated once and reused for every message". So an
   instance `readonly` field holding `new byte[12]`, which `IsFixedValue` leaves to static fields, gets this detail.
   IV sinks unchanged (`static readonly` random IV still skipped). Self-scan 0.
+- **Step 4, `SecretNames.IsUnguessable` (D6):** a last word `size` rejects first (so `tokenSize` is out although
+  `Classify` calls it a secret), then `Classify != None`, the eight last words, or a `key`/`id`/`code` last word
+  after one of its listed words. `IsLookupKey` and the new method share a `PreviousWord` helper (the self-scan's
+  `magic-literal` counted two `^2`). `Classify` unchanged. Self-scan 0.
 
 ## Goal
 

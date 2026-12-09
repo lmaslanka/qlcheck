@@ -78,4 +78,44 @@ public class SecretNamesTests
     {
         Assert.Equal(expected, SecretNames.HasPasswordWord(name));
     }
+
+    [Theory]
+    [InlineData("resetToken")]
+    [InlineData("GenerateSalt")]
+    [InlineData("nonce")]
+    [InlineData("otp")]
+    [InlineData("sessionId")]
+    [InlineData("encryptionKey")]
+    [InlineData("verificationCode")]
+    [InlineData("apiKey")]
+    [InlineData("password")]
+    [InlineData("CreateOtp")]
+    [InlineData("hmacKey")]
+    [InlineData("iv")]
+    [InlineData("userPin")]
+    [InlineData("csrf")]
+    [InlineData("mfaCode")]
+    public void IsUnguessable_is_true_for_a_value_that_must_not_be_guessed(string name)
+    {
+        Assert.True(SecretNames.IsUnguessable(name));
+    }
+
+    [Theory]
+    [InlineData("tokenLength")]
+    [InlineData("saltSize")]
+    [InlineData("tokenSize")]
+    [InlineData("cacheKey")]
+    [InlineData("statusCode")]
+    [InlineData("colorCode")]
+    [InlineData("delay")]
+    [InlineData("dice")]
+    [InlineData("id")]
+    [InlineData("userId")]
+    [InlineData("key")]
+    [InlineData("code")]
+    [InlineData(null)]
+    public void IsUnguessable_is_false_for_other_names(string? name)
+    {
+        Assert.False(SecretNames.IsUnguessable(name));
+    }
 }

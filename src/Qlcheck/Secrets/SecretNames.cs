@@ -45,6 +45,25 @@ internal static class SecretNames
         "cookie", "session", "item", "property", "column", "json", "xml",
     };
 
+    private const string SizeWord = "size";
+
+    // Last words that name a value which must not be guessed, beside Classify's secrets (plan 35 D6).
+    private static readonly HashSet<string> UnguessableLastWords = new(StringComparer.Ordinal)
+    {
+        "salt", "nonce", "iv", "otp", "pin", "passcode", "csrf", "xsrf",
+    };
+
+    // A last word that names such a value only after one of these words: EncryptionKey, SessionId, ResetCode.
+    private static readonly Dictionary<string, HashSet<string>> UnguessablePairs = new(StringComparer.Ordinal)
+    {
+        ["key"] = new(StringComparer.Ordinal) { "encryption", "aes", "hmac", "crypto", "cipher", "master", "session" },
+        ["id"] = new(StringComparer.Ordinal) { "session" },
+        ["code"] = new(StringComparer.Ordinal)
+        {
+            "verification", "confirmation", "reset", "recovery", "activation", "invite", "auth", "mfa", "otp", "security",
+        },
+    };
+
     private static readonly HashSet<string> JwtSections = new(StringComparer.OrdinalIgnoreCase)
     {
         "Jwt", "JwtSettings", "JwtBearer", "Bearer",
@@ -76,6 +95,26 @@ internal static class SecretNames
     // The name has a password word, whatever its last word: unlike Classify, PasswordHash counts, for a member
     // that should hold a hash but may be handed the password itself.
     public static bool HasPasswordWord(string? name) => Words(name).Any(PasswordWords.Contains);
+
+    // The name holds a value that must not be guessed (plan 35 D6): a secret or password (Classify), a salt, nonce,
+    // IV, one-time code, PIN or CSRF token, an encryption or session key, a session id or a verification code. A last
+    // word that says the value is about one (`tokenLength`, `saltSize`) does not count.
+    public static bool IsUnguessable(string? name)
+    {
+        var words = Words(name);
+        if (words.Count == 0 || words[^1] == SizeWord)
+        {
+            return false;
+        }
+
+        if (Classify(name) != SecretNameKind.None || UnguessableLastWords.Contains(words[^1]))
+        {
+            return true;
+        }
+
+        return PreviousWord(words) is { } previous && UnguessablePairs.TryGetValue(words[^1], out var before) && before.Contains(previous);
+    }
+
 
     // A configuration key path such as `Jwt:Key` or `JwtSettings:IssuerSigningKey` that holds a
     // JWT signing key.
@@ -128,9 +167,12 @@ internal static class SecretNames
     }
 
     private static bool IsLookupKey(IReadOnlyList<string> words) =>
-        words.Count > 1
+        PreviousWord(words) is { } previous
         && words[^1] == KeyWord
-        && (LookupWords.Contains(words[^2]) || words.Take(words.Count - 1).Any(PasswordWords.Contains));
+        && (LookupWords.Contains(previous) || words.Take(words.Count - 1).Any(PasswordWords.Contains));
+
+    // The word before the last, if the name has two or more.
+    private static string? PreviousWord(IReadOnlyList<string> words) => words.Count > 1 ? words[^2] : null;
 
     // Each word, plus each adjacent pair joined (`api` + `key` -> `apikey`, `client` + `secret`).
     private static IEnumerable<string> Compounds(IReadOnlyList<string> words)
