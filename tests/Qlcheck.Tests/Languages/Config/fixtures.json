@@ -24,6 +24,11 @@
     "good": "{\n  \"GitHub\": {\n    \"TokenEndpoint\": \"https://github.com/login/oauth/access_token\"\n  }\n}\n",
     "path": "appsettings.json"
   },
+  "config-restrictive-csp": {
+    "bad": "<configuration>\n  <system.webServer>\n    <httpProtocol>\n      <customHeaders>\n        <add name=\"Content-Security-Policy\" value=\"default-src * 'unsafe-inline'\" />\n      </customHeaders>\n    </httpProtocol>\n  </system.webServer>\n</configuration>\n",
+    "good": "<configuration>\n  <system.webServer>\n    <httpProtocol>\n      <customHeaders>\n        <add name=\"Content-Security-Policy\" value=\"default-src 'self'\" />\n      </customHeaders>\n    </httpProtocol>\n  </system.webServer>\n</configuration>\n",
+    "path": "web.config"
+  },
   "config-verify-server-certificate": {
     "bad": "{\n  \"ConnectionStrings\": {\n    \"Orders\": \"Server=sql.corp.io;Database=orders;TrustServerCertificate=True\"\n  }\n}\n",
     "good": "{\n  \"ConnectionStrings\": {\n    \"Orders\": \"Server=sql.corp.io;Database=orders\"\n  }\n}\n",

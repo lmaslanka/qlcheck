@@ -15,7 +15,7 @@ public class CatalogTests
 
     private const int HouseEnabledCount = 0;
 
-    private const int ConfigEnabledCount = 6;
+    private const int ConfigEnabledCount = 7;
 
     private const string UnknownId = "nope";
 

@@ -54,6 +54,14 @@ and 5.
   header entry and its position, `<remove name>` stays `remove:name`, `<add name value>` under `<handlers>` stays
   `add:name`/`add:value`. `ConfigLanguageTests`: a random `X-Api-Key` header value reports `config-hardcoded-secret`
   at its `value` attribute. Self-scan 0.
+- **Step 7, `config-restrictive-csp` (D3, D12):** `ConfigCspRule`, fourth in `ConfigLanguage.Rules`: an entry whose
+  key path ends in `customHeaders:Content-Security-Policy` (case-insensitive) and whose value
+  `ContentSecurityPolicy.IsPermissive` accepts, at the value attribute; test paths and `Development` files skipped.
+  The row (design table), its `fixtures.json` pair at `web.config`, `ConfigEnabledCount` 7, "Checks run" 447.
+  `ConfigCspRuleTests`: `default-src * 'unsafe-inline'`, a lower-case header name with `'unsafe-eval'`, and a
+  `Web.Release.config` transform with `xdt:Transform="Insert"` reported; `default-src 'self'`,
+  `Content-Security-Policy-Report-Only`, a nonce beside `'unsafe-inline'`, `X-Content-Security-Policy`,
+  `Web.Development.config` and a `Tests/` path quiet. Self-scan 0.
 
 ## Goal
 

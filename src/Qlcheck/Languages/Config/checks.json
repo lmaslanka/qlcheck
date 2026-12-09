@@ -20,6 +20,10 @@
     "message": "Do not commit a secret such as an API key, token or private key in a configuration file. Remove the value from this file and supply it at run time: `dotnet user-secrets` in development, an environment variable (`Section__Key`) or a secret store in production. The value is already in source control, so tell the user it must be revoked and rotated. You cannot do that yourself. If the user confirms it is not a real secret, add a `qlcheck-ignore: config-hardcoded-secret checked-on:<YYYY-MM-DD>` comment on this line or the line above (`//` in JSON, `#` in `.env` and YAML, `<!-- -->` in XML)."
   },
   {
+    "id": "config-restrictive-csp",
+    "message": "This Content-Security-Policy lets scripts run from any source or inline (`*`, `'unsafe-inline'`, `'unsafe-eval'`), so it does not stop injected script (XSS). Allow only the sources the page needs (`'self'`, named hosts), and mark inline scripts with a nonce or hash instead of `'unsafe-inline'`. If the pages cannot work without it yet, do not change it yourself: tell the user. If the user confirms it must stay, add a `qlcheck-ignore: config-restrictive-csp checked-on:<YYYY-MM-DD>` comment on this line or the line above (`<!-- -->` in XML)."
+  },
+  {
     "id": "config-verify-server-certificate",
     "message": "Do not set `TrustServerCertificate=True` in a connection string: the client then accepts any certificate, so any machine between it and the database can pose as the server and read or change the traffic, the password included. Remove it and give the server a certificate the client trusts. If the server's certificate cannot be fixed, do not change it yourself: tell the user. If the user confirms it must stay, add a `qlcheck-ignore: config-verify-server-certificate checked-on:<YYYY-MM-DD>` comment on this line or the line above (`//` in JSON, `#` in `.env` and YAML, `<!-- -->` in XML)."
   }

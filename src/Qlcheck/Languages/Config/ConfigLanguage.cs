@@ -28,7 +28,8 @@ internal sealed class ConfigLanguage : ILanguage
 
     private const string EnvPrefix = ".env.";
 
-    private static readonly IReadOnlyList<ConfigRule> Rules = [ConfigSecretRules.Rule, ConfigCleartextRule.Rule, ConfigConnectionRule.Rule];
+    private static readonly IReadOnlyList<ConfigRule> Rules =
+        [ConfigSecretRules.Rule, ConfigCleartextRule.Rule, ConfigConnectionRule.Rule, ConfigCspRule.Rule];
 
     private readonly Dictionary<string, IReadOnlySet<string>> _tracked = new(StringComparer.Ordinal);
 
