@@ -51,7 +51,7 @@ compiler model), not regex guesses, so they catch real bugs and skip the obvious
   `jwt-strong-signature` flags any signing call and tells the agent to *ask the user* whether
   the algorithm is strong enough, rather than silently guessing. Once a human has made that
   call, a dated suppression comment keeps the finding quiet for a year, then it resurfaces.
-- **422 checks, zero config.** Covers naming, style, resource management, exceptions,
+- **434 checks, zero config.** Covers naming, style, resource management, exceptions,
   concurrency, ~20 taint-tracked injection classes (SQL, command, path, LDAP, XPath,
   log, SSRF, zip-slip, and more), and hard-coded secrets in code and configuration files
   out of the box.
@@ -184,12 +184,12 @@ project found for `--coverage`).
 
 ## What it checks
 
-422 checks across these classes:
+434 checks across these classes:
 
 | Class | Checks | What it looks at |
 |---|---|---|
-| Syntax | 172 | Style, naming, structure — pure syntax tree shape |
-| Symbol | 178 | Anything needing type/symbol info — accessibility, overloads, member shape |
+| Syntax | 173 | Style, naming, structure — pure syntax tree shape |
+| Symbol | 189 | Anything needing type/symbol info — accessibility, overloads, member shape |
 | Taint | 28 | Dataflow within each method, over its control-flow graph, from an untrusted source (request input, console input, and for some Checks a public method's parameter) to a sink resolved by symbol |
 | Metric | 13 | Size/complexity thresholds (method length, nesting, parameter count) |
 | Flow | 12 | Control flow from the compiler's analysis (unreachable branches, loops that never end, locks not released on every path) |
@@ -223,6 +223,8 @@ And a few non-taint checks that show the range:
 |---|---|
 | `hardcoded-secret` | Do not hard-code a secret such as an API key, token or private key (the Finding says where to read it from instead and that the user must rotate it). |
 | `no-plaintext-password` | Do not store a password as plaintext or as a fast hash such as SHA-256 (the Finding names a slow hash to use and says stored passwords need rehashing). |
+| `verify-server-certificate` | Do not accept every server certificate: any machine between the client and the server can then pose as the server and read or change the traffic. |
+| `csrf-enabled` | Antiforgery validation is turned off here. Ask the user how this endpoint is called (the Finding says when that is fine and how to record it). |
 | `redundant-null-check` | Results of methods that never return null should not be checked for null. |
 | `redundant-null-forgiving` | This `!` does nothing: the compiler already knows the value is not null here. Remove it. |
 | `redundant-type-test` | This type test can only fail when the value is null, because the value already has this type. Test for null instead (`is not null`), or drop the test. |

@@ -1,6 +1,6 @@
 # Plan 30: security configuration, the twelve revivals
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (previous in the revival chain; no code dependency)
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (previous in the revival chain; no code dependency)
 
 ## Progress
 
@@ -45,6 +45,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 14, `restrictive-csp`:** `RestrictiveCspPattern` (Symbol). `HeaderNames.ContentSecurityPolicy` is a
   `static readonly` field in the 10.0 pack, not a constant, so the key is matched by constant value or by that field's
   symbol. `AspNetCoreStubs` gained `HeaderNames`. Self-scan 0.
+- **Step 15, self-scan and docs:** self-scan 0 (no real Findings to fix). README 434 checks (Syntax 173, Symbol 189)
+  and two security rows in the sample table (`verify-server-certificate`, `csrf-enabled`); the twelve headings in
+  `01-placeholders/security-config.md` marked revived (`restrict-deserialized-types` names `json-type-name-handling`);
+  plans index row. Plan done.
 
 ## Goal
 

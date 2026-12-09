@@ -27,7 +27,7 @@ Conventions for every section (not repeated below):
 |---|---|---|
 | `request-validation` | `[ValidateInput(false)]` on a controller or action. | `[ValidateInput(false)]` exists only in ASP.NET (classic) MVC; not applicable to ASP.NET Core. |
 
-## `cookie-httponly`
+## `cookie-httponly` - revived by plan 30
 
 Original message: "Cookies should have the `HttpOnly` flag."  
 Removed row: `Row.Invoke` on `HttpOnly` (SymbolEngine.cs:39).
@@ -52,7 +52,7 @@ Response.Cookies.Append("sid", id, new CookieOptions { Secure = true, HttpOnly =
 **Open questions.**
 - Treat absence as a finding (ASP.NET Core defaults to false), or only explicit `false`? Recommend absence counts; explicit non-constant values are skipped.
 
-## `cookie-secure`
+## `cookie-secure` - revived by plan 30
 
 Original message: "Cookies should have the `secure` flag."  
 Removed row: `Row.Invoke` on `Secure` (SymbolEngine.cs:40).
@@ -77,7 +77,7 @@ new CookieOptions { HttpOnly = true, Secure = true }
 **Open questions.**
 - `CookieSecurePolicy` set globally via `CookiePolicyOptions` makes per-cookie checks noisy; skip when `MinimumSameSitePolicy`/`Secure = CookieSecurePolicy.Always` is configured in the same compilation? Recommend: not in v1.
 
-## `csrf-enabled`
+## `csrf-enabled` - revived by plan 30
 
 Original message: "CSRF protections should not be disabled."  
 Removed row: `Row.Invoke` on `IgnoreAntiforgeryToken` (SymbolEngine.cs:42).
@@ -99,7 +99,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `hardcoded-ip`
+## `hardcoded-ip` - revived by plan 30
 
 Original message: "IP addresses should not be hardcoded."  
 Removed row: `Row.Invoke` on `Parse on IPAddress` (SyntaxEngine.cs:78).
@@ -124,7 +124,7 @@ var db = IPAddress.Parse(config["DbHost"]);
 **Open questions.**
 - Skip test files? Recommend yes.
 
-## `no-cleartext-protocol`
+## `no-cleartext-protocol` - revived by plan 30
 
 Original message: "Clear-text protocols should not be used."  
 Removed row: `Row.Invoke` on `http` (SymbolEngine.cs:90).
@@ -149,7 +149,7 @@ var api = new Uri("https://payments.example.com/charge");
 **Open questions.**
 - Exclusion list contents (XML namespaces, schemas.microsoft.com, example.com in tests?).
 
-## `no-weak-tls`
+## `no-weak-tls` - revived by plan 30
 
 Original message: "Weak SSL/TLS protocols should not be used."  
 Removed row: `Row.Invoke` on `Tls` (SymbolEngine.cs:127).
@@ -171,7 +171,7 @@ handler.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-world-accessible-file`
+## `no-world-accessible-file` - revived by plan 30
 
 Original message: "File permissions should not be set to world-accessible values."  
 Removed row: `Row.Invoke` on `SetAccessControl` (SymbolEngine.cs:128).
@@ -193,7 +193,7 @@ File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-xxe`
+## `no-xxe` - revived by plan 30
 
 Original message: "Do not parse XML that can load external entities."  
 Removed row: `Row.Invoke` on `LoadXml` (SymbolEngine.cs:129).
@@ -218,7 +218,7 @@ var s = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit };
 **Open questions.**
 - Target .NET Framework too (where `XmlDocument` resolves by default)? Needs project TFM; recommend .NET Core semantics only.
 
-## `request-size-limit`
+## `request-size-limit` - revived by plan 30
 
 Original message: "Limit the HTTP request body to 8 MB."  
 Removed row: `Row.Invoke` on `DisableRequestSizeLimit` (SymbolEngine.cs:153).
@@ -243,7 +243,7 @@ Negative (no finding):
 **Open questions.**
 - Is 8 MB the right threshold for qlcheck's audience? (Sonar default; recommend keep, defined in `Thresholds.cs`.)
 
-## `restrict-deserialized-types`
+## `restrict-deserialized-types` - revived by plan 30 as `json-type-name-handling`
 
 Original message: "Types allowed to be deserialized should be restricted."  
 Removed row: `Row.Invoke` on `Deserialize on BinaryFormatter` (SymbolEngine.cs:156).
@@ -268,7 +268,7 @@ var f = new BinaryFormatter { Binder = new AllowListBinder() }; return f.Deseria
 **Open questions.**
 - Should plain `BinaryFormatter` use be reported regardless of a binder (it is unsafe and removed in .NET 9)? Recommend: separate check, not this one.
 
-## `restrictive-csp`
+## `restrictive-csp` - revived by plan 30
 
 Original message: "Content Security Policies should be restrictive."  
 Removed row: `Row.Invoke` on `ContentSecurityPolicy` (SymbolEngine.cs:157).
@@ -293,7 +293,7 @@ context.Response.Headers["Content-Security-Policy"] = "default-src 'self'";
 **Open questions.**
 - Also inspect NWebsec/`NetEscapades` fluent builders (`.UnsafeInline()`)? Recommend later.
 
-## `verify-server-certificate`
+## `verify-server-certificate` - revived by plan 30
 
 Original message: "Server certificates should be verified during SSL/TLS connections."  
 Removed row: `Row.Invoke` on `ServerCertificateValidationCallback` (SymbolEngine.cs:198).
