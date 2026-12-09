@@ -70,6 +70,7 @@ internal static class SymbolEngine
         Row.Handle("model-binding", CheckClass.Symbol, ModelBindingPattern.Apply),
         Row.Handle("no-array-covariance", CheckClass.Symbol, ArrayCovariancePattern.Apply),
         Row.Handle("no-array-for-params", CheckClass.Symbol, ArrayForParamsPattern.Apply),
+        Row.Handle("no-backslash-route", CheckClass.Symbol, BackslashRoutePattern.Apply),
         Row.Handle("no-base-equals", CheckClass.Symbol, EqualityPatterns.NoBaseEquals),
         Row.Handle("no-bitwise-non-flags", CheckClass.Symbol, BitwiseNonFlagsPattern.Apply),
         Row.Handle("no-blocking-async", CheckClass.Symbol, SymbolPatterns.NoBlockingAsync),

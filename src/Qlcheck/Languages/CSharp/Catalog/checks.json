@@ -616,6 +616,10 @@
     "message": "`async` and `await` should not be used as identifiers."
   },
   {
+    "id": "no-backslash-route",
+    "message": "Use `/` in route templates, not `\\`: URL paths separate segments with `/`, so this route never matches the path it was meant for."
+  },
+  {
     "id": "no-base-equals",
     "message": "`Equals` and `GetHashCode` should not call `base.Equals` or `base.GetHashCode` when the base uses reference equality."
   },

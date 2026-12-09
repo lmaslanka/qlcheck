@@ -22,6 +22,9 @@ controller-action test moves into the shared `Controllers` query)
 - **Step 4, `model-binding`:** `ModelBindingPattern` (Symbol): `Query`/`Form` bound to an `HttpRequest` property,
   a constant key, and the nearest enclosing method, local function or accessor (lambdas looked through) is a
   `Controllers.IsAction` method. Self-scan 0.
+- **Step 5, `no-backslash-route`:** `BackslashRoutePattern` (Symbol) over `RouteTemplates.Of`. A template given by a
+  `const` is reported without a replacement; regular literals are rebuilt with `SymbolDisplay.FormatLiteral`, verbatim
+  ones with doubled quotes. Self-scan 0.
 
 ## Goal
 
