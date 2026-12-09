@@ -1,12 +1,17 @@
 # Plan 43: precision fixes from plans 37 and 39's risks
 
-Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 37 (`CorsHeaderWrites`, `JsonTypeNames`, `CookiePolicy`, the shared test
+Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 37 (`CorsHeaderWrites`, `JsonTypeNames`, `CookiePolicy`, the shared test
 stubs) and 39 (`field-used-as-local`, `prefer-async-overload`), both done; chain order after 42, with no code
 dependency on 40-42 (plan 40 owns `prefer-async-overload`'s `NewerTwins` table, which this plan does not touch)
 
 ## Progress
 
-Not started.
+- **Step 1, shared stubs (D5):** `AspNetCoreStubs.Source` is `OptionsStubs.Source` followed by its own text (a
+  `const` concatenation) and no longer declares `IServiceCollection`. `SharedStubsTests`: each of the five stub
+  sources compiles alone; `AspNetCoreStubs`, `EfCoreStubs`, `JsonNetStubs` and `LoggingStubs` compile together (red
+  with `OptionsStubs` among them: CS0101); `AspNetCoreStubs.Source` alone binds
+  `services.AddOptions<Smtp>().ValidateOnStart()` (red: CS1061). Every test that uses either stub unchanged and green.
+  Self-scan 0.
 
 ## Goal
 

@@ -1,10 +1,12 @@
 namespace Qlcheck.Tests;
 
 // Minimal ASP.NET Core types for fixtures and pattern tests, in the real namespaces and with the real parameter names
-// (checked against the 10.0 reference pack): the platform references do not include ASP.NET Core.
+// (checked against the 10.0 reference pack): the platform references do not include ASP.NET Core. The real shared framework
+// ships Microsoft.Extensions.Options and DependencyInjection.Abstractions, so this source starts with OptionsStubs and a
+// test that needs both uses this one alone.
 internal static class AspNetCoreStubs
 {
-    internal const string Source = """
+    internal const string Source = OptionsStubs.Source + "\n\n" + """
         namespace Microsoft.AspNetCore.Mvc.Routing
         {
             public interface IRouteTemplateProvider { string? Template { get; } }
@@ -149,7 +151,6 @@ internal static class AspNetCoreStubs
 
         namespace Microsoft.Extensions.DependencyInjection
         {
-            public interface IServiceCollection { }
             public static class CookiePolicyServiceCollectionExtensions
             {
                 public static IServiceCollection AddCookiePolicy(this IServiceCollection services, System.Action<Microsoft.AspNetCore.Builder.CookiePolicyOptions> configureOptions) => services;
