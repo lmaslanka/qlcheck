@@ -5,9 +5,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Qlcheck.Languages.CSharp.Catalog.Queries;
 
-// An expression whose bytes are the same on every run: a constant, a UTF-8 literal, an array or collection
-// whose elements are all constants, `new byte[n]` (all zeros), or Encoding.X.GetBytes, Convert.FromBase64String
-// or Convert.FromHexString of a constant string.
+// An expression whose bytes are the same on every run: a constant, a UTF-8 literal, an array, `stackalloc` or
+// collection whose elements are all constants, `new byte[n]` or `stackalloc byte[n]` (all zeros), or
+// Encoding.X.GetBytes, Convert.FromBase64String or Convert.FromHexString of a constant string.
 internal static class FixedBytes
 {
     private const string EncodingType = "System.Text.Encoding";
@@ -18,11 +18,16 @@ internal static class FixedBytes
 
     private static readonly HashSet<string> ConvertDecoders = new(StringComparer.Ordinal) { "FromBase64String", "FromHexString" };
 
+    // Calls that give a view of the same memory, so a write through the view writes the variable (plan 35 D3).
+    private static readonly HashSet<string> ViewMethods = new(StringComparer.Ordinal) { "AsSpan", "AsMemory", "Slice" };
+
     public static bool Is(SemanticModel model, ExpressionSyntax expression) =>
         IsConstant(model, expression) || expression switch
         {
             ArrayCreationExpressionSyntax array => array.Initializer is null || AllConstant(model, array.Initializer),
             ImplicitArrayCreationExpressionSyntax array => AllConstant(model, array.Initializer),
+            StackAllocArrayCreationExpressionSyntax stack => stack.Initializer is null || AllConstant(model, stack.Initializer),
+            ImplicitStackAllocArrayCreationExpressionSyntax stack => AllConstant(model, stack.Initializer),
             InitializerExpressionSyntax initializer => AllConstant(model, initializer),
             CollectionExpressionSyntax collection => collection.Elements.All(element =>
                 element is ExpressionElementSyntax item && IsConstant(model, item.Expression)),
@@ -32,9 +37,11 @@ internal static class FixedBytes
 
     // The value holds the same bytes on every run (`Is`), directly or through one local, or one static readonly field
     // with an initializer, that nothing else in the file writes or passes on (plans 15 and 32). `sinks` are the values
-    // the calling row judges: passing the variable to one of them is not passing it on.
-    public static bool IsFixedValue(WalkContext ctx, ExpressionSyntax value, IReadOnlySet<ExpressionSyntax> sinks)
+    // the calling row judges: passing the variable to one of them is not passing it on. A sink written as a view
+    // (`x.AsSpan()`, `x[..12]`) is judged as `x`.
+    public static bool IsFixedValue(WalkContext ctx, ExpressionSyntax sink, IReadOnlySet<ExpressionSyntax> sinks)
     {
+        var value = Underlying(sink);
         if (Is(ctx.Model, value))
         {
             return true;
@@ -69,9 +76,48 @@ internal static class FixedBytes
                 _ => false,
             });
 
-    // `C.Field` for the `Field` in it, so its parent is the argument or assignment.
-    private static ExpressionSyntax Outermost(IdentifierNameSyntax name) =>
-        name.Parent is MemberAccessExpressionSyntax member && member.Name == name ? member : name;
+    // `C.Field` for the `Field` in it, and any view taken of that (`x.AsSpan(4)`, `x[..4]`), so its parent is the
+    // argument or assignment.
+    private static ExpressionSyntax Outermost(IdentifierNameSyntax name)
+    {
+        ExpressionSyntax reference = name.Parent is MemberAccessExpressionSyntax member && member.Name == name ? member : name;
+        while (ViewTaken(reference) is { } view)
+        {
+            reference = view;
+        }
+
+        return reference;
+    }
+
+    // The view expression whose viewed value is the reference: `x.AsSpan(...)` for `x`, through the member access.
+    private static ExpressionSyntax? ViewTaken(ExpressionSyntax reference)
+    {
+        if (reference.Parent is ElementAccessExpressionSyntax access && ViewedBy(access) == reference)
+        {
+            return access;
+        }
+
+        return reference.Parent?.Parent is InvocationExpressionSyntax call && ViewedBy(call) == reference ? call : null;
+    }
+
+    private static ExpressionSyntax Underlying(ExpressionSyntax expression)
+    {
+        while (ViewedBy(expression) is { } viewed)
+        {
+            expression = viewed;
+        }
+
+        return expression;
+    }
+
+    // The value a view expression looks at: `x` in `x.AsSpan(...)`, `x.AsMemory(...)`, `x.Slice(...)` and `x[a..b]`.
+    private static ExpressionSyntax? ViewedBy(ExpressionSyntax expression) =>
+        expression switch
+        {
+            InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member } when ViewMethods.Contains(member.Name.Identifier.ValueText) => member.Expression,
+            ElementAccessExpressionSyntax { ArgumentList.Arguments: [{ Expression: RangeExpressionSyntax }] } access => access.Expression,
+            _ => null,
+        };
 
     private static bool IsConstant(SemanticModel model, ExpressionSyntax expression) =>
         expression.IsKind(SyntaxKind.Utf8StringLiteralExpression) || model.GetConstantValue(expression) is { HasValue: true, Value: not null };

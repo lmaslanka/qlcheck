@@ -1,11 +1,15 @@
 # Plan 35: crypto follow-ups
 
-Status: Agreed 2026-12-09 (drafted 2026-12-08) · Depends on: 32 (chain order; `CryptoPatterns.FixedIv` and `FixedBytes.IsFixedValue`,
+Status: In progress (agreed 2026-12-09, drafted 2026-12-08) · Depends on: 32 (chain order; `CryptoPatterns.FixedIv` and `FixedBytes.IsFixedValue`,
 done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSetup.cs`, done)
 
 ## Progress
 
-Not started.
+- **Step 1, look-through gaps (D3, D4):** `FixedBytes.Outermost` climbs a reference through `.AsSpan(...)`,
+  `.AsMemory(...)`, `.Slice(...)` and a range element access (by syntax, repeatedly: `iv.AsSpan().Slice(4)`);
+  `IsFixedValue` unwraps the same views on the sink before both its `Is` test and its symbol lookup, so
+  `new byte[16].AsSpan()` is fixed too; `Is` accepts `stackalloc byte[n]` and `stackalloc` with constant elements.
+  Self-scan 0.
 
 ## Goal
 

@@ -22,6 +22,7 @@ public sealed class PasswordSaltPatternTests
     [InlineData("byte[] M(string pw) { byte[] salt = { 1, 2, 3 }; return Rfc2898DeriveBytes.Pbkdf2(pw, salt, 600000, HashAlgorithmName.SHA256, 32); }")]
     [InlineData("byte[] M(string pw) => Rfc2898DeriveBytes.Pbkdf2(salt: new byte[16], password: pw, iterations: 600000, hashAlgorithm: HashAlgorithmName.SHA256, outputLength: 32);")]
     [InlineData("object M(string pw) => new Rfc2898DeriveBytes(pw, new byte[16], 600000, HashAlgorithmName.SHA256);")]
+    [InlineData("byte[] M(string pw) { Span<byte> salt = stackalloc byte[16]; return Rfc2898DeriveBytes.Pbkdf2(pw, salt, 600000, HashAlgorithmName.SHA256, 32); }")]
     [InlineData("object M(byte[] pw) => new Rfc2898DeriveBytes(pw, FixedSalt, 600000, HashAlgorithmName.SHA256);")]
     [InlineData("byte[] M(string pw) => KeyDerivation.Pbkdf2(pw, new byte[16], KeyDerivationPrf.HMACSHA256, 600000, 32);")]
     public void Apply_reports_a_constant_salt(string member)
@@ -36,6 +37,7 @@ public sealed class PasswordSaltPatternTests
     [InlineData("byte[] M(string pw) => Rfc2898DeriveBytes.Pbkdf2(pw, FilledSalt, 600000, HashAlgorithmName.SHA256, 32);")]
     [InlineData("byte[] M(string pw) => Rfc2898DeriveBytes.Pbkdf2(salt: RandomNumberGenerator.GetBytes(16), password: pw, iterations: 600000, hashAlgorithm: HashAlgorithmName.SHA256, outputLength: 32);")]
     [InlineData("byte[] M(string pw) { var salt = new byte[16]; RandomNumberGenerator.Fill(salt); return Rfc2898DeriveBytes.Pbkdf2(pw, salt, 600000, HashAlgorithmName.SHA256, 32); }")]
+    [InlineData("byte[] M(string pw) { var salt = new byte[16]; RandomNumberGenerator.Fill(salt.AsSpan()); return Rfc2898DeriveBytes.Pbkdf2(pw, salt, 600000, HashAlgorithmName.SHA256, 32); }")]
     [InlineData("byte[] M(string pw) { var salt = new byte[16]; salt[0] = Next(); return Rfc2898DeriveBytes.Pbkdf2(pw, salt, 600000, HashAlgorithmName.SHA256, 32); }")]
     [InlineData("object M(string pw) => new Rfc2898DeriveBytes(pw, 16, 600000, HashAlgorithmName.SHA256);")]
     [InlineData("byte[] M(string pw) => Encoding.UTF8.GetBytes(\"salt\");")]

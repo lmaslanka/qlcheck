@@ -14,6 +14,9 @@ public sealed class FixedIvPatternTests
     [InlineData("using var e = aes.CreateEncryptor(key, new byte[16]);", "new byte[16]")]
     [InlineData("var c = aes.EncryptCbc(data, FixedIv);", "FixedIv)")]
     [InlineData("var c = aes.EncryptCfb(data, iv: new byte[16]);", "new byte[16]")]
+    [InlineData("Span<byte> iv = stackalloc byte[16]; var c = aes.EncryptCbc(data, iv);", "iv)")]
+    [InlineData("var c = aes.EncryptCbc(data, stackalloc byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 });", "stackalloc")]
+    [InlineData("var c = aes.EncryptCbc(data, FixedIv.AsSpan());", "FixedIv.AsSpan()")]
     public void Apply_reports_a_fixed_iv_given_to_an_encrypting_cipher(string statement, string reported)
     {
         var (source, findings) = Run(statement);
@@ -25,6 +28,10 @@ public sealed class FixedIvPatternTests
     [InlineData("aes.GenerateIV();")]
     [InlineData("aes.IV = RandomNumberGenerator.GetBytes(16);")]
     [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv); aes.IV = iv;")]
+    [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv.AsSpan()); aes.IV = iv;")]
+    [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv.AsSpan(0, 8)); aes.IV = iv;")]
+    [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv[..8]); aes.IV = iv;")]
+    [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv.AsSpan().Slice(4)); var c = aes.EncryptCbc(data, iv.AsSpan());")]
     [InlineData("aes.IV = given;")]
     [InlineData("using var d = aes.CreateDecryptor(key, new byte[16]);")]
     [InlineData("var p = aes.DecryptCbc(data, new byte[16]);")]
@@ -37,6 +44,7 @@ public sealed class FixedIvPatternTests
     private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement)
     {
         var source = $$"""
+            using System;
             using System.Security.Cryptography;
             using System.Text;
 
