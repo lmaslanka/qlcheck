@@ -188,6 +188,7 @@ internal static class SymbolEngine
         Row.Handle("type-name-not-namespace", CheckClass.Symbol, TypeNameNamespacePattern.Apply),
         Row.Handle("typed-equals-interface", CheckClass.Symbol, EqualityPatterns.TypedEqualsInterface),
         Row.Handle("unique-log-placeholder", CheckClass.Symbol, LogPatterns.UniqueLogPlaceholder),
+        Row.Handle("unpredictable-iv", CheckClass.Symbol, CryptoPatterns.FixedIv),
         Row.Handle("unpredictable-random", CheckClass.Symbol, SymbolPatterns.UnpredictableRandom),
         Row.Handle("unread-private-field", CheckClass.Symbol, UnreadPrivateFieldPattern.Apply),
         Row.Handle("unused-assignment", CheckClass.Symbol, UnusedAssignmentPattern.Apply),

@@ -2029,6 +2029,11 @@
     "good": "interface ILogger { void Information(string template, params object[] args); void Log(string message); void LogError(string message); }\n\nclass C\n{\n    void M(ILogger logger, string a, string b)\n    {\n        logger.Information(\"{FirstName} {LastName}\", a, b);\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "unpredictable-iv": {
+    "bad": "using System.Security.Cryptography;\n\npublic static class Sealer\n{\n    public static byte[] Seal(Aes aes, byte[] data) => aes.EncryptCbc(data, new byte[16]);\n}\n",
+    "good": "using System.Security.Cryptography;\n\npublic static class Sealer\n{\n    public static byte[] Seal(Aes aes, byte[] data) => aes.EncryptCbc(data, RandomNumberGenerator.GetBytes(16));\n}\n",
+    "path": "Repo.cs"
+  },
   "unpredictable-random": {
     "bad": "class C\n{\n    void M()\n    {\n        var r = new System.Random();\n        r.Next();\n    }\n}\n",
     "good": "class LinkedListNode\n{\n    public LinkedListNode Next() => this;\n}\n\nclass C\n{\n    void M()\n    {\n        new LinkedListNode().Next();\n    }\n}\n",

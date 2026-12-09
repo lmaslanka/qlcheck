@@ -83,6 +83,16 @@ internal static class CryptoPatterns
         ["brainpoolP192t1"] = MediumCurve,
     };
 
+    private const string IvProperty = "IV";
+
+    private const string CreateEncryptorMethod = "CreateEncryptor";
+
+    private const string RgbIvParameter = "rgbIV";
+
+    private const string IvParameter = "iv";
+
+    private static readonly HashSet<string> IvEncryptMethods = new(StringComparer.Ordinal) { "EncryptCbc", "EncryptCfb", "TryEncryptCbc", "TryEncryptCfb" };
+
     private const string IgnoredDetail = "Here the result is ignored, so every document is accepted, signed or not: act on it.";
 
     // validate-xml-signature (D1): `SignedXml.CheckSignature()` with no arguments, which trusts the key the document
@@ -261,6 +271,52 @@ internal static class CryptoPatterns
             { Left: MemberAccessExpressionSyntax access } => access.Expression,
             { Parent: InitializerExpressionSyntax { Parent: BaseObjectCreationExpressionSyntax creation } } => creation,
             _ => assignment.Left,
+        };
+
+    // unpredictable-iv (D4, D5, D8): a fixed value (`FixedBytes.IsFixedValue`) set as `SymmetricAlgorithm.IV`
+    // (initializers too), or passed as the `rgbIV` of `CreateEncryptor` or the `iv` of `EncryptCbc`, `EncryptCfb` and
+    // their `Try` forms. The mode and the direction of an `IV` setter are not tracked; decryption calls and AEAD nonces
+    // are not sinks. Finding on the value.
+    public static void FixedIv(WalkContext ctx, string id)
+    {
+        var sinks = IvSetters(ctx).Concat(IvArguments(ctx)).ToHashSet();
+        foreach (var value in sinks.OrderBy(value => value.SpanStart))
+        {
+            if (FixedBytes.IsFixedValue(ctx, value, sinks))
+            {
+                ctx.Report(id, value);
+            }
+        }
+    }
+
+    private static IEnumerable<ExpressionSyntax> IvSetters(WalkContext ctx) =>
+        ctx.Nodes(SyntaxKind.SimpleAssignmentExpression).OfType<AssignmentExpressionSyntax>()
+            .Where(assignment => ctx.Model.GetSymbolInfo(assignment.Left).Symbol is IPropertySymbol { Name: IvProperty } property
+                && Symbols.Is(property.ContainingType, SymmetricType))
+            .Select(assignment => assignment.Right);
+
+    private static IEnumerable<ExpressionSyntax> IvArguments(WalkContext ctx)
+    {
+        foreach (var invocation in ctx.Nodes(SyntaxKind.InvocationExpression))
+        {
+            if (ctx.Model.GetSymbolInfo(invocation).Symbol is not IMethodSymbol method || !Symbols.Is(method.ContainingType, SymmetricType))
+            {
+                continue;
+            }
+
+            if (IvParameterOf(method.Name) is { } parameter && Argument(ctx.Model, invocation, parameter) is { } iv)
+            {
+                yield return iv;
+            }
+        }
+    }
+
+    private static string? IvParameterOf(string method) =>
+        method switch
+        {
+            CreateEncryptorMethod => RgbIvParameter,
+            _ when IvEncryptMethods.Contains(method) => IvParameter,
+            _ => null,
         };
 
     // The expression names a static member of the type (the member named, when given).

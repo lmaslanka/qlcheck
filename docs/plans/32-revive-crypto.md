@@ -17,6 +17,8 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 31 (c
 - **Step 4, shared look-through:** `IsFixed`/`IsWrittenOrPassedOn`/`Outermost` moved from `PasswordSaltPattern` to
   `FixedBytes.IsFixedValue(ctx, value, sinks)`; sinks are value expressions (not arguments), so an assignment's right
   side can be one. `password-salt` tests unchanged and green. Self-scan 0.
+- **Step 5, `unpredictable-iv`:** `CryptoPatterns.FixedIv` (Symbol) over `FixedBytes.IsFixedValue`; the sinks (IV
+  setter values and the `rgbIV`/`iv` arguments) are each other's allowed uses. Self-scan 0.
 
 ## Goal
 

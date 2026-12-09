@@ -1636,6 +1636,10 @@
     "message": "Message template placeholders should be unique."
   },
   {
+    "id": "unpredictable-iv",
+    "message": "Do not encrypt with a fixed IV. Under the same key, equal messages then give equal ciphertext, and messages that start alike can be told apart. Generate a new IV for each message (`aes.GenerateIV()` or `RandomNumberGenerator.GetBytes(16)`) and store it with the ciphertext; it need not be secret."
+  },
+  {
     "id": "unpredictable-random",
     "message": "Secure random number generators should not output predictable values."
   },

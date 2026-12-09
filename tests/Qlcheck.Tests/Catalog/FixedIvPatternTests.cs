@@ -1,0 +1,58 @@
+using Qlcheck.Languages.CSharp.Catalog;
+
+namespace Qlcheck.Tests;
+
+public sealed class FixedIvPatternTests
+{
+    [Theory]
+    [InlineData("aes.IV = new byte[16];", "new byte[16]")]
+    [InlineData("aes.IV = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };", "new byte[] { 1")]
+    [InlineData("aes.IV = Encoding.UTF8.GetBytes(\"0123456789abcdef\");", "Encoding.UTF8.GetBytes")]
+    [InlineData("var iv = new byte[16]; aes.IV = iv;", "iv;")]
+    [InlineData("aes.IV = FixedIv;", "FixedIv;")]
+    [InlineData("using var managed = new AesManaged { IV = new byte[16] };", "new byte[16]")]
+    [InlineData("using var e = aes.CreateEncryptor(key, new byte[16]);", "new byte[16]")]
+    [InlineData("var c = aes.EncryptCbc(data, FixedIv);", "FixedIv)")]
+    [InlineData("var c = aes.EncryptCfb(data, iv: new byte[16]);", "new byte[16]")]
+    public void Apply_reports_a_fixed_iv_given_to_an_encrypting_cipher(string statement, string reported)
+    {
+        var (source, findings) = Run(statement);
+
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, reported), Assert.Single(findings).Column);
+    }
+
+    [Theory]
+    [InlineData("aes.GenerateIV();")]
+    [InlineData("aes.IV = RandomNumberGenerator.GetBytes(16);")]
+    [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv); aes.IV = iv;")]
+    [InlineData("aes.IV = given;")]
+    [InlineData("using var d = aes.CreateDecryptor(key, new byte[16]);")]
+    [InlineData("var p = aes.DecryptCbc(data, new byte[16]);")]
+    [InlineData("using var gcm = new AesGcm(key, 16); gcm.Encrypt(new byte[12], data, new byte[data.Length], new byte[16]);")]
+    public void Apply_skips_random_given_and_decrypting_ivs_and_aead_nonces(string statement)
+    {
+        Assert.Empty(Run(statement).Findings);
+    }
+
+    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement)
+    {
+        var source = $$"""
+            using System.Security.Cryptography;
+            using System.Text;
+
+            #pragma warning disable SYSLIB0021
+            class Sealer
+            {
+                private static readonly byte[] FixedIv = new byte[16];
+
+                void Seal(Aes aes, byte[] key, byte[] data, byte[] given)
+                {
+                    {{statement}}
+                }
+            }
+            """;
+        var ctx = MatchFixtures.Context(source);
+        CryptoPatterns.FixedIv(ctx, MatchFixtures.Id);
+        return (source, ctx.Findings);
+    }
+}
