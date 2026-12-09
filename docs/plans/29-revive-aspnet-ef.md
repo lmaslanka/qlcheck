@@ -11,6 +11,10 @@ controller-action test moves into the shared `Controllers` query)
   corrections from the 10.0 reference pack: `MapGroup`'s string parameter is `prefix`, not `pattern`, and
   `[AcceptVerbs]` takes its template through the named `Route` property, not a constructor argument; both are read.
   New `tests/Qlcheck.Tests/Catalog/AspNetCoreStubs.cs`. Self-scan 0.
+- **Step 2, `sql-keyword-whitespace`:** `SqlKeywordWhitespacePattern` (Syntax) and `SqlText.IsKeyword` (D7). One
+  change from the design: the replacement goes with the reported node, so it is the right-hand piece with a leading
+  space when that piece is a regular literal (`"SELECT * FROM" + table` gets a Finding and no replacement), instead of
+  the left piece with a trailing space. Self-scan 0.
 
 ## Goal
 

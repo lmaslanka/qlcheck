@@ -12,6 +12,12 @@ internal static class SqlText
         "OVER", "PARTITION", "LEFT", "RIGHT", "FULL", "CROSS", "WITH", "SET",
     };
 
+    // The words a junction of two SQL pieces may glue (plan 29, D7): the words above and the short ones too common in
+    // prose to make text look like SQL.
+    private static readonly HashSet<string> JunctionKeywords = new(Keywords.Concat(["AND", "OR", "NOT", "IN", "ON", "AS", "BY", "IS", "NULL", "TOP", "TABLE"]), StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsKeyword(string word) => JunctionKeywords.Contains(word);
+
     public static bool LooksLikeSql(string value)
     {
         var start = 0;

@@ -1404,6 +1404,10 @@
     "message": "Do not build a database query from untrusted input."
   },
   {
+    "id": "sql-keyword-whitespace",
+    "message": "These pieces of SQL are joined without a space, so a keyword runs into the next word (`idFROM`) and the query fails or means something else. Add a space at the end of the first piece or the start of the next."
+  },
+  {
     "id": "ssrf",
     "message": "Do not request a URL taken from untrusted input."
   },
