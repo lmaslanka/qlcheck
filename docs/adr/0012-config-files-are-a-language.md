@@ -11,13 +11,15 @@ on files of its own Language.
   no further change. Run no longer refers to the C# catalog.
 - **Ids are globally unique, with a `config-` prefix.** Config Checks mirror a C# Check where one
   exists (`config-` plus its id without `no-`): the four secret Checks (`config-hardcoded-secret`,
-  `config-hardcoded-credential`, `config-database-password`, `config-hardcoded-jwt-secret`) and
-  `config-cleartext-protocol`. Users will put these ids in `.qlcheck_disable` files and
+  `config-hardcoded-credential`, `config-database-password`, `config-hardcoded-jwt-secret`),
+  `config-cleartext-protocol`, `config-verify-server-certificate` and `config-restrictive-csp`
+  (amended by plan 42). Users will put these ids in `.qlcheck_disable` files and
   suppression comments, which is why this is hard to reverse.
 - **One shared classifier.** `Qlcheck.Secrets` holds every string-only rule (token formats, names,
   placeholders, connection strings, priority) and depends on nothing else in qlcheck and on no
   Roslyn type. Each Language works out names and slots from its own syntax and passes them in.
-  `Qlcheck.Network` holds the shared clear-text URL test on the same terms (L10). Layering rules
+  `Qlcheck.Network` holds the shared clear-text URL and Content-Security-Policy tests on the same
+  terms (L10; amended by plan 42). Layering rules
   L7–L10 keep it that way and keep the two Languages apart.
 - **Non-secret Checks are rules beside the secret one.** `ConfigLanguage` reads a file once and
   runs each rule over its entries; a rule emits ids, not secret kinds. (Amended by plan 38.)

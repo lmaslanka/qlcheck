@@ -1,6 +1,6 @@
 # Plan 42: more security rows in config files
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 39 (chain order: the last plan landed; no code dependency); 38 (the config
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 39 (chain order: the last plan landed; no code dependency); 38 (the config
 rule table, `ConfigCleartextRule`, `Qlcheck.Network.CleartextUrls`; its D9, D10 and the YAML risk are this plan's
 brief); 30 (`restrictive-csp`, `request-size-limit`, the cookie rows and its D17); 05 (the `config` Language and
 `Qlcheck.Secrets.ConnectionStrings`). Coordinate with 43: if 43 edits `RestrictiveCspPattern` or
@@ -62,6 +62,12 @@ and 5.
   `Web.Release.config` transform with `xdt:Transform="Insert"` reported; `default-src 'self'`,
   `Content-Security-Policy-Report-Only`, a nonce beside `'unsafe-inline'`, `X-Content-Security-Policy`,
   `Web.Development.config` and a `Tests/` path quiet. Self-scan 0.
+- **Step 8, self-scan and docs:** `./run .` gives `"findings": []` (the repository still has no file the `config`
+  Language claims, and no C# literal with the new schemes). README: 450 checks, the Config row 7 with the scheme
+  list, "How it's built". ADR 0012 amended: the mirrored ids add `config-verify-server-certificate` and
+  `config-restrictive-csp`; `Qlcheck.Network` holds the shared clear-text URL and Content-Security-Policy tests.
+  Plan 30 D17 and plan 38 D9, D10 and its YAML risk point here. The plans index row names the shared CSP judgment and
+  the `customHeaders:<name>` entries. Self-scan 0. Plan done.
 
 ## Goal
 

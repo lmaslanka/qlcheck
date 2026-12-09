@@ -52,7 +52,7 @@ compiler model), not regex guesses, so they catch real bugs and skip the obvious
   how the endpoint is called, rather than silently guessing whether that is safe. Once a human
   has made that call, a dated suppression comment keeps the finding quiet for a year, then it
   resurfaces.
-- **448 checks, zero config.** Covers naming, style, resource management, exceptions,
+- **450 checks, zero config.** Covers naming, style, resource management, exceptions,
   concurrency, ~20 taint-tracked injection classes (SQL, command, path, LDAP, XPath,
   log, SSRF, zip-slip, and more), and hard-coded secrets in code and configuration files
   out of the box.
@@ -185,7 +185,7 @@ project found for `--coverage`).
 
 ## What it checks
 
-448 checks across these classes:
+450 checks across these classes:
 
 | Class | Checks | What it looks at |
 |---|---|---|
@@ -197,7 +197,7 @@ project found for `--coverage`).
 | Compilation | 9 | Whole-compilation facts: unused usings, literals shared across files, and the compiler's nullable warnings (reported only where `dotnet build` would warn and the file has no compile errors) |
 | Source set | 2 | Run-wide syntax over every scanned file, across projects: `duplicate-code` (a copied statement sequence, identifiers renamed consistently) and `identical-method` (methods with the same whole body) |
 | Architecture | 2 | Your declared architecture, from `.qlcheck_architecture`: `architecture-relationship` (a reference a Constraint forbids) and `architecture-tangle` (components that depend on each other in a cycle). Nothing is reported without the file |
-| Config | 5 | Hard-coded secrets and clear-text URLs (`http://`, `ws://`, `ftp://`, `telnet://` to a real host) in `appsettings*.json`, `*.config`, YAML, and git-tracked `.env*` files |
+| Config | 7 | Hard-coded secrets, clear-text URLs (`http://`, `ws://`, `ftp://`, `telnet://`, `amqp://`, `mqtt://`, `redis://` to a real host) and database connections (`Encrypt=False`), certificate trust (`TrustServerCertificate=True`), and permissive CSPs in IIS `<customHeaders>`, in `appsettings*.json`, `*.config`, YAML, and git-tracked `.env*` files |
 | *(opt-in)* | 3 | `coverage` — test coverage gaps, via your own test run (`--coverage`); `testable-clock` — direct reads of the system clock, for code that injects a `TimeProvider` (`!testable-clock` in a `.qlcheck_disable`); `configure-await-false` — an `await` without `.ConfigureAwait(false)` in library code (`!configure-await-false` in a `.qlcheck_disable`) |
 
 A sample of the taint-tracked injection checks. Each follows untrusted data through locals,
@@ -347,7 +347,8 @@ See [ADR 0010](docs/adr/0010-repo-files-combine-like-gitignore.md).
 
 - **Two languages: C# and config.** C# goes through Roslyn; the `config` language reads
   `appsettings*.json`, `*.config` and YAML files in process and scans them for hard-coded
-  secrets and clear-text URLs. `.env*` files are scanned only when git tracks them, because an untracked `.env` is
+  secrets, clear-text URLs and connection strings, certificate trust, and permissive CSPs.
+  `.env*` files are scanned only when git tracks them, because an untracked `.env` is
   where secrets belong (and outside a git repository they are not scanned at all). `Language`
   is a first-class concept — a `Check` only ever runs against files of its own language, and
   check ids are unique across languages.

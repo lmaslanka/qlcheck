@@ -383,6 +383,8 @@ Agreed with the recommendation (user, 2026-12-08):
   the `config` Language, a plan of their own. Alternative: add `config-*` rows here.
   [Plan 38](38-config-security-checks.md) built the non-secret rule table and its first row,
   `config-cleartext-protocol`; these three examples stay open there (its D9), one table row each.
+  [Plan 42](42-config-security-rows.md) settled them: the `<customHeaders>` CSP is `config-restrictive-csp` (its
+  D3-D5); `<httpCookies>` and `MaxRequestBodySize: null` are dropped (its D1, D2).
 
 ## Implementation steps (one commit each, test-first)
 

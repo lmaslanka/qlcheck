@@ -226,11 +226,14 @@ Agreed 2026-12-09 (user): every open decision below with its recommendation.
   `<customHeaders>`), and SQL Server's `Encrypt=False`/`TrustServerCertificate=True`. Recommended: out of this plan;
   they need non-string JSON entries and their own predicates, and design 2's table makes each one row later.
   Alternative: add `<httpCookies>` here, since XML attributes are already string entries.
+  [Plan 42](42-config-security-rows.md) took these up: `config-restrictive-csp`, `config-verify-server-certificate`
+  and `Encrypt=False` under this row; `<httpCookies>` and `MaxRequestBodySize: null` dropped.
 - **D10. Schemes, message and fix.** Recommended: the C# four (`http`, `ftp`, `telnet`, `ws`) from the shared list;
   the message above, with the config rows' suppression clause because the fix (TLS on the server) is often outside
   the repository (ADR 0008); no replacement, because the server may not speak TLS. `amqp://`, `ldap://`,
   `mqtt://`, `redis://` are a follow-up for both Languages at once. Alternative: add those four schemes here only,
-  which splits the shared list.
+  which splits the shared list. [Plan 42](42-config-security-rows.md) D10 added `amqp`, `mqtt` and `redis` for both
+  Languages and left `ldap` out.
 - **D11. Suppression in strict JSON.** Recommended: no new mechanism. The `//` comment works with .NET's loader; a
   file that strict tools also read can put the text in a property on the line above
   (`"_qlcheck": "qlcheck-ignore: config-cleartext-protocol checked-on:2026-12-08",`), which `Suppressions` already
@@ -288,7 +291,7 @@ ADR 0005 and 0007 need no change: the new row is a `checks.json` row in its own 
   groups.
 - **YAML is claimed wholesale.** CI workflows, Helm charts and OpenAPI specs can hold `http://` documentation links
   as values (`homepage: http://...`). They are reported; most are real downgrade risks, the rest are suppressed or
-  fixed to `https://`.
+  fixed to `https://`. [Plan 42](42-config-security-rows.md) D11 skips OpenAPI's and Helm's documentation keys.
 - **The shared list now changes two Languages at once.** A host added for one Language (plan 37) changes the other;
   step 1 makes that a feature, and the tests in both Languages catch a surprise.
 - **`TestPaths` is substring-based** (`Latest`, `Attestation` count as tests), as for the secret rows.
