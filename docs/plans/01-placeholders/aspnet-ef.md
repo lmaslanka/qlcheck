@@ -31,7 +31,7 @@ Conventions for every section (not repeated below):
 | `route-constraint-type` | Component `[Parameter]` type that does not match the route constraint type. | Blazor `@page "/x/{id:int}"` routes live in `.razor` files, which qlcheck does not scan. |
 | `set-locale` | `new DataTable()`/`new DataSet()` without setting `Locale`. | Targets `DataTable`/`DataSet` locale, a legacy ADO.NET concern. |
 
-## `client-evaluated-default`
+## `client-evaluated-default` - revived by plan 29
 
 Original message: "Client-evaluated default values should use database functions."  
 Removed row: `Row.Invoke` on `HasDefaultValue` (SymbolEngine.cs:29).
@@ -97,7 +97,7 @@ b.Property(e => e.Count).HasDefaultValue(0);
 
 **Fixtures.** bad = positive, good = negative.
 
-## `dynamic-sql`
+## `dynamic-sql` - revived by plan 29
 
 Original message: "SQL queries should not be dynamically formatted."  
 Removed row: `Row.Invoke` on `FromSqlRaw` (SymbolEngine.cs:54).
@@ -122,7 +122,7 @@ ctx.Users.FromSql($"SELECT * FROM Users WHERE Name = {name}");
 **Open questions.**
 - Overlaps `sql-injection` (taint) when the data comes from a parameter; keep both? Recommend yes - this one is about the API choice and fires without taint.
 
-## `http-verb-attribute`
+## `http-verb-attribute` - revived by plan 29
 
 Original message: "REST API actions should be annotated with an HTTP verb attribute."  
 Removed row: `Row.Invoke` on `HttpGet` (SyntaxEngine.cs:80).
@@ -147,7 +147,7 @@ Negative (no finding):
 **Open questions.**
 - Only `[ApiController]` classes, or every `Controller` subclass (MVC views default to GET)? Recommend `[ApiController]` only.
 
-## `migration-narrow-column`
+## `migration-narrow-column` - revived by plan 29
 
 Original message: "Migrations should not narrow column types without converting existing data."  
 Removed row: `Row.Invoke` on `AlterColumn` (SymbolEngine.cs:82).
@@ -172,7 +172,7 @@ migrationBuilder.AlterColumn<string>(name: "Code", table: "T", maxLength: 100, o
 **Open questions.**
 - Treat any narrowing as a finding even with a prior `Sql("UPDATE ...")`? Recommend: exempt when a `Sql` call precedes it in the same `Up`.
 
-## `model-binding`
+## `model-binding` - revived by plan 29
 
 Original message: "Use model binding instead of reading raw request data."  
 Removed row: `Row.Invoke` on `Form` (SyntaxEngine.cs:98).
@@ -194,7 +194,7 @@ public IActionResult Save([FromForm] string name) => Ok(name);
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-backslash-route`
+## `no-backslash-route` - revived by plan 29
 
 Original message: "Backslash should be avoided in route templates."  
 Removed row: `Row.Invoke` on `HttpGet` (SyntaxEngine.cs:109).
@@ -216,7 +216,7 @@ Negative (no finding):
 
 **Fixtures.** bad = positive, good = negative.
 
-## `no-rooted-action-route`
+## `no-rooted-action-route` - revived by plan 29
 
 Original message: "ASP.NET controller actions should not have a route template starting with `/`."  
 Removed row: `Row.Invoke` on `HttpGet` (SyntaxEngine.cs:186).
@@ -241,7 +241,7 @@ Negative (no finding):
 **Open questions.**
 - Is a rooted template sometimes deliberate (override the prefix)? Yes - recommend message wording that asks to confirm intent.
 
-## `required-value-input`
+## `required-value-input` - revived by plan 29
 
 Original message: "Value type property used as input in a controller action should be nullable, required or annotated with the JsonRequiredAttribute to avoid under-posting."  
 Removed row: `Row.Attribute` on `Required` (SyntaxEngine.cs:246).
@@ -267,7 +267,7 @@ class Order { [Required] public int? Quantity { get; set; } }  // or: public req
 **Open questions.**
 - Report only when the type is used as a controller input in the same compilation (recommended), or every DTO-like type?
 
-## `sql-keyword-whitespace`
+## `sql-keyword-whitespace` - revived by plan 29
 
 Original message: "SQL keywords should be delimited by whitespace."  
 Removed row: `Row.Invoke` on `FromSqlRaw` (SyntaxEngine.cs:259).

@@ -1,6 +1,6 @@
 # Plan 29: ASP.NET Core and EF Core: routes, actions, request models, SQL text, migrations
 
-Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 28 (previous plan in the revival chain), 19 (`redundant-task-wrap`'s
+Status: Done 2026-12-08 (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 28 (previous plan in the revival chain), 19 (`redundant-task-wrap`'s
 controller-action test moves into the shared `Controllers` query)
 
 ## Progress
@@ -42,6 +42,11 @@ controller-action test moves into the shared `Controllers` query)
   new `Queries/RequestInputs.cs` (input types with where they are first bound; endpoints come from `RouteTemplates`'
   handlers). A positional record property also reads its parameter's attributes. The `CompilerIds` completeness test
   now lists the rows that read no compiler diagnostic (`magic-literal-shared`, `required-value-input`). Self-scan 0.
+- **Step 11, reference pack, self-scan and docs:** `AspNetPackRowsTests` compiles a controller, a request model and a
+  `Program` with `MapGet` against `SharedFrameworks.AspNetCore()` (no errors) and gets exactly one Finding from each of
+  the five ASP.NET rows; it ran (not skipped) on this machine (10.0.13 pack). Self-scan 0. README 422 checks (Syntax
+  172, Symbol 178, Compilation 9); the nine headings in `01-placeholders/aspnet-ef.md` marked revived; plans index
+  row. Plan done.
 
 ## Goal
 

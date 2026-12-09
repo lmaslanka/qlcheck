@@ -46,7 +46,7 @@ Revival plans, drafted 2026-12-08 from the [revival review](revival-review.md) (
 | 26 | [Logging](26-revive-logging.md): `logger-generic-matches-type`; `no-trace-write` gains `WriteIf`/`WriteLineIf`; self-scan stays 0 | 25, 15 | none |
 | 27 | [Types, equality and events](27-revive-types-equality.md): 8 Checks (#47-49 merged into `generic-event-handler`); qlcheck's three namespace-named types renamed; self-scan stays 0 | 26, 08 | none |
 | 28 | [API design](28-revive-api-design.md): 12 Checks; the liveness pass shared as `Dataflow/Liveness.cs`, member references as `Queries/MemberReferences.cs`; self-scan stays 0 | 27, 12 | none |
-| 29 | [ASP.NET Core and EF Core](29-revive-aspnet-ef.md): 9 Checks (routes, actions, request models, SQL text, migrations); a shared `Controllers` query | 28, 19 | none |
+| 29 | [ASP.NET Core and EF Core](29-revive-aspnet-ef.md): 9 Checks (routes, actions, request models, SQL text, migrations); shared `Controllers`, `RouteTemplates` and `RequestInputs` queries, checked against the real reference pack; self-scan stays 0 | 28, 19 | none |
 | 30 | [Security configuration](30-revive-security-config.md): 12 Checks (TLS, cookies, certificates, XXE, CSP, `hardcoded-ip`) | 29 | none |
 | 31 | [Async and threading](31-revive-async-threading.md): 6 Checks; `configure-await-false` opt-in | 30, 24a, 19 | none |
 | 32 | [Cryptography](32-revive-crypto.md): 4 Checks (`strong-crypto-key`, `unpredictable-iv`, `secure-cipher-mode`, `validate-xml-signature`) | 31, 30, 15 | none |
