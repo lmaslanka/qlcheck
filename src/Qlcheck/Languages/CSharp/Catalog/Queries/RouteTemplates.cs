@@ -39,6 +39,34 @@ internal static class RouteTemplates
             .OfType<RouteTemplate>()
             .OrderBy(template => template.Expression.SpanStart);
 
+    // The type, or a base type (route attributes are `Inherited = true`), has a route attribute with a non-empty
+    // template.
+    public static bool HasTypeTemplate(INamedTypeSymbol type)
+    {
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (current.GetAttributes().Any(HasTemplate))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasTemplate(AttributeData attribute)
+    {
+        if (attribute is not { AttributeClass: { } type, AttributeConstructor: { } constructor } || !Symbols.Is(type, ProviderType))
+        {
+            return false;
+        }
+
+        var positional = constructor.Parameters
+            .Select((parameter, index) => (parameter.Name, Value: index < attribute.ConstructorArguments.Length ? attribute.ConstructorArguments[index].Value : null));
+        var named = attribute.NamedArguments.Select(argument => (Name: argument.Key == RouteProperty ? TemplateParameter : argument.Key, argument.Value.Value));
+        return positional.Concat(named).Any(argument => argument.Name == TemplateParameter && argument.Value is string { Length: > 0 });
+    }
+
     private static RouteTemplate? FromAttribute(SemanticModel model, AttributeSyntax attribute)
     {
         if (model.GetSymbolInfo(attribute).Symbol is not IMethodSymbol constructor

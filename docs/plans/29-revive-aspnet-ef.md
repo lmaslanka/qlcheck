@@ -25,6 +25,9 @@ controller-action test moves into the shared `Controllers` query)
 - **Step 5, `no-backslash-route`:** `BackslashRoutePattern` (Symbol) over `RouteTemplates.Of`. A template given by a
   `const` is reported without a replacement; regular literals are rebuilt with `SymbolDisplay.FormatLiteral`, verbatim
   ones with doubled quotes. Self-scan 0.
+- **Step 6, `no-rooted-action-route`:** `RootedActionRoutePattern` (Symbol); the controller template is found by
+  the new `RouteTemplates.HasTypeTemplate` (attribute data up the base chain, constructor `template` or named
+  `Route`). Self-scan 0.
 
 ## Goal
 

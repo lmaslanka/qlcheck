@@ -104,6 +104,7 @@ internal static class SymbolEngine
         Row.Invoke("no-public-temp-file", CheckClass.Symbol, "GetTempPath"),
         Row.Handle("no-reference-equals-value", CheckClass.Symbol, SymbolPatterns.NoReferenceEqualsValue),
         Row.Handle("no-reflection-accessibility", CheckClass.Symbol, SymbolPatterns.NoReflectionAccessibility),
+        Row.Handle("no-rooted-action-route", CheckClass.Symbol, RootedActionRoutePattern.Apply),
         Row.Handle("no-shadow", CheckClass.Symbol, ShadowPattern.Apply),
         Row.Handle("no-static-in-generic", CheckClass.Symbol, StylePatterns.StaticInGeneric),
         Row.Handle("no-static-write-from-instance", CheckClass.Symbol, StylePatterns.StaticWriteInstance),

@@ -956,6 +956,10 @@
     "message": "`IDisposables` created in a `using` statement should not be returned."
   },
   {
+    "id": "no-rooted-action-route",
+    "message": "This action's route template starts with `/`, so it ignores the controller's `[Route]` prefix. Ask the user whether that is intended. If not, remove the leading `/` (or `~/`). If it is, keep it and add `// qlcheck-ignore: no-rooted-action-route checked-on:<YYYY-MM-DD>` on this line or the line above."
+  },
+  {
     "id": "no-self-assignment",
     "message": "Variables should not be self-assigned."
   },
