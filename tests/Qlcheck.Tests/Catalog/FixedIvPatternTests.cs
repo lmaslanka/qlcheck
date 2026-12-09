@@ -37,6 +37,8 @@ public sealed class FixedIvPatternTests
     [InlineData("using var d = aes.CreateDecryptor(key, new byte[16]);")]
     [InlineData("var p = aes.DecryptCbc(data, new byte[16]);")]
     [InlineData("using var gcm = new AesGcm(key, 16); gcm.Encrypt(new byte[12], data, new byte[data.Length], new byte[16]);")]
+    [InlineData("FixedIv[15]++; var c = aes.EncryptCbc(data, FixedIv);")]
+    [InlineData("++FixedIv[^1]; var c = aes.EncryptCbc(data, FixedIv);")]
     public void Apply_skips_random_given_and_decrypting_ivs_and_aead_nonces(string statement)
     {
         Assert.Empty(Run(statement).Findings);

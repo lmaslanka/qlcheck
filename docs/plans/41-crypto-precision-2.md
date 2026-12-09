@@ -24,6 +24,12 @@ code)
   `SetToken(string token)` and `Send(int value)`): the step's four reported shapes (D1's three pin plan 35's behaviour
   and were green already) and twelve skipped (the step's eleven and `var n = rng.Next(); return n == resetCode;`
   through the hop); `SecretNamesTests` gain `IsTimeName`. Message and fixtures unchanged. Self-scan 0.
+- **Step 3, element increments as writes (D7):** `FixedBytes.IsWrittenOrPassedOn` counts an element reference under
+  prefix or postfix `++`/`--` (new private `IsElementWrite`, which also holds the existing element-assignment case), so
+  `unique-aead-nonce`, `unpredictable-iv` and `password-salt` no longer call a counter fixed. `FixedNoncePatternTests`:
+  a `static readonly byte[] Counted = new byte[12]` with `Counted[11]++`, `++Counted[^1]`, `Counted[11]--` and
+  `--Counted[^1]` before `gcm.Encrypt(Counted, ...)`, skipped; `FixedIvPatternTests`: `FixedIv[15]++` and
+  `++FixedIv[^1]` before `EncryptCbc(data, FixedIv)`, skipped. Self-scan 0.
 
 ## Goal
 

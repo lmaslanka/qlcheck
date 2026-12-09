@@ -69,8 +69,9 @@ internal static class FixedBytes
         && reference.GetSyntax() is VariableDeclaratorSyntax { Initializer: not null }
         && !IsWrittenOrPassedOn(ctx, field, sinks);
 
-    // A reference in this file, other than a sink argument, that assigns the variable or one of its elements, or
-    // passes it to a call that may fill it.
+    // A reference in this file, other than a sink argument, that assigns the variable or one of its elements,
+    // increments or decrements an element (`nonce[11]++`, `++nonce[^1]`: a counter, plan 41 D7), or passes it to a
+    // call that may fill it.
     private static bool IsWrittenOrPassedOn(WalkContext ctx, ISymbol symbol, IReadOnlySet<ExpressionSyntax> sinks) =>
         ctx.Tree.GetRoot().DescendantNodes()
             .OfType<IdentifierNameSyntax>()
@@ -81,9 +82,22 @@ internal static class FixedBytes
             {
                 ArgumentSyntax argument => !sinks.Contains(argument.Expression),
                 AssignmentExpressionSyntax assignment => assignment.Left == reference,
-                ElementAccessExpressionSyntax access => access.Parent is AssignmentExpressionSyntax assignment && assignment.Left == access,
+                ElementAccessExpressionSyntax access => IsElementWrite(access),
                 _ => false,
             });
+
+    private static bool IsElementWrite(ElementAccessExpressionSyntax access) =>
+        access.Parent switch
+        {
+            AssignmentExpressionSyntax assignment => assignment.Left == access,
+            PostfixUnaryExpressionSyntax postfix => IsStep(postfix.Kind()),
+            PrefixUnaryExpressionSyntax prefix => IsStep(prefix.Kind()),
+            _ => false,
+        };
+
+    private static bool IsStep(SyntaxKind kind) =>
+        kind is SyntaxKind.PostIncrementExpression or SyntaxKind.PostDecrementExpression
+            or SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression;
 
     // `C.Field` for the `Field` in it, and any view taken of that (`x.AsSpan(4)`, `x[..4]`), so its parent is the
     // argument or assignment.

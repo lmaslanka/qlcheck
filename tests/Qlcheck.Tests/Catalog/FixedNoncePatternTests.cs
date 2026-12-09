@@ -68,6 +68,19 @@ public sealed class FixedNoncePatternTests
         Assert.Empty(Run(Use, members).Findings);
     }
 
+    // Plan 41 D7: an element incremented or decremented is a counter, not a fixed value.
+    [Theory]
+    [InlineData("Counted[11]++;")]
+    [InlineData("++Counted[^1];")]
+    [InlineData("Counted[11]--;")]
+    [InlineData("--Counted[^1];")]
+    public void FixedNonce_skips_a_nonce_whose_element_is_incremented(string increment)
+    {
+        const string Members = "private static readonly byte[] Counted = new byte[12];";
+
+        Assert.Empty(Run($"{increment} gcm.Encrypt(Counted, data, cipher, tag);", Members).Findings);
+    }
+
     private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, string members = "")
     {
         var source = $$"""
