@@ -100,7 +100,14 @@ internal static class AspNetCoreStubs
             public delegate System.Threading.Tasks.Task RequestDelegate(HttpContext context);
             public interface IQueryCollection { string this[string key] { get; } bool TryGetValue(string key, out string value); }
             public interface IFormCollection { string this[string key] { get; } bool TryGetValue(string key, out string value); }
-            public interface IHeaderDictionary { string this[string key] { get; } }
+            public interface IHeaderDictionary
+            {
+                string this[string key] { get; set; }
+                void Append(string key, string value);
+                void Add(string key, string value);
+                bool TryAdd(string key, string value);
+                string ContentSecurityPolicy { get; set; }
+            }
             public abstract class HttpRequest
             {
                 public abstract IQueryCollection Query { get; }
@@ -108,7 +115,25 @@ internal static class AspNetCoreStubs
                 public abstract IHeaderDictionary Headers { get; }
                 public abstract System.IO.Stream Body { get; }
             }
-            public class HttpContext { public HttpRequest Request { get; } = null!; }
+            public class HttpContext { public HttpRequest Request { get; } = null!; public HttpResponse Response { get; } = null!; }
+            public abstract class HttpResponse { public abstract IResponseCookies Cookies { get; } public abstract IHeaderDictionary Headers { get; } }
+            public interface IResponseCookies
+            {
+                void Append(string key, string value);
+                void Append(string key, string value, CookieOptions options);
+                void Delete(string key);
+                void Delete(string key, CookieOptions options);
+            }
+            public class CookieOptions
+            {
+                public CookieOptions() { }
+                public CookieOptions(CookieOptions options) { }
+                public bool HttpOnly { get; set; }
+                public bool Secure { get; set; }
+                public string? Path { get; set; }
+                public System.DateTimeOffset? Expires { get; set; }
+            }
+            public class CookieBuilder { public bool HttpOnly { get; set; } public string? Name { get; set; } }
             [System.AttributeUsage(System.AttributeTargets.Parameter)]
             public sealed class AsParametersAttribute : System.Attribute { }
         }

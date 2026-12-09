@@ -34,6 +34,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 10, `ObjectSetup`:** `Queries/ObjectSetup.cs`: initializer members, `local.Member = v` for the local a
   creation initializes or is assigned to (anywhere in the function), and `receiver.Member = v` for a stable receiver
   matched by `SyntaxFactory.AreEquivalent` and the same root symbol. Self-scan 0.
+- **Step 11, `cookie-httponly`:** `CookieFlagPattern` (Symbol) with `HttpOnly`/`Secure` entry points over one
+  parameterised `Apply`; `AspNetCoreStubs` gained `HttpResponse`, `IResponseCookies`, `CookieOptions`,
+  `CookieBuilder` and a writable `IHeaderDictionary`. Self-scan 0.
 
 ## Goal
 

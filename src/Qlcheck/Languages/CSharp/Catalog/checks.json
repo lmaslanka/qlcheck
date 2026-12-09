@@ -180,6 +180,10 @@
     "message": "Controllers should not have mixed responsibilities."
   },
   {
+    "id": "cookie-httponly",
+    "message": "Set `HttpOnly = true` on this cookie: without it any script on the page, injected script included, can read it, and a stolen session cookie gives the attacker the session. If client-side script must read this cookie (an XSRF token a SPA sends back), set `HttpOnly = false` explicitly to record that choice. If the app enforces it for every cookie with `CookiePolicyOptions.HttpOnly = HttpOnlyPolicy.Always`, tell the user."
+  },
+  {
     "id": "coverage",
     "message": "Report lines not covered by tests."
   },
