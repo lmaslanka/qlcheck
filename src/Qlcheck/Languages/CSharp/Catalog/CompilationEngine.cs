@@ -56,6 +56,12 @@ internal static class CompilationEngine
         },
         new CompilationRow
         {
+            Id = "required-value-input",
+            Class = CheckClass.Compilation,
+            Apply = ctx => RequiredValueInputPattern.Apply(ctx, "required-value-input"),
+        },
+        new CompilationRow
+        {
             Id = "unassigned-member",
             Class = CheckClass.Compilation,
             Apply = ctx => UnassignedMemberPattern.Apply(ctx, "unassigned-member"),

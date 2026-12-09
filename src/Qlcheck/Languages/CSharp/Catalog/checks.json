@@ -1364,6 +1364,10 @@
     "message": "Locks should be released within the same method."
   },
   {
+    "id": "required-value-input",
+    "message": "When a request leaves this value out, it silently becomes its default (`0`, `false`, the first enum member), and `[Required]` cannot tell. Make it nullable and `[Required]`, mark it `required`, or add `[JsonRequired]` (JSON body) or `[BindRequired]` (query, form, route)."
+  },
+  {
     "id": "restrict-cors",
     "message": "This CORS policy lets any website call this app from a browser and read the responses. List the trusted origins with `WithOrigins(...)`. If the app is a public API that takes no cookies or other credentials, tell the user; once they confirm, add `// qlcheck-ignore: restrict-cors checked-on:<YYYY-MM-DD>` on this line or the line above."
   },

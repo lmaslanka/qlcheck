@@ -63,7 +63,8 @@ public sealed class InlineSuppressionPatternTests
     [Fact]
     public void CompilerIds_name_every_compiler_backed_row_and_only_those()
     {
-        var rows = CompilationEngine.Rows.Select(row => row.Id).Where(id => id != "magic-literal-shared");
+        string[] notCompilerBacked = ["magic-literal-shared", "required-value-input"];
+        var rows = CompilationEngine.Rows.Select(row => row.Id).Where(id => !notCompilerBacked.Contains(id));
 
         Assert.Equal(rows.Order(), CompilationEngine.CompilerIds.Keys.Order());
     }

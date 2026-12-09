@@ -38,6 +38,10 @@ controller-action test moves into the shared `Controllers` query)
   constant arguments (max length, max length under `(max)`/`text`, precision, scale, `(n)` in the type strings, SQL
   integer widths incl. PostgreSQL `int8/4/2`, CLR integer widths); the first that matches gives the detail. Test stubs
   for `Migration`/`MigrationBuilder` are inline in the test. Self-scan 0.
+- **Step 10, `required-value-input`:** `RequiredValueInputPattern`, a `CompilationRow` (Compilation class), over the
+  new `Queries/RequestInputs.cs` (input types with where they are first bound; endpoints come from `RouteTemplates`'
+  handlers). A positional record property also reads its parameter's attributes. The `CompilerIds` completeness test
+  now lists the rows that read no compiler diagnostic (`magic-literal-shared`, `required-value-input`). Self-scan 0.
 
 ## Goal
 
