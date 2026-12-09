@@ -26,6 +26,7 @@ internal static class SymbolEngine
         Row.Handle("collection-size-compare", CheckClass.Symbol, SizeComparePattern.Apply),
         Row.Handle("comparable-equals", CheckClass.Symbol, EqualityPatterns.ComparableEquals),
         Row.Handle("complete-assertion", CheckClass.Symbol, AssertPatterns.CompleteAssertion),
+        Row.Handle("configure-await-false", CheckClass.Symbol, ConfigureAwaitFalsePattern.Apply),
         Row.Handle("constant-log-template", CheckClass.Symbol, LogPatterns.ConstantLogTemplate),
         Row.Handle("constructor-non-virtual", CheckClass.Symbol, StylePatterns.VirtualFromCtor),
         Row.Handle("consume-valuetask", CheckClass.Symbol, SymbolPatterns.ConsumeValueTask),

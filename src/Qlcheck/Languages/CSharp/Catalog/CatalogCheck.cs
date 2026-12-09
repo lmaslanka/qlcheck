@@ -8,6 +8,7 @@ internal sealed class CatalogCheck : ICheck
     private static readonly HashSet<string> OptInIds = new(StringComparer.Ordinal)
     {
         "coverage",
+        "configure-await-false",
         "testable-clock",
     };
 

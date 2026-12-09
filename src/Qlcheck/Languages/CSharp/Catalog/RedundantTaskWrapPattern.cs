@@ -54,6 +54,16 @@ internal static class RedundantTaskWrapPattern
         }
     }
 
+    // The await's operand is one this row reports as already complete: `configure-await-false` leaves those awaits to it
+    // (plan 31, D4).
+    public static bool IsCompletedWrap(SemanticModel model, ExpressionSyntax expression)
+    {
+        var operand = Unparenthesized(expression);
+        var symbol = model.GetSymbolInfo(operand).Symbol;
+        return CompletedValue(operand, symbol) is not null
+            || (symbol is IPropertySymbol { Name: CompletedTaskProperty } property && IsTaskType(property.ContainingType));
+    }
+
     // `e` of `Task.FromResult(e)`, `ValueTask.FromResult(e)` or `new ValueTask<T>(e)`.
     private static ExpressionSyntax? CompletedValue(ExpressionSyntax operand, ISymbol? symbol) =>
         (operand, symbol) switch

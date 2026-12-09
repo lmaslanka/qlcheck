@@ -19,6 +19,11 @@ the awaits `redundant-task-wrap` reports), 24a (the opt-in mechanism and `Querie
 - **Step 5, `prefer-cancellation-token`:** `PreferCancellationTokenPattern` (Symbol). Overloads are matched on the
   original definition (the unreduced extension method too), parameters by ref kind and displayed type; expanded
   `params` calls through `IInvocationOperation`. Self-scan 0.
+- **Step 6, `configure-await-false`:** `ConfigureAwaitFalsePattern` (Symbol, opt-in in `OptInIds`; catalog +1,
+  enabled +0). New `Queries/LibraryCode.cs` (D5, cached per compilation); `RedundantTaskWrapPattern.IsCompletedWrap`
+  shares D4's skip. The Finding and its replacement are on the whole `await` expression (`await x.ConfigureAwait(false)`)
+  so the replacement goes with the reported node. D3 needed no code: `!configure-await-false` turns it on per folder
+  (`OptInRunTests`). Self-scan 0; `./run --check configure-await-false .` 0.
 
 ## Goal
 

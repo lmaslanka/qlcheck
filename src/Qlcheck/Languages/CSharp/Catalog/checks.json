@@ -152,6 +152,10 @@
     "message": "Conditionals should start on new lines."
   },
   {
+    "id": "configure-await-false",
+    "message": "Add `.ConfigureAwait(false)` to this `await`: library code should not resume on the caller's synchronization context, which costs a thread hop and can deadlock a caller that blocks on the result. Leave it out only where the code after the `await` needs that context."
+  },
+  {
     "id": "connection-string-injection",
     "message": "Do not build a connection string from untrusted input."
   },

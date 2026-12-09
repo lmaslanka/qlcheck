@@ -39,6 +39,14 @@ public class CheckDiscoveryTests
     }
 
     [Fact]
+    public void Discovers_configure_await_false_off_by_default()
+    {
+        var check = Assert.Single(CheckDiscovery.All(), c => c.Id == "configure-await-false");
+
+        Assert.False(check.EnabledByDefault);
+    }
+
+    [Fact]
     public void Default_selection_skips_coverage()
     {
         Assert.True(CheckDiscovery.TrySelect([], [], out var checks, new StringWriter()));

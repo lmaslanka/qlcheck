@@ -23,6 +23,17 @@ public sealed class OptInRunTests : IDisposable
         }}
         """;
 
+    private const string ConfigureAwaitFalse = "configure-await-false";
+
+    private const string Awaiting = """
+        using System.Threading.Tasks;
+
+        public class {0}
+        {{
+            public async Task Load() => await Task.Delay(1);
+        }}
+        """;
+
     private readonly string _dir = Directory.CreateTempSubdirectory("qlcheck_optin_").FullName;
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
@@ -60,6 +71,21 @@ public sealed class OptInRunTests : IDisposable
         Assert.Matches($@"src/Order\.cs:\d+:\d+  {TestableClock}", text);
         Assert.DoesNotContain(DateTimeUtc, text);
     }
+
+    [Fact]
+    public void Configure_await_false_runs_only_where_a_bang_line_turns_it_on()
+    {
+        Write("src/Loader.cs", Loader("Loader"));
+        Write("lib/Loader.cs", Loader("Reader"));
+        Write($"src/{DisableFileName}", $"!{ConfigureAwaitFalse}\n");
+
+        var text = Scan();
+
+        Assert.Matches($@"src/Loader\.cs:\d+:\d+  {ConfigureAwaitFalse}", text);
+        Assert.DoesNotMatch($@"lib/Loader\.cs:\d+:\d+  {ConfigureAwaitFalse}", text);
+    }
+
+    private static string Loader(string type) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Awaiting, type);
 
     private static string Order(string type) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Clocked, type);
 

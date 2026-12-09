@@ -179,6 +179,11 @@
     "good": "class Holder\n{\n    void M(bool a, bool b)\n    {\n        if (a\n            && b)\n        {\n            return;\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "configure-await-false": {
+    "bad": "using System.IO;\nusing System.Threading.Tasks;\n\npublic static class Loader\n{\n    public static async Task<int> LengthAsync(string path)\n    {\n        var text = await File.ReadAllTextAsync(path);\n        return text.Length;\n    }\n}\n",
+    "good": "using System.IO;\nusing System.Threading.Tasks;\n\npublic static class Loader\n{\n    public static async Task<int> LengthAsync(string path)\n    {\n        var text = await File.ReadAllTextAsync(path).ConfigureAwait(false);\n        return text.Length;\n    }\n}\n",
+    "path": "Repo.cs"
+  },
   "connection-string-injection": {
     "bad": "using System;\nusing System.Data.Common;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        public void Open(DbConnection connection)\n        {\n            var database = Console.ReadLine() ?? string.Empty;\n            connection.ConnectionString = \"Server=db;Database=\" + database;\n            connection.Open();\n        }\n    }\n}\n",
     "good": "using System;\nusing System.Data.Common;\n\nnamespace Sample\n{\n    public class Sample\n    {\n        public void Open(DbConnection connection, DbConnectionStringBuilder builder)\n        {\n            var database = Console.ReadLine() ?? string.Empty;\n            builder[\"Server\"] = \"db\";\n            builder[\"Database\"] = database;\n            connection.ConnectionString = builder.ConnectionString;\n            connection.Open();\n        }\n    }\n}\n",
