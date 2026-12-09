@@ -34,6 +34,10 @@ controller-action test moves into the shared `Controllers` query)
 - **Step 8, `client-evaluated-default`:** `ClientEvaluatedDefaultPattern` (Symbol); EF stubs gained
   `Metadata.Builders.PropertyBuilder`/`PropertyBuilder<T>`/`EntityTypeBuilder<T>` and `RelationalPropertyBuilderExtensions`.
   The walk does not enter `new` expressions or lambdas, and `nameof` is not an invocation here. Self-scan 0.
+- **Step 9, `migration-narrow-column`:** `MigrationNarrowColumnPattern` (Syntax): seven rules over the named
+  constant arguments (max length, max length under `(max)`/`text`, precision, scale, `(n)` in the type strings, SQL
+  integer widths incl. PostgreSQL `int8/4/2`, CLR integer widths); the first that matches gives the detail. Test stubs
+  for `Migration`/`MigrationBuilder` are inline in the test. Self-scan 0.
 
 ## Goal
 

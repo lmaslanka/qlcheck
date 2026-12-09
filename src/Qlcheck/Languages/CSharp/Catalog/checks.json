@@ -576,6 +576,10 @@
     "message": "A method or property exceeds complexity 10."
   },
   {
+    "id": "migration-narrow-column",
+    "message": "This migration narrows a column without converting the data already in it: values that no longer fit make the migration fail or are truncated. Add a `migrationBuilder.Sql(...)` step before it that fixes those values, or keep the wider type."
+  },
+  {
     "id": "model-binding",
     "message": "Bind this value as an action parameter (`[FromQuery(Name = \"...\")]` or `[FromForm(Name = \"...\")]`) instead of reading `Request.Query` or `Request.Form` by key: binding converts and validates it, and the action's signature shows what it reads."
   },
