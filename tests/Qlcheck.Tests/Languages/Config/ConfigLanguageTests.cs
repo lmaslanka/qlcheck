@@ -1,3 +1,4 @@
+using Qlcheck.Checks;
 using Qlcheck.Languages;
 using Qlcheck.Languages.Config;
 
@@ -18,6 +19,12 @@ public sealed class ConfigLanguageTests : IDisposable
     private const string Settings = "appsettings.json";
 
     private const string EnvFile = ".env";
+
+    private const string StubId = "config-stub";
+
+    private const int KeyLine = 3;
+
+    private static readonly ConfigCheck StubCheck = new(StubId, "Stub message.");
 
     private readonly string _dir = Directory.CreateTempSubdirectory("qlcheck_config_").FullName;
 
@@ -150,6 +157,37 @@ public sealed class ConfigLanguageTests : IDisposable
         Assert.Empty(Run(Settings, text));
     }
 
+    [Fact]
+    public void Execute_skips_a_rule_with_no_selected_id()
+    {
+        var calls = 0;
+        var stub = new ConfigRule([StubId], file =>
+        {
+            calls++;
+            return [];
+        });
+        var source = Load(Settings, "{ \"Logging\": { \"Level\": \"Warning\" } }");
+
+        ConfigLanguage.Execute([source], new ConfigLanguage().Checks, [stub]);
+        Assert.Equal(0, calls);
+
+        ConfigLanguage.Execute([source], [StubCheck], [stub]);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public void A_hit_from_another_rule_does_not_hide_a_private_key_block()
+    {
+        var text = $"tls:\n  key: |\n    {FakeSecrets.PrivateKey}\n    MIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n";
+        var stub = new ConfigRule([StubId], file => [new ConfigHit(StubId, KeyLine, 5, string.Empty)]);
+        IReadOnlyList<ICheck> checks = [.. new ConfigLanguage().Checks, StubCheck];
+
+        var findings = ConfigLanguage.Execute([Load("tls.yaml", text)], checks, [stub, ConfigSecretRules.Rule]).Findings;
+
+        Assert.Equal([(StubId, KeyLine), (Secret, KeyLine)], findings.Select(finding => (finding.Check, finding.Line)));
+        Assert.Equal(StubCheck.Message, findings[0].Message);
+    }
+
     private IReadOnlyList<Finding> Run(string name, string text, string? relative = null)
     {
         var path = Write(relative ?? name, text);
@@ -157,6 +195,8 @@ public sealed class ConfigLanguageTests : IDisposable
         var language = new ConfigLanguage();
         return language.Execute([source], language.Checks, RunInputs.None).Findings;
     }
+
+    private SourceScan.LoadedSource Load(string name, string text) => new(Write(name, text), new SourceFile(name, text));
 
     private string Write(string relative, string text)
     {

@@ -12,6 +12,16 @@ or its host lists, the later of the two plans rebases step 1.
   moved unchanged from `CleartextProtocolPattern`, which calls both and keeps its C# contexts. L10 in
   `LayeringTests.cs` (no baseline). `CleartextUrlsTests` (17); `CleartextProtocolPatternTests` and the C# fixtures
   unchanged and green. Self-scan 0.
+- **Step 2, config rule table:** `ConfigFile(Path, Name, Text, Entries, IsTest)`, `ConfigHit(Id, Line, Column,
+  Detail)` and `ConfigRule(Ids, Find)`; `ConfigLanguage.Execute` reads each file once and runs `Rules`, skipping a
+  rule none of whose ids is selected, through an internal static overload that takes the rule list. The secret rule
+  is `ConfigSecretRules.Rule`: today's classification, `CheckFor` and raw-text pass, whose "line already hit" test sees
+  only its own hits; `Classify`, `ClassifyLine`, `CheckFor` and `Find` are now private, and `ConfigLanguage` no longer
+  names `Qlcheck.Secrets`. Header comment rewritten. Two `ConfigLanguageTests` against a stub rule; the skip test
+  failed red on its call count, the private-key test is a guard (the secret rule owns its pass, so it held on the
+  scaffold too). **Change from the design:** `ConfigSecretRules.Find` is private behind `ConfigSecretRules.Rule`
+  (the rule carries its ids beside the function, which the skip needs). Every existing config test unchanged and
+  green. Self-scan 0.
 
 ## Goal
 

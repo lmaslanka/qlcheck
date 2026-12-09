@@ -2,14 +2,13 @@
 using Qlcheck.Checks;
 using Qlcheck.Languages.Config.Readers;
 using Qlcheck.Scan;
-using Qlcheck.Secrets;
 
 namespace Qlcheck.Languages.Config;
 
 // Configuration files as a Language (ADR 0012). Settings JSON, XML config and YAML files are always
 // claimed; dotenv files only when git tracks them, because an untracked one is where secrets belong.
-// Each file is read into entries and classified by the shared secret rules, and a raw-text pass
-// catches a known token outside any entry, such as a private key block.
+// Each file is read once into entries, and a fixed table of rules runs over it: the secret rule
+// (ConfigSecretRules) and one rule per non-secret Check. A rule emits Check ids, not secret kinds.
 internal sealed class ConfigLanguage : ILanguage
 {
     internal const string LanguageId = "config";
@@ -28,6 +27,8 @@ internal sealed class ConfigLanguage : ILanguage
 
     private const string EnvPrefix = ".env.";
 
+    private static readonly IReadOnlyList<ConfigRule> Rules = [ConfigSecretRules.Rule];
+
     private readonly Dictionary<string, IReadOnlySet<string>> _tracked = new(StringComparer.Ordinal);
 
     public string Id => LanguageId;
@@ -45,50 +46,39 @@ internal sealed class ConfigLanguage : ILanguage
         };
     }
 
-    public RunResult Execute(IReadOnlyList<SourceScan.LoadedSource> files, IReadOnlyList<ICheck> checks, RunInputs inputs)
+    public RunResult Execute(IReadOnlyList<SourceScan.LoadedSource> files, IReadOnlyList<ICheck> checks, RunInputs inputs) =>
+        Execute(files, checks, Rules);
+
+    // Each file is read once; each rule with a selected id runs over it, and a hit reports when its id is selected.
+    internal static RunResult Execute(IReadOnlyList<SourceScan.LoadedSource> files, IReadOnlyList<ICheck> checks, IReadOnlyList<ConfigRule> rules)
     {
         var selected = checks.OfType<ConfigCheck>().ToDictionary(check => check.Id, check => check.Message, StringComparer.Ordinal);
+        var running = rules.Where(rule => rule.Ids.Any(selected.ContainsKey)).ToList();
         var findings =
             from source in files
-            from found in Hits(source)
-            let id = ConfigSecretRules.CheckFor(found.Hit.Kind)
-            where selected.ContainsKey(id)
-            select Finding.At(id, source.File.Path, found.Line, found.Column, Message(selected[id], found.Hit));
+            let file = Load(source)
+            from rule in running
+            from hit in rule.Find(file)
+            where selected.ContainsKey(hit.Id)
+            select Finding.At(hit.Id, file.Path, hit.Line, hit.Column, Message(selected[hit.Id], hit.Detail));
         return new RunResult(findings.ToList(), []);
     }
 
-    private static string Message(string message, SecretHit hit) => hit.Detail.Length == 0 ? message : $"{message} {hit.Detail}";
+    private static string Message(string message, string detail) => detail.Length == 0 ? message : $"{message} {detail}";
 
-    // One hit per entry, then one per line for a token no entry on that line already reported.
-    private static List<(SecretHit Hit, int Line, int Column)> Hits(SourceScan.LoadedSource source)
+    private static ConfigFile Load(SourceScan.LoadedSource source)
     {
-        var isTest = TestPaths.IsTest(source.File.Path);
-        var hits = Read(source)
-            .Select(entry => (Hit: ConfigSecretRules.Classify(entry, isTest), entry.Line, entry.Column))
-            .Where(found => found.Hit is not null)
-            .Select(found => (found.Hit!, found.Line, found.Column))
-            .ToList();
-
-        var lines = source.File.Text.Split('\n');
-        for (var index = 0; index < lines.Length; index++)
-        {
-            var number = index + 1;
-            if (hits.TrueForAll(found => found.Line != number) && ConfigSecretRules.ClassifyLine(lines[index], isTest) is { } hit)
-            {
-                hits.Add((hit, number, lines[index].Length - lines[index].TrimStart().Length + 1));
-            }
-        }
-
-        return hits;
+        var name = Path.GetFileName(source.FullPath);
+        return new ConfigFile(source.File.Path, name, source.File.Text, Read(name, source.File.Text), TestPaths.IsTest(source.File.Path));
     }
 
-    private static IReadOnlyList<ConfigEntry> Read(SourceScan.LoadedSource source) =>
-        FormatOf(Path.GetFileName(source.FullPath)) switch
+    private static IReadOnlyList<ConfigEntry> Read(string name, string text) =>
+        FormatOf(name) switch
         {
-            Format.Json => JsonSettingsReader.Read(source.File.Text),
-            Format.Xml => XmlConfigReader.Read(source.File.Text),
-            Format.Yaml => YamlReader.Read(source.File.Text),
-            Format.DotEnv => DotEnvReader.Read(source.File.Text),
+            Format.Json => JsonSettingsReader.Read(text),
+            Format.Xml => XmlConfigReader.Read(text),
+            Format.Yaml => YamlReader.Read(text),
+            Format.DotEnv => DotEnvReader.Read(text),
             _ => [],
         };
 
