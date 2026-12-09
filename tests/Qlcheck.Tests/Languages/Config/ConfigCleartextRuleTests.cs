@@ -29,6 +29,7 @@ public sealed class ConfigCleartextRuleTests : IDisposable
         { "docker-compose.yml", "services:\n  web:\n    environment:\n      - Api__BaseUrl=http://api.corp.io\n", "http://api.corp.io" },
         { "openapi.yaml", "openapi: 3.0.1\nservers:\n  - url: ws://feed.corp.io\n", "ws://feed.corp.io" },
         { "appsettings.json", "{ \"Feeds\": { \"Mirror\": \"ftp://files.corp.io/drop\" } }", "ftp://files.corp.io" },
+        { "appsettings.json", "{ \"Bus\": \"amqp://rabbit.corp.io/vh\" }", "amqp://rabbit.corp.io" },
     };
 
     public static TheoryData<string, string> Quiet() => new()
@@ -38,6 +39,7 @@ public sealed class ConfigCleartextRuleTests : IDisposable
         { "appsettings.json", """{ "Payments": { "BaseUrl": "http://api.example.com/api" } }""" },
         { "appsettings.json", """{ "Payments": { "BaseUrl": "http://payments.svc.cluster.local" } }""" },
         { "docker-compose.yml", "services:\n  web:\n    environment:\n      - Api__BaseUrl=http://api:8080\n      - Seq__Url=http://seq\n" },
+        { "docker-compose.yml", "services:\n  web:\n    environment:\n      - Redis__Url=redis://redis:6379\n" },
         { "appsettings.json", """{ "$schema": "http://json.schemastore.org/appsettings", "Name": "app" }""" },
         { "appsettings.json", """{ "Schema": "http://www.w3.org/2001/XMLSchema" }""" },
         { "nlog.config", "<nlog xmlns=\"http://www.nlog-project.org/schemas/NLog.xsd\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://a.corp.io/x http://b.corp.io/y.xsd\" />\n" },

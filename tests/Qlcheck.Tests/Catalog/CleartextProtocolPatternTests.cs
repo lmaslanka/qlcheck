@@ -9,6 +9,7 @@ public sealed class CleartextProtocolPatternTests
     [InlineData("var u = \"ftp://files.corp.io/\";", "\"ftp://files.corp.io/\"")]
     [InlineData("var u = \"ws://feed.corp.io\";", "\"ws://feed.corp.io\"")]
     [InlineData("var u = \"telnet://switch.corp.io\";", "\"telnet://switch.corp.io\"")]
+    [InlineData("var u = \"amqp://rabbit.corp.io/orders\";", "\"amqp://rabbit.corp.io/orders\"")]
     [InlineData("var c = new SmtpClient { EnableSsl = false };", "EnableSsl = false")]
     [InlineData("var c = new SmtpClient(); c.EnableSsl = false;", "c.EnableSsl = false")]
     public void Apply_reports_a_cleartext_destination(string statement, string reported)

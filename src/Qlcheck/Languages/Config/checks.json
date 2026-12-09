@@ -1,7 +1,7 @@
 [
   {
     "id": "config-cleartext-protocol",
-    "message": "Do not point a setting at a clear-text URL (`http://`, `ws://`, `ftp://`, `telnet://`): anyone on the network path can read and change the traffic, credentials and tokens included. Use the TLS form (`https://`, `wss://`, `ftps://`, SSH). If the server does not offer TLS, or this URL is only an identifier that is never fetched, do not change it yourself: tell the user. If the user confirms it must stay, add a `qlcheck-ignore: config-cleartext-protocol checked-on:<YYYY-MM-DD>` comment on this line or the line above (`//` in JSON, `#` in `.env` and YAML, `<!-- -->` in XML)."
+    "message": "Do not point a setting at a clear-text URL (`http://`, `ws://`, `ftp://`, `telnet://`, `amqp://`, `mqtt://`, `redis://`): anyone on the network path can read and change the traffic, credentials and tokens included. Use the TLS form (`https://`, `wss://`, `ftps://`, SSH, `amqps://`, `mqtts://`, `rediss://`). If the server does not offer TLS, or this URL is only an identifier that is never fetched, do not change it yourself: tell the user. If the user confirms it must stay, add a `qlcheck-ignore: config-cleartext-protocol checked-on:<YYYY-MM-DD>` comment on this line or the line above (`//` in JSON, `#` in `.env` and YAML, `<!-- -->` in XML)."
   },
   {
     "id": "config-database-password",

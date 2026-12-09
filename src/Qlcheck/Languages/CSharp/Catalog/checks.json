@@ -689,7 +689,7 @@
   },
   {
     "id": "no-cleartext-protocol",
-    "message": "Do not connect over a clear-text protocol (`http://`, `ws://`, `ftp://`, `telnet://`, SMTP with `EnableSsl = false`): anyone on the network path can read and change the traffic. Use the TLS form (`https://`, `wss://`, `ftps://`, SSH, `EnableSsl = true`). If this URL is only an identifier that is never fetched, such as an XML namespace, tell the user."
+    "message": "Do not connect over a clear-text protocol (`http://`, `ws://`, `ftp://`, `telnet://`, `amqp://`, `mqtt://`, `redis://`, SMTP with `EnableSsl = false`): anyone on the network path can read and change the traffic. Use the TLS form (`https://`, `wss://`, `ftps://`, SSH, `amqps://`, `mqtts://`, `rediss://`, `EnableSsl = true`). If this URL is only an identifier that is never fetched, such as an XML namespace, tell the user."
   },
   {
     "id": "no-collection-copy-property",

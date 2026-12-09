@@ -9,7 +9,7 @@ using Qlcheck.Network;
 namespace Qlcheck.Languages.CSharp.Catalog;
 
 // no-cleartext-protocol (plan 30, D3-D6): a string literal that `CleartextUrls.Host` accepts (plan 38: an absolute
-// `http`, `ftp`, `telnet` or `ws` URI with a host that is not local, an example domain, or a wildcard listen address);
+// `http`, `ftp`, `telnet`, `ws`, `amqp`, `mqtt` or `redis` URI with a host that is not local, an example domain, or a wildcard listen address);
 // and a constant `false` assigned to `SmtpClient.EnableSsl`. XML namespace identifiers are skipped (D4): well-known
 // namespace hosts, literals converted to `XNamespace` or passed to `XNamespace.Get`, namespace parameters of
 // `System.Xml` methods, and constants named `...Namespace`, `...Ns` or `...Xmlns`. Attribute arguments, interpolated

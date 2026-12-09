@@ -3,15 +3,16 @@ using System.Net;
 
 namespace Qlcheck.Network;
 
-// The clear-text URL test every Language shares (plan 38): a value that parses as an absolute `http`, `ftp`, `telnet`
-// or `ws` URI whose host is a real destination, not a local host (`localhost`, loopback, `*.localhost`, `*.local`,
-// `*.example`, a wildcard listen address) or an example domain. Depends on nothing else in qlcheck and on no Roslyn
-// type (L10); each Language skips its own contexts, such as an XML namespace argument or a listen-address key.
+// The clear-text URL test every Language shares (plan 38): a value that parses as an absolute `http`, `ftp`, `telnet`,
+// `ws`, `amqp`, `mqtt` or `redis` URI (plan 42 D10; their TLS twins and `ldap` are not clear text here) whose host is a
+// real destination, not a local host (`localhost`, loopback, `*.localhost`, `*.local`, `*.example`, a wildcard listen
+// address) or an example domain. Depends on nothing else in qlcheck and on no Roslyn type (L10); each Language skips
+// its own contexts, such as an XML namespace argument or a listen-address key.
 internal static class CleartextUrls
 {
     private const string SchemasPrefix = "schemas.";
 
-    private static readonly HashSet<string> CleartextSchemes = new(StringComparer.OrdinalIgnoreCase) { "http", "ftp", "telnet", "ws" };
+    private static readonly HashSet<string> CleartextSchemes = new(StringComparer.OrdinalIgnoreCase) { "http", "ftp", "telnet", "ws", "amqp", "mqtt", "redis" };
 
     private static readonly HashSet<string> LocalHosts = new(StringComparer.OrdinalIgnoreCase) { "localhost", "0.0.0.0", "[::]" };
 

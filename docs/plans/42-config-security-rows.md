@@ -1,6 +1,6 @@
 # Plan 42: more security rows in config files
 
-Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 39 (chain order: the last plan landed; no code dependency); 38 (the config
+Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 39 (chain order: the last plan landed; no code dependency); 38 (the config
 rule table, `ConfigCleartextRule`, `Qlcheck.Network.CleartextUrls`; its D9, D10 and the YAML risk are this plan's
 brief); 30 (`restrictive-csp`, `request-size-limit`, the cookie rows and its D17); 05 (the `config` Language and
 `Qlcheck.Secrets.ConnectionStrings`). Coordinate with 43: if 43 edits `RestrictiveCspPattern` or
@@ -9,7 +9,12 @@ and 5.
 
 ## Progress
 
-Not started.
+- **Step 1, schemes (D10):** `CleartextUrls.CleartextSchemes` gains `amqp`, `mqtt`, `redis`; `amqps`, `mqtts`,
+  `rediss` and `ldap` stay quiet. Both messages list the new schemes and their TLS forms (the config message gains
+  `Encrypt=False` in step 4). Tests: `CleartextUrlsTests` (three hosts; the TLS twins, an `ldap://` URL and
+  `amqp://localhost` null), `CleartextProtocolPatternTests` (a C# `"amqp://..."` literal), `ConfigCleartextRuleTests`
+  (`"Bus": "amqp://rabbit.corp.io/vh"` reported, `redis://redis:6379` in compose quiet). The C# `fixtures.json` row is
+  unchanged. Self-scan 0.
 
 ## Goal
 
