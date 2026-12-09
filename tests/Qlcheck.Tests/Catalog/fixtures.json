@@ -484,6 +484,11 @@
     "good": "using System.Collections.Generic;\n\nnamespace Sample\n{\n    class C\n    {\n        const int PasswordLength = 12;\n\n        string M(IDictionary<string, string> config)\n        {\n            return config[\"Password\"];\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "hardcoded-ip": {
+    "bad": "using System.Net;\n\nstatic class Cache\n{\n    public static IPEndPoint Server() => new(IPAddress.Parse(\"10.20.30.40\"), 6379);\n}\n",
+    "good": "using System;\nusing System.Net;\n\nstatic class Cache\n{\n    public static IPEndPoint Server() => new(IPAddress.Parse(Environment.GetEnvironmentVariable(\"CACHE_HOST\") ?? \"127.0.0.1\"), 6379);\n}\n",
+    "path": "Repo.cs"
+  },
   "hardcoded-secret": {
     "bad": "namespace Sample\n{\n    class C\n    {\n        const string Token = \"gh\" + \"p_\" + \"Q9vH02tL57xN1spW6gmR3jYK8cDZ4bFQ9vH0\";\n    }\n}\n",
     "good": "using System;\n\nnamespace Sample\n{\n    class C\n    {\n        const string TokenTypeName = \"JwtSecurityTokenHandler\";\n\n        string M()\n        {\n            return Environment.GetEnvironmentVariable(\"API_TOKEN\") ?? TokenTypeName;\n        }\n    }\n}\n",

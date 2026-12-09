@@ -14,6 +14,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 4, `request-size-limit`:** `RequestSizeLimitPattern` (Symbol). The four owners' namespaces were confirmed
   by compiling a probe against the 10.0 framework (`IISServerOptions` is in `Microsoft.AspNetCore.Builder`,
   `HttpSysOptions` in `Microsoft.AspNetCore.Server.HttpSys`). Self-scan 0.
+- **Step 5, `hardcoded-ip`:** `HardcodedIpPattern` (Syntax): shape check first (dotted quad, or two or more colons),
+  then `IPAddress.TryParse`; `address:port` by regex (IPv4 or bracketed IPv6) rather than `IPEndPoint.TryParse`, which
+  also takes a bare address; URI hosts through `Uri.HostNameType`. Self-scan 0.
 
 ## Goal
 

@@ -400,6 +400,10 @@
     "message": "Do not hard-code a password. Read it from configuration kept outside source control: `dotnet user-secrets` in development, an environment variable or secret store in production. Do not move it into `appsettings.json`. The value is already in source control, so tell the user it must be rotated. You cannot rotate it yourself. If the user confirms it is not a real secret, add `// qlcheck-ignore: hardcoded-credential checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
   {
+    "id": "hardcoded-ip",
+    "message": "Do not hardcode an IP address: it differs between environments and changes when the host moves, and then needs a new build. Read it from configuration (`appsettings.json`, an environment variable), or use a host name."
+  },
+  {
     "id": "hardcoded-secret",
     "message": "Do not hard-code a secret such as an API key, token or private key. Read it from configuration kept outside source control: `dotnet user-secrets` in development, an environment variable or secret store in production. Do not move it into `appsettings.json`. The value is already in source control, so tell the user it must be revoked and rotated. You cannot do that yourself. If the user confirms it is not a real secret, add `// qlcheck-ignore: hardcoded-secret checked-on:<YYYY-MM-DD>` on this line or the line above."
   },
