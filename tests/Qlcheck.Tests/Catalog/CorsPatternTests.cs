@@ -164,6 +164,34 @@ public sealed class CorsPatternTests
         Assert.Empty(Run(statements));
     }
 
+    // D1, D2 of plan 43: a validator of the user's handed the request, or a local holding an origin check, in a condition.
+    [Theory]
+    [InlineData("if (!IsAllowedContext(context)) return; " + EchoProperty)]
+    [InlineData("var origin = context.Request.Headers.Origin; if (!IsAllowedContext(context)) return; context.Response.Headers.AccessControlAllowOrigin = origin;")]
+    [InlineData("if (!IsAllowedRequest(context.Request)) return; " + EchoProperty)]
+    [InlineData("if (!context.Request.IsTrusted()) return; " + EchoIndexer)]
+    [InlineData("var origin = context.Request.Headers.Origin.ToString(); var ok = allowed.Contains(origin); if (!ok) return; context.Response.Headers.AccessControlAllowOrigin = origin;")]
+    [InlineData("var ok = IsAllowedContext(context); if (!ok) return; " + EchoProperty)]
+    public void Apply_skips_an_echo_behind_a_validator_or_a_check_local(string statements)
+    {
+        Assert.Empty(Run(statements));
+        Assert.Empty(Run($"{statements} context.Response.Headers.AccessControlAllowCredentials = \"true\";"));
+    }
+
+    [Theory]
+    [InlineData("if (!context.Request.Headers.ContainsKey(\"Origin\")) return; " + EchoProperty)]
+    [InlineData("if (context.Request.Path == \"/x\") return; " + EchoProperty)]
+    [InlineData("var origin = context.Request.Headers.Origin.ToString(); var ok = string.IsNullOrEmpty(origin); if (ok) return; context.Response.Headers.AccessControlAllowOrigin = origin;")]
+    [InlineData("var origin = context.Request.Headers.Origin.ToString(); var ok = allowed.Contains(origin); var go = ok; if (!go) return; context.Response.Headers.AccessControlAllowOrigin = origin;")]
+    [InlineData("IsAllowedContext(context); " + EchoProperty)]
+    [InlineData("var origin = context.Request.Headers.Origin.ToString(); var copy = origin; if (string.IsNullOrEmpty(copy)) return; context.Response.Headers.AccessControlAllowOrigin = origin;")]
+    public void Apply_reports_an_echo_behind_a_presence_test_another_test_or_a_check_two_steps_away(string statements)
+    {
+        var finding = Assert.Single(Run(statements));
+
+        Assert.Equal(Base, finding.Message);
+    }
+
     [Theory]
     [InlineData("p.Origins.Add(\"*\");", "\"*\"")]
     [InlineData("_ = new CorsPolicy { Origins = { \"*\" } };", "\"*\"")]
@@ -288,6 +316,13 @@ public sealed class CorsPatternTests
                 static void Use(Action<HttpContext> handler) { }
 
                 static bool IsAllowed(string origin) => false;
+                static bool IsAllowedContext(HttpContext context) => false;
+                static bool IsAllowedRequest(HttpRequest request) => false;
+            }
+
+            static class RequestChecks
+            {
+                public static bool IsTrusted(this HttpRequest request) => false;
             }
 
             {{AspNetCoreStubs.Source}}

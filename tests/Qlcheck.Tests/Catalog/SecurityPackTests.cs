@@ -5,7 +5,8 @@ namespace Qlcheck.Tests;
 
 // The shapes of plan 37 against the real Microsoft.AspNetCore.App reference pack: restrict-cors's hand-written headers
 // (values are `StringValues`, `Append` is an extension, `Origin` and the CORS headers are default interface members)
-// and `CorsPolicy`, and the global cookie policy the cookie rows read.
+// and `CorsPolicy`, an echo behind a validator handed the `HttpContext` (plan 43, D1), and the global cookie policy the
+// cookie rows read.
 public sealed class SecurityPackTests
 {
     private const string Cors = "restrict-cors";
@@ -63,6 +64,24 @@ public sealed class SecurityPackTests
             }
 
             public static CorsPolicy AnyCheck() => new CorsPolicy { IsOriginAllowed = _ => true };
+
+            public static async System.Threading.Tasks.Task ValidatedEcho(HttpContext context, RequestDelegate next, OriginList origins)
+            {
+                if (!origins.IsAllowed(context))
+                {
+                    await next(context);
+                    return;
+                }
+
+                context.Response.Headers.AccessControlAllowOrigin = context.Request.Headers.Origin;
+                context.Response.Headers.AccessControlAllowCredentials = "true";
+                await next(context);
+            }
+        }
+
+        public sealed class OriginList(HashSet<string> allowed)
+        {
+            public bool IsAllowed(HttpContext context) => allowed.Contains(context.Request.Headers.Origin.ToString());
         }
         """;
 

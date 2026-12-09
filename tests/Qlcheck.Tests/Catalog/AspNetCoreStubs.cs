@@ -107,6 +107,7 @@ internal static class AspNetCoreStubs
                 string this[string key] { get; set; }
                 void Append(string key, string value);
                 void Add(string key, string value);
+                bool ContainsKey(string key);
                 bool TryAdd(string key, string value);
                 string ContentSecurityPolicy { get; set; }
                 string AccessControlAllowOrigin { get; set; }
@@ -119,6 +120,18 @@ internal static class AspNetCoreStubs
                 public abstract IFormCollection Form { get; }
                 public abstract IHeaderDictionary Headers { get; }
                 public abstract System.IO.Stream Body { get; }
+                public abstract PathString Path { get; }
+            }
+            public readonly struct PathString : System.IEquatable<PathString>
+            {
+                public PathString(string? value) => Value = value;
+                public string? Value { get; }
+                public bool Equals(PathString other) => Value == other.Value;
+                public override bool Equals(object? obj) => obj is PathString other && Equals(other);
+                public override int GetHashCode() => Value?.GetHashCode() ?? 0;
+                public static bool operator ==(PathString left, PathString right) => left.Equals(right);
+                public static bool operator !=(PathString left, PathString right) => !left.Equals(right);
+                public static implicit operator PathString(string? s) => new(s);
             }
             public class HttpContext { public HttpRequest Request { get; } = null!; public HttpResponse Response { get; } = null!; }
             public abstract class HttpResponse { public abstract IResponseCookies Cookies { get; } public abstract IHeaderDictionary Headers { get; } }

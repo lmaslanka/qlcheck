@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Operations;
 using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
@@ -9,8 +10,10 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // restrict-cors written by hand (plan 37, D4 to D6): an `Access-Control-Allow-Origin` header set on an
 // `IHeaderDictionary` (`HeaderWrites`) to the constant "*", or to the request's `Origin` header echoed unchecked:
 // directly or through a local initialized from it and not written before the header (through conversions and
-// `.ToString()`). The echo is checked when the local, or any `Origin` read, appears in a condition of the function
-// other than as a null or empty test. When the same function also sets `Access-Control-Allow-Credentials` to the
+// `.ToString()`). The echo is checked when a condition of the function holds an origin check: the local, or any `Origin`
+// read, other than as a null or empty test; or a call to a method outside the `System` and `Microsoft` namespaces handed
+// an `HttpContext`, `HttpRequest` or `IHeaderDictionary` (a validator that reads the origin where qlcheck cannot see,
+// plan 43 D1). A condition also holds one when it reads a local initialized with such a check, one step only (D2). When the same function also sets `Access-Control-Allow-Credentials` to the
 // constant "true" (case ignored), "*" gets the message that browsers refuse the pair, and the echo the credentials
 // message. Finding on the value.
 internal static class CorsHeaderWrites
@@ -32,6 +35,10 @@ internal static class CorsHeaderWrites
     private const string ToStringMethod = "ToString";
 
     private const string StringValuesType = "Microsoft.Extensions.Primitives.StringValues";
+
+    private static readonly string[] FrameworkNamespaces = ["System", "Microsoft"];
+
+    private static readonly string[] RequestTypes = ["Microsoft.AspNetCore.Http.HttpContext", "Microsoft.AspNetCore.Http.HttpRequest", "Microsoft.AspNetCore.Http.IHeaderDictionary"];
 
     private static readonly HashSet<string> EmptyTests = new(StringComparer.Ordinal) { "IsNullOrEmpty", "IsNullOrWhiteSpace" };
 
@@ -98,12 +105,39 @@ internal static class CorsHeaderWrites
             : null;
     }
 
-    // The local or an `Origin` read appears in a condition of the function other than as a null or empty test.
+    // A condition of the function holds an origin check, or reads a local initialized with one.
     private static bool IsChecked(SemanticModel model, SyntaxNode function, ILocalSymbol? local) =>
-        Conditions(function)
-            .SelectMany(condition => condition.DescendantNodesAndSelf().OfType<ExpressionSyntax>())
-            .Where(expression => IsOriginRead(model, expression) || (local is not null && expression is IdentifierNameSyntax && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(expression).Symbol, local)))
-            .Any(expression => !IsEmptyTest(model, Outer(expression)));
+        Conditions(function).Any(condition => HoldsCheck(model, condition, local) || HoldsCheckLocal(model, function, condition, local));
+
+    // The local or an `Origin` read appears other than as a null or empty test, or a validator is handed the request.
+    private static bool HoldsCheck(SemanticModel model, SyntaxNode node, ILocalSymbol? local) =>
+        node.DescendantNodesAndSelf().OfType<ExpressionSyntax>().Any(expression =>
+            IsOrigin(model, expression, local) && !IsEmptyTest(model, Outer(expression))
+            || expression is InvocationExpressionSyntax invocation && IsValidator(model, invocation));
+
+    // The condition reads a local of the function, other than a copy of the origin, whose initializer holds a check.
+    private static bool HoldsCheckLocal(SemanticModel model, SyntaxNode function, SyntaxNode condition, ILocalSymbol? local) =>
+        condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
+            .Select(name => model.GetSymbolInfo(name).Symbol)
+            .OfType<ILocalSymbol>()
+            .Distinct<ILocalSymbol>(SymbolEqualityComparer.Default)
+            .Any(read => read.DeclaringSyntaxReferences is [var reference]
+                && reference.GetSyntax() is VariableDeclaratorSyntax { Initializer.Value: var initializer } declarator
+                && function.Span.Contains(declarator.Span)
+                && !IsOrigin(model, Unwrap(initializer), local)
+                && HoldsCheck(model, initializer, local));
+
+    // An `Origin` read, or a read of the local that holds one.
+    private static bool IsOrigin(SemanticModel model, ExpressionSyntax expression, ILocalSymbol? local) =>
+        IsOriginRead(model, expression)
+        || (local is not null && expression is IdentifierNameSyntax && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(expression).Symbol, local));
+
+    // A call to a method of the user's, not the framework's, with an argument (an extension's `this` included) typed as
+    // the request, its context or its headers.
+    private static bool IsValidator(SemanticModel model, InvocationExpressionSyntax invocation) =>
+        model.GetOperation(invocation) is IInvocationOperation { TargetMethod.ContainingNamespace: var ns } call
+        && !FrameworkNamespaces.Contains(ns.ToDisplayString().Split('.')[0], StringComparer.Ordinal)
+        && call.Arguments.Any(argument => ValueTrace.Unwrapped(argument.Value).Type is { } type && Array.Exists(RequestTypes, name => Symbols.Is(type, name)));
 
     private static IEnumerable<SyntaxNode> Conditions(SyntaxNode function)
     {

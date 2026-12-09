@@ -12,6 +12,20 @@ dependency on 40-42 (plan 40 owns `prefer-async-overload`'s `NewerTwins` table, 
   with `OptionsStubs` among them: CS0101); `AspNetCoreStubs.Source` alone binds
   `services.AddOptions<Smtp>().ValidateOnStart()` (red: CS1061). Every test that uses either stub unchanged and green.
   Self-scan 0.
+- **Step 2, `restrict-cors` validators and check locals (D1, D2):** `CorsHeaderWrites.IsChecked` counts a condition
+  that holds today's origin test or a validator (`IsValidator`: an invocation whose method is outside the `System` and
+  `Microsoft` namespaces with an argument, an extension's `this` included, typed or derived from `HttpContext`,
+  `HttpRequest` or `IHeaderDictionary`), and a condition that reads a local of the function whose initializer holds
+  either, one step. `CorsPatternTests`: `IsAllowedContext(context)` direct and through the origin local,
+  `IsAllowedRequest(context.Request)`, the extension `context.Request.IsTrusted()`, `var ok = allowed.Contains(origin)`
+  and `var ok = IsAllowedContext(context)` each skipped, with and without the credentials header; `Headers.ContainsKey("Origin")`,
+  `Request.Path == "/x"`, `var ok = string.IsNullOrEmpty(origin)`, a local two steps from the check and a validator
+  outside any condition still reported. `SecurityPackTests`: middleware behind `origins.IsAllowed(context)` with the
+  credentials header, against the real pack, not reported. The ASP.NET Core stub gains `IHeaderDictionary.ContainsKey`,
+  `HttpRequest.Path` and a `PathString` with its string conversion and `==`. **Change from the design:** a local that
+  only copies the origin (`var copy = origin;`) is not a check local, so `if (string.IsNullOrEmpty(copy)) return;`
+  stays a presence test and the echo stays reported (test added); without this, the origin local itself would count as
+  a check through D2. Self-scan 0.
 
 ## Goal
 
