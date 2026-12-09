@@ -1,6 +1,6 @@
 # Plan 43: precision fixes from plans 37 and 39's risks
 
-Status: Drafted 2026-12-09 · Depends on: 37 (`CorsHeaderWrites`, `JsonTypeNames`, `CookiePolicy`, the shared test
+Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 37 (`CorsHeaderWrites`, `JsonTypeNames`, `CookiePolicy`, the shared test
 stubs) and 39 (`field-used-as-local`, `prefer-async-overload`), both done; chain order after 42, with no code
 dependency on 40-42 (plan 40 owns `prefer-async-overload`'s `NewerTwins` table, which this plan does not touch)
 
@@ -199,6 +199,8 @@ shared stub alone, and `AspNetCoreStubs`, `EfCoreStubs`, `JsonNetStubs` and `Log
 error diagnostic. That catches the next duplicate at once.
 
 ## Decisions
+
+Agreed 2026-12-09 (run-plans): every open decision below with its recommendation.
 
 Open:
 

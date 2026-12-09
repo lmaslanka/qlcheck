@@ -61,7 +61,7 @@ Follow-up plans, drafted 2026-12-08 from the follow-ups plans 28-34 recorded. Ag
 | 38 | [Security Checks in config files](38-config-security-checks.md): `config-cleartext-protocol` (single-label hosts, listen-address and schema keys, `Development` files and test paths skipped); the URL test shared as `Qlcheck.Network` (L10); `ConfigLanguage` runs a rule table, the secret rules one rule | 32, 30, 05 | 0012 (amended) |
 | 39 | [The deferred dataflow Checks](39-deferred-dataflow-checks.md): `field-used-as-local` (per-member liveness of a field of `this`, calls on `this` and `await` as barriers), `prefer-async-overload` (twins gated by target framework); `no-empty-collection-access` dropped; `Liveness` follows exceptions into `catch` (fixes an `unused-assignment` and a `no-ignored-initial-value` false positive); shared `AsyncFunctions` and `Overloads` queries; self-scan stays 0 | 28, 31 | none |
 
-Second round of follow-ups, drafted 2026-12-09 from plans 35-39's Risks and deferred items. Not yet agreed. Land
+Second round of follow-ups, drafted 2026-12-09 from plans 35-39's Risks and deferred items. All agreed 2026-12-09 (run-plans, every recommendation). Land
 41 before 40 (plan 40 adds older wordings to messages plan 41 changes), then 42, then 43.
 
 | # | Plan | Depends on | ADR |

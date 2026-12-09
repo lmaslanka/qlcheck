@@ -1,6 +1,6 @@
 # Plan 42: more security rows in config files
 
-Status: Drafted 2026-12-09 · Depends on: 39 (chain order: the last plan landed; no code dependency); 38 (the config
+Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 39 (chain order: the last plan landed; no code dependency); 38 (the config
 rule table, `ConfigCleartextRule`, `Qlcheck.Network.CleartextUrls`; its D9, D10 and the YAML risk are this plan's
 brief); 30 (`restrictive-csp`, `request-size-limit`, the cookie rows and its D17); 05 (the `config` Language and
 `Qlcheck.Secrets.ConnectionStrings`). Coordinate with 43: if 43 edits `RestrictiveCspPattern` or
@@ -174,6 +174,8 @@ messages list the new schemes and their TLS forms.
 | `config-restrictive-csp` | This Content-Security-Policy lets scripts run from any source or inline (`*`, `'unsafe-inline'`, `'unsafe-eval'`), so it does not stop injected script (XSS). Allow only the sources the page needs (`'self'`, named hosts), and mark inline scripts with a nonce or hash instead of `'unsafe-inline'`. If the pages cannot work without it yet, do not change it yourself: tell the user. If the user confirms it must stay, add a `qlcheck-ignore: config-restrictive-csp checked-on:<YYYY-MM-DD>` comment on this line or the line above (`<!-- -->` in XML). |
 
 ## Decisions
+
+Agreed 2026-12-09 (run-plans): every open decision below with its recommendation.
 
 - **D1. `<httpCookies httpOnlyCookies="false" requireSSL="false">`?** **Recommended:** drop. It is System.Web only,
   which the C# cookie rows deliberately leave out; `false` is the default of both attributes, so the explicit form

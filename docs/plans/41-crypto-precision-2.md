@@ -1,6 +1,6 @@
 # Plan 41: crypto precision, round 2
 
-Status: Drafted 2026-12-09 · Depends on: 35 (`PredictableRandomPattern`, `SecretNames.IsUnguessable`,
+Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 35 (`PredictableRandomPattern`, `SecretNames.IsUnguessable`,
 `CryptoPatterns.FixedNonce`, `FixedBytes.IsSetOnce`, `JwtSignaturePattern`, done); 40 (chain order only, no shared
 code)
 
@@ -186,6 +186,8 @@ PS256-512, ES256-512 and EdDSA". The comment's "as `SecurityAlgorithms` 8.2.1 gi
 `unpredictable-random` and `unique-aead-nonce` keep their messages.
 
 ## Decisions
+
+Agreed 2026-12-09 (run-plans): every open decision below with its recommendation.
 
 Resolved:
 

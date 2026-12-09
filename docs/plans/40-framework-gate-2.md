@@ -1,6 +1,6 @@
 # Plan 40: advice every target framework has, round 2
 
-Status: Drafted 2026-12-09 · Depends on: 36 (its D1 reword-not-skip, D5 older-message consts, step 6's
+Status: Agreed 2026-12-09 (drafted 2026-12-09) · Depends on: 36 (its D1 reword-not-skip, D5 older-message consts, step 6's
 `LookupGuards.CanCall` and `TargetFrameworks.NetCore20`, and the second inventory table this plan finishes); 39
 (`prefer-async-overload` and its `NewerTwins` table, which this plan replaces); 24a (`TargetFrameworks.Allow`, its
 D4). Lands after plan 41 if plan 41 rewords a crypto message this plan gates (`unpredictable-random` above all): the
@@ -247,6 +247,8 @@ message argument.
   sentence is added, as today.
 
 ## Decisions
+
+Agreed 2026-12-09 (run-plans): every open decision below with its recommendation.
 
 Resolved: reword rather than skip where the defect stands without the API (plan 36 D1); the gate asks every target,
 `#if` regions not judged apart (24a D4); loose files and no TFM read get today's advice (24a D4, 36 D4); older
