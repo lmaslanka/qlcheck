@@ -13,6 +13,10 @@ shape this plan reuses and whose `ProjectFacts` it reads)
   looked up in `compilation.Assembly` only; `TargetFrameworks.Net5`/`Net7`; `CompilationContext.Project`, passed by
   `CatalogRun`. Tests share `MatchFixtures.Properties(langVersion)` and `MatchFixtures.Project(tfms, langVersion)` (the
   self-scan's `magic-literal-shared` counted `"LangVersion"` twice). No row uses the gate yet. Self-scan 0.
+- **Step 2, `switch-pattern` skips below C# 8 (D1):** `SwitchPatternCandidate.Apply` returns first unless
+  `CSharpFeatures.SwitchExpression` is allowed; tests for `netstandard2.0`, `netstandard2.0;net8.0` and `net8.0` with
+  `LangVersion` `7.3` (nothing), and `netstandard2.0` with `8.0`, `netcoreapp3.1` and no TFM (reported);
+  `LanguageVersionRunTests` shows a temp `netstandard2.0` csproj gets none and a `net8.0` one does. Self-scan 0.
 
 ## Goal
 

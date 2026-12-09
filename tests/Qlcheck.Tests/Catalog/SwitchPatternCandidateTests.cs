@@ -4,11 +4,46 @@ namespace Qlcheck.Tests;
 
 public class SwitchPatternCandidateTests
 {
-    private static IReadOnlyList<Finding> Run(string source)
+    private const string ReturnSwitch = """
+        class C
+        {
+            int M(int x)
+            {
+                switch (x)
+                {
+                    case 1:
+                        return 10;
+                    default:
+                        return 0;
+                }
+            }
+        }
+        """;
+
+    private static IReadOnlyList<Finding> Run(string source, string tfms = "", string? langVersion = null)
     {
-        var ctx = MatchFixtures.Context(source);
+        var ctx = MatchFixtures.Context(source, targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries), properties: MatchFixtures.Properties(langVersion));
         SwitchPatternCandidate.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
+    }
+
+    // A switch expression needs C# 8 in every target (plan 36): the advice is the syntax, so below it nothing is reported.
+    [Theory]
+    [InlineData("netstandard2.0", null)]
+    [InlineData("netstandard2.0;net8.0", null)]
+    [InlineData("net8.0", "7.3")]
+    public void Ignores_a_project_below_csharp_8(string tfms, string? langVersion)
+    {
+        Assert.Empty(Run(ReturnSwitch, tfms, langVersion));
+    }
+
+    [Theory]
+    [InlineData("netstandard2.0", "8.0")]
+    [InlineData("netcoreapp3.1", null)]
+    [InlineData("", null)]
+    public void Reports_a_project_at_csharp_8_or_later(string tfms, string? langVersion)
+    {
+        Assert.Single(Run(ReturnSwitch, tfms, langVersion));
     }
 
     [Fact]

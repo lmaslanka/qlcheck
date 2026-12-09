@@ -117,6 +117,17 @@ public sealed class LanguageVersionRunTests : IDisposable
         Assert.Equal(expected, Run("class C { object M() => new System.DateTime(1970, 1, 1); }", "use-unix-epoch").Count);
     }
 
+    [Theory]
+    [InlineData("netstandard2.0", 0)]
+    [InlineData("net8.0", 1)]
+    public void The_project_language_version_reaches_the_walk_rows(string tfm, int expected)
+    {
+        Project(tfm);
+        const string source = "class C { int M(int x) { switch (x) { case 1: return 10; default: return 0; } } }";
+
+        Assert.Equal(expected, Run(source, "switch-pattern").Count);
+    }
+
     private void Project(string tfm, string extra = "")
     {
         File.WriteAllText(

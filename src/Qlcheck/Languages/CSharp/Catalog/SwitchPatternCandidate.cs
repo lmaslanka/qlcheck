@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Qlcheck.Languages.CSharp.Catalog.Queries;
 
 namespace Qlcheck.Languages.CSharp.Catalog;
 
@@ -9,8 +10,14 @@ internal static class SwitchPatternCandidate
 {
     private const int MinSections = 2;
 
+    // The advice is a switch expression, C# 8: a project with an older target gets nothing (plan 36, D1).
     public static void Apply(WalkContext ctx, string id)
     {
+        if (!CSharpFeatures.Allow(ctx, CSharpFeatures.SwitchExpression))
+        {
+            return;
+        }
+
         foreach (var statement in ctx.Nodes(SyntaxKind.SwitchStatement).OfType<SwitchStatementSyntax>())
         {
             if (IsCandidate(statement))
