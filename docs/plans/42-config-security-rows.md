@@ -15,6 +15,12 @@ and 5.
   `amqp://localhost` null), `CleartextProtocolPatternTests` (a C# `"amqp://..."` literal), `ConfigCleartextRuleTests`
   (`"Bus": "amqp://rabbit.corp.io/vh"` reported, `redis://redis:6379` in compose quiet). The C# `fixtures.json` row is
   unchanged. Self-scan 0.
+- **Step 2, documentation-link keys (D11):** `ConfigCleartextRule` skips a key path ending in `termsOfService`,
+  `contact:url`, `license:url` or `externalDocs:url`, and in a file named `Chart.yaml` the top-level `home` and `icon`
+  and `maintainers:url`; the list is in the rule's header comment. `ConfigCleartextRuleTests`: an `openapi.yaml` with
+  every OpenAPI documentation link (`info` terms, contact and licence, top-level and per-tag `externalDocs`) and a
+  `Chart.yaml` with `home`, `icon` and `maintainers: - url:` quiet; `dependencies: - repository:` in `Chart.yaml` and
+  `home:` in `values.yaml` reported, `servers: - url:` still reported. Self-scan 0.
 
 ## Goal
 

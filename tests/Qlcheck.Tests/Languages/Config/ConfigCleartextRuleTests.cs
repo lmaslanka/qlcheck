@@ -16,6 +16,23 @@ public sealed class ConfigCleartextRuleTests : IDisposable
 
     private const string BadSettings = $$"""{ "Payments": { "BaseUrl": "{{Bad}}" } }""";
 
+    // OpenAPI's documentation links (plan 42 D11): shown to people, not fetched by the service.
+    private const string OpenApiDocs = """
+        openapi: 3.0.1
+        info:
+          termsOfService: http://terms.corp.io
+          contact:
+            url: http://support.corp.io
+          license:
+            url: http://www.apache.org/licenses/LICENSE-2.0.html
+        externalDocs:
+          url: http://docs.corp.io
+        tags:
+          - name: orders
+            externalDocs:
+              url: http://docs.corp.io/orders
+        """;
+
     private readonly string _dir = Directory.CreateTempSubdirectory("qlcheck_cleartext_").FullName;
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
@@ -30,6 +47,8 @@ public sealed class ConfigCleartextRuleTests : IDisposable
         { "openapi.yaml", "openapi: 3.0.1\nservers:\n  - url: ws://feed.corp.io\n", "ws://feed.corp.io" },
         { "appsettings.json", "{ \"Feeds\": { \"Mirror\": \"ftp://files.corp.io/drop\" } }", "ftp://files.corp.io" },
         { "appsettings.json", "{ \"Bus\": \"amqp://rabbit.corp.io/vh\" }", "amqp://rabbit.corp.io" },
+        { "Chart.yaml", "apiVersion: v2\nname: orders\ndependencies:\n  - name: redis\n    repository: http://charts.corp.io/stable\n", "http://charts.corp.io" },
+        { "values.yaml", "home: http://orders.corp.io\n", "http://orders.corp.io" },
     };
 
     public static TheoryData<string, string> Quiet() => new()
@@ -52,6 +71,8 @@ public sealed class ConfigCleartextRuleTests : IDisposable
         { "appsettings.Development.json", BadSettings },
         { "docker-compose.Development.yml", "services:\n  web:\n    environment:\n      - Api__BaseUrl=http://api.corp.io\n" },
         { "Tests/Payments.Tests/appsettings.json", BadSettings },
+        { "openapi.yaml", OpenApiDocs },
+        { "Chart.yaml", "apiVersion: v2\nname: orders\nhome: http://orders.corp.io\nicon: http://cdn.corp.io/orders.png\nmaintainers:\n  - name: team\n    url: http://team.corp.io\n" },
     };
 
     [Theory]
