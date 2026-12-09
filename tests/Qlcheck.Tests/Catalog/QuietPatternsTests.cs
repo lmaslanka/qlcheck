@@ -15,6 +15,22 @@ public class QuietPatternsTests
         Assert.Equal(findings, ctx.Findings.Count);
     }
 
+    [Theory]
+    [InlineData("private class Inner { }", 1)]
+    [InlineData("private sealed class Inner { }", 0)]
+    [InlineData("private static class Inner { }", 0)]
+    [InlineData("private abstract class Inner { }", 0)]
+    [InlineData("private class Inner { } private sealed class Derived : Inner { }", 0)]
+    [InlineData("private class Inner { } private sealed class Derived : Holder.Inner { }", 0)]
+    [InlineData("private class Inner<T> { } private sealed class Derived : Inner<int> { }", 0)]
+    [InlineData("private class Inner { } private sealed class Other : System.Exception { }", 1)]
+    public void PrivateUnsealed_reports_only_a_private_class_that_could_be_sealed(string members, int findings)
+    {
+        var ctx = MatchFixtures.Context($"class Holder {{ {members} }}");
+        QuietPatterns.PrivateUnsealed(ctx, MatchFixtures.Id);
+        Assert.Equal(findings, ctx.Findings.Count);
+    }
+
     [Fact]
     public void CompareThenAssign_ignores_if_bodies_that_are_not_a_matching_assignment()
     {

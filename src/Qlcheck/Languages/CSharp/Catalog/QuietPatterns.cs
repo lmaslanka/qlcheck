@@ -482,10 +482,26 @@ internal static class QuietPatterns
         && Shapes.Enclosing(node, SyntaxKind.MethodDeclaration) is MethodDeclarationSyntax method
         && method.ReturnType.ToString().Contains(ArraySuffix, StringComparison.Ordinal);
 
+    // A static class cannot be sealed and an abstract one exists to be derived. A private class is
+    // derived from only inside its containing type, so a base list there naming it rules it out; a
+    // partial containing type may hold that base list in a file this walk does not see.
     private static bool PrivateNotSealed(SyntaxNode node) =>
-        Shapes.HasModifier(node, SyntaxKind.PrivateKeyword)
+        node is ClassDeclarationSyntax type
+        && Shapes.HasModifier(node, SyntaxKind.PrivateKeyword)
         && !Shapes.HasModifier(node, SyntaxKind.SealedKeyword)
-        && node.IsKind(SyntaxKind.ClassDeclaration);
+        && !Shapes.HasModifier(node, SyntaxKind.StaticKeyword)
+        && !Shapes.HasModifier(node, SyntaxKind.AbstractKeyword)
+        && type.Parent is TypeDeclarationSyntax container
+        && !type.Ancestors().OfType<TypeDeclarationSyntax>().Any(outer => Shapes.HasModifier(outer, SyntaxKind.PartialKeyword))
+        && !container.DescendantNodes().OfType<BaseTypeSyntax>().Any(baseType => NamesType(baseType.Type, type.Identifier.ValueText));
+
+    private static bool NamesType(TypeSyntax name, string identifier) => name switch
+    {
+        QualifiedNameSyntax qualified => NamesType(qualified.Right, identifier),
+        AliasQualifiedNameSyntax alias => NamesType(alias.Name, identifier),
+        SimpleNameSyntax simple => simple.Identifier.ValueText == identifier,
+        _ => false,
+    };
 
     private static bool ShiftByLarge(SyntaxNode node) =>
         node is BinaryExpressionSyntax binary
