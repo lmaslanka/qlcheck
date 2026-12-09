@@ -1909,6 +1909,11 @@
     "good": "class C\n{\n    string M() => string.Empty;\n}\n",
     "path": "Repo.cs"
   },
+  "strong-crypto-key": {
+    "bad": "using System.Security.Cryptography;\n\npublic static class Signing\n{\n    public static RSA NewKey() => RSA.Create(1024);\n}\n",
+    "good": "using System.Security.Cryptography;\n\npublic static class Signing\n{\n    public static RSA NewKey() => RSA.Create(3072);\n}\n",
+    "path": "Repo.cs"
+  },
   "sum-overflow-check": {
     "bad": "using System.Collections.Generic;\nusing System.Linq;\nclass C\n{\n    int M(List<int> items)\n    {\n        unchecked\n        {\n            return items.Sum();\n        }\n    }\n}\n",
     "good": "using System.Collections.Generic;\nusing System.Linq;\nclass C\n{\n    int M(List<int> items) => items.Sum();\n}\n",

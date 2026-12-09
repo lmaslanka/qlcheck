@@ -179,6 +179,7 @@ internal static class SymbolEngine
         Row.Handle("static-if-no-instance", CheckClass.Symbol, StaticCandidatePattern.Apply),
         Row.Handle("static-init-order", CheckClass.Symbol, QuietPatterns.StaticOrder),
         Row.Handle("string-culture", CheckClass.Symbol, SymbolPatterns.StringCulture),
+        Row.Handle("strong-crypto-key", CheckClass.Symbol, CryptoPatterns.KeySize),
         Row.Handle("sum-overflow-check", CheckClass.Symbol, SymbolPatterns.SumOverflowCheck),
         Row.Handle("suppress-finalize-needs-destructor", CheckClass.Symbol, SuppressFinalizePattern.Apply),
         Row.Handle("task-not-null", CheckClass.Symbol, Patterns.TaskReturnsNull),

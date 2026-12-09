@@ -11,6 +11,9 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 31 (c
 - **Step 2, `secure-cipher-mode`:** `CryptoPatterns.CipherMode` (Symbol), with a private `Argument` helper (by
   parameter name through the invocation or creation operation) for the later rows. `ECB` through `using static`
   is judged too. Self-scan 0.
+- **Step 2, `secure-cipher-mode`:** `CryptoPatterns.CipherMode` (Symbol), with a private `Argument` helper (by
+  parameter name through the invocation or creation operation) for the later rows. `ECB` through `using static`
+  is judged too. Self-scan 0.
 
 ## Goal
 

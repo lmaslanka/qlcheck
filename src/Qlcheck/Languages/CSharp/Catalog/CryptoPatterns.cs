@@ -43,6 +43,46 @@ internal static class CryptoPatterns
 
     private static readonly HashSet<string> RsaEncryptMethods = new(StringComparer.Ordinal) { "Encrypt", "TryEncrypt" };
 
+    private const string DsaType = "System.Security.Cryptography.DSA";
+
+    private const string EcType = "System.Security.Cryptography.ECAlgorithm";
+
+    private const string CurveType = "System.Security.Cryptography.ECCurve";
+
+    private const string NamedCurvesType = "System.Security.Cryptography.ECCurve+NamedCurves";
+
+    private const string FriendlyNameMethod = "CreateFromFriendlyName";
+
+    private const string KeySizeProperty = "KeySize";
+
+    private const string RsaFamily = "RSA";
+
+    private const string DsaFamily = "DSA";
+
+    private const string EcFamily = "elliptic-curve";
+
+    private const int ShortCurve = 160;
+
+    private const int MediumCurve = 192;
+
+    private static readonly HashSet<string> SizeParameters = new(StringComparer.Ordinal) { "keySizeInBits", "dwKeySize", "keySize" };
+
+    // Curves under 224 bits by `NamedCurves` property or friendly name (D2).
+    private static readonly Dictionary<string, int> SmallCurves = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["nistP192"] = MediumCurve,
+        ["prime192v1"] = MediumCurve,
+        ["secp192r1"] = MediumCurve,
+        ["secp192k1"] = MediumCurve,
+        ["secp160r1"] = ShortCurve,
+        ["secp160r2"] = ShortCurve,
+        ["secp160k1"] = ShortCurve,
+        ["brainpoolP160r1"] = ShortCurve,
+        ["brainpoolP160t1"] = ShortCurve,
+        ["brainpoolP192r1"] = MediumCurve,
+        ["brainpoolP192t1"] = MediumCurve,
+    };
+
     private const string IgnoredDetail = "Here the result is ignored, so every document is accepted, signed or not: act on it.";
 
     // validate-xml-signature (D1): `SignedXml.CheckSignature()` with no arguments, which trusts the key the document
@@ -120,6 +160,108 @@ internal static class CryptoPatterns
             ? (oaep, OaepDetail)
             : null;
     }
+
+    // strong-crypto-key (D2, D3): a constant key size under the family's minimum (RSA and DSA 2048, elliptic curves
+    // 224; the family from the constructor's or method's type, or the `KeySize` receiver's), as a `keySizeInBits`,
+    // `dwKeySize` or `keySize` argument or a `KeySize` assignment; and a curve under 224 bits, by `NamedCurves`
+    // property or constant friendly name. A receiver typed only `AsymmetricAlgorithm` and parameterless constructors
+    // are not judged. Finding on the size or the curve reference; the detail gives family, size and minimum.
+    public static void KeySize(WalkContext ctx, string id)
+    {
+        var calls = ctx.Nodes(SyntaxKind.InvocationExpression)
+            .Concat(ctx.Nodes(SyntaxKind.ObjectCreationExpression))
+            .Concat(ctx.Nodes(SyntaxKind.ImplicitObjectCreationExpression));
+        foreach (var call in calls)
+        {
+            if (ctx.Model.GetSymbolInfo(call).Symbol is IMethodSymbol method)
+            {
+                ReportSizeArguments(ctx, id, call, method);
+                ReportFriendlyCurve(ctx, id, call, method);
+            }
+        }
+
+        foreach (var assignment in ctx.Nodes(SyntaxKind.SimpleAssignmentExpression).OfType<AssignmentExpressionSyntax>())
+        {
+            if (ctx.Model.GetSymbolInfo(assignment.Left).Symbol is IPropertySymbol { Name: KeySizeProperty } && Family(ctx.Model.GetTypeInfo(Receiver(assignment)).Type) is { } family)
+            {
+                ReportShort(ctx, id, assignment.Right, family);
+            }
+        }
+
+        foreach (var access in ctx.Nodes(SyntaxKind.SimpleMemberAccessExpression).OfType<MemberAccessExpressionSyntax>())
+        {
+            if (IsMember(ctx.Model, access, NamedCurvesType) && SmallCurves.TryGetValue(access.Name.Identifier.ValueText, out var bits))
+            {
+                ctx.Report(id, access, KeyDetail(EcFamily, bits, Thresholds.EcMinKeyBits));
+            }
+        }
+    }
+
+    private static void ReportSizeArguments(WalkContext ctx, string id, SyntaxNode call, IMethodSymbol method)
+    {
+        if (Family(method.ContainingType) is not { } family)
+        {
+            return;
+        }
+
+        foreach (var parameter in method.Parameters.Where(parameter => SizeParameters.Contains(parameter.Name)))
+        {
+            if (Argument(ctx.Model, call, parameter.Name) is { } size)
+            {
+                ReportShort(ctx, id, size, family);
+            }
+        }
+    }
+
+    private static void ReportFriendlyCurve(WalkContext ctx, string id, SyntaxNode call, IMethodSymbol method)
+    {
+        if (method.Name != FriendlyNameMethod || Symbols.QualifiedName(method.ContainingType) != CurveType)
+        {
+            return;
+        }
+
+        if (call is InvocationExpressionSyntax { ArgumentList.Arguments: [var name] }
+            && ctx.Model.GetConstantValue(name.Expression).Value is string friendly
+            && SmallCurves.TryGetValue(friendly, out var bits))
+        {
+            ctx.Report(id, call, KeyDetail(EcFamily, bits, Thresholds.EcMinKeyBits));
+        }
+    }
+
+    private static void ReportShort(WalkContext ctx, string id, ExpressionSyntax size, (string Name, int Minimum) family)
+    {
+        if (ctx.Model.GetConstantValue(size).Value is int bits && bits < family.Minimum)
+        {
+            ctx.Report(id, size, KeyDetail(family.Name, bits, family.Minimum));
+        }
+    }
+
+    private static string KeyDetail(string family, int bits, int minimum) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The {family} key of {bits} bits here is under the minimum of {minimum}.");
+
+    private static (string Name, int Minimum)? Family(ITypeSymbol? type)
+    {
+        if (Symbols.Is(type, RsaType))
+        {
+            return (RsaFamily, Thresholds.RsaMinKeyBits);
+        }
+
+        if (Symbols.Is(type, DsaType))
+        {
+            return (DsaFamily, Thresholds.DsaMinKeyBits);
+        }
+
+        return Symbols.Is(type, EcType) ? (EcFamily, Thresholds.EcMinKeyBits) : null;
+    }
+
+    // The object a property assignment sets: the member access's receiver, or the object being initialized.
+    private static SyntaxNode Receiver(AssignmentExpressionSyntax assignment) =>
+        assignment switch
+        {
+            { Left: MemberAccessExpressionSyntax access } => access.Expression,
+            { Parent: InitializerExpressionSyntax { Parent: BaseObjectCreationExpressionSyntax creation } } => creation,
+            _ => assignment.Left,
+        };
 
     // The expression names a static member of the type (the member named, when given).
     private static bool IsMember(SemanticModel model, ExpressionSyntax expression, string type, string? member = null) =>

@@ -49,4 +49,11 @@ internal static class Thresholds
     internal const int DuplicateStatements = 4;
 
     internal const int DuplicateOthersNamed = 3;
+
+    // strong-crypto-key (plan 32): the smallest acceptable key, in bits.
+    internal const int RsaMinKeyBits = 2048;
+
+    internal const int DsaMinKeyBits = 2048;
+
+    internal const int EcMinKeyBits = 224;
 }

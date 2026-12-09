@@ -1540,6 +1540,10 @@
     "message": "Use string.Empty instead of \"\"."
   },
   {
+    "id": "strong-crypto-key",
+    "message": "This key is too short to resist attack: RSA and DSA keys need at least 2048 bits, elliptic curves at least 224. Use `RSA.Create(3072)` or `ECDsa.Create(ECCurve.NamedCurves.nistP256)`. Keys already issued at this size must be replaced: tell the user."
+  },
+  {
     "id": "sum-overflow-check",
     "message": "Overflow checking should not be disabled for `Enumerable.Sum`."
   },
