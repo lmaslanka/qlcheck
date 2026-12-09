@@ -29,7 +29,7 @@ internal static class PreferAwaitablePattern
     {
         foreach (var access in ctx.Nodes(SyntaxKind.SimpleMemberAccessExpression).OfType<MemberAccessExpressionSyntax>())
         {
-            if (Symbols.Is(ctx.Model.GetTypeInfo(access.Expression).Type, TaskType) && Function(access) is { } function && IsAsync(function))
+            if (Symbols.Is(ctx.Model.GetTypeInfo(access.Expression).Type, TaskType) && AsyncFunctions.Innermost(access) is { } function && AsyncFunctions.IsAsync(function))
             {
                 ReportBlocking(ctx, id, access, function);
             }
@@ -42,7 +42,7 @@ internal static class PreferAwaitablePattern
         {
             if (ctx.Model.GetSymbolInfo(access).Symbol is IPropertySymbol && !WasAwaited(ctx.Model, access, function))
             {
-                ctx.ReportWith(id, access, InLock(access, function) ? null : ResultReplacement(access));
+                ctx.ReportWith(id, access, AsyncFunctions.InLock(access, function) ? null : ResultReplacement(access));
             }
         }
         else if (access is { Name.Identifier.ValueText: WaitMethod, Parent: InvocationExpressionSyntax call } && call.Expression == access)
@@ -55,21 +55,6 @@ internal static class PreferAwaitablePattern
         }
     }
 
-    private static SyntaxNode? Function(SyntaxNode node) =>
-        node.Ancestors().FirstOrDefault(ancestor => ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax);
-
-    private static bool IsAsync(SyntaxNode function) =>
-        function switch
-        {
-            BaseMethodDeclarationSyntax method => method.Modifiers.Any(SyntaxKind.AsyncKeyword),
-            LocalFunctionStatementSyntax local => local.Modifiers.Any(SyntaxKind.AsyncKeyword),
-            AnonymousFunctionExpressionSyntax lambda => lambda.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword),
-            _ => false,
-        };
-
-    private static bool InLock(SyntaxNode node, SyntaxNode function) =>
-        node.Ancestors().TakeWhile(ancestor => ancestor != function).Any(ancestor => ancestor is LockStatementSyntax);
-
     // D8: the task was awaited earlier in this function, alone or through `WhenAll`/`WhenAny`, and not written since.
     private static bool WasAwaited(SemanticModel model, MemberAccessExpressionSyntax access, SyntaxNode function)
     {
@@ -79,7 +64,7 @@ internal static class PreferAwaitablePattern
         }
 
         return function.DescendantNodes().OfType<AwaitExpressionSyntax>()
-            .Where(awaited => awaited.Span.End <= access.SpanStart && Function(awaited) == function)
+            .Where(awaited => awaited.Span.End <= access.SpanStart && AsyncFunctions.Innermost(awaited) == function)
             .Any(awaited => Awaits(model, Unconfigured(awaited.Expression), task) && !LocalFacts.WrittenBetween(model, task, awaited, access));
     }
 
@@ -104,7 +89,7 @@ internal static class PreferAwaitablePattern
     }
 
     private static string? WaitReplacement(InvocationExpressionSyntax call, MemberAccessExpressionSyntax access, SyntaxNode function) =>
-        call is { ArgumentList.Arguments.Count: 0, Parent: ExpressionStatementSyntax } && !InLock(call, function)
+        call is { ArgumentList.Arguments.Count: 0, Parent: ExpressionStatementSyntax } && !AsyncFunctions.InLock(call, function)
             ? $"await {access.Expression}"
             : null;
 }

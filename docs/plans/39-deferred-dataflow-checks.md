@@ -32,9 +32,9 @@ the revival chain; nothing in plans 33-38 is used.
   `IsBody` declaration (`BodyGraphs.IsBody` now public), and `Liveness.Analyze(graph, fields, barrier)` per member:
   not live at entry, not in `CrossBarrier`, no dead store to the field. Finding on the field's identifier; detail
   "Every use is a local in `A`, `B`, `C` and N more." (an accessor is named by its property, an indexer `this[]`).
-  `FieldUsedAsLocalPatternTests`: 14 reported shapes (the plan's, a conditional value, an auto-property between, a
-  barrier after the last read, a lambda that names no member, four members, two partial parts in two files) and 50
-  skipped (every shape in the step, plus `this.H()`, a `new Holder(this)`, a `?.Invoke()` field and event, a
+  `FieldUsedAsLocalPatternTests`: 15 reported shapes (the plan's, a conditional value, an auto-property between, a
+  barrier after the last read, a lambda that names no member, four members, two partial parts in two files, a
+  `DebuggerDisplay` naming another field, a test file) and 49 skipped (every shape in the step, plus `this.H()`, a `new Holder(this)`, a `?.Invoke()` field and event, a
   `ForEach` lambda and method group on `this`, a local function, `yield return`, `ref` local, `in`, `nameof`, a
   `MemoryStream`, `[StructLayout]`, a nested type through the outer instance, a read in another part, `.cshtml.cs`);
   a mutation run (barriers off, dead-store test off, lambda and local-function barriers off) fails exactly the cases
@@ -48,6 +48,13 @@ the revival chain; nothing in plans 33-38 is used.
   a source auto-property that is not virtual, abstract or an override (a metadata property has no declaration, which
   `DataTypes.IsAutoProperty` counted as auto). Self-scan 0 (no Finding of the row in qlcheck's code, as the prototype
   found; three style Findings in the new test file fixed).
+- **Step 4, shared async queries:** `Queries/AsyncFunctions.cs` (`Innermost`, `IsAsync`, `InLock`) moved unchanged from
+  `PreferAwaitablePattern`; `Queries/Overloads.cs` (`Of`, `SameParameter`, `TokenInScope`, and `IsToken`, which
+  `TokenInScope` needs) moved from `PreferCancellationTokenPattern`. `Of(method, name)` takes an optional member name
+  (the method's own by default) so step 5 can ask for the `...Async` twin. Both patterns call them; their tests
+  unchanged and green. `AsyncFunctionsTests` (11): an async method, a sync method, an async lambda, an async
+  anonymous method, an async local function, a sync lambda and a sync local function inside an async method, an
+  accessor; a `lock` around the node, before it, and outside an async lambda. Self-scan 0.
 
 ## Goal
 
