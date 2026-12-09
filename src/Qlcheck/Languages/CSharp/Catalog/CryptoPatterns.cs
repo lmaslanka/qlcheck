@@ -93,6 +93,10 @@ internal static class CryptoPatterns
 
     private static readonly HashSet<string> IvEncryptMethods = new(StringComparer.Ordinal) { "EncryptCbc", "EncryptCfb", "TryEncryptCbc", "TryEncryptCfb" };
 
+    private const string BeforeGetBytesIvMessage = "Do not encrypt with a fixed IV. Under the same key, equal messages then give equal ciphertext, and messages that start alike can be told apart. Generate a new IV for each message (`aes.GenerateIV()`) and store it with the ciphertext; it need not be secret.";
+
+    private const string GetBytesApi = "M:System.Security.Cryptography.RandomNumberGenerator.GetBytes(System.Int32)~System.Byte[]";
+
     private const string EncryptMethod = "Encrypt";
 
     private const string NonceParameter = "nonce";
@@ -293,15 +297,17 @@ internal static class CryptoPatterns
     // unpredictable-iv (D4, D5, D8): a fixed value (`FixedBytes.IsFixedValue`) set as `SymmetricAlgorithm.IV`
     // (initializers too), or passed as the `rgbIV` of `CreateEncryptor` or the `iv` of `EncryptCbc`, `EncryptCfb` and
     // their `Try` forms. The mode and the direction of an `IV` setter are not tracked; decryption calls and AEAD nonces
-    // are not sinks. Finding on the value.
+    // are not sinks. Finding on the value. The advice names `RandomNumberGenerator.GetBytes(16)` only where every target
+    // has it (.NET 6, plan 40).
     public static void FixedIv(WalkContext ctx, string id)
     {
         var sinks = IvSetters(ctx).Concat(IvArguments(ctx)).ToHashSet();
+        var message = TargetFrameworks.Allow(ctx, GetBytesApi) ? ctx.Message(id) : BeforeGetBytesIvMessage;
         foreach (var value in sinks.OrderBy(value => value.SpanStart))
         {
             if (FixedBytes.IsFixedValue(ctx, value, sinks))
             {
-                ctx.Report(id, value);
+                ctx.ReportCustom(id, value, message);
             }
         }
     }

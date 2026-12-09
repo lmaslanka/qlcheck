@@ -43,6 +43,23 @@ older wordings here are written from the json text as it then stands.
   `TryGetValue` allowed on `net48`, which the old type table denied; a source `CollectionExtensions.GetValueOrDefault`
   allowed on `netstandard2.0` and `net48`). Every existing case stays green, `CancelAsync` on `net6.0` included.
   **Change from the design:** `GetSchema()` is reported from `net5.0`, not `net7.0` (step 1's fact). Self-scan 0.
+- **Step 3, hashes and random bytes (D4, D5):** each row names its API by documentation id in a const ending in
+  `Api` beside its older wording. `no-weak-hash`: `BeforeHashDataMessage` below `SHA256.HashData(byte[])` (.NET 5);
+  `CryptoFactories.Report` takes the message (`robust-cipher` passes the json one until step 4). `password-salt`:
+  `BeforeGetBytesMessage` below `RandomNumberGenerator.GetBytes(int)` (.NET 6). `unpredictable-iv`:
+  `BeforeGetBytesIvMessage` ("(`aes.GenerateIV()`)" only) below the same. `no-plaintext-password`: `Compose(pbkdf2,
+  constructor)` from `Premise`, the newest of `Rfc2898DeriveBytes.Pbkdf2` (.NET 6), `new Rfc2898DeriveBytes(password,
+  salt, 600000, HashAlgorithmName.SHA256)` (.NET Core 2.0, .NET Standard 2.1, .NET Framework 4.7.2) or `KeyDerivation.Pbkdf2`
+  from the package, and the unchanged requirements. `unpredictable-random`: `Compose(members)` names the
+  `RandomNumberGenerator` members every target has (`GetInt32` .NET Core 3.0 and .NET Standard 2.1, `GetBytes(int)`
+  .NET 6, `GetHexString` and `GetString` .NET 8), none: "Use `RandomNumberGenerator.Create()` and `GetBytes`.", rebased
+  on plan 41's json text (its wording is unchanged by plan 41). Tests: each row's older text on `netstandard2.0`, `net48`
+  and the version just below its API (`netcoreapp3.1`, `net5.0`, `net6.0`), today's text on the version that has it
+  and with no TFM; `no-plaintext-password` names the constructor on `netstandard2.1`, `net472` and `net5.0` and
+  `KeyDerivation` on `netstandard2.0` and `net471`; each older text equals the json message with only its advice
+  replaced, and each `Compose` with every API equals the json message; `FrameworkApisTests` resolves every `...Api`
+  const in qlcheck (by reflection) on its own platform, round-trips it through `IdOf`, and finds it in the index.
+  Self-scan 0.
 
 ## Goal
 

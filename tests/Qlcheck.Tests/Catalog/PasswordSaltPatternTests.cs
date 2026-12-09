@@ -53,7 +53,29 @@ public sealed class PasswordSaltPatternTests
         Assert.Equal(58, finding.Column);
     }
 
-    private static IReadOnlyList<Finding> Run(string member)
+    // `RandomNumberGenerator.GetBytes(int)` is .NET 6 (plan 40): below it the message fills an array with `GetBytes`.
+    [Theory]
+    [InlineData("netstandard2.0", true)]
+    [InlineData("net48", true)]
+    [InlineData("net5.0", true)]
+    [InlineData("net6.0", false)]
+    [InlineData("", false)]
+    public void Apply_names_GetBytes_of_a_length_only_where_every_target_has_it(string tfms, bool older)
+    {
+        const string olderMessage = "Do not derive a password hash from a fixed salt. Generate a new random salt for each password: fill a new 16-byte array with `RandomNumberGenerator.Create()` and `GetBytes`, and store it with the hash. Hashes already stored with the fixed salt stay weak until rehashed: tell the user.";
+
+        var finding = Assert.Single(Run("object M(string pw) => new Rfc2898DeriveBytes(pw, new byte[16], 600000, HashAlgorithmName.SHA256);", tfms));
+
+        Assert.Equal(older ? olderMessage : MatchFixtures.Message, finding.Message);
+        Assert.Equal(
+            olderMessage,
+            MatchFixtures.CatalogMessage("password-salt").Replace(
+                "for each password with `RandomNumberGenerator.GetBytes(16)` and store it",
+                "for each password: fill a new 16-byte array with `RandomNumberGenerator.Create()` and `GetBytes`, and store it",
+                StringComparison.Ordinal));
+    }
+
+    private static IReadOnlyList<Finding> Run(string member, string tfms = "")
     {
         var ctx = MatchFixtures.Context($$"""
             using System;
@@ -91,7 +113,8 @@ public sealed class PasswordSaltPatternTests
 
                 {{member}}
             }
-            """);
+            """,
+            targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         PasswordSaltPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

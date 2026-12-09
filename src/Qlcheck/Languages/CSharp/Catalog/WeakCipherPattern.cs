@@ -37,7 +37,7 @@ internal static class WeakCipherPattern
     };
 
     public static void Apply(WalkContext ctx, string id) =>
-        CryptoFactories.Report(ctx, id, invocation => IsWeakCall(ctx, invocation), IsWeakType);
+        CryptoFactories.Report(ctx, id, ctx.Message(id), invocation => IsWeakCall(ctx, invocation), IsWeakType);
 
     private static bool IsWeakType(ITypeSymbol? type) => Array.Exists(WeakTypes, weak => Symbols.Is(type, weak));
 

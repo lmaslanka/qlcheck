@@ -56,7 +56,34 @@ public sealed class PlaintextPasswordPatternTests
         Assert.Equal(43, finding.Column);
     }
 
-    private static IReadOnlyList<Finding> Run(string member)
+    private const string Pbkdf2Advice = "`Rfc2898DeriveBytes.Pbkdf2`";
+
+    // `Rfc2898DeriveBytes.Pbkdf2` is .NET 6 and the constructor with a hash algorithm .NET Core 2.0, .NET Standard 2.1
+    // and .NET Framework 4.7.2 (plan 40): below each the message names the next, down to the `KeyDerivation` package.
+    [Theory]
+    [InlineData("netstandard2.0", "`KeyDerivation.Pbkdf2` from the `Microsoft.AspNetCore.Cryptography.KeyDerivation` package")]
+    [InlineData("net471", "`KeyDerivation.Pbkdf2` from the `Microsoft.AspNetCore.Cryptography.KeyDerivation` package")]
+    [InlineData("netstandard2.1", "`new Rfc2898DeriveBytes(password, salt, 600000, HashAlgorithmName.SHA256)`")]
+    [InlineData("net472", "`new Rfc2898DeriveBytes(password, salt, 600000, HashAlgorithmName.SHA256)`")]
+    [InlineData("net5.0", "`new Rfc2898DeriveBytes(password, salt, 600000, HashAlgorithmName.SHA256)`")]
+    [InlineData("net6.0", null)]
+    [InlineData("", null)]
+    public void Apply_names_the_newest_pbkdf2_every_target_has(string tfms, string? advice)
+    {
+        var findings = Run("byte[] M(string password) => SHA256.HashData(Encoding.UTF8.GetBytes(password)); void N(User user, string password) => user.Password = password;", tfms);
+
+        var expected = advice is null ? MatchFixtures.Message : MatchFixtures.CatalogMessage("no-plaintext-password").Replace(Pbkdf2Advice, advice, StringComparison.Ordinal);
+        Assert.Equal([expected, expected], findings.Select(finding => finding.Message));
+    }
+
+    [Fact]
+    public void The_composed_message_with_every_api_is_the_catalog_message()
+    {
+        Assert.Equal(MatchFixtures.CatalogMessage("no-plaintext-password"), PlaintextPasswordPattern.Compose(pbkdf2: true, constructor: true));
+        Assert.Contains(Pbkdf2Advice, PlaintextPasswordPattern.Compose(pbkdf2: true, constructor: false), StringComparison.Ordinal);
+    }
+
+    private static IReadOnlyList<Finding> Run(string member, string tfms = "")
     {
         var ctx = MatchFixtures.Context($$"""
             using System.Security.Cryptography;
@@ -118,7 +145,8 @@ public sealed class PlaintextPasswordPatternTests
             {
                 {{member}}
             }
-            """);
+            """,
+            targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         PlaintextPasswordPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

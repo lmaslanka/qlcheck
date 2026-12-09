@@ -46,7 +46,24 @@ public sealed class FixedIvPatternTests
         Assert.Empty(Run(statement).Findings);
     }
 
-    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement)
+    // `RandomNumberGenerator.GetBytes(int)` is .NET 6 (plan 40): below it the message names `aes.GenerateIV()` only.
+    [Theory]
+    [InlineData("netstandard2.0", true)]
+    [InlineData("net48", true)]
+    [InlineData("net5.0", true)]
+    [InlineData("net6.0", false)]
+    [InlineData("", false)]
+    public void Apply_names_GetBytes_of_a_length_only_where_every_target_has_it(string tfms, bool older)
+    {
+        const string olderMessage = "Do not encrypt with a fixed IV. Under the same key, equal messages then give equal ciphertext, and messages that start alike can be told apart. Generate a new IV for each message (`aes.GenerateIV()`) and store it with the ciphertext; it need not be secret.";
+
+        var finding = Assert.Single(Run("aes.IV = new byte[16];", tfms).Findings);
+
+        Assert.Equal(older ? olderMessage : MatchFixtures.Message, finding.Message);
+        Assert.Equal(olderMessage, MatchFixtures.CatalogMessage("unpredictable-iv").Replace(" or `RandomNumberGenerator.GetBytes(16)`", string.Empty, StringComparison.Ordinal));
+    }
+
+    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, string tfms = "")
     {
         var source = $$"""
             using System;
@@ -66,7 +83,7 @@ public sealed class FixedIvPatternTests
                 }
             }
             """;
-        var ctx = MatchFixtures.Context(source);
+        var ctx = MatchFixtures.Context(source, targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         CryptoPatterns.FixedIv(ctx, MatchFixtures.Id);
         return (source, ctx.Findings);
     }

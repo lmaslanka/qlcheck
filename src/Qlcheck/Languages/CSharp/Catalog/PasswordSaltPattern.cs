@@ -10,9 +10,14 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // The `salt` argument of a password key derivation (Rfc2898DeriveBytes, its static Pbkdf2, or ASP.NET Core's
 // KeyDerivation.Pbkdf2) holds the same bytes on every run (plan 15). The argument is found by parameter name, so
 // named and reordered arguments work. It is looked through as `FixedBytes.IsFixedValue` does (plan 32 moved it there):
-// `var salt = new byte[16]; Fill(salt);` is random.
+// `var salt = new byte[16]; Fill(salt);` is random. The advice names `RandomNumberGenerator.GetBytes(16)` only where
+// every target has it (.NET 6, plan 40); below it, an array filled with `GetBytes`.
 internal static class PasswordSaltPattern
 {
+    private const string BeforeGetBytesMessage = "Do not derive a password hash from a fixed salt. Generate a new random salt for each password: fill a new 16-byte array with `RandomNumberGenerator.Create()` and `GetBytes`, and store it with the hash. Hashes already stored with the fixed salt stay weak until rehashed: tell the user.";
+
+    private const string GetBytesApi = "M:System.Security.Cryptography.RandomNumberGenerator.GetBytes(System.Int32)~System.Byte[]";
+
     private const string SaltParameter = "salt";
 
     private const string Pbkdf2Method = "Pbkdf2";
@@ -30,11 +35,12 @@ internal static class PasswordSaltPattern
             .OfType<ArgumentSyntax>()
             .Select(argument => argument.Expression)
             .ToHashSet();
+        var message = TargetFrameworks.Allow(ctx, GetBytesApi) ? ctx.Message(id) : BeforeGetBytesMessage;
         foreach (var salt in salts)
         {
             if (FixedBytes.IsFixedValue(ctx, salt, salts))
             {
-                ctx.Report(id, salt);
+                ctx.ReportCustom(id, salt, message);
             }
         }
     }

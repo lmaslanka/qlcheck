@@ -54,7 +54,24 @@ public sealed class WeakHashPatternTests
         Assert.Equal((8, 19), (finding.Line, finding.Column));
     }
 
-    private static IReadOnlyList<Finding> Run(string member)
+    // `SHA256.HashData` is .NET 5 (plan 40): below it the message names `SHA256.Create()` and `ComputeHash`.
+    [Theory]
+    [InlineData("netstandard2.0", true)]
+    [InlineData("net48", true)]
+    [InlineData("netcoreapp3.1", true)]
+    [InlineData("net5.0", false)]
+    [InlineData("", false)]
+    public void Apply_names_HashData_only_where_every_target_has_it(string tfms, bool older)
+    {
+        const string olderMessage = "MD5 and SHA-1 are broken for security use. Use SHA-256 or stronger, for example `SHA256.Create()` and `ComputeHash`. If this hash is not used for security (a checksum, ETag or cache key), tell the user; once they confirm, add `// qlcheck-ignore: no-weak-hash checked-on:<YYYY-MM-DD>` on this line or the line above.";
+
+        var findings = Run("object M() => MD5.Create(); object N() => new SHA1Managed();", tfms);
+
+        Assert.Equal([older ? olderMessage : MatchFixtures.Message, older ? olderMessage : MatchFixtures.Message], findings.Select(finding => finding.Message));
+        Assert.Equal(olderMessage, MatchFixtures.CatalogMessage("no-weak-hash").Replace("`SHA256.HashData`", "`SHA256.Create()` and `ComputeHash`", StringComparison.Ordinal));
+    }
+
+    private static IReadOnlyList<Finding> Run(string member, string tfms = "")
     {
         var ctx = MatchFixtures.Context($$"""
             using System.IO;
@@ -66,7 +83,8 @@ public sealed class WeakHashPatternTests
 
                 {{member}}
             }
-            """);
+            """,
+            targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         WeakHashPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }

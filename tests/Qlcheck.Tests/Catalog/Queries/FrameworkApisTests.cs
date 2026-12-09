@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Qlcheck.Languages.CSharp.Catalog;
@@ -118,6 +119,28 @@ public sealed class FrameworkApisTests
     public void The_index_was_built_from_a_pack_at_least_as_new_as_the_running_runtime()
     {
         Assert.True(FrameworkApis.NewestNet.Major >= Environment.Version.Major, $"framework-apis.tsv was built up to .NET {FrameworkApis.NewestNet}; rebuild it with `dotnet run tools/FrameworkApis.cs`");
+    }
+
+    // A row names the API it suggests by documentation id, in a const whose name ends in `Api` (plan 40): each one
+    // resolves on qlcheck's own platform and has a line, so a typo cannot read as baseline.
+    [Fact]
+    public void Every_api_a_row_names_resolves_and_is_in_the_index()
+    {
+        var compilation = MatchFixtures.Context("class C { }").Model.Compilation;
+        var ids = typeof(FrameworkApis).Assembly.GetTypes()
+            .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
+            .Where(field => field is { IsLiteral: true } && field.FieldType == typeof(string) && field.Name.EndsWith("Api", StringComparison.Ordinal))
+            .Select(field => (string)field.GetRawConstantValue()!)
+            .ToList();
+
+        Assert.NotEmpty(ids);
+        Assert.All(ids, id =>
+        {
+            var symbol = DocumentationCommentId.GetFirstSymbolForDeclarationId(id, compilation);
+            Assert.True(symbol is not null, $"{id} does not resolve");
+            Assert.Equal(id, FrameworkApis.IdOf(symbol));
+            Assert.NotNull(FrameworkApis.Of(id));
+        });
     }
 
     internal static ApiAvailability Api(string netCore, string? netStandard, string? netFramework) =>

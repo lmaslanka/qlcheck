@@ -19,7 +19,8 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // Neither rule applies when the value is a time or a comparison operand (plan 41 D2, D3): an argument of a `TimeSpan`,
 // `DateTime`, `DateTimeOffset` or `TimeOnly` member, a slot with a time name (`millisecondsDelay`, a local `delay`), or
 // an operand of `==`, `!=`, `<`, `<=`, `>` or `>=` (sampling, or a value checked and dropped).
-// Test files are skipped (D8). Finding on the call; the detail names the name.
+// Test files are skipped (D8). Finding on the call; the detail names the name. The advice names only the
+// `RandomNumberGenerator` members every target has (plan 40).
 internal static class PredictableRandomPattern
 {
     private const string RandomType = "System.Random";
@@ -29,6 +30,26 @@ internal static class PredictableRandomPattern
     private const string ConvertType = "System.Convert";
 
     private const string ToStringMethod = "ToString";
+
+    private const string Premise = "Do not use `System.Random` for a value that must not be guessed (a token, password, key, salt, nonce, session id or one-time code): its output follows from its seed and a few earlier values.";
+
+    private const string MembersAdvice = " Use `RandomNumberGenerator`: ";
+
+    private const string BaselineAdvice = " Use `RandomNumberGenerator.Create()` and `GetBytes`.";
+
+    private const string GetInt32Api = "M:System.Security.Cryptography.RandomNumberGenerator.GetInt32(System.Int32)~System.Int32";
+
+    private const string GetBytesApi = "M:System.Security.Cryptography.RandomNumberGenerator.GetBytes(System.Int32)~System.Byte[]";
+
+    private const string GetHexStringApi = "M:System.Security.Cryptography.RandomNumberGenerator.GetHexString(System.Int32,System.Boolean)~System.String";
+
+    private const string GetStringApi = "M:System.Security.Cryptography.RandomNumberGenerator.GetString(System.ReadOnlySpan{System.Char},System.Int32)~System.String";
+
+    // The `RandomNumberGenerator` members the advice names, in its order, by the API each needs (plan 40, D5).
+    private static readonly (string Name, string Api)[] Members =
+    [
+        ("GetInt32", GetInt32Api), ("GetBytes", GetBytesApi), ("GetHexString", GetHexStringApi), ("GetString", GetStringApi),
+    ];
 
     private static readonly HashSet<string> StringJoins = new(StringComparer.Ordinal) { "Concat", "Join" };
 
@@ -61,15 +82,37 @@ internal static class PredictableRandomPattern
             return;
         }
 
+        var message = Message(ctx, id);
         foreach (var invocation in ctx.Nodes(SyntaxKind.InvocationExpression).OfType<InvocationExpressionSyntax>())
         {
             if (ctx.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method
                 && Symbols.Is(method.ContainingType, RandomType)
                 && Detail(ctx, invocation, method) is { } detail)
             {
-                ctx.Report(id, invocation, detail);
+                ctx.ReportCustom(id, invocation, $"{message} {detail}");
             }
         }
+    }
+
+    // The message naming the members given (plan 40, D5): "`A`, `B` or `C`"; with none, `Create()` and `GetBytes`.
+    // With every member it is the json message.
+    internal static string Compose(IReadOnlyList<string> members)
+    {
+        if (members.Count == 0)
+        {
+            return Premise + BaselineAdvice;
+        }
+
+        var named = members.Select(member => $"`{member}`").ToList();
+        var list = named.Count == 1 ? named[0] : $"{string.Join(", ", named[..^1])} or {named[^1]}";
+        return $"{Premise}{MembersAdvice}{list}.";
+    }
+
+    // The json message where every target has every member; else the members every target has.
+    private static string Message(WalkContext ctx, string id)
+    {
+        var allowed = Members.Where(member => TargetFrameworks.Allow(ctx, member.Api)).Select(member => member.Name).ToList();
+        return allowed.Count == Members.Length ? ctx.Message(id) : Compose(allowed);
     }
 
     private static string? Detail(WalkContext ctx, InvocationExpressionSyntax call, IMethodSymbol method)

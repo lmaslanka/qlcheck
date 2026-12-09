@@ -68,9 +68,36 @@ public sealed class PredictableRandomPatternTests
         Assert.Empty(Run(members, "tests/TokenTests.cs"));
     }
 
-    private static IReadOnlyList<Finding> Run(string members, string path = "Repo.cs")
+    // `GetInt32` is .NET Core 3.0 and .NET Standard 2.1, `GetBytes(int)` .NET 6, `GetHexString` and `GetString` .NET 8
+    // (plan 40): the message names those every target has, else `RandomNumberGenerator.Create()` and `GetBytes`.
+    [Theory]
+    [InlineData("netstandard2.0", "Use `RandomNumberGenerator.Create()` and `GetBytes`.")]
+    [InlineData("net48", "Use `RandomNumberGenerator.Create()` and `GetBytes`.")]
+    [InlineData("netstandard2.1", "Use `RandomNumberGenerator`: `GetInt32`.")]
+    [InlineData("net5.0", "Use `RandomNumberGenerator`: `GetInt32`.")]
+    [InlineData("net6.0", "Use `RandomNumberGenerator`: `GetInt32` or `GetBytes`.")]
+    [InlineData("net6.0;net8.0", "Use `RandomNumberGenerator`: `GetInt32` or `GetBytes`.")]
+    [InlineData("net8.0", null)]
+    [InlineData("", null)]
+    public void Apply_names_the_members_every_target_has(string tfms, string? advice)
     {
-        var ctx = MatchFixtures.Context(Source(members), path: path);
+        var finding = Assert.Single(Run("void M() { var resetToken = rng.Next(100000, 999999); }", tfms: tfms));
+
+        var expected = advice is null
+            ? MatchFixtures.Message
+            : MatchFixtures.CatalogMessage("unpredictable-random").Replace("Use `RandomNumberGenerator`: `GetInt32`, `GetBytes`, `GetHexString` or `GetString`.", advice, StringComparison.Ordinal);
+        Assert.Equal($"{expected} The value is stored as `resetToken`.", finding.Message);
+    }
+
+    [Fact]
+    public void The_composed_message_with_every_member_is_the_catalog_message()
+    {
+        Assert.Equal(MatchFixtures.CatalogMessage("unpredictable-random"), PredictableRandomPattern.Compose(["GetInt32", "GetBytes", "GetHexString", "GetString"]));
+    }
+
+    private static IReadOnlyList<Finding> Run(string members, string path = "Repo.cs", string tfms = "")
+    {
+        var ctx = MatchFixtures.Context(Source(members), path: path, targetFrameworks: tfms.Split(';', StringSplitOptions.RemoveEmptyEntries));
         PredictableRandomPattern.Apply(ctx, MatchFixtures.Id);
         return ctx.Findings;
     }
