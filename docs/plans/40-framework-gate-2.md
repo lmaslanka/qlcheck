@@ -32,6 +32,17 @@ older wordings here are written from the json text as it then stands.
   .NET 7's generic-math members. (4) The index corrects three of the plan's facts, and wins (Risks):
   `TcpClient.ConnectAsync(IPEndPoint)` and `TcpListener.AcceptTcpClientAsync(CancellationToken)` are .NET 6, not 5;
   `DbConnection.GetSchemaAsync(CancellationToken)` is .NET 5, not 7. Self-scan 0.
+- **Step 2, symbol tests on the index:** `PreferAsyncOverloadPattern.IsAvailable(ctx, twin)` asks
+  `TargetFrameworks.Allow(ctx, method)` for the twin and each method it overrides; `NewerTwins`, `TokenSuffix` and the
+  `DisposeAsync` case are gone (each `DisposeAsync` override has its own line). `LookupGuards.CanCall` keeps a found
+  method when `TargetFrameworks.Allow(ctx, method)`; `NetCore20Types` is gone. `PreferAsyncOverloadPatternTests`: on
+  `netstandard2.0`, `tcp.Connect(endPoint)` and `connection.GetSchema()` not reported, `tcp.Connect(host, port)` and
+  `listener.AcceptTcpClient()` with `ct` in scope reported without a token; `GetSchema()` not reported on
+  `netcoreapp3.1`, reported on `net5.0`. `LookupGuardsTests`: `CanCall` per target (`Dictionary.TryAdd` denied on
+  `net48`, allowed on `netstandard2.1`; `ConcurrentDictionary.TryAdd` allowed on `net48` and `netstandard2.0`;
+  `TryGetValue` allowed on `net48`, which the old type table denied; a source `CollectionExtensions.GetValueOrDefault`
+  allowed on `netstandard2.0` and `net48`). Every existing case stays green, `CancelAsync` on `net6.0` included.
+  **Change from the design:** `GetSchema()` is reported from `net5.0`, not `net7.0` (step 1's fact). Self-scan 0.
 
 ## Goal
 

@@ -13,9 +13,9 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 // `CancellationToken`, and returns `Task`/`ValueTask` for `void`, `Task<T>`/`ValueTask<T>` for `T`. Twins on other
 // types are not matched (D10). Exempt (D9): in-memory receivers (`MemoryStream`, `StringReader`, `StringWriter`),
 // `Console.In`/`Out`/`Error`, `XmlReader`/`XmlWriter`, EF Core's `Add`/`AddRange`, `Task` (prefer-awaitable's), and the
-// sync fallback inside the twin itself or an override or implementation of it. Compilations bind against net10, so a
-// platform twin newer than .NET Framework 4.5 and .NET Standard 2.0 is suggested only where every target has it (plan
-// 36's convention); any other twin counts everywhere. Replacement (D11): `await` the twin, with the token in scope
+// sync fallback inside the twin itself or an override or implementation of it. Compilations bind against the running
+// .NET, so a platform twin is suggested only where the index of framework APIs says every target has it (plan 40);
+// a source or package twin counts everywhere. Replacement (D11): `await` the twin, with the token in scope
 // appended when the twin takes one; parenthesized unless the call is a whole initializer, argument, return value,
 // arrow body or statement; none for a `?.` call.
 internal static class PreferAsyncOverloadPattern
@@ -25,10 +25,6 @@ internal static class PreferAsyncOverloadPattern
     private const string ObsoleteName = "System.ObsoleteAttribute";
 
     private const string TaskName = "System.Threading.Tasks.Task";
-
-    private const string DisposeAsyncName = "DisposeAsync";
-
-    private const string TokenSuffix = "(token)";
 
     private static readonly HashSet<string> Awaitables = new(StringComparer.Ordinal)
     {
@@ -45,38 +41,6 @@ internal static class PreferAsyncOverloadPattern
     private static readonly HashSet<string> EfAdds = new(StringComparer.Ordinal) { "Add", "AddRange" };
 
     private static readonly string[] EfTypes = ["Microsoft.EntityFrameworkCore.DbContext", "Microsoft.EntityFrameworkCore.DbSet`1"];
-
-    // Platform twins newer than .NET Framework 4.5 and .NET Standard 2.0, by declaring type, by type and name, and by type
-    // and name for the overload that adds a token.
-    private static readonly Dictionary<string, ApiAvailability> NewerTwins = new(StringComparer.Ordinal)
-    {
-        ["System.IO.File"] = TargetFrameworks.NetCore20,
-        ["System.Xml.Linq.XDocument"] = TargetFrameworks.NetCore20,
-        ["System.Xml.Linq.XElement"] = TargetFrameworks.NetCore20,
-        ["System.Net.Sockets.Socket"] = TargetFrameworks.Net5,
-        ["System.IO.Compression.ZipFile"] = TargetFrameworks.Net10,
-        ["System.IO.Compression.ZipFileExtensions"] = TargetFrameworks.Net10,
-        ["System.IO.Compression.ZipArchive"] = TargetFrameworks.Net10,
-        ["System.IO.Compression.ZipArchiveEntry"] = TargetFrameworks.Net10,
-        ["System.Diagnostics.Process.WaitForExitAsync"] = TargetFrameworks.Net5,
-        ["System.Security.Cryptography.CryptoStream.FlushFinalBlockAsync"] = TargetFrameworks.Net6,
-        ["System.Threading.CancellationTokenSource.CancelAsync"] = TargetFrameworks.Net8,
-        ["System.Data.Common.DbConnection.CloseAsync"] = TargetFrameworks.NetCore30Standard21,
-        ["System.Data.Common.DbConnection.BeginTransactionAsync"] = TargetFrameworks.NetCore30Standard21,
-        ["System.Data.Common.DbConnection.ChangeDatabaseAsync"] = TargetFrameworks.NetCore30Standard21,
-        ["System.Data.Common.DbCommand.PrepareAsync"] = TargetFrameworks.NetCore30Standard21,
-        ["System.Data.Common.DbTransaction.CommitAsync"] = TargetFrameworks.NetCore30Standard21,
-        ["System.Data.Common.DbTransaction.RollbackAsync"] = TargetFrameworks.NetCore30Standard21,
-        ["System.Data.Common.DbDataReader.CloseAsync"] = TargetFrameworks.NetCore30Standard21,
-        ["System.Data.Common.DbDataReader.GetSchemaTableAsync"] = TargetFrameworks.Net5,
-        ["System.Data.Common.DbDataReader.GetColumnSchemaAsync"] = TargetFrameworks.Net5,
-        [$"System.IO.TextReader.ReadLineAsync{TokenSuffix}"] = TargetFrameworks.Net7,
-        [$"System.IO.TextReader.ReadToEndAsync{TokenSuffix}"] = TargetFrameworks.Net7,
-        [$"System.IO.TextWriter.FlushAsync{TokenSuffix}"] = TargetFrameworks.Net8,
-        [$"System.IO.Stream.CopyToAsync{TokenSuffix}"] = TargetFrameworks.NetCore21,
-        [$"System.Net.Dns.GetHostEntryAsync{TokenSuffix}"] = TargetFrameworks.Net5,
-        [$"System.Net.Dns.GetHostAddressesAsync{TokenSuffix}"] = TargetFrameworks.Net5,
-    };
 
     public static void Apply(WalkContext ctx, string id)
     {
@@ -138,7 +102,7 @@ internal static class PreferAsyncOverloadPattern
     {
         var twins = Overloads.Of(method, method.Name + AsyncSuffix)
             .Where(candidate => IsTwin(method, candidate) && ctx.Model.IsAccessible(invocation.SpanStart, candidate) && !IsObsolete(candidate))
-            .Where(candidate => IsAvailable(ctx, candidate, TakesToken(method, candidate)))
+            .Where(candidate => IsAvailable(ctx, candidate))
             .ToList();
         var withToken = twins.Where(candidate => TakesToken(method, candidate)).ToList();
         return (hasToken ? withToken.FirstOrDefault() : null)
@@ -166,21 +130,19 @@ internal static class PreferAsyncOverloadPattern
     private static bool IsObsolete(IMethodSymbol method) =>
         method.GetAttributes().Any(attribute => attribute.AttributeClass is { } kind && Symbols.QualifiedName(kind) == ObsoleteName);
 
-    // Every target has the twin: each entry of `NewerTwins` for it or a method it overrides allows it, and a platform
-    // `DisposeAsync` needs .NET Core 3.0 or .NET Standard 2.1.
-    private static bool IsAvailable(WalkContext ctx, IMethodSymbol twin, bool withToken)
+    // Every target has the twin and each method it overrides (plan 40: the index of framework APIs answers per
+    // overload; a source or package twin counts everywhere).
+    private static bool IsAvailable(WalkContext ctx, IMethodSymbol twin)
     {
         for (var current = twin; current is not null; current = current.OverriddenMethod)
         {
-            var type = Symbols.QualifiedName(current.ContainingType);
-            string[] keys = [type, $"{type}.{current.Name}", withToken ? $"{type}.{current.Name}{TokenSuffix}" : string.Empty];
-            if (Array.Exists(keys, key => NewerTwins.TryGetValue(key, out var api) && !TargetFrameworks.Allow(ctx, api)))
+            if (!TargetFrameworks.Allow(ctx, current))
             {
                 return false;
             }
         }
 
-        return !(twin.Name == DisposeAsyncName && twin.Locations.All(location => location.IsInMetadata) && !TargetFrameworks.Allow(ctx, TargetFrameworks.NetCore30Standard21));
+        return true;
     }
 
     // The enclosing method is the twin, or overrides or implements a method of the twin's name: its sync fallback would

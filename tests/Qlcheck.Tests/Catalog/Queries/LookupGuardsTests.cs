@@ -70,6 +70,47 @@ public sealed class LookupGuardsTests
         Assert.Equal(expected, LookupGuards.Same(SyntaxFactory.ParseExpression(left), SyntaxFactory.ParseExpression(right)));
     }
 
+    // Plan 40: the index answers; a source declaration (a polyfill) counts everywhere.
+    [Theory]
+    [InlineData("map", "TryAdd", "net48", false)]
+    [InlineData("map", "TryAdd", "netstandard2.1", true)]
+    [InlineData("concurrent", "TryAdd", "net48", true)]
+    [InlineData("concurrent", "TryAdd", "netstandard2.0", true)]
+    [InlineData("map", "GetValueOrDefault", "netstandard2.0", true)]
+    [InlineData("map", "GetValueOrDefault", "net48", true)]
+    [InlineData("map", "TryGetValue", "net48", true)]
+    public void CanCall_asks_the_index_for_every_target(string receiver, string name, string tfm, bool allowed)
+    {
+        var ctx = MatchFixtures.Context(
+            $$"""
+            using System.Collections.Concurrent;
+            using System.Collections.Generic;
+
+            namespace System.Collections.Generic
+            {
+                static class CollectionExtensions
+                {
+                    public static TValue GetValueOrDefault<TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> dictionary, TKey key, TValue fallback) => fallback;
+                }
+            }
+
+            class C
+            {
+                void M(Dictionary<string, int> map, ConcurrentDictionary<string, int> concurrent)
+                {
+                    if ({{receiver}}.ContainsKey("k"))
+                    {
+                    }
+                }
+            }
+            """,
+            targetFrameworks: [tfm]);
+        var guard = LookupGuards.Read(ctx.Model, ctx.Tree.GetRoot().DescendantNodes().OfType<IfStatementSyntax>().Single().Condition);
+
+        Assert.NotNull(guard);
+        Assert.Equal(allowed, LookupGuards.CanCall(ctx, guard, name, 2));
+    }
+
     private static (LookupGuard? Guard, ExpressionSyntax Condition) Read(string condition)
     {
         var ctx = MatchFixtures.Context($$"""

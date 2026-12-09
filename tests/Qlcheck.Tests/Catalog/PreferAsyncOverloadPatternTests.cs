@@ -107,14 +107,42 @@ public sealed class PreferAsyncOverloadPatternTests
         Assert.Equal(replacement, Assert.Single(findings).Replacement);
     }
 
+    // Twins plan 39's table missed (plan 40): each is newer than netstandard2.0, and the index says so.
+    [Theory]
+    [InlineData("async Task M(TcpClient tcp, IPEndPoint endPoint) { tcp.Connect(endPoint); await Task.Yield(); }")]
+    [InlineData("async Task M(DbConnection connection) { connection.GetSchema(); await Task.Yield(); }")]
+    public void A_twin_netstandard_2_0_lacks_is_not_suggested_there(string member)
+    {
+        Assert.Empty(Run(member, tfms: "netstandard2.0").Findings);
+    }
+
+    [Theory]
+    [InlineData("async Task M(TcpClient tcp, string host, int port, CancellationToken ct) { tcp.Connect(host, port); await Task.Yield(); }", "await tcp.ConnectAsync(host, port)")]
+    [InlineData("async Task M(TcpListener listener, CancellationToken ct) { listener.AcceptTcpClient(); await Task.Yield(); }", "await listener.AcceptTcpClientAsync()")]
+    public void The_token_twin_netstandard_2_0_lacks_falls_back_to_the_twin_without_a_token(string member, string replacement)
+    {
+        Assert.Equal(replacement, Assert.Single(Run(member, tfms: "netstandard2.0").Findings).Replacement);
+    }
+
+    [Theory]
+    [InlineData("netcoreapp3.1", 0)]
+    [InlineData("net5.0", 1)]
+    public void GetSchemaAsync_is_suggested_from_net_5(string tfms, int count)
+    {
+        Assert.Equal(count, Run("async Task M(DbConnection connection) { connection.GetSchema(); await Task.Yield(); }", tfms: tfms).Findings.Count);
+    }
+
     private static (string Source, IReadOnlyList<Finding> Findings) Run(string member, string types = "", string? tfms = null)
     {
         var source = $$"""
             #nullable enable
             using System;
+            using System.Data.Common;
             using System.Diagnostics;
             using System.IO;
             using System.Linq;
+            using System.Net;
+            using System.Net.Sockets;
             using System.Text.Json;
             using System.Threading;
             using System.Threading.Tasks;
