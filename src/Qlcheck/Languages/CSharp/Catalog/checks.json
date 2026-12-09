@@ -668,6 +668,10 @@
     "message": "NullReferenceException should not be caught."
   },
   {
+    "id": "no-cleartext-protocol",
+    "message": "Do not connect over a clear-text protocol (`http://`, `ws://`, `ftp://`, `telnet://`, SMTP with `EnableSsl = false`): anyone on the network path can read and change the traffic. Use the TLS form (`https://`, `wss://`, `ftps://`, SSH, `EnableSsl = true`). If this URL is only an identifier that is never fetched, such as an XML namespace, tell the user."
+  },
+  {
     "id": "no-collection-copy-property",
     "message": "This property builds a new collection on every read, so code such as `for (...) x.Items[i]` copies it each time round. Return the stored collection as a read-only type (`IReadOnlyList<T>`, `AsReadOnly()`), or make this a method (`GetItems()`) so callers can see the cost."
   },

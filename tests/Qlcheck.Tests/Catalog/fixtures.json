@@ -819,6 +819,11 @@
     "good": "namespace Sample\n{\n    class C\n    {\n        void M()\n        {\n            try\n            {\n                return;\n            }\n            catch (InvalidOperationException ex)\n            {\n                return;\n            }\n        }\n    }\n}\n",
     "path": "Repo.cs"
   },
+  "no-cleartext-protocol": {
+    "bad": "using System;\nusing System.Net.Http;\n\nstatic class Payments\n{\n    public static HttpClient Create() => new() { BaseAddress = new Uri(\"http://payments.corp.io/api/\") };\n}\n",
+    "good": "using System;\nusing System.Net.Http;\n\nstatic class Payments\n{\n    public static HttpClient Create() => new() { BaseAddress = new Uri(\"https://payments.corp.io/api/\") };\n}\n",
+    "path": "Repo.cs"
+  },
   "no-collection-copy-property": {
     "bad": "using System.Collections.Generic;\n\nclass Cart\n{\n    private readonly List<string> _items = [];\n\n    public string[] Items => _items.ToArray();\n}\n",
     "good": "using System.Collections.Generic;\n\nclass Cart\n{\n    private readonly List<string> _items = [];\n\n    public IReadOnlyList<string> Items => _items.AsReadOnly();\n}\n",

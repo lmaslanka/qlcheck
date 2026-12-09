@@ -17,6 +17,10 @@ Status: In progress (agreed 2026-12-08, drafted 2026-12-08) · Depends on: 29 (p
 - **Step 5, `hardcoded-ip`:** `HardcodedIpPattern` (Syntax): shape check first (dotted quad, or two or more colons),
   then `IPAddress.TryParse`; `address:port` by regex (IPv4 or bracketed IPv6) rather than `IPEndPoint.TryParse`, which
   also takes a bare address; URI hosts through `Uri.HostNameType`. Self-scan 0.
+- **Step 6, `no-cleartext-protocol`:** `CleartextProtocolPattern` (Symbol). Namespace parameters: `ns`,
+  `namespaceURI`, `namespaceUri` and `namespaceName` on any `System.Xml*` method, and `uri` only on
+  `XmlNamespaceManager` (`AddNamespace` and friends): the 10.0 docs show `uri` also on `XDocument.Load`, which fetches,
+  so it stays reported. Example domains include their subdomains. Self-scan 0.
 
 ## Goal
 
