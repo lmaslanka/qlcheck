@@ -15,6 +15,11 @@ done); 05 (`SecretNames` and `SecretSlots.NameOf`, done); 30 (`Queries/ObjectSet
   `FixedBytes.IsFixedValue` with the nonce arguments as each other's allowed uses; detail "This nonce is fixed".
   A counter written through `nonce.AsSpan(4)` or `nonce[4..]`, or an element assignment, makes it not fixed.
   Counts +1 (catalog 441). Self-scan 0.
+- **Step 3, nonces generated once (D5):** `FixedBytes.IsSetOnce(ctx, value, sinks)`: one `readonly` field, static or
+  not, with any initializer, not written or passed on in the file (sharing `IsWrittenOrPassedOn`); `FixedNonce` tries
+  it after `IsFixedValue`, with the detail "a readonly field generated once and reused for every message". So an
+  instance `readonly` field holding `new byte[12]`, which `IsFixedValue` leaves to static fields, gets this detail.
+  IV sinks unchanged (`static readonly` random IV still skipped). Self-scan 0.
 
 ## Goal
 

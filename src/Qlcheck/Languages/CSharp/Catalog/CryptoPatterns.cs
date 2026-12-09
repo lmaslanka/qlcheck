@@ -99,6 +99,8 @@ internal static class CryptoPatterns
 
     private const string FixedNonceDetail = "This nonce is fixed: it holds the same bytes on every run.";
 
+    private const string OnceNonceDetail = "This nonce is a readonly field generated once and reused for every message.";
+
     private static readonly HashSet<string> AeadTypes = new(StringComparer.Ordinal)
     {
         "System.Security.Cryptography.AesGcm",
@@ -302,19 +304,30 @@ internal static class CryptoPatterns
         }
     }
 
-    // unique-aead-nonce (plan 35 D1, D2): a fixed value (`FixedBytes.IsFixedValue`) passed as the `nonce` of
-    // `Encrypt`, either overload, on `AesGcm`, `AesCcm` or `ChaCha20Poly1305`. A nonce written in the file (a
-    // counter, a fill) is not fixed; `Decrypt` is not a sink. Finding on the value.
+    // unique-aead-nonce (plan 35 D1, D2, D5): a fixed value (`FixedBytes.IsFixedValue`), or a readonly field generated
+    // once (`FixedBytes.IsSetOnce`), passed as the `nonce` of `Encrypt`, either overload, on `AesGcm`, `AesCcm` or
+    // `ChaCha20Poly1305`. A nonce written in the file (a counter, a fill) is neither; `Decrypt` is not a sink.
+    // Finding on the value.
     public static void FixedNonce(WalkContext ctx, string id)
     {
         var sinks = NonceArguments(ctx).ToHashSet();
         foreach (var value in sinks.OrderBy(value => value.SpanStart))
         {
-            if (FixedBytes.IsFixedValue(ctx, value, sinks))
+            if (NonceDetail(ctx, value, sinks) is { } detail)
             {
-                ctx.Report(id, value, FixedNonceDetail);
+                ctx.Report(id, value, detail);
             }
         }
+    }
+
+    private static string? NonceDetail(WalkContext ctx, ExpressionSyntax value, IReadOnlySet<ExpressionSyntax> sinks)
+    {
+        if (FixedBytes.IsFixedValue(ctx, value, sinks))
+        {
+            return FixedNonceDetail;
+        }
+
+        return FixedBytes.IsSetOnce(ctx, value, sinks) ? OnceNonceDetail : null;
     }
 
     private static IEnumerable<ExpressionSyntax> NonceArguments(WalkContext ctx) =>

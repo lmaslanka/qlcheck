@@ -60,6 +60,15 @@ internal static class FixedBytes
         return Is(model, initializer);
     }
 
+    // The value is one readonly field, static or not, with an initializer (any: typically random bytes), that nothing
+    // else in the file writes or passes on: generated once, it holds the same bytes for every use while the object or
+    // the process lives (plan 35 D5). A sink written as a view is judged as its field.
+    public static bool IsSetOnce(WalkContext ctx, ExpressionSyntax sink, IReadOnlySet<ExpressionSyntax> sinks) =>
+        Symbols.SymbolOf(ctx, Underlying(sink)) is IFieldSymbol { IsReadOnly: true } field
+        && field.DeclaringSyntaxReferences is [var reference]
+        && reference.GetSyntax() is VariableDeclaratorSyntax { Initializer: not null }
+        && !IsWrittenOrPassedOn(ctx, field, sinks);
+
     // A reference in this file, other than a sink argument, that assigns the variable or one of its elements, or
     // passes it to a call that may fill it.
     private static bool IsWrittenOrPassedOn(WalkContext ctx, ISymbol symbol, IReadOnlySet<ExpressionSyntax> sinks) =>

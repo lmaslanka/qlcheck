@@ -6,6 +6,10 @@ public sealed class FixedNoncePatternTests
 {
     private const string FixedDetail = "This nonce is fixed";
 
+    private const string OnceDetail = "generated once and reused for every message";
+
+    private const string Use = "gcm.Encrypt(_nonce, data, cipher, tag);";
+
     [Theory]
     [InlineData("gcm.Encrypt(new byte[12], data, cipher, tag);", "new byte[12]")]
     [InlineData("ccm.Encrypt(new byte[12], data, cipher, tag);", "new byte[12]")]
@@ -40,7 +44,31 @@ public sealed class FixedNoncePatternTests
         Assert.Empty(Run(statement).Findings);
     }
 
-    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement)
+    [Theory]
+    [InlineData("private readonly byte[] _nonce = RandomNumberGenerator.GetBytes(12);", 1)]
+    [InlineData("private static readonly byte[] _nonce = RandomNumberGenerator.GetBytes(12);", 1)]
+    [InlineData("private readonly byte[] _nonce = new byte[12];", 1)]
+    [InlineData("private readonly byte[] _nonce = RandomNumberGenerator.GetBytes(12); void Other(AesGcm gcm, byte[] data, byte[] cipher, byte[] tag) => gcm.Encrypt(_nonce, data, cipher, tag);", 2)]
+    public void FixedNonce_reports_a_nonce_generated_once_in_a_readonly_field(string members, int count)
+    {
+        var (source, findings) = Run(Use, members);
+
+        Assert.Equal(count, findings.Count);
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, "_nonce,"), findings[^1].Column);
+        Assert.All(findings, finding => Assert.Contains(OnceDetail, finding.Message, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("private readonly byte[] _nonce = RandomNumberGenerator.GetBytes(12); void Refresh() => RandomNumberGenerator.Fill(_nonce);")]
+    [InlineData("private byte[] _nonce = RandomNumberGenerator.GetBytes(12);")]
+    [InlineData("private readonly byte[] _nonce; Sealer(byte[] nonce) => _nonce = nonce;")]
+    [InlineData("private readonly byte[] _nonce = RandomNumberGenerator.GetBytes(12); Sealer() => _nonce = RandomNumberGenerator.GetBytes(12);")]
+    public void FixedNonce_skips_a_field_nonce_written_elsewhere_or_not_readonly(string members)
+    {
+        Assert.Empty(Run(Use, members).Findings);
+    }
+
+    private static (string Source, IReadOnlyList<Finding> Findings) Run(string statement, string members = "")
     {
         var source = $$"""
             using System;
@@ -50,6 +78,8 @@ public sealed class FixedNoncePatternTests
             class Sealer
             {
                 private static readonly byte[] FixedNonce = new byte[12];
+
+                {{members}}
 
                 void Seal(AesGcm gcm, AesCcm ccm, ChaCha20Poly1305 chacha, Aes aes, byte[] data, byte[] cipher, byte[] tag, byte[] given, long counter)
                 {

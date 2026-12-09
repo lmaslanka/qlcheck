@@ -33,6 +33,7 @@ public sealed class FixedIvPatternTests
     [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv[..8]); aes.IV = iv;")]
     [InlineData("var iv = new byte[16]; RandomNumberGenerator.Fill(iv.AsSpan().Slice(4)); var c = aes.EncryptCbc(data, iv.AsSpan());")]
     [InlineData("aes.IV = given;")]
+    [InlineData("aes.IV = RandomIv;")]
     [InlineData("using var d = aes.CreateDecryptor(key, new byte[16]);")]
     [InlineData("var p = aes.DecryptCbc(data, new byte[16]);")]
     [InlineData("using var gcm = new AesGcm(key, 16); gcm.Encrypt(new byte[12], data, new byte[data.Length], new byte[16]);")]
@@ -52,6 +53,8 @@ public sealed class FixedIvPatternTests
             class Sealer
             {
                 private static readonly byte[] FixedIv = new byte[16];
+
+                private static readonly byte[] RandomIv = RandomNumberGenerator.GetBytes(16);
 
                 void Seal(Aes aes, byte[] key, byte[] data, byte[] given)
                 {
