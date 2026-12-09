@@ -26,6 +26,28 @@ the revival chain; nothing in plans 33-38 is used.
   no event, a reference to it is a read, or the store when it is a simple assignment's target. Without the mapping
   that store was invisible and `_f` live at entry. `LivenessTests` (14 new cases) and `BodyGraphsTests` (a method in a
   second tree); the two rows' tests unchanged and green. Self-scan 0.
+- **Step 3, `field-used-as-local`:** `FieldUsedAsLocalPattern` (Flow, on by default, D12): the §2 candidate filters
+  (D4, D6, D7), `MemberReferences.Of` over every part with `NameOf` references left out, each reference a plain `this`
+  use (`GetOperation` on the name or `this.name`, not opaque, not `ref`/`out`/`in`, not under `ref` or `&`) inside an
+  `IsBody` declaration (`BodyGraphs.IsBody` now public), and `Liveness.Analyze(graph, fields, barrier)` per member:
+  not live at entry, not in `CrossBarrier`, no dead store to the field. Finding on the field's identifier; detail
+  "Every use is a local in `A`, `B`, `C` and N more." (an accessor is named by its property, an indexer `this[]`).
+  `FieldUsedAsLocalPatternTests`: 14 reported shapes (the plan's, a conditional value, an auto-property between, a
+  barrier after the last read, a lambda that names no member, four members, two partial parts in two files) and 50
+  skipped (every shape in the step, plus `this.H()`, a `new Holder(this)`, a `?.Invoke()` field and event, a
+  `ForEach` lambda and method group on `this`, a local function, `yield return`, `ref` local, `in`, `nameof`, a
+  `MemoryStream`, `[StructLayout]`, a nested type through the outer instance, a read in another part, `.cshtml.cs`);
+  a mutation run (barriers off, dead-store test off, lambda and local-function barriers off) fails exactly the cases
+  each covers. `checks.json` message, `fixtures.json` pair (`Scaler`), `CatalogCount` 441 → 442,
+  `EnabledCatalogCount` 438 → 439, "Checks run" 443 → 444. **Changes from the design:** (1) barriers also include a
+  lambda or anonymous method that names an instance member of the type (or `this`/`base`), a method group on `this`,
+  and a call to a non-static local function that does: a delegate that calls back into the type is `this` handed
+  out (D2's intent), and `items.ForEach(i => Bump())` would otherwise be reported; (2) a delegate invocation is a
+  barrier when the delegate is held anywhere but a local or parameter, because in the graph `_cb?.Invoke()` calls a
+  flow capture that cannot be resolved back to the field or event; (3) a property on `this` is a barrier unless it is
+  a source auto-property that is not virtual, abstract or an override (a metadata property has no declaration, which
+  `DataTypes.IsAutoProperty` counted as auto). Self-scan 0 (no Finding of the row in qlcheck's code, as the prototype
+  found; three style Findings in the new test file fixed).
 
 ## Goal
 

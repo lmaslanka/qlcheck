@@ -7,6 +7,7 @@ internal static class FlowEngine
 {
     public static WalkRow[] Rows { get; } =
     [
+        Row.Handle("field-used-as-local", CheckClass.Flow, FieldUsedAsLocalPattern.Apply),
         Row.Handle("invariant-loop-bound", CheckClass.Flow, StylePatterns.ForBoundChanges),
         Row.Handle("lock-released", CheckClass.Flow, LockFlowMatch.NotReleasedOnAllPaths),
         Row.Handle("loop-condition-reachable", CheckClass.Flow, StylePatterns.ForNeverTrue),

@@ -42,7 +42,7 @@ internal sealed class BodyGraphs(SyntaxTree tree, SemanticModel model)
         return bodies;
     }
 
-    private static bool IsBody(SyntaxNode node) =>
+    public static bool IsBody(SyntaxNode node) =>
         node switch
         {
             BaseMethodDeclarationSyntax method => method.Body is not null || method.ExpressionBody is not null,

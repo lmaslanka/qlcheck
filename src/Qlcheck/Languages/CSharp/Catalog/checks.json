@@ -352,6 +352,10 @@
     "message": "Fields that are only assigned in the constructor should be `readonly`."
   },
   {
+    "id": "field-used-as-local",
+    "message": "This private field never carries a value from one call to the next: every member that uses it writes it before reading it. Use a local variable in each of those members and remove the field; as a field it is shared state that concurrent calls overwrite."
+  },
+  {
     "id": "file-length",
     "message": "A file exceeds 1000 lines. Split it."
   },
