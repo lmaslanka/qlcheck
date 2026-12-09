@@ -87,6 +87,9 @@ internal static class SecretNames
 
     public static SecretNameKind Classify(string? name) => Classify(Words(name));
 
+    // The name's last word names a time, delay or wait (`delay`, `millisecondsTimeout`, `dueTime`, `tokenJitterMs`).
+    public static bool IsTimeName(string? name) => Words(name) is { Count: > 0 } words && TimeLastWords.Contains(words[^1]);
+
     private static SecretNameKind Classify(IReadOnlyList<string> words)
     {
         if (words.Count == 0 || NonSecretLastWords.Contains(words[^1]) || IsLookupKey(words))

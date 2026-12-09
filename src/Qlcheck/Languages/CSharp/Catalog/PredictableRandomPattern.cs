@@ -16,6 +16,9 @@ namespace Qlcheck.Languages.CSharp.Catalog;
 //    named local, that local's references are climbed once more. A void member (`NextBytes`, `Shuffle`, the span
 //    `GetItems` and `GetHexString`) is judged by the buffer it fills, then (one hop) that buffer's references;
 // 2. an enclosing method, property or local function, out of lambdas (the generator loops 1 cannot follow).
+// Neither rule applies when the value is a time or a comparison operand (plan 41 D2, D3): an argument of a `TimeSpan`,
+// `DateTime`, `DateTimeOffset` or `TimeOnly` member, a slot with a time name (`millisecondsDelay`, a local `delay`), or
+// an operand of `==`, `!=`, `<`, `<=`, `>` or `>=` (sampling, or a value checked and dropped).
 // Test files are skipped (D8). Finding on the call; the detail names the name.
 internal static class PredictableRandomPattern
 {
@@ -34,6 +37,17 @@ internal static class PredictableRandomPattern
     // The parameter a void `Random` member fills: `NextBytes(buffer)`, `GetItems(choices, destination)`,
     // `GetHexString(destination)`, `Shuffle(values)`.
     private static readonly HashSet<string> BufferParameters = new(StringComparer.Ordinal) { "buffer", "destination", "values" };
+
+    private static readonly HashSet<string> TimeTypes = new(StringComparer.Ordinal)
+    {
+        "System.TimeSpan", "System.DateTime", "System.DateTimeOffset", "System.TimeOnly",
+    };
+
+    private static readonly HashSet<SyntaxKind> Comparisons =
+    [
+        SyntaxKind.EqualsExpression, SyntaxKind.NotEqualsExpression, SyntaxKind.LessThanExpression,
+        SyntaxKind.LessThanOrEqualExpression, SyntaxKind.GreaterThanExpression, SyntaxKind.GreaterThanOrEqualExpression,
+    ];
 
     private static readonly HashSet<SyntaxKind> Arithmetic =
     [
@@ -60,15 +74,17 @@ internal static class PredictableRandomPattern
 
     private static string? Detail(WalkContext ctx, InvocationExpressionSyntax call, IMethodSymbol method)
     {
-        var slot = method.ReturnsVoid ? BufferDetail(ctx, call) : ValueDetail(ctx, call);
-        return slot ?? MemberDetail(call);
+        if (method.ReturnsVoid)
+        {
+            return BufferDetail(ctx, call) ?? MemberDetail(call);
+        }
+
+        var landing = Landing(ctx.Model, call);
+        return IsTimeOrComparison(ctx.Model, landing) ? null : ValueDetail(ctx, landing) ?? MemberDetail(call);
     }
 
-    private static string? ValueDetail(WalkContext ctx, ExpressionSyntax value)
-    {
-        var landing = Landing(ctx.Model, value);
-        return SlotDetail(ctx.Model, landing) ?? (AssignedLocal(ctx.Model, landing) is { } local ? HopDetail(ctx, local) : null);
-    }
+    private static string? ValueDetail(WalkContext ctx, ExpressionSyntax landing) =>
+        SlotDetail(ctx.Model, landing) ?? (AssignedLocal(ctx.Model, landing) is { } local ? HopDetail(ctx, local) : null);
 
     private static string? BufferDetail(WalkContext ctx, InvocationExpressionSyntax call)
     {
@@ -93,7 +109,9 @@ internal static class PredictableRandomPattern
         ctx.Tree.GetRoot().DescendantNodes()
             .OfType<IdentifierNameSyntax>()
             .Where(name => name.Identifier.ValueText == local.Name && SymbolEqualityComparer.Default.Equals(ctx.Model.GetSymbolInfo(name).Symbol, local))
-            .Select(name => SlotDetail(ctx.Model, Landing(ctx.Model, name)))
+            .Select(name => Landing(ctx.Model, name))
+            .Where(landing => !IsTimeOrComparison(ctx.Model, landing))
+            .Select(landing => SlotDetail(ctx.Model, landing))
             .FirstOrDefault(detail => detail is not null);
 
     private static string? SlotDetail(SemanticModel model, ExpressionSyntax landing)
@@ -127,6 +145,25 @@ internal static class PredictableRandomPattern
         }
 
         return null;
+    }
+
+    // The value is a time, or checked and dropped (plan 41 D2, D3).
+    private static bool IsTimeOrComparison(SemanticModel model, ExpressionSyntax landing)
+    {
+        var node = SecretSlots.Outer(landing);
+        if (node.Parent is BinaryExpressionSyntax binary && Comparisons.Contains(binary.Kind()))
+        {
+            return true;
+        }
+
+        if (node.Parent is ArgumentSyntax { Parent: ArgumentListSyntax { Parent: ExpressionSyntax call } }
+            && model.GetSymbolInfo(call).Symbol is IMethodSymbol callee
+            && TimeTypes.Contains(Symbols.QualifiedName(callee.ContainingType)))
+        {
+            return true;
+        }
+
+        return SecretNames.IsTimeName(SecretSlots.NameOf(model, landing).Name);
     }
 
     // The local the value is declared or assigned as.

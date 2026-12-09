@@ -14,6 +14,16 @@ code)
   `TokenRefreshDelay`, `tokenTimeout`, `tokenRetryBackoff`, `GetTokenLengthAsync`, `tokenJitterMs`), `GenerateTokenAsync`
   and `CreateOtpAsync` true (`CreateOtpAsync` was false before: its last word was `async`); existing cases unchanged.
   Self-scan 0.
+- **Step 2, `unpredictable-random`: time uses and comparisons (D1-D3):** private
+  `PredictableRandomPattern.IsTimeOrComparison(model, landing)`: the landing (after `SecretSlots.Outer`) is an operand
+  of `==`, `!=`, `<`, `<=`, `>` or `>=`, an argument of a method or constructor whose containing type is
+  `System.TimeSpan`, `DateTime`, `DateTimeOffset` or `TimeOnly`, or lands in a slot (`SecretSlots.NameOf`) with a time
+  name (new `SecretNames.IsTimeName`, over step 1's `TimeLastWords`). `Detail` asks it before the slot rule and the
+  member rule for a value-returning call (a void call is judged by its buffer as before); `HopDetail` drops each
+  reference whose landing passes it. `PredictableRandomPatternTests` (a `Mailer` with `SetToken(int token)`,
+  `SetToken(string token)` and `Send(int value)`): the step's four reported shapes (D1's three pin plan 35's behaviour
+  and were green already) and twelve skipped (the step's eleven and `var n = rng.Next(); return n == resetCode;`
+  through the hop); `SecretNamesTests` gain `IsTimeName`. Message and fixtures unchanged. Self-scan 0.
 
 ## Goal
 

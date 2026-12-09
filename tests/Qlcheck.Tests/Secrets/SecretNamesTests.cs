@@ -133,4 +133,17 @@ public class SecretNamesTests
     {
         Assert.False(SecretNames.IsUnguessable(name));
     }
+
+    [Theory]
+    [InlineData("delay", true)]
+    [InlineData("millisecondsTimeout", true)]
+    [InlineData("dueTime", true)]
+    [InlineData("tokenJitterMs", true)]
+    [InlineData("token", false)]
+    [InlineData("timestamp", false)]
+    [InlineData(null, false)]
+    public void IsTimeName_reads_the_last_word(string? name, bool expected)
+    {
+        Assert.Equal(expected, SecretNames.IsTimeName(name));
+    }
 }

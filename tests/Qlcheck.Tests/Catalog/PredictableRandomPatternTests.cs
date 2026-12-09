@@ -18,6 +18,10 @@ public sealed class PredictableRandomPatternTests
     [InlineData("void M() { var nonce = string.Concat(\"n-\", rng.NextInt64()); }", "stored as `nonce`")]
     [InlineData("string GenerateToken() => new string(Enumerable.Range(0, 32).Select(_ => Chars[rng.Next(Chars.Length)]).ToArray());", "inside `GenerateToken`")]
     [InlineData("string NewToken() => new Dice().Next().ToString();", "returned by `NewToken`")]
+    [InlineData("void M() { mailer.SetToken(rng.Next()); }", "stored as `token`")]
+    [InlineData("void M() { mailer.SetToken(rng.Next().ToString(\"x\")); }", "stored as `token`")]
+    [InlineData("void M() { var n = rng.Next(); mailer.SetToken(n); }", "stored as `token`")]
+    [InlineData("string GenerateOtp() { var sb = new StringBuilder(); for (var i = 0; i < 6; i++) { sb.Append(rng.Next(10)); } return sb.ToString(); }", "inside `GenerateOtp`")]
     public void Apply_reports_random_where_its_value_must_not_be_guessed(string members, string detail)
     {
         var finding = Assert.Single(Run(members));
@@ -41,6 +45,16 @@ public sealed class PredictableRandomPatternTests
     [InlineData("void M() { var tokenLength = rng.Next(16, 32); }")]
     [InlineData("void M() { var n = rng.Next(); var roll = n % 6; }")]
     [InlineData("string NewToken() => new Game.Random().Next().ToString();")]
+    [InlineData("void M() { mailer.Send(rng.Next()); }")]
+    [InlineData("TimeSpan GetTokenExpiryJitter() => TimeSpan.FromSeconds(rng.Next(0, 30));")]
+    [InlineData("async Task RefreshTokenAsync() { await Task.Delay(rng.Next(100, 500)); }")]
+    [InlineData("async Task RefreshTokenAsync() { Thread.Sleep(rng.Next(10)); await Task.Yield(); }")]
+    [InlineData("async Task RefreshTokenAsync() { var delay = rng.Next(100); await Task.Delay(delay); }")]
+    [InlineData("async Task RefreshTokenAsync() { if (rng.NextDouble() < 0.1) { } await Task.Yield(); }")]
+    [InlineData("DateTime IssueToken(DateTime now) => now.AddSeconds(rng.Next(60));")]
+    [InlineData("bool Check(int resetCode) => resetCode == rng.Next();")]
+    [InlineData("bool CheckToken(string token) => token == rng.Next().ToString();")]
+    [InlineData("bool Check(int resetCode) { var n = rng.Next(); return n == resetCode; }")]
     public void Apply_skips_random_for_other_values(string members)
     {
         Assert.Empty(Run(members));
@@ -64,6 +78,8 @@ public sealed class PredictableRandomPatternTests
     private static string Source(string members) => $$"""
         using System;
         using System.Linq;
+        using System.Text;
+        using System.Threading;
         using System.Threading.Tasks;
 
         namespace Game
@@ -75,11 +91,22 @@ public sealed class PredictableRandomPatternTests
 
         class Dice : Random { public override int Next() => 4; }
 
+        class Mailer
+        {
+            public void SetToken(int token) { }
+
+            public void SetToken(string token) { }
+
+            public void Send(int value) { }
+        }
+
         class Tokens
         {
             private const string Chars = "abcdefghijklmnopqrstuvwxyz";
 
             private readonly Random rng = new Random(42);
+
+            private readonly Mailer mailer = new Mailer();
 
             {{members}}
         }
