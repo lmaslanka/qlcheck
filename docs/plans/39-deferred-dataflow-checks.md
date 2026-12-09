@@ -413,13 +413,15 @@ Each Check step: pattern and unit tests, the row with its class, the `checks.jso
   pinned one of those shapes as reported must change; none is known (2026-12-08).
 - **Back-references through other objects.** `_tmp = a; _child.Run(); return _tmp;` where `_child` calls back into this
   object and writes `_tmp` is reported; D2 treats only calls on `this` and `this` passed out as barriers. Rare, and
-  the Finding is then a real hazard.
+  the Finding is then a real hazard. [Plan 43](43-precision-from-risks.md): no such false positive in 2,112 files; accepted.
 - **Readers qlcheck cannot see:** reflection by name, markup other than Razor (a `.xaml` binding needs a property, not
   a field), generated partial parts from package generators (`SdkGenerators.cs:11-12`; most, such as MVVM Toolkit's,
-  need an attribute on the field, which D7's attribute rule already skips).
+  need an attribute on the field, which D7's attribute rule already skips). [Plan 43](43-precision-from-risks.md): no `.xaml` and no
+  reflection on private fields in the corpus; accepted.
 - **`prefer-async-overload` noise.** CA1849 is off by default in the .NET SDK for its false positives; D9's list
   covers the known ones (in-memory streams, XML readers, EF `Add`). If a real repository shows more, they are added
-  to the exemption list, not suppressed.
+  to the exemption list, not suppressed. [Plan 43](43-precision-from-risks.md): 1 Finding, and right, across about 1,800 async
+  methods; nothing to add.
 - **Cost.** `field-used-as-local` builds graphs only for the members of candidate fields after the cheap filters
   (one `MemberReferences` scan per private instance field, as `unread-private-field` already does).
 

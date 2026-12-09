@@ -401,16 +401,21 @@ Agreed 2026-12-09 (user): every open decision below with its recommendation.
 - **Generic wrappers hide the Json.NET sink.** `T Read<T>(string json) => JsonConvert.DeserializeObject<T>(json)`
   has no concrete type, and the caller's type is in another method (ADR 0013). Most real calls go through such a
   helper, so the sink finds fewer bugs than the attribute count suggests. Accepted: no cross-method taint by decision.
+  Confirmed again in [plan 43](43-precision-from-risks.md).
 - **`JsonConvert.DefaultSettings` with a binder.** A call without settings uses the project's default settings; if
   those set an allow-list binder, the Finding is false. Rare; the hint names the binder, and a confirmed case takes a
-  dated suppression.
+  dated suppression. [Plan 43](43-precision-from-risks.md) D3, D4: an unconditional `DefaultSettings` with an
+  allow-list binder, or one that cannot be traced, reaches `JsonConvert` calls and `CreateDefault` serializers.
 - **The echo's check test is a heuristic.** A validator that runs before the origin is read into a local
   (`if (!IsAllowed(context)) return;`) does not mention the origin and is missed, so the echo is reported. The message
-  asks for the list check that would make it visibly safe.
+  asks for the list check that would make it visibly safe. [Plan 43](43-precision-from-risks.md) D1, D2: a validator of the user's handed the
+  `HttpContext`, `HttpRequest` or headers, or a local holding an origin check, in a condition counts as the check.
 - **The cookie policy in another project.** A shared library's `AddWebDefaults()` that sets the policy is not in the
-  web project's compilation, so its Findings stay. The messages still name the policy.
+  web project's compilation, so its Findings stay. The messages still name the policy. Confirmed and accepted in
+  [plan 43](43-precision-from-risks.md) (ADR 0013).
 - **Header shapes outside `IHeaderDictionary`** (`HttpResponseMessage.Headers` in a delegating handler,
-  `Response.AppendHeader` in classic ASP.NET) are not read. ASP.NET Core middleware writes `IHeaderDictionary`.
+  `Response.AppendHeader` in classic ASP.NET) are not read. ASP.NET Core middleware writes `IHeaderDictionary`. Accepted in
+  [plan 43](43-precision-from-risks.md): `System.Web` never resolves, and none in the corpus.
 
 ## Effort
 

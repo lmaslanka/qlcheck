@@ -1,6 +1,6 @@
 # Plan 43: precision fixes from plans 37 and 39's risks
 
-Status: In progress (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 37 (`CorsHeaderWrites`, `JsonTypeNames`, `CookiePolicy`, the shared test
+Status: Done 2026-12-09 (agreed 2026-12-09, drafted 2026-12-09) · Depends on: 37 (`CorsHeaderWrites`, `JsonTypeNames`, `CookiePolicy`, the shared test
 stubs) and 39 (`field-used-as-local`, `prefer-async-overload`), both done; chain order after 42, with no code
 dependency on 40-42 (plan 40 owns `prefer-async-overload`'s `NewerTwins` table, which this plan does not touch)
 
@@ -48,6 +48,12 @@ dependency on 40-42 (plan 40 owns `prefer-async-overload`'s `NewerTwins` table, 
   `DefaultSettings`, or a lambda returning `null`, counts as `None`. (3) The `CreateDefault` tests read through
   `Deserialize(reader, typeof(Envelope))`, since the stub's `Deserialize<T>` takes a `JsonReader` and the test's source
   is a `TextReader`. Self-scan 0.
+- **Step 4, self-scan and docs:** `./run .` gives `"findings": []` (qlcheck's `src` writes no CORS header and calls no
+  Json.NET). README unchanged (no row added or moved). Plan 37's Risks entries for `DefaultSettings` and the echo's
+  check test point here, and so do its cookie-policy, header-shape and generic-wrapper entries, accepted here. Plan
+  39's back-reference, unseen-reader and `prefer-async-overload` noise entries point here, accepted. The plans index
+  row for 43 already names the work and stays. **Change from the design:** the design names plan 39's "two" Risks
+  entries; §4 triaged three (back-references, unseen readers, noise), so all three point here. Self-scan 0. Plan done.
 
 ## Goal
 
