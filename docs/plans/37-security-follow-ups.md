@@ -26,6 +26,14 @@ and its D11 and D13, which recorded two of these follow-ups); 34 (`CorsPattern` 
   null or empty test. With the credentials header it gets `CorsPattern.CredentialsMessage`, reworded. **Change from
   the design:** `.Length` counts as an empty test beside `.Count` (`Count` is `StringValues`', `Length` the same test on
   the `string` it converts to; the stub's header values are strings). Self-scan 0.
+- **Step 4, `restrict-cors`: `CorsPolicy` (D7):** `CorsPolicyObjects`, called from `CorsPattern.Apply`: per
+  `CorsPolicy` creation, the `Origins = { ... }` elements plus `local.Origins.Add(...)` on the local it initializes;
+  per other receiver (a parameter, a field, a local not initialized by a creation), its `Origins.Add` calls in the
+  function, matched by `ObjectSetup.IsSameReceiver` (new, the test `Members(model, receiver, function)` used). `"*"` as
+  the only origin gets the base message or, with `SupportsCredentials = true` in `ObjectSetup.Members`,
+  `CorsPattern.PolicyThrowsMessage` (new); `IsOriginAllowed` set to a lambda `CorsPattern.AlwaysTrue` accepts (now
+  taking the expression) gets the base or the credentials message. `CorsPackTests` compiles the header, echo and
+  `CorsPolicy` shapes against the 10.0 reference pack and gets the same five Findings. Self-scan 0.
 
 ## Goal
 

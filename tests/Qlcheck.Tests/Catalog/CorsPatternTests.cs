@@ -164,6 +164,58 @@ public sealed class CorsPatternTests
         Assert.Empty(Run(statements));
     }
 
+    [Theory]
+    [InlineData("p.Origins.Add(\"*\");", "\"*\"")]
+    [InlineData("_ = new CorsPolicy { Origins = { \"*\" } };", "\"*\"")]
+    [InlineData("CorsPolicy policy = new() { Origins = { \"*\" } };", "\"*\"")]
+    [InlineData("var policy = new CorsPolicy(); policy.Origins.Add(\"*\");", "\"*\"")]
+    [InlineData("p.IsOriginAllowed = _ => true;", "p.IsOriginAllowed = _ => true")]
+    [InlineData("_ = new CorsPolicy { IsOriginAllowed = origin => { return true; } };", "IsOriginAllowed = origin => { return true; }")]
+    public void Apply_reports_a_hand_built_policy_open_to_any_origin(string statement, string reported)
+    {
+        var (source, findings) = RunWithSource(statement);
+
+        var finding = Assert.Single(findings);
+        Assert.Equal(Base, finding.Message);
+        Assert.Equal(MatchFixtures.ColumnOfLast(source, reported), finding.Column);
+    }
+
+    [Theory]
+    [InlineData("_ = new CorsPolicy { Origins = { \"*\" }, SupportsCredentials = true };")]
+    [InlineData("p.Origins.Add(\"*\"); p.SupportsCredentials = true;")]
+    [InlineData("var policy = new CorsPolicy { SupportsCredentials = true }; policy.Origins.Add(\"*\");")]
+    [InlineData("var policy = new CorsPolicy { Origins = { \"*\" } }; policy.SupportsCredentials = true;")]
+    public void Apply_says_a_hand_built_policy_with_any_origin_and_credentials_throws(string statement)
+    {
+        var finding = Assert.Single(Run(statement));
+
+        Assert.Equal(CorsPattern.PolicyThrowsMessage, finding.Message);
+    }
+
+    [Theory]
+    [InlineData("var policy = new CorsPolicy { SupportsCredentials = true }; policy.IsOriginAllowed = _ => true;")]
+    [InlineData("_ = new CorsPolicy { IsOriginAllowed = _ => true, SupportsCredentials = true };")]
+    [InlineData("p.SupportsCredentials = true; p.IsOriginAllowed = _ => true;")]
+    public void Apply_says_a_hand_built_always_true_check_with_credentials_lets_any_site_act_as_the_user(string statement)
+    {
+        var finding = Assert.Single(Run(statement));
+
+        Assert.Equal(CorsPattern.CredentialsMessage, finding.Message);
+    }
+
+    [Theory]
+    [InlineData("p.Origins.Add(\"https://a.com\"); p.Origins.Add(\"*\");")]
+    [InlineData("_ = new CorsPolicy { Origins = { \"https://a.com\", \"*\" } };")]
+    [InlineData("var policy = new CorsPolicy { Origins = { \"https://a.com\" } }; policy.Origins.Add(\"*\");")]
+    [InlineData("own.Origins.Add(\"*\");")]
+    [InlineData("own.IsOriginAllowed = _ => true;")]
+    [InlineData("p.IsOriginAllowed = o => allowed.Contains(o);")]
+    [InlineData("p.SupportsCredentials = true;")]
+    public void Apply_skips_listed_origins_real_checks_and_user_policies(string statement)
+    {
+        Assert.Empty(Run(statement));
+    }
+
     [Fact]
     public void The_base_message_names_the_hand_written_fix()
     {
@@ -196,9 +248,28 @@ public sealed class CorsPatternTests
                     public CorsPolicyBuilder AllowCredentials() => this;
                 }
 
+                public class CorsPolicy
+                {
+                    public IList<string> Origins { get; } = new List<string>();
+
+                    public bool SupportsCredentials { get; set; }
+
+                    public Func<string, bool> IsOriginAllowed { get; set; } = _ => false;
+                }
+
                 public class CorsOptions
                 {
                     public void AddPolicy(string name, Action<CorsPolicyBuilder> configurePolicy) { }
+                }
+            }
+
+            namespace Own
+            {
+                public class CorsPolicy
+                {
+                    public IList<string> Origins { get; } = new List<string>();
+
+                    public Func<string, bool> IsOriginAllowed { get; set; } = _ => false;
                 }
             }
 
@@ -209,7 +280,7 @@ public sealed class CorsPatternTests
 
             class C
             {
-                void M(CorsPolicyBuilder b, CorsOptions o, string[] fromConfig, HashSet<string> allowed, HttpContext context, Dictionary<string, string> settings, Dictionary<string, string> plain)
+                void M(CorsPolicyBuilder b, CorsOptions o, string[] fromConfig, HashSet<string> allowed, HttpContext context, Dictionary<string, string> settings, Dictionary<string, string> plain, CorsPolicy p, Own.CorsPolicy own)
                 {
                     {{statement}}
                 }

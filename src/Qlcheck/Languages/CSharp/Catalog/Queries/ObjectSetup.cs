@@ -32,8 +32,12 @@ internal static class ObjectSetup
 
     public static IReadOnlyList<(string Name, ExpressionSyntax Value)> Members(SemanticModel model, ExpressionSyntax receiver, SyntaxNode function) =>
         IsStable(receiver)
-            ? Assigned(function, candidate => SyntaxFactory.AreEquivalent(candidate, receiver) && SameRoot(model, candidate, receiver)).ToList()
+            ? Assigned(function, candidate => IsSameReceiver(model, candidate, receiver)).ToList()
             : [];
+
+    // The candidate names the same stable receiver: the same expression, rooted at the same symbol (plan 37).
+    public static bool IsSameReceiver(SemanticModel model, ExpressionSyntax candidate, ExpressionSyntax receiver) =>
+        IsStable(receiver) && SyntaxFactory.AreEquivalent(candidate, receiver) && SameRoot(model, candidate, receiver);
 
     // The local a creation initializes (`var o = new ...`) or is assigned to (`o = new ...`).
     private static ILocalSymbol? Local(SemanticModel model, BaseObjectCreationExpressionSyntax creation) =>
